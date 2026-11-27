@@ -16,7 +16,6 @@ import {
   CreditCardIcon,
   LayoutDashboardIcon,
   Building2Icon,
-  ClipboardListIcon,
   ActivityIcon,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -139,10 +138,8 @@ export const platformNavConfig: SidebarConfig = [
     ],
   },
   {
-    type: 'collapsible',
+    type: 'flat',
     labelKey: 'groups.ops',
-    triggerKey: 'groups.ops',
-    icon: ClipboardListIcon,
     items: [
       { key: 'supportTickets', url: '/support-tickets', icon: LifeBuoyIcon },
       { key: 'activity', url: '/activity', icon: ActivityIcon },

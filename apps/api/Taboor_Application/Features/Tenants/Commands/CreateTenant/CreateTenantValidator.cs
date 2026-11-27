@@ -1,0 +1,68 @@
+using FluentValidation;
+
+namespace Taboor_Application.Features.Tenants.Commands.CreateTenant;
+
+/// <summary>
+/// Validator enforcing field and business constraints for CreateTenantCommand.
+/// </summary>
+public class CreateTenantValidator : AbstractValidator<CreateTenantCommand>
+{
+    public CreateTenantValidator()
+    {
+        RuleFor(x => x.Name)
+            .NotEmpty().WithMessage("Business name is required.")
+            .MaximumLength(150).WithMessage("Business name cannot exceed 150 characters.");
+
+        RuleFor(x => x.Slug)
+            .NotEmpty().WithMessage("Public slug is required.")
+            .MaximumLength(100).WithMessage("Slug cannot exceed 100 characters.")
+            .Matches("^[a-z0-9]+(?:-[a-z0-9]+)*$")
+            .WithMessage("Slug must contain lowercase letters, numbers, and hyphens only (e.g., my-clinic).");
+
+        RuleFor(x => x.ContactEmail)
+            .NotEmpty().WithMessage("Contact email is required.")
+            .EmailAddress().WithMessage("Invalid contact email format.")
+            .MaximumLength(255).WithMessage("Contact email cannot exceed 255 characters.");
+
+        RuleFor(x => x.ContactPhone)
+            .NotEmpty().WithMessage("Contact phone is required.")
+            .MaximumLength(20).WithMessage("Contact phone cannot exceed 20 characters.");
+
+        RuleFor(x => x.LogoUrl)
+            .MaximumLength(500).WithMessage("Logo URL cannot exceed 500 characters.")
+            .Must(BeValidHttpUrl).WithMessage("Logo URL must be a valid HTTP or HTTPS URL.")
+            .When(x => !string.IsNullOrWhiteSpace(x.LogoUrl));
+
+        RuleFor(x => x.OwnerFullName)
+            .NotEmpty().WithMessage("Owner full name is required.")
+            .MaximumLength(150).WithMessage("Owner full name cannot exceed 150 characters.");
+
+        RuleFor(x => x.OwnerEmail)
+            .NotEmpty().WithMessage("Owner email is required.")
+            .EmailAddress().WithMessage("Invalid owner email format.")
+            .MaximumLength(255).WithMessage("Owner email cannot exceed 255 characters.");
+
+        RuleFor(x => x.OwnerPhone)
+            .NotEmpty().WithMessage("Owner phone is required.")
+            .MaximumLength(20).WithMessage("Owner phone cannot exceed 20 characters.");
+
+        RuleFor(x => x.OwnerJobTitle)
+            .MaximumLength(100).WithMessage("Job title cannot exceed 100 characters.")
+            .When(x => !string.IsNullOrWhiteSpace(x.OwnerJobTitle));
+
+        RuleFor(x => x.PlanId)
+            .GreaterThan(0).WithMessage("A valid plan is required.");
+
+        RuleFor(x => x.TrialDays)
+            .InclusiveBetween(1, 365).WithMessage("Trial days must be between 1 and 365.")
+            .When(x => x.IsTrial && x.TrialDays.HasValue);
+
+        RuleFor(x => x.BillingCycle)
+            .IsInEnum().WithMessage("Invalid billing cycle.")
+            .When(x => !x.IsTrial && x.BillingCycle.HasValue);
+    }
+
+    private static bool BeValidHttpUrl(string? url)
+        => Uri.TryCreate(url, UriKind.Absolute, out var uri)
+           && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+}

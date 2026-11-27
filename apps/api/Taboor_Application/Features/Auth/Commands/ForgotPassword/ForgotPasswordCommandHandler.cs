@@ -51,7 +51,11 @@ public class ForgotPasswordCommandHandler(
 
         // 4. Send email template
         var language = user.PreferredLanguage ?? CultureInfo.CurrentUICulture.Name;
+        var isArabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
         var emailBody = emailTemplateService.GeneratePasswordResetEmail(resetCode, language);
-        await emailSender.SendEmailAsync(normalizedEmail, "Taboor - Password Reset", emailBody);
+        var plainText = isArabic
+            ? $"رمز إعادة تعيين كلمة المرور الخاص بك في طابور هو: {resetCode}\n\nهذا الرمز صالح لمدة 10 دقائق.\nيرجى عدم مشاركة هذا الرمز مع أي شخص."
+            : $"Your Taboor password reset code is: {resetCode}\n\nThis code is valid for 10 minutes.\nPlease do not share this code with anyone.";
+        await emailSender.SendEmailAsync(normalizedEmail, "[Taboor] Password reset verification code", emailBody, plainText);
     }
 }

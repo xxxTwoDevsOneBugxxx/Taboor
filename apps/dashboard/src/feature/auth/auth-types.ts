@@ -1,11 +1,14 @@
 export type UserRole =
+  | 'platformAdmin'
+  | 'PlatformAdmin'
   | 'Admin'
+  | 'Business'
   | 'Customer'
   | 'User'
   | 'Taboor Admin'
   | 'Taboor Customer'
   | 'Taboor User'
-  | 'PlatformAdmin'
+  | (string & {})
 
 export interface AppUser {
   id: string
@@ -28,6 +31,22 @@ export interface LoginResponse {
 export interface RefreshResponse {
   accessToken: string
   user: AppUser
+}
+
+export interface ForgotPasswordRequest {
+  email: string
+}
+
+export interface VerifyResetCodeRequest {
+  email: string
+  code: string
+}
+
+export interface ResetPasswordRequest {
+  email: string
+  code: string
+  newPassword: string
+  confirmPassword: string
 }
 
 export type { ApiResponse } from '#/types/api'

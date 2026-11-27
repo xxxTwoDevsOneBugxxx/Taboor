@@ -56,7 +56,7 @@
     },
     "tenants": {
       "title": "Tenants",
-      "description": "All tenants on the platform — platform admin only."
+      "description": "Manage subscribed organizations, plans, and account status."
     },
     "subscriptions": {
       "title": "Subscriptions",
@@ -81,6 +81,183 @@
     "activity": {
       "title": "Activity",
       "description": "Recent platform activity and events."
+    }
+  },
+  "tenantsTable": {
+    "columns": {
+      "tenant": "Tenant / Business",
+      "contact": "Contact & Owner",
+      "plan": "Current Plan",
+      "subscriptionStatus": "Subscription Status",
+      "accountStatus": "Account Status",
+      "createdAt": "Joined Date",
+      "actions": "Actions"
+    },
+    "subStatus": {
+      "active": "Active",
+      "trialing": "Trialing",
+      "pastDue": "Past Due",
+      "canceled": "Canceled",
+      "expired": "Expired"
+    },
+    "tenantStatus": {
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "filters": {
+      "searchPlaceholder": "Search by name, slug, phone...",
+      "allSubscriptions": "All Subscriptions",
+      "allStatuses": "All Account Statuses",
+      "subscriptionStatus": "Subscription",
+      "tenantStatus": "Status",
+      "clearFilter": "Clear filter",
+      "reset": "Reset",
+      "perMonth": "/ mo"
+    },
+    "actions": {
+      "addTenant": "Add Tenant",
+      "editTenant": "Edit Details",
+      "viewDetails": "View Details",
+      "visitPage": "Visit Booking Page",
+      "manageSubscription": "Manage Subscription",
+      "suspend": "Suspend Tenant",
+      "activate": "Activate Tenant"
+    },
+    "toasts": {
+      "createdSuccess": "Tenant onboarded successfully",
+      "createError": "Failed to onboard tenant",
+      "updatedSuccess": "Tenant details updated successfully",
+      "updateError": "Failed to update tenant details",
+      "suspendedSuccess": "Tenant account suspended successfully",
+      "activatedSuccess": "Tenant account activated successfully",
+      "statusError": "Failed to update tenant status",
+      "planChangedSuccess": "Subscription plan changed successfully",
+      "planChangeError": "Failed to change subscription plan",
+      "renewSuccess": "Subscription renewed successfully",
+      "renewError": "Failed to renew subscription",
+      "cancelSuccess": "Subscription canceled successfully",
+      "cancelError": "Failed to cancel subscription"
+    }
+  },
+  "tenantDetails": {
+    "title": "Tenant Details",
+    "subtitle": "Overview and management of business organization.",
+    "sections": {
+      "overview": "Overview",
+      "contactAndOwner": "Contact & Owner Information",
+      "currentSubscription": "Current Subscription",
+      "teamMembers": "Team Members",
+      "subscriptionHistory": "Subscription History"
+    },
+    "fields": {
+      "businessName": "Business Name",
+      "slug": "Public Slug",
+      "contactEmail": "Contact Email",
+      "contactPhone": "Contact Phone",
+      "ownerName": "Owner Name",
+      "ownerEmail": "Owner Email",
+      "ownerPhone": "Owner Phone",
+      "plan": "Plan",
+      "price": "Price",
+      "billingCycle": "Billing Cycle",
+      "period": "Period",
+      "autoRenew": "Auto Renew",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "trialEnds": "Trial Ends",
+      "canceledAt": "Canceled At",
+      "cancellationReason": "Reason",
+      "joinedDate": "Joined Date",
+      "role": "Role",
+      "noSubscription": "No active subscription found.",
+      "noMembers": "No team members found."
+    },
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "staff": "Staff"
+    },
+    "actions": {
+      "visitPage": "Visit Booking Page",
+      "close": "Close",
+      "manageSubscription": "Manage Subscription",
+      "changePlan": "Change Plan",
+      "renew": "Renew Subscription",
+      "cancelSubscription": "Cancel Subscription"
+    }
+  },
+  "tenantForm": {
+    "titleCreate": "Onboard New Tenant",
+    "titleEdit": "Edit Tenant: {{name}}",
+    "subtitleCreate": "Register a new business organization with its primary owner and initial plan.",
+    "subtitleEdit": "Update the business organization's commercial profile.",
+    "saveCreate": "Create Tenant",
+    "saveEdit": "Save Changes",
+    "saving": "Saving...",
+    "sections": {
+      "organization": "Organization Profile",
+      "owner": "Primary Owner Account",
+      "subscription": "Initial Subscription"
+    },
+    "fields": {
+      "name": "Business Name",
+      "slug": "Public Slug",
+      "contactEmail": "Contact Email",
+      "contactPhone": "Contact Phone",
+      "logoUrl": "Logo URL (Optional)",
+      "ownerFullName": "Owner Full Name",
+      "ownerEmail": "Owner Email",
+      "ownerPhone": "Owner Phone",
+      "ownerJobTitle": "Job Title (Optional)",
+      "plan": "Select Plan",
+      "startType": "Subscription Start Mode",
+      "trialOption": "Free Trial",
+      "activePaidOption": "Active Paid",
+      "trialDays": "Trial Duration (Days)",
+      "billingCycle": "Billing Cycle"
+    },
+    "placeholders": {
+      "name": "e.g., Al-Amal Medical Center",
+      "slug": "al-amal-medical-center",
+      "contactEmail": "info@business.com",
+      "contactPhone": "+201012345678",
+      "logoUrl": "https://cdn.example.com/logo.png",
+      "ownerFullName": "e.g., Dr. Ahmed Hassan",
+      "ownerEmail": "owner@business.com",
+      "ownerPhone": "+201012345678",
+      "ownerJobTitle": "e.g., Founder & CEO"
+    },
+    "hints": {
+      "slugAuto": "Auto-generated from name. Used in public booking URL (/t/slug).",
+      "slugImmutable": "Slug cannot be changed after creation to protect booking URLs & QR codes.",
+      "ownerOnboarding": "New owners receive a welcome email with a 24h setup code to set their password. Existing users are linked automatically.",
+      "loadingPlans": "Loading active plans...",
+      "noActivePlans": "No active plans available. Activate a plan first."
+    },
+    "cycles": {
+      "default": "Plan Default",
+      "Monthly": "Monthly",
+      "Yearly": "Yearly"
+    },
+    "validation": {
+      "nameRequired": "Business name is required.",
+      "nameMax": "Cannot exceed 150 characters.",
+      "slugRequired": "Public slug is required.",
+      "slugMax": "Slug cannot exceed 100 characters.",
+      "slugInvalid": "Use lowercase English letters, numbers, and hyphens only (e.g., al-amal).",
+      "contactEmailRequired": "Contact email is required.",
+      "contactPhoneRequired": "Contact phone is required.",
+      "ownerNameRequired": "Owner full name is required.",
+      "ownerEmailRequired": "Owner email is required.",
+      "ownerPhoneRequired": "Owner phone is required.",
+      "emailInvalid": "Please enter a valid email address.",
+      "emailMax": "Email cannot exceed 255 characters.",
+      "phoneMax": "Phone cannot exceed 20 characters.",
+      "jobTitleMax": "Job title cannot exceed 100 characters.",
+      "logoMax": "Logo URL cannot exceed 500 characters.",
+      "logoInvalid": "Please enter a valid HTTP/HTTPS URL.",
+      "planRequired": "Please select an active plan.",
+      "trialDaysRange": "Trial days must be between 1 and 365."
     }
   }
 }

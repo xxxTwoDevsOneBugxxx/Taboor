@@ -1,7 +1,6 @@
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.Configuration;
 using MimeKit;
-using MimeKit.Text;
 using Taboor_Application.ServiceInterfaces;
 
 namespace Taboor_Application.Services
@@ -30,7 +29,8 @@ namespace Taboor_Application.Services
     /// <param name="email">Recipient email address</param>
     /// <param name="subject">Email subject</param>
     /// <param name="htmlMessage">HTML content of the email</param>
-    public async Task SendEmailAsync(string email, string subject, string htmlMessage)
+    /// <param name="plainTextMessage">Optional plain-text alternative for OTP parsers and screen readers</param>
+    public async Task SendEmailAsync(string email, string subject, string htmlMessage, string? plainTextMessage = null)
     {
       var emailMessage = new MimeMessage();
 
@@ -42,10 +42,15 @@ namespace Taboor_Application.Services
 
       // Set subject and body
       emailMessage.Subject = subject;
-      emailMessage.Body = new TextPart(TextFormat.Html)
+      var bodyBuilder = new BodyBuilder
       {
-        Text = htmlMessage
+        HtmlBody = htmlMessage
       };
+      if (!string.IsNullOrWhiteSpace(plainTextMessage))
+      {
+        bodyBuilder.TextBody = plainTextMessage;
+      }
+      emailMessage.Body = bodyBuilder.ToMessageBody();
 
       using var client = new SmtpClient();
 
