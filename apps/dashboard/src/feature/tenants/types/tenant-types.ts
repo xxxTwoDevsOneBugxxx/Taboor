@@ -9,7 +9,14 @@ export type SubscriptionStatus =
   | 'Canceled'
   | 'Expired'
 
-export type BillingCycle = 'Monthly' | 'Annually' | 'Quarterly' | 1 | 2 | 3
+export type BillingCycle =
+  | 'Monthly'
+  | 'Yearly'
+  | 'Annually'
+  | 'Quarterly'
+  | 1
+  | 2
+  | 3
 
 export interface TenantListItem {
   id: string

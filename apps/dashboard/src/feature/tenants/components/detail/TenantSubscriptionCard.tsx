@@ -1,5 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { CreditCardIcon, RefreshCwIcon } from 'lucide-react'
+import {
+  CreditCardIcon,
+  RefreshCwIcon,
+  Settings2Icon,
+} from 'lucide-react'
 import type { TenantSubscription } from '../../types/tenant-types'
 import {
   formatBillingCycle,
@@ -9,10 +13,12 @@ import {
 
 interface TenantSubscriptionCardProps {
   subscription?: TenantSubscription | null
+  onManageSubscription?: () => void
 }
 
 export function TenantSubscriptionCard({
   subscription,
+  onManageSubscription,
 }: TenantSubscriptionCardProps) {
   const { t, i18n } = useTranslation('common')
   const isArabic = i18n.language === 'ar'
@@ -20,9 +26,9 @@ export function TenantSubscriptionCard({
 
   return (
     <div className="rounded-xl border bg-background/60 p-4 space-y-3 shadow-2xs">
-      <div className="flex items-center justify-between border-b pb-2">
+      <div className="flex items-center justify-between border-b pb-2.5">
         <div className="flex items-center gap-2 font-medium text-xs text-foreground">
-          <CreditCardIcon className="size-4 text-primary" />
+          <CreditCardIcon className="size-4 text-primary shrink-0" />
           <span>{t('tenantDetails.sections.currentSubscription')}</span>
         </div>
         {subscription && renderSubscriptionBadge(subscription.status, t)}
@@ -32,7 +38,7 @@ export function TenantSubscriptionCard({
         <div className="space-y-3 text-xs">
           <div className="flex items-baseline justify-between">
             <div className="space-y-0.5">
-              <span className="text-sm font-semibold text-foreground">
+              <span dir="auto" className="text-sm font-semibold text-foreground">
                 {subscription.planName}
               </span>
               <div className="text-[11px] text-muted-foreground">
@@ -40,8 +46,8 @@ export function TenantSubscriptionCard({
               </div>
             </div>
             <div className="text-end">
-              <span className="text-base font-bold text-foreground">
-                {subscription.price}
+              <span className="text-base font-bold text-foreground tabular-nums">
+                {subscription.price.toLocaleString()}
               </span>
               <span className="text-[11px] text-muted-foreground ms-1">
                 {isArabic ? 'ج.م' : 'EGP'}
@@ -49,7 +55,7 @@ export function TenantSubscriptionCard({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 pt-2 border-t text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t text-xs">
             <div>
               <span className="text-[11px] text-muted-foreground block">
                 {t('tenantDetails.fields.period')}
@@ -98,11 +104,37 @@ export function TenantSubscriptionCard({
               </div>
             )}
           </div>
+
+          {/* Card Footer: Tactile Secondary CTA Button */}
+          {onManageSubscription && (
+            <div className="pt-2.5 border-t border-border/60">
+              <button
+                type="button"
+                onClick={onManageSubscription}
+                className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-primary/25 bg-primary/10 text-primary hover:bg-primary/15 hover:border-primary/45 active:bg-primary/20 shadow-2xs transition-all text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              >
+                <Settings2Icon className="size-3.5 shrink-0" />
+                <span>{t('tenantDetails.actions.manageSubscription')}</span>
+              </button>
+            </div>
+          )}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground py-2">
-          {t('tenantDetails.fields.noSubscription')}
-        </p>
+        <div className="space-y-3 py-1 text-xs">
+          <p className="text-muted-foreground">
+            {t('tenantDetails.fields.noSubscription')}
+          </p>
+          {onManageSubscription && (
+            <button
+              type="button"
+              onClick={onManageSubscription}
+              className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-primary/25 bg-primary/10 text-primary hover:bg-primary/15 hover:border-primary/45 active:bg-primary/20 shadow-2xs transition-all text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
+              <Settings2Icon className="size-3.5 shrink-0" />
+              <span>{isArabic ? 'تعيين باقة واشتراك' : 'Assign Plan & Subscription'}</span>
+            </button>
+          )}
+        </div>
       )}
     </div>
   )

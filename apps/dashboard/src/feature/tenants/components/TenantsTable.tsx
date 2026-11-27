@@ -7,7 +7,16 @@ import {
   AlertTriangleIcon,
   XCircleIcon,
   BanIcon,
+  ArrowUpDownIcon,
+  CheckIcon,
 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import {
   DataTable,
   DataTableFacetedFilter,
@@ -16,6 +25,7 @@ import {
 import { getTenantsColumns } from './tenants-columns'
 import { TenantDetailSheet } from './TenantDetailSheet'
 import { TenantMobileCard } from './TenantMobileCard'
+import { ManageSubscriptionDialog } from './detail/ManageSubscriptionDialog'
 import {
   usePrefetchTenant,
   useTenants,
@@ -25,6 +35,7 @@ import type {
   SubscriptionStatus,
   TenantListItem,
   TenantStatus,
+  TenantSubscription,
 } from '../types/tenant-types'
 import { useDebounce } from '#/hooks/use-debounce'
 
@@ -46,6 +57,14 @@ export function TenantsTable() {
     null,
   )
   const [isDetailOpen, setIsDetailOpen] = React.useState(false)
+
+  // Manage Subscription Modal State
+  const [manageSubTenant, setManageSubTenant] = React.useState<{
+    id: string
+    name: string
+    currentSubscription?: TenantSubscription | null
+  } | null>(null)
+  const [isManageSubOpen, setIsManageSubOpen] = React.useState(false)
 
   // Debounce search input to prevent server query spam (300ms sweet spot)
   const debouncedSearch = useDebounce(searchTerm, 300)
@@ -91,17 +110,36 @@ export function TenantsTable() {
     setIsDetailOpen(true)
   }, [])
 
+  const handleManageSubscription = React.useCallback((tenant: TenantListItem) => {
+    setManageSubTenant({
+      id: tenant.id,
+      name: tenant.name,
+      currentSubscription: tenant.planId
+        ? {
+            id: '',
+            planId: tenant.planId,
+            planName: tenant.planName ?? '',
+            price: tenant.planPrice ?? 0,
+            billingCycle: tenant.billingCycle ?? 'Monthly',
+            status: tenant.subscriptionStatus ?? 'Active',
+            startDate: tenant.subscriptionStartDate ?? '',
+            endDate: tenant.subscriptionEndDate ?? '',
+            autoRenew: tenant.autoRenew ?? true,
+          }
+        : null,
+    })
+    setIsManageSubOpen(true)
+  }, [])
+
   const columns = React.useMemo(
     () =>
       getTenantsColumns(t, i18n, {
         onViewDetails: handleOpenDetails,
         onHoverDetails: (tenant) => prefetchTenant(tenant.id),
         onToggleStatus: (tenant) => toggleStatus(tenant),
-        onManageSubscription: (tenant) => {
-          console.log('Manage subscription for:', tenant.id)
-        },
+        onManageSubscription: handleManageSubscription,
       }),
-    [t, i18n, handleOpenDetails, prefetchTenant, toggleStatus],
+    [t, i18n, handleOpenDetails, prefetchTenant, toggleStatus, handleManageSubscription],
   )
 
   const subscriptionOptions: FilterOption[] = React.useMemo(
@@ -194,9 +232,7 @@ export function TenantsTable() {
             tenant={tenant}
             onViewDetails={handleOpenDetails}
             onToggleStatus={(t) => toggleStatus(t)}
-            onManageSubscription={(t) => {
-              console.log('Manage subscription for:', t.id)
-            }}
+            onManageSubscription={handleManageSubscription}
           />
         )}
         serverPagination={{
@@ -238,6 +274,73 @@ export function TenantsTable() {
               options={tenantStatusOptions}
               clearLabel={t('tenantsTable.filters.clearFilter')}
             />
+
+            {/* Mobile-only Sort Selector */}
+            <div className="md:hidden">
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 gap-1.5 border-dashed text-xs cursor-pointer"
+                    >
+                      <ArrowUpDownIcon className="size-3.5 text-muted-foreground" />
+                      <span>
+                        {i18n.language.startsWith('ar') ? 'ترتيب' : 'Sort'}
+                      </span>
+                    </Button>
+                  }
+                />
+                <DropdownMenuContent align="start" className="w-48 text-xs">
+                  {[
+                    {
+                      id: 'createdAt',
+                      desc: true,
+                      label: i18n.language.startsWith('ar')
+                        ? 'الأحدث انضماماً'
+                        : 'Newest first',
+                    },
+                    {
+                      id: 'createdAt',
+                      desc: false,
+                      label: i18n.language.startsWith('ar')
+                        ? 'الأقدم انضماماً'
+                        : 'Oldest first',
+                    },
+                    {
+                      id: 'name',
+                      desc: false,
+                      label: i18n.language.startsWith('ar')
+                        ? 'الاسم (أ - ي)'
+                        : 'Name (A–Z)',
+                    },
+                    {
+                      id: 'name',
+                      desc: true,
+                      label: i18n.language.startsWith('ar')
+                        ? 'الاسم (ي - أ)'
+                        : 'Name (Z–A)',
+                    },
+                  ].map((opt) => {
+                    const isCurrent =
+                      sortBy === opt.id && Boolean(sortDescending) === opt.desc
+                    return (
+                      <DropdownMenuItem
+                        key={`${opt.id}-${opt.desc}`}
+                        onClick={() =>
+                          setSorting([{ id: opt.id, desc: opt.desc }])
+                        }
+                        className="justify-between cursor-pointer"
+                      >
+                        <span>{opt.label}</span>
+                        {isCurrent && <CheckIcon className="size-3.5 text-primary" />}
+                      </DropdownMenuItem>
+                    )
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
         }
         onResetFilters={handleResetFilters}
@@ -249,6 +352,14 @@ export function TenantsTable() {
         tenantId={selectedTenantId}
         open={isDetailOpen}
         onOpenChange={setIsDetailOpen}
+      />
+
+      {/* Standalone Manage Subscription Dialog (Triggered from Row / Mobile Actions) */}
+      <ManageSubscriptionDialog
+        open={isManageSubOpen}
+        onOpenChange={setIsManageSubOpen}
+        tenant={manageSubTenant}
+        currentSubscription={manageSubTenant?.currentSubscription}
       />
     </>
   )

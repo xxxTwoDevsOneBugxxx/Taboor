@@ -10,6 +10,11 @@ import { useTranslation } from 'react-i18next'
 import { toast } from '@/components/ui/toast'
 import { tenantsApi } from '../api/tenants-api'
 import type {
+  CancelTenantSubscriptionPayload,
+  ChangeTenantPlanPayload,
+  RenewTenantSubscriptionPayload,
+} from '../api/tenants-api'
+import type {
   PagedTenantsResult,
   TenantDetail,
   TenantStatus,
@@ -268,4 +273,103 @@ export function useToggleTenantStatus() {
   }
 
   return { toggleStatus, isToggling }
+}
+
+/**
+ * Mutation hook to change, upgrade, or downgrade a tenant's subscription plan.
+ */
+export function useChangeTenantPlan() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('common')
+
+  return useMutation<
+    void,
+    AxiosError<{ message?: string; errors?: string[] }>,
+    { id: string; payload: ChangeTenantPlanPayload }
+  >({
+    mutationFn: ({ id, payload }) => tenantsApi.changePlan(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
+      toast.add({
+        title: t('tenantsTable.toasts.planChangedSuccess'),
+        type: 'success',
+      })
+    },
+    onError: (error) => {
+      toast.add({
+        title: t('tenantsTable.toasts.planChangeError'),
+        description:
+          error.response?.data?.errors?.[0] ??
+          error.response?.data?.message ??
+          undefined,
+        type: 'error',
+      })
+    },
+  })
+}
+
+/**
+ * Mutation hook to renew a tenant's subscription contract.
+ */
+export function useRenewTenantSubscription() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('common')
+
+  return useMutation<
+    void,
+    AxiosError<{ message?: string; errors?: string[] }>,
+    { id: string; payload?: RenewTenantSubscriptionPayload }
+  >({
+    mutationFn: ({ id, payload }) => tenantsApi.renewSubscription(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
+      toast.add({
+        title: t('tenantsTable.toasts.renewSuccess'),
+        type: 'success',
+      })
+    },
+    onError: (error) => {
+      toast.add({
+        title: t('tenantsTable.toasts.renewError'),
+        description:
+          error.response?.data?.errors?.[0] ??
+          error.response?.data?.message ??
+          undefined,
+        type: 'error',
+      })
+    },
+  })
+}
+
+/**
+ * Mutation hook to cancel a tenant's active subscription contract.
+ */
+export function useCancelTenantSubscription() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('common')
+
+  return useMutation<
+    void,
+    AxiosError<{ message?: string; errors?: string[] }>,
+    { id: string; payload?: CancelTenantSubscriptionPayload }
+  >({
+    mutationFn: ({ id, payload }) => tenantsApi.cancelSubscription(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
+      toast.add({
+        title: t('tenantsTable.toasts.cancelSuccess'),
+        type: 'success',
+      })
+    },
+    onError: (error) => {
+      toast.add({
+        title: t('tenantsTable.toasts.cancelError'),
+        description:
+          error.response?.data?.errors?.[0] ??
+          error.response?.data?.message ??
+          undefined,
+        type: 'error',
+      })
+    },
+  })
 }

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import type { TenantListItem } from '../types/tenant-types'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import {
   formatDate,
+  formatPriceCycleUnit,
   renderSubscriptionBadge,
   renderTenantStatusBadge,
 } from './detail/tenant-detail-helpers'
@@ -72,7 +74,10 @@ export function TenantMobileCard({
           )}
 
           <div className="flex flex-col min-w-0">
-            <span className="font-semibold text-foreground text-sm truncate">
+            <span
+              dir="auto"
+              className="font-semibold text-foreground text-sm truncate"
+            >
               {tenant.name}
             </span>
             <span className="text-[11px] text-muted-foreground font-mono truncate">
@@ -113,15 +118,23 @@ export function TenantMobileCard({
                 {t('tenantsTable.actions.visitPage')}
               </DropdownMenuItem>
 
-              {isSubIssue && (
-                <DropdownMenuItem
-                  onClick={() => onManageSubscription?.(tenant)}
-                  className="gap-2 cursor-pointer text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40"
-                >
-                  <CreditCardIcon className="size-3.5 text-amber-500 shrink-0" />
-                  {t('tenantsTable.actions.manageSubscription')}
-                </DropdownMenuItem>
-              )}
+              <DropdownMenuItem
+                onClick={() => onManageSubscription?.(tenant)}
+                className={cn(
+                  'gap-2 cursor-pointer',
+                  isSubIssue
+                    ? 'text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                    : 'text-foreground',
+                )}
+              >
+                <CreditCardIcon
+                  className={cn(
+                    'size-3.5 shrink-0',
+                    isSubIssue ? 'text-amber-500' : 'text-muted-foreground',
+                  )}
+                />
+                {t('tenantsTable.actions.manageSubscription')}
+              </DropdownMenuItem>
 
               <DropdownMenuSeparator />
 
@@ -156,7 +169,7 @@ export function TenantMobileCard({
         <div className="flex items-center justify-between gap-2 text-muted-foreground">
           <div className="flex items-center gap-1.5 min-w-0">
             <UserIcon className="size-3 shrink-0 text-muted-foreground/70" />
-            <span className="font-medium text-foreground truncate">
+            <span dir="auto" className="font-medium text-foreground truncate">
               {tenant.ownerName ?? tenant.name}
             </span>
           </div>
@@ -180,8 +193,9 @@ export function TenantMobileCard({
             <span>{tenant.planName ?? '—'}</span>
           </div>
           {tenant.planPrice !== null && tenant.planPrice !== undefined && (
-            <span className="font-mono text-muted-foreground text-[11px]">
-              {tenant.planPrice} {isArabic ? 'ج.م / شهر' : 'EGP / mo'}
+            <span className="font-mono text-muted-foreground text-[11px] tabular-nums">
+              {tenant.planPrice.toLocaleString()}{' '}
+              {formatPriceCycleUnit(tenant.billingCycle, isArabic)}
             </span>
           )}
         </div>
@@ -189,9 +203,15 @@ export function TenantMobileCard({
 
       {/* Card Footer: Badges & Joined Date */}
       <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {renderTenantStatusBadge(tenant.status, t)}
-          {renderSubscriptionBadge(tenant.subscriptionStatus, t)}
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+            <span>{isArabic ? 'الاشتراك:' : 'Plan:'}</span>
+            {renderSubscriptionBadge(tenant.subscriptionStatus, t)}
+          </div>
+          <div className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+            <span>{isArabic ? 'الحساب:' : 'Account:'}</span>
+            {renderTenantStatusBadge(tenant.status, t)}
+          </div>
         </div>
 
         <div className="flex items-center gap-1 text-[11px] text-muted-foreground font-mono ms-auto">

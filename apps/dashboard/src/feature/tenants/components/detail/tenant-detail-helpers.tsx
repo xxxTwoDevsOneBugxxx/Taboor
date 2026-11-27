@@ -36,10 +36,24 @@ export function formatBillingCycle(
 ): string {
   if (!cycle) return '—'
   if (cycle === 'Monthly' || cycle === 1) return isArabic ? 'شهري' : 'Monthly'
-  if (cycle === 'Annually' || cycle === 2) return isArabic ? 'سنوي' : 'Annually'
+  if (cycle === 'Yearly' || cycle === 'Annually' || cycle === 2)
+    return isArabic ? 'سنوي' : 'Yearly'
   if (cycle === 'Quarterly' || cycle === 3)
     return isArabic ? 'ربع سنوي' : 'Quarterly'
   return String(cycle)
+}
+
+export function formatPriceCycleUnit(
+  cycle?: BillingCycle | null,
+  isArabic = false,
+): string {
+  const isYearly =
+    cycle === 'Yearly' ||
+    cycle === 'Annually' ||
+    cycle === 2 ||
+    String(cycle).toLowerCase() === 'yearly'
+  if (isYearly) return isArabic ? 'ج.م / سنة' : 'EGP / yr'
+  return isArabic ? 'ج.م / شهر' : 'EGP / mo'
 }
 
 export function getRoleLabel(role: TenantMember['role'], t: TFunction): string {

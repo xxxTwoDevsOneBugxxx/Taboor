@@ -21,6 +21,8 @@ import type {
 } from '../types/tenant-types'
 import { DataTableColumnHeader } from '@/components/common/data-table/DataTableColumnHeader'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { formatPriceCycleUnit } from './detail/tenant-detail-helpers'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -142,7 +144,10 @@ export function getTenantsColumns(
               </div>
             )}
             <div className="flex flex-col min-w-0">
-              <span className="font-semibold text-foreground text-xs sm:text-sm">
+              <span
+                dir="auto"
+                className="font-semibold text-foreground text-xs sm:text-sm"
+              >
                 {item.name}
               </span>
               <span className="text-[11px] text-muted-foreground font-mono">
@@ -197,8 +202,9 @@ export function getTenantsColumns(
               </span>
             </div>
             {item.planPrice !== null && item.planPrice !== undefined && (
-              <span className="text-[11px] text-muted-foreground font-mono">
-                {item.planPrice} {isArabic ? 'ج.م / شهر' : 'EGP / mo'}
+              <span className="text-[11px] text-muted-foreground font-mono tabular-nums">
+                {item.planPrice.toLocaleString()}{' '}
+                {formatPriceCycleUnit(item.billingCycle, isArabic)}
               </span>
             )}
           </div>
@@ -267,6 +273,7 @@ export function getTenantsColumns(
                   <Button
                     variant="ghost"
                     size="icon-xs"
+                    aria-label={t('tenantsTable.columns.actions')}
                     onClick={(e) => e.stopPropagation()}
                     onMouseEnter={() => options?.onHoverDetails?.(item)}
                     className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -292,15 +299,23 @@ export function getTenantsColumns(
                   {t('tenantsTable.actions.visitPage')}
                 </DropdownMenuItem>
 
-                {isSubIssue && (
-                  <DropdownMenuItem
-                    onClick={() => options?.onManageSubscription?.(item)}
-                    className="gap-2 cursor-pointer text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-300 focus:bg-amber-50 dark:focus:bg-amber-950/40 focus:text-amber-700"
-                  >
-                    <CreditCardIcon className="size-3.5 text-amber-500 shrink-0" />
-                    {t('tenantsTable.actions.manageSubscription')}
-                  </DropdownMenuItem>
-                )}
+                <DropdownMenuItem
+                  onClick={() => options?.onManageSubscription?.(item)}
+                  className={cn(
+                    'gap-2 cursor-pointer',
+                    isSubIssue
+                      ? 'text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-300 focus:bg-amber-50 dark:focus:bg-amber-950/40 focus:text-amber-700'
+                      : 'text-foreground',
+                  )}
+                >
+                  <CreditCardIcon
+                    className={cn(
+                      'size-3.5 shrink-0',
+                      isSubIssue ? 'text-amber-500' : 'text-muted-foreground',
+                    )}
+                  />
+                  {t('tenantsTable.actions.manageSubscription')}
+                </DropdownMenuItem>
 
                 <DropdownMenuSeparator />
 

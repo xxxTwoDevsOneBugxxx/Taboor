@@ -1,3 +1,4 @@
+import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BanIcon,
@@ -23,6 +24,7 @@ import { TenantContactCard } from './TenantContactCard'
 import { TenantSubscriptionCard } from './TenantSubscriptionCard'
 import { TenantMembersCard } from './TenantMembersCard'
 import { TenantHistoryCard } from './TenantHistoryCard'
+import { ManageSubscriptionDialog } from './ManageSubscriptionDialog'
 
 export interface TenantDetailSheetProps {
   tenantId: string | null
@@ -38,6 +40,7 @@ export function TenantDetailSheet({
   const { t } = useTranslation('common')
   const direction = useDirection()
   const { toggleStatus, isToggling } = useToggleTenantStatus()
+  const [isManageSubOpen, setIsManageSubOpen] = React.useState(false)
 
   // Fetch tenant details when sheet is open and tenantId is present
   const { data: tenant, isLoading } = useTenant(
@@ -51,7 +54,7 @@ export function TenantDetailSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side={direction === 'rtl' ? 'left' : 'right'}
-        className="w-full sm:max-w-lg md:max-w-xl p-0 flex flex-col h-full bg-card text-card-foreground shadow-2xl"
+        className="w-full data-[side=left]:w-full data-[side=right]:w-full data-[side=left]:sm:max-w-lg data-[side=right]:sm:max-w-lg md:data-[side=left]:max-w-xl md:data-[side=right]:max-w-xl p-0 flex flex-col h-full bg-card text-card-foreground shadow-2xl"
       >
         {/* Top Header */}
         <SheetHeader className="p-5 border-b shrink-0 bg-background/50">
@@ -85,6 +88,7 @@ export function TenantDetailSheet({
               {/* Current Subscription */}
               <TenantSubscriptionCard
                 subscription={tenant.currentSubscription}
+                onManageSubscription={() => setIsManageSubOpen(true)}
               />
 
               {/* Team Members */}
@@ -98,7 +102,7 @@ export function TenantDetailSheet({
 
         {/* Footer Actions */}
         {tenant && (
-          <SheetFooter className="p-4 border-t shrink-0 bg-background/50 flex flex-row items-center justify-between gap-2">
+          <SheetFooter className="p-4 border-t shrink-0 bg-background/50 flex flex-row flex-wrap items-center justify-between gap-2">
             <Button
               variant={isActive ? 'destructive' : 'outline'}
               size="sm"
@@ -123,7 +127,7 @@ export function TenantDetailSheet({
               )}
             </Button>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 ms-auto">
               <Button
                 variant="outline"
                 size="sm"
@@ -146,6 +150,14 @@ export function TenantDetailSheet({
           </SheetFooter>
         )}
       </SheetContent>
+
+      {/* Subscription Management Modal */}
+      <ManageSubscriptionDialog
+        open={isManageSubOpen}
+        onOpenChange={setIsManageSubOpen}
+        tenant={tenant ? { id: tenant.id, name: tenant.name } : null}
+        currentSubscription={tenant?.currentSubscription}
+      />
     </Sheet>
   )
 }

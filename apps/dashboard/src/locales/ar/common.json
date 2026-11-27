@@ -56,7 +56,7 @@
     },
     "tenants": {
       "title": "المستأجرون",
-      "description": "جميع المستأجرين على المنصة — لمسؤول المنصة فقط."
+      "description": "إدارة المنشآت المشتركة والباقات وحالة الحسابات."
     },
     "subscriptions": {
       "title": "الاشتراكات",
@@ -124,7 +124,13 @@
     "toasts": {
       "suspendedSuccess": "تم إيقاف حساب الشركة بنجاح",
       "activatedSuccess": "تم تفعيل حساب الشركة بنجاح",
-      "statusError": "فشل في تحديث حالة الشركة"
+      "statusError": "فشل في تحديث حالة الشركة",
+      "planChangedSuccess": "تم تغيير باقة الاشتراك بنجاح",
+      "planChangeError": "فشل تغيير باقة الاشتراك",
+      "renewSuccess": "تم تجديد الاشتراك بنجاح",
+      "renewError": "فشل تجديد الاشتراك",
+      "cancelSuccess": "تم إلغاء الاشتراك بنجاح",
+      "cancelError": "فشل إلغاء الاشتراك"
     }
   },
   "tenantDetails": {
@@ -167,7 +173,11 @@
     },
     "actions": {
       "visitPage": "زيارة صفحة الحجز",
-      "close": "إغلاق"
+      "close": "إغلاق",
+      "manageSubscription": "إدارة الاشتراك",
+      "changePlan": "تغيير الباقة",
+      "renew": "تجديد الاشتراك",
+      "cancelSubscription": "إلغاء الاشتراك"
     }
   }
 }

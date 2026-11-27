@@ -19,7 +19,8 @@ interface TenantDetailHeaderProps {
 
 export function TenantDetailHeader({ tenant }: TenantDetailHeaderProps) {
   const { t, i18n } = useTranslation('common')
-  const dateLocale = i18n.language === 'ar' ? 'ar-EG' : 'en-US'
+  const isArabic = i18n.language === 'ar'
+  const dateLocale = isArabic ? 'ar-EG' : 'en-US'
   const [copiedSlug, setCopiedSlug] = React.useState(false)
 
   const handleCopySlug = () => {
@@ -46,7 +47,10 @@ export function TenantDetailHeader({ tenant }: TenantDetailHeaderProps) {
       )}
 
       <div className="flex flex-col min-w-0 flex-1 gap-1">
-        <h3 className="font-semibold text-foreground text-base truncate">
+        <h3
+          dir="auto"
+          className="font-semibold text-foreground text-base line-clamp-2 break-words"
+        >
           {tenant.name}
         </h3>
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
@@ -65,9 +69,15 @@ export function TenantDetailHeader({ tenant }: TenantDetailHeaderProps) {
           </button>
         </div>
 
-        <div className="flex items-center gap-2 mt-1 flex-wrap">
-          {renderTenantStatusBadge(tenant.status, t)}
-          {renderSubscriptionBadge(currentSub?.status, t)}
+        <div className="flex items-center gap-2.5 mt-1 flex-wrap">
+          <div className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+            <span>{isArabic ? 'الحساب:' : 'Account:'}</span>
+            {renderTenantStatusBadge(tenant.status, t)}
+          </div>
+          <div className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+            <span>{isArabic ? 'الاشتراك:' : 'Plan:'}</span>
+            {renderSubscriptionBadge(currentSub?.status, t)}
+          </div>
           <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
             <CalendarIcon className="size-3" />
             {formatDate(tenant.createdAt, dateLocale)}

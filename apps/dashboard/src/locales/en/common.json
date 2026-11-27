@@ -56,7 +56,7 @@
     },
     "tenants": {
       "title": "Tenants",
-      "description": "All tenants on the platform — platform admin only."
+      "description": "Manage subscribed organizations, plans, and account status."
     },
     "subscriptions": {
       "title": "Subscriptions",
@@ -124,7 +124,13 @@
     "toasts": {
       "suspendedSuccess": "Tenant account suspended successfully",
       "activatedSuccess": "Tenant account activated successfully",
-      "statusError": "Failed to update tenant status"
+      "statusError": "Failed to update tenant status",
+      "planChangedSuccess": "Subscription plan changed successfully",
+      "planChangeError": "Failed to change subscription plan",
+      "renewSuccess": "Subscription renewed successfully",
+      "renewError": "Failed to renew subscription",
+      "cancelSuccess": "Subscription canceled successfully",
+      "cancelError": "Failed to cancel subscription"
     }
   },
   "tenantDetails": {
@@ -167,7 +173,11 @@
     },
     "actions": {
       "visitPage": "Visit Booking Page",
-      "close": "Close"
+      "close": "Close",
+      "manageSubscription": "Manage Subscription",
+      "changePlan": "Change Plan",
+      "renew": "Renew Subscription",
+      "cancelSubscription": "Cancel Subscription"
     }
   }
 }
