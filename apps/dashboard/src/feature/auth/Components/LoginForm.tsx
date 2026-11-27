@@ -7,8 +7,8 @@ import {
   FieldLabel,
 } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
-import { useNavigate } from '@tanstack/react-router'
-import { Eye, EyeOff } from 'lucide-react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { CheckCircle2, Eye, EyeOff } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useLogin } from '../hooks/use-login'
 import { Controller, useForm } from 'react-hook-form'
@@ -19,7 +19,12 @@ import { Spinner } from '#/components/ui/spinner'
 import { useTranslation } from 'react-i18next'
 import { isPlatformAdmin, isEndUser } from '#/lib/isPlatformAdmin'
 
-export default function LoginForm() {
+interface LoginFormProps {
+  initialEmail?: string
+  status?: 'password-set' | 'password-reset'
+}
+
+export default function LoginForm({ initialEmail, status }: LoginFormProps) {
   const navigate = useNavigate()
   const login = useLogin()
   const [showPassword, setShowPassword] = useState(false)
@@ -31,7 +36,7 @@ export default function LoginForm() {
   const form = useForm({
     resolver,
     defaultValues: {
-      email: '',
+      email: initialEmail ?? '',
       password: '',
     },
   })
@@ -81,6 +86,20 @@ export default function LoginForm() {
         <p className="mt-2 text-sm text-muted-foreground">
           {t('brand.subtitle')}
         </p>
+
+        {status && (
+          <div
+            className="mt-5 flex items-center gap-2.5 rounded-xl border border-teal/30 bg-teal/10 px-4 py-3 text-sm font-medium text-ink"
+            role="status"
+          >
+            <CheckCircle2 className="size-4 shrink-0 text-teal" />
+            <span>
+              {status === 'password-set'
+                ? t('setPassword.successBanner')
+                : t('resetPassword.successBanner')}
+            </span>
+          </div>
+        )}
 
         <form className="mt-7 space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
           <FieldGroup>
@@ -159,12 +178,12 @@ export default function LoginForm() {
               />
               {t('form.rememberMe')}
             </label>
-            <a
-              href="#"
+            <Link
+              to="/reset-password"
               className="text-sm font-medium text-teal transition-colors hover:text-ink"
             >
               {t('form.forgotPassword')}
-            </a>
+            </Link>
           </div>
 
           <Button
@@ -194,6 +213,16 @@ export default function LoginForm() {
             </p>
           )}
         </form>
+
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          {t('form.haveSetupCode')}{' '}
+          <Link
+            to="/set-password"
+            className="font-medium text-teal transition-colors hover:text-ink"
+          >
+            {t('form.setPasswordLink')}
+          </Link>
+        </p>
       </div>
     </main>
   )
