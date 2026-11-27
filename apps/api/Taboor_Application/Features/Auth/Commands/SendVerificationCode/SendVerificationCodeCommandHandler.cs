@@ -52,7 +52,11 @@ public class SendVerificationCodeCommandHandler(
 
         // 5. Generate template and send verification email
         var language = CultureInfo.CurrentUICulture.Name;
+        var isArabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
         var emailBody = emailTemplateService.GenerateVerificationEmail(code, language);
-        await emailSender.SendEmailAsync(normalizedEmail, "Taboor - Verification Code", emailBody);
+        var plainText = isArabic
+            ? $"رمز التحقق الخاص بك في طابور هو: {code}\n\nهذا الرمز صالح لمدة 10 دقائق.\nيرجى عدم مشاركة هذا الرمز مع أي شخص."
+            : $"Your Taboor verification code is: {code}\n\nThis code is valid for 10 minutes.\nPlease do not share this code with anyone.";
+        await emailSender.SendEmailAsync(normalizedEmail, "[Taboor] Email verification code", emailBody, plainText);
     }
 }
