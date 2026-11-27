@@ -1,8 +1,17 @@
+import { GlobeIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { usePageHeaderSlot } from './layout/PageHeaderSlot'
+import { Button } from './ui/button'
 import { SidebarTrigger } from './ui/sidebar'
 
 export default function ShellHeader() {
   const { register } = usePageHeaderSlot()
+  const { i18n } = useTranslation()
+
+  const isArabic = i18n.language.startsWith('ar')
+  const toggleLanguage = () => {
+    void i18n.changeLanguage(isArabic ? 'en' : 'ar')
+  }
 
   return (
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-foreground/10 bg-background/95 px-4 backdrop-blur">
@@ -10,7 +19,17 @@ export default function ShellHeader() {
 
       <div className="min-w-0 flex-1" ref={register} />
 
-      {/* ThemeToggle slot reserved */}
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={toggleLanguage}
+        aria-label={isArabic ? 'Switch to English' : 'التبديل إلى العربية'}
+        className="h-8 gap-1.5 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+      >
+        <GlobeIcon className="size-3.5" />
+        <span>{isArabic ? 'EN' : 'عربي'}</span>
+      </Button>
     </header>
   )
 }

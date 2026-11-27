@@ -62,7 +62,11 @@ export function AppSidebar({ config }: AppSidebarProps) {
           className="flex items-center group-data-[collapsible=icon]:justify-center"
           onClick={handleNavClick}
         >
-          <Logo size="xs" scale={1.3} hideWordmark={state === 'collapsed'} />
+          <Logo
+            size="xs"
+            scale={1.3}
+            hideWordmark={state === 'collapsed' && !isMobile}
+          />
         </div>
       </SidebarHeader>
       <SidebarSeparator className="mx-0" />
