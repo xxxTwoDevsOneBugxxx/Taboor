@@ -392,9 +392,67 @@ When creating or refactoring any feature, follow this exact workflow:
 
 | Business Domain | Status | Architecture Style | Description |
 | :--- | :--- | :--- | :--- |
-| **`Auth`** | ✅ **Completed** | Vertical Slice (VSA) + MediatR | Dual-client auth (Cookies + JWTs), OTP email verify, password reset, Google & Facebook OAuth2. |
-| **`Plans`** | ✅ **Completed** | Vertical Slice (VSA) + MediatR | Subscription plans management (CRUD + Activate/Deactivate) for Platform Admin. |
-| **`Tenants`** | ⏳ **Next Up** | Vertical Slice (VSA) + MediatR | Multi-tenant organization onboard, plan subscription binding, tenant status lifecycle. |
-| **`Branches & Services`**| 📋 **Planned** | Vertical Slice (VSA) + MediatR | Tenant branches, counters, offered services, and employee assignments. |
-| **`Queues & Appointments`**| 📋 **Planned** | Vertical Slice (VSA) + MediatR | Real-time queue ticketing engine, customer call board, appointment bookings. |
+| **`Auth`** | ✅ **Completed** | Vertical Slice (VSA) + MediatR | Dual-client auth (Cookies + JWTs), OTP email verify, `/set-password` & `/reset-password` flows (shadcn `InputOTP`), Google & Facebook OAuth2, multipart plain-text + accessible OTP emails. |
+| **`Plans`** | ✅ **Completed** | Vertical Slice (VSA) + MediatR | Subscription plans management (CRUD + Activate/Deactivate) for Platform Admin across API & Dashboard. |
+| **`Tenants & Subscriptions`** | ✅ **Completed** | Vertical Slice (VSA) + MediatR | Multi-tenant onboarding (`CreateTenant` with passwordless owner provisioning & 24h setup OTP email), `UpdateTenant`, Activate/Suspend lifecycle, Subscription management (`ChangePlan`, `Renew`, `Cancel`), and full Platform Admin Dashboard UI. |
+| **`Tenant Context, Branches & Services`** | ⏳ **Next Up** | Vertical Slice (VSA) + MediatR | Current-tenant resolution via `TenantMembers`, plan quota enforcement (`MaxBranches`, `MaxServices`, `MaxServicesPerBranch`), Branch CRUD & working hours, Service catalog & branch-service mapping across API & Business Dashboard. |
+| **`Staff & Counters`** | 📋 **Planned** | Vertical Slice (VSA) + MediatR | Tenant team invitations (reusing `/set-password` flow), tenant role permissions (`Owner`, `Manager`, `Staff`), and service counters/desks. |
+| **`Queues & Appointments`** | 📋 **Planned** | Vertical Slice (VSA) + MediatR | Real-time queue ticketing engine (SignalR), Now Serving call board, scheduled appointments, public `/t/{slug}` booking & mobile app integration. |
+| **`Platform Polish & Integrations`** | 📋 **Backlog** | Infrastructure & UI | Cloud media upload (Cloudinary / Cloudflare R2 for logos & branch images), custom `noreply@` domain email (SPF/DKIM/DMARC), platform audit logs & analytics. |
 
+---
+
+## 10. Customer (Business/Tenant) Dashboard — Next-Chat Implementation Plan
+
+### Starting Context (What Is Already Built)
+* **Auth & Account Activation (`✅`)**: Platform Admin (`PlatformAdmin` / `Admin`) and Business (`SD.Business`) login, dual-client auth (HttpOnly refresh cookies + CSRF + JWT), `/set-password` (for passwordless tenant owners created via `CreateTenant`) and `/reset-password` (with grouped shadcn `InputOTP`, `autoFocus`, and `onComplete` submit), plus multipart OTP/onboarding emails linking straight to `/set-password?email=...`.
+* **Platform Admin (`✅`)**: Full `Plans` management and `Tenants & Subscriptions` lifecycle (`CreateTenant` with unique normalized `Slug` generation, `UpdateTenant`, Activate/Suspend, `ChangePlan`, `Renew`, `Cancel`).
+* **Customer Dashboard Shell (`🚧 Scaffolded`)**: Route isolation is already enforced in `apps/dashboard/src/routes/_authenticated/route.tsx` — business users (`!isPlatformAdmin`) are routed to `/dashboard/*` with `tenantNavConfig` from `apps/dashboard/src/components/layout/sidebarConfig.ts`. All child routes under `routes/_authenticated/dashboard/*` are currently placeholder pages ready to be wired.
+
+---
+
+### Execution Roadmap (Ordered Phases for the Customer Dashboard)
+
+#### Phase 1 — Tenant Context, Workspace Resolution & Business Settings (`/dashboard/settings`)
+> Goal: Let an authenticated Business user know **which** Tenant they operate on, enforce active status/subscription, switch tenants if they own multiple, and view/edit business settings & plan quotas.
+1. **Backend (`Taboor_Application` + `Taboor_API`)**:
+   * Introduce an authenticated user/tenant context resolver (`ICurrentUserService` or handler helper via `IHttpContextAccessor` + `TenantMembers`) resolving active memberships (`tm.UserId == currentUserId && tm.IsActive`).
+   * Support optional `X-Tenant-Id` header for multi-tenant owners (verifying membership exists and rejecting `TenantStatus.Suspended` with `403`, and inactive/expired subscriptions cleanly).
+   * Add **`GET /api/tenants/me`**: returns the user's accessible tenants (with `Id`, `Name`, `Slug`, `LogoUrl`, `ContactEmail`, `ContactPhone`, `Status`, user's `TenantRole`, active `Plan` limits `MaxBranches`/`MaxServices`/`MaxServicesPerBranch`, subscription status/endDate, and current usage counts).
+   * Add **`PUT /api/tenants/me`**: allows `TenantRole.Owner` to update `Name`, `ContactEmail`, `ContactPhone`, `LogoUrl` (`Slug` remains immutable for booking link stability).
+2. **Frontend (`apps/dashboard`)**:
+   * Add `useCurrentTenant` hook + active tenant store (`X-Tenant-Id` header automatically attached in `lib/client.ts` when set).
+   * Display the active organization badge, public booking link (`/t/{slug}` with copy button), and tenant switcher (when user belongs to >1 tenant) in the Customer Dashboard shell.
+   * Implement `/dashboard/settings` (`routes/_authenticated/dashboard/settings.tsx`): business profile editor (Owner-only fields), public slug & `/t/{slug}` copy card, and live Plan Quota usage meters (`MaxBranches`, `MaxServices`, `MaxServicesPerBranch`).
+
+#### Phase 2 — Branches Management (`Branches` Slice + `/dashboard/businesses`)
+> Goal: Enable business owners/managers to create and manage physical locations while respecting `Plan.MaxBranches`.
+1. **Backend (`Taboor_Domain` + `Taboor_Application` + `Taboor_API`)**:
+   * Design rich `Branch` entity (`Id`, `TenantId`, `Name`, `Address`, `Phone`, `City?`, `WorkingHours` / open-close schedule, `IsActive`, `CreatedAt`, `UpdatedAt`) using `private set;` and `Branch.Create(...)`.
+   * Expose `DbSet<Branch>` on `IApplicationDbContext` and create EF Core migration.
+   * Implement Vertical Slices in `Features/Branches/`: `CreateBranch` (enforces `currentBranchCount < plan.MaxBranches` + active subscription), `UpdateBranch`, `ActivateBranch`, `DeactivateBranch`, `GetBranches` (filtered to current tenant).
+   * Expose thin `BranchesController` (`[Authorize(Roles = SD.Business)]` or Tenant Member access).
+2. **Frontend (`apps/dashboard`)**:
+   * Create `src/feature/branches/` (`api`, `hooks`, `branch-schema.ts`, form sheet/cards, EN/AR translations) and wire `/dashboard/businesses` (`routes/_authenticated/dashboard/businesses.tsx`) with branch CRUD, working hours display, and `MaxBranches` quota indicator.
+
+#### Phase 3 — Services Catalog & Branch Assignment (`Services` Slice + `/dashboard/services`)
+> Goal: Define queued services (prefix, duration) and link them to branches while enforcing `Plan.MaxServices` and `Plan.MaxServicesPerBranch`.
+1. **Backend**:
+   * Create `Service` entity (`Id`, `TenantId`, `Name`, `Description?`, `TicketPrefix` e.g. `A`/`B`, `EstimatedDurationMinutes`, `Price?`, `IsActive`) + `BranchService` join entity.
+   * Implement Vertical Slices in `Features/Services/` + branch assignment commands enforcing `MaxServices` (per tenant) and `MaxServicesPerBranch` (per branch), exposed via `ServicesController`.
+2. **Frontend**:
+   * Create `src/feature/services/` and wire `/dashboard/services` (`routes/_authenticated/dashboard/services.tsx`) with service CRUD, branch filter, and branch-assignment toggles.
+
+#### Phase 4 — Team Invitations & Service Counters
+* Add tenant member management (`InviteMember`, `ChangeRole`, `Activate`/`Deactivate`) reusing the existing passwordless account + 24h setup OTP + `/set-password` flow for `Manager` & `Staff`.
+* Add `Counter` / `Desk` entities per branch (`ServiceCounter`) and staff-to-branch/counter assignment.
+
+#### Phase 5 — Real-Time Queue Engine, Dashboard Overview & Public `/t/{slug}` Booking
+* Implement `QueueTicket` & `Appointment` domain entities, real-time **SignalR** hub for live board updates, call-next / serve / skip / complete commands.
+* Wire `/dashboard` overview KPIs + `/dashboard/queues/{now-serving,active,scheduled,completed}` + `/dashboard/customers` + `/dashboard/reports`.
+* Expose public unauthenticated booking & live status endpoints via `/t/{slug}` for customers and the Flutter mobile app.
+
+---
+
+### How to Start the Next Chat
+Start the next session by asking to plan & implement **Phase 1 (`Tenant Context, GET/PUT /api/tenants/me, and /dashboard/settings`)**, then proceed directly into **Phase 2 (`Branches` & `/dashboard/businesses`)**.
