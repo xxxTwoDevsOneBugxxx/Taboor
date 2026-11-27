@@ -1,13 +1,16 @@
-using Taboor_Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Taboor_Application.Common.Interfaces;
+using Taboor_Domain.Entities;
 
 namespace Taboor_Infrastructure.DB
 {
     /// <summary>
     /// The Entity Framework Core database context for the Taboor application.
+    /// Implements IApplicationDbContext to expose database sets to use case handlers.
     /// </summary>
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string>
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string>, IApplicationDbContext
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="ApplicationDbContext"/> class.
@@ -20,38 +23,25 @@ namespace Taboor_Infrastructure.DB
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<OtpCode> OtpCodes { get; set; }
+        public DbSet<Plan> Plans { get; set; }
+        public DbSet<Tenant> Tenants { get; set; }
+        public DbSet<TenantSubscription> TenantSubscriptions { get; set; }
+        public DbSet<TenantMember> TenantMembers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // Customers unique constraints: email, phone number, national id (nullable)
-            modelBuilder.Entity<ApplicationUser>()
-                .HasIndex(u => u.Email)
-                .IsUnique();
+            // Rename ASP.NET Core Identity tables to clean domain names
+            modelBuilder.Entity<ApplicationUser>(b => b.ToTable("Users"));
+            modelBuilder.Entity<ApplicationRole>(b => b.ToTable("Roles"));
+            modelBuilder.Entity<IdentityUserRole<string>>(b => b.ToTable("UserRoles"));
+            modelBuilder.Entity<IdentityUserClaim<string>>(b => b.ToTable("UserClaims"));
+            modelBuilder.Entity<IdentityRoleClaim<string>>(b => b.ToTable("RoleClaims"));
+            modelBuilder.Entity<IdentityUserLogin<string>>(b => b.ToTable("UserLogins"));
+            modelBuilder.Entity<IdentityUserToken<string>>(b => b.ToTable("UserTokens"));
 
-            modelBuilder.Entity<ApplicationUser>()
-                .HasIndex(u => u.PhoneNumber)
-                .IsUnique();
-
-            modelBuilder.Entity<ApplicationUser>()
-                .HasIndex(u => u.NationalId)
-                .IsUnique();
-
-            // Refresh tokens
-            modelBuilder.Entity<RefreshToken>()
-                .HasIndex(rt => rt.Token)
-                .IsUnique();
-
-            modelBuilder.Entity<RefreshToken>()
-                .HasOne(rt => rt.User)
-                .WithMany()
-                .HasForeignKey(rt => rt.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            // OTP codes
-            modelBuilder.Entity<OtpCode>()
-                .HasIndex(o => new { o.Email, o.Purpose });
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
         }
     }
 }

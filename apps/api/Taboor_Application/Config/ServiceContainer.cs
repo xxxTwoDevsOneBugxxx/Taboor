@@ -1,6 +1,8 @@
-using Taboor_Application.ServiceInterfaces;
-using Taboor_Application.Services;
+using FluentValidation;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Taboor_Application.Common.Behaviors;
+using Taboor_Application.Services;
 
 namespace Taboor_Application.Config
 {
@@ -9,12 +11,24 @@ namespace Taboor_Application.Config
         public static IServiceCollection AddApplicationServices(
             this IServiceCollection services)
         {
-            services.AddScoped<IAuthService, AuthService>();
-            services.AddScoped<IUserService, UserService>();
-            services.AddScoped<ITokenService, TokenService>();
-            services.AddScoped<IEmailSender, EmailSender>();
-            services.AddScoped<IEmailTemplateService, EmailTemplateService>();
-            services.AddScoped<IExternalLoginService, ExternalLoginService>();
+            var applicationAssembly = typeof(ServiceContainer).Assembly;
+
+            // Register MediatR and Pipeline Behaviors
+            services.AddMediatR(cfg =>
+            {
+                cfg.RegisterServicesFromAssembly(applicationAssembly);
+                cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+            });
+
+            // Register all FluentValidation validators found in Taboor_Application
+            services.AddValidatorsFromAssembly(applicationAssembly);
+
+            // Auto-register all application services matching their interfaces (Scoped)
+            services.Scan(scan => scan
+                .FromAssembliesOf(typeof(TokenService))
+                .AddClasses(classes => classes.InNamespaces("Taboor_Application.Services"))
+                .AsImplementedInterfaces()
+                .WithScopedLifetime());
 
             return services;
         }

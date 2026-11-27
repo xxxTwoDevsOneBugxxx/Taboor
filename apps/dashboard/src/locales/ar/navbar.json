@@ -1,0 +1,45 @@
+{
+  "brand": "طابور",
+  "toggleSidebar": "تبديل الشريط الجانبي",
+  "groups": {
+    "overview": "نظرة عامة",
+    "queues": "الطوابير",
+    "management": "الإدارة",
+    "system": "النظام",
+    "platform": "المنصة",
+    "analytics": "التحليلات",
+    "ops": "التشغيل"
+  },
+  "items": {
+    "dashboard": "لوحة التحكم",
+    "nowServing": "قيد الخدمة",
+    "activeQueues": "الطوابير النشطة",
+    "scheduled": "المجدولة",
+    "completed": "المكتملة",
+    "customers": "العملاء",
+    "services": "الخدمات",
+    "businesses": "الأنشطة التجارية",
+    "reports": "التقارير",
+    "notifications": "الإشعارات",
+    "settings": "الإعدادات",
+    "support": "الدعم",
+    "plans": "الخطط",
+    "tenants": "المستأجرون",
+    "subscriptions": "الاشتراكات",
+    "auditLogs": "سجلات التدقيق",
+    "platformReports": "التقارير",
+    "platformSettings": "الإعدادات",
+    "supportTickets": "تذاكر الدعم",
+    "activity": "النشاط"
+  },
+  "account": {
+    "label": "الحساب",
+    "billing": "الفواتير",
+    "notifications": "الإشعارات",
+    "signOut": "تسجيل الخروج",
+    "menuAria": "فتح قائمة الحساب"
+  },
+  "language": {
+    "label": "اللغة"
+  }
+}

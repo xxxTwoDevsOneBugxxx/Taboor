@@ -10,33 +10,352 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SetPasswordRouteImport } from './routes/set-password'
+import { Route as AuthenticatedPlatformAdminRouteRouteImport } from './routes/_authenticated/_platformAdmin/route'
+import { Route as AuthenticatedPlatformAdminActivityRouteImport } from './routes/_authenticated/_platformAdmin/activity'
+import { Route as AuthenticatedPlatformAdminAuditLogsRouteImport } from './routes/_authenticated/_platformAdmin/audit-logs'
+import { Route as AuthenticatedPlatformAdminPlansRouteImport } from './routes/_authenticated/_platformAdmin/plans'
+import { Route as AuthenticatedPlatformAdminPlatformReportsRouteImport } from './routes/_authenticated/_platformAdmin/platform-reports'
+import { Route as AuthenticatedPlatformAdminPlatformSettingsRouteImport } from './routes/_authenticated/_platformAdmin/platform-settings'
+import { Route as AuthenticatedPlatformAdminSubscriptionsRouteImport } from './routes/_authenticated/_platformAdmin/subscriptions'
+import { Route as AuthenticatedPlatformAdminSupportTicketsRouteImport } from './routes/_authenticated/_platformAdmin/support-tickets'
+import { Route as AuthenticatedPlatformAdminTenantsRouteImport } from './routes/_authenticated/_platformAdmin/tenants'
+import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
+import { Route as AuthenticatedDashboardBusinessesRouteImport } from './routes/_authenticated/dashboard/businesses'
+import { Route as AuthenticatedDashboardCustomersRouteImport } from './routes/_authenticated/dashboard/customers'
+import { Route as AuthenticatedDashboardNotificationsRouteImport } from './routes/_authenticated/dashboard/notifications'
+import { Route as AuthenticatedDashboardReportsRouteImport } from './routes/_authenticated/dashboard/reports'
+import { Route as AuthenticatedDashboardServicesRouteImport } from './routes/_authenticated/dashboard/services'
+import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard/settings'
+import { Route as AuthenticatedDashboardSupportRouteImport } from './routes/_authenticated/dashboard/support'
+import { Route as AuthenticatedDashboardQueuesActiveRouteImport } from './routes/_authenticated/dashboard/queues/active'
+import { Route as AuthenticatedDashboardQueuesCompletedRouteImport } from './routes/_authenticated/dashboard/queues/completed'
+import { Route as AuthenticatedDashboardQueuesNowServingRouteImport } from './routes/_authenticated/dashboard/queues/now-serving'
+import { Route as AuthenticatedDashboardQueuesScheduledRouteImport } from './routes/_authenticated/dashboard/queues/scheduled'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetPasswordRoute = SetPasswordRouteImport.update({
+  id: '/set-password',
+  path: '/set-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedPlatformAdminRouteRoute =
+  AuthenticatedPlatformAdminRouteRouteImport.update({
+    id: '/_platformAdmin',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminActivityRoute =
+  AuthenticatedPlatformAdminActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminAuditLogsRoute =
+  AuthenticatedPlatformAdminAuditLogsRouteImport.update({
+    id: '/audit-logs',
+    path: '/audit-logs',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminPlansRoute =
+  AuthenticatedPlatformAdminPlansRouteImport.update({
+    id: '/plans',
+    path: '/plans',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminPlatformReportsRoute =
+  AuthenticatedPlatformAdminPlatformReportsRouteImport.update({
+    id: '/platform-reports',
+    path: '/platform-reports',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminPlatformSettingsRoute =
+  AuthenticatedPlatformAdminPlatformSettingsRouteImport.update({
+    id: '/platform-settings',
+    path: '/platform-settings',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminSubscriptionsRoute =
+  AuthenticatedPlatformAdminSubscriptionsRouteImport.update({
+    id: '/subscriptions',
+    path: '/subscriptions',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminSupportTicketsRoute =
+  AuthenticatedPlatformAdminSupportTicketsRouteImport.update({
+    id: '/support-tickets',
+    path: '/support-tickets',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminTenantsRoute =
+  AuthenticatedPlatformAdminTenantsRouteImport.update({
+    id: '/tenants',
+    path: '/tenants',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedDashboardIndexRoute =
+  AuthenticatedDashboardIndexRouteImport.update({
+    id: '/dashboard/',
+    path: '/dashboard/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardBusinessesRoute =
+  AuthenticatedDashboardBusinessesRouteImport.update({
+    id: '/dashboard/businesses',
+    path: '/dashboard/businesses',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardCustomersRoute =
+  AuthenticatedDashboardCustomersRouteImport.update({
+    id: '/dashboard/customers',
+    path: '/dashboard/customers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardNotificationsRoute =
+  AuthenticatedDashboardNotificationsRouteImport.update({
+    id: '/dashboard/notifications',
+    path: '/dashboard/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardReportsRoute =
+  AuthenticatedDashboardReportsRouteImport.update({
+    id: '/dashboard/reports',
+    path: '/dashboard/reports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardServicesRoute =
+  AuthenticatedDashboardServicesRouteImport.update({
+    id: '/dashboard/services',
+    path: '/dashboard/services',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardSettingsRoute =
+  AuthenticatedDashboardSettingsRouteImport.update({
+    id: '/dashboard/settings',
+    path: '/dashboard/settings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardSupportRoute =
+  AuthenticatedDashboardSupportRouteImport.update({
+    id: '/dashboard/support',
+    path: '/dashboard/support',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardQueuesActiveRoute =
+  AuthenticatedDashboardQueuesActiveRouteImport.update({
+    id: '/dashboard/queues/active',
+    path: '/dashboard/queues/active',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardQueuesCompletedRoute =
+  AuthenticatedDashboardQueuesCompletedRouteImport.update({
+    id: '/dashboard/queues/completed',
+    path: '/dashboard/queues/completed',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardQueuesNowServingRoute =
+  AuthenticatedDashboardQueuesNowServingRouteImport.update({
+    id: '/dashboard/queues/now-serving',
+    path: '/dashboard/queues/now-serving',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardQueuesScheduledRoute =
+  AuthenticatedDashboardQueuesScheduledRouteImport.update({
+    id: '/dashboard/queues/scheduled',
+    path: '/dashboard/queues/scheduled',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/set-password': typeof SetPasswordRoute
+  '/activity': typeof AuthenticatedPlatformAdminActivityRoute
+  '/audit-logs': typeof AuthenticatedPlatformAdminAuditLogsRoute
+  '/plans': typeof AuthenticatedPlatformAdminPlansRoute
+  '/platform-reports': typeof AuthenticatedPlatformAdminPlatformReportsRoute
+  '/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
+  '/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
+  '/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
+  '/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
+  '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
+  '/dashboard/customers': typeof AuthenticatedDashboardCustomersRoute
+  '/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
+  '/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
+  '/dashboard/services': typeof AuthenticatedDashboardServicesRoute
+  '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
+  '/dashboard/support': typeof AuthenticatedDashboardSupportRoute
+  '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/queues/active': typeof AuthenticatedDashboardQueuesActiveRoute
+  '/dashboard/queues/completed': typeof AuthenticatedDashboardQueuesCompletedRoute
+  '/dashboard/queues/now-serving': typeof AuthenticatedDashboardQueuesNowServingRoute
+  '/dashboard/queues/scheduled': typeof AuthenticatedDashboardQueuesScheduledRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/set-password': typeof SetPasswordRoute
+  '/activity': typeof AuthenticatedPlatformAdminActivityRoute
+  '/audit-logs': typeof AuthenticatedPlatformAdminAuditLogsRoute
+  '/plans': typeof AuthenticatedPlatformAdminPlansRoute
+  '/platform-reports': typeof AuthenticatedPlatformAdminPlatformReportsRoute
+  '/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
+  '/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
+  '/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
+  '/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
+  '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
+  '/dashboard/customers': typeof AuthenticatedDashboardCustomersRoute
+  '/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
+  '/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
+  '/dashboard/services': typeof AuthenticatedDashboardServicesRoute
+  '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
+  '/dashboard/support': typeof AuthenticatedDashboardSupportRoute
+  '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/queues/active': typeof AuthenticatedDashboardQueuesActiveRoute
+  '/dashboard/queues/completed': typeof AuthenticatedDashboardQueuesCompletedRoute
+  '/dashboard/queues/now-serving': typeof AuthenticatedDashboardQueuesNowServingRoute
+  '/dashboard/queues/scheduled': typeof AuthenticatedDashboardQueuesScheduledRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/set-password': typeof SetPasswordRoute
+  '/_authenticated/_platformAdmin': typeof AuthenticatedPlatformAdminRouteRouteWithChildren
+  '/_authenticated/_platformAdmin/activity': typeof AuthenticatedPlatformAdminActivityRoute
+  '/_authenticated/_platformAdmin/audit-logs': typeof AuthenticatedPlatformAdminAuditLogsRoute
+  '/_authenticated/_platformAdmin/plans': typeof AuthenticatedPlatformAdminPlansRoute
+  '/_authenticated/_platformAdmin/platform-reports': typeof AuthenticatedPlatformAdminPlatformReportsRoute
+  '/_authenticated/_platformAdmin/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
+  '/_authenticated/_platformAdmin/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
+  '/_authenticated/_platformAdmin/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
+  '/_authenticated/_platformAdmin/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
+  '/_authenticated/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
+  '/_authenticated/dashboard/customers': typeof AuthenticatedDashboardCustomersRoute
+  '/_authenticated/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
+  '/_authenticated/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
+  '/_authenticated/dashboard/services': typeof AuthenticatedDashboardServicesRoute
+  '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
+  '/_authenticated/dashboard/support': typeof AuthenticatedDashboardSupportRoute
+  '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/_authenticated/dashboard/queues/active': typeof AuthenticatedDashboardQueuesActiveRoute
+  '/_authenticated/dashboard/queues/completed': typeof AuthenticatedDashboardQueuesCompletedRoute
+  '/_authenticated/dashboard/queues/now-serving': typeof AuthenticatedDashboardQueuesNowServingRoute
+  '/_authenticated/dashboard/queues/scheduled': typeof AuthenticatedDashboardQueuesScheduledRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/reset-password'
+    | '/set-password'
+    | '/activity'
+    | '/audit-logs'
+    | '/plans'
+    | '/platform-reports'
+    | '/platform-settings'
+    | '/subscriptions'
+    | '/support-tickets'
+    | '/tenants'
+    | '/dashboard/businesses'
+    | '/dashboard/customers'
+    | '/dashboard/notifications'
+    | '/dashboard/reports'
+    | '/dashboard/services'
+    | '/dashboard/settings'
+    | '/dashboard/support'
+    | '/dashboard/'
+    | '/dashboard/queues/active'
+    | '/dashboard/queues/completed'
+    | '/dashboard/queues/now-serving'
+    | '/dashboard/queues/scheduled'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/login'
+    | '/reset-password'
+    | '/set-password'
+    | '/activity'
+    | '/audit-logs'
+    | '/plans'
+    | '/platform-reports'
+    | '/platform-settings'
+    | '/subscriptions'
+    | '/support-tickets'
+    | '/tenants'
+    | '/dashboard/businesses'
+    | '/dashboard/customers'
+    | '/dashboard/notifications'
+    | '/dashboard/reports'
+    | '/dashboard/services'
+    | '/dashboard/settings'
+    | '/dashboard/support'
+    | '/dashboard'
+    | '/dashboard/queues/active'
+    | '/dashboard/queues/completed'
+    | '/dashboard/queues/now-serving'
+    | '/dashboard/queues/scheduled'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/login'
+    | '/reset-password'
+    | '/set-password'
+    | '/_authenticated/_platformAdmin'
+    | '/_authenticated/_platformAdmin/activity'
+    | '/_authenticated/_platformAdmin/audit-logs'
+    | '/_authenticated/_platformAdmin/plans'
+    | '/_authenticated/_platformAdmin/platform-reports'
+    | '/_authenticated/_platformAdmin/platform-settings'
+    | '/_authenticated/_platformAdmin/subscriptions'
+    | '/_authenticated/_platformAdmin/support-tickets'
+    | '/_authenticated/_platformAdmin/tenants'
+    | '/_authenticated/dashboard/businesses'
+    | '/_authenticated/dashboard/customers'
+    | '/_authenticated/dashboard/notifications'
+    | '/_authenticated/dashboard/reports'
+    | '/_authenticated/dashboard/services'
+    | '/_authenticated/dashboard/settings'
+    | '/_authenticated/dashboard/support'
+    | '/_authenticated/dashboard/'
+    | '/_authenticated/dashboard/queues/active'
+    | '/_authenticated/dashboard/queues/completed'
+    | '/_authenticated/dashboard/queues/now-serving'
+    | '/_authenticated/dashboard/queues/scheduled'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SetPasswordRoute: typeof SetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +367,266 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/set-password': {
+      id: '/set-password'
+      path: '/set-password'
+      fullPath: '/set-password'
+      preLoaderRoute: typeof SetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/_platformAdmin': {
+      id: '/_authenticated/_platformAdmin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/_platformAdmin/activity': {
+      id: '/_authenticated/_platformAdmin/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminActivityRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/audit-logs': {
+      id: '/_authenticated/_platformAdmin/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/audit-logs'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminAuditLogsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/plans': {
+      id: '/_authenticated/_platformAdmin/plans'
+      path: '/plans'
+      fullPath: '/plans'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminPlansRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/platform-reports': {
+      id: '/_authenticated/_platformAdmin/platform-reports'
+      path: '/platform-reports'
+      fullPath: '/platform-reports'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminPlatformReportsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/platform-settings': {
+      id: '/_authenticated/_platformAdmin/platform-settings'
+      path: '/platform-settings'
+      fullPath: '/platform-settings'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminPlatformSettingsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/subscriptions': {
+      id: '/_authenticated/_platformAdmin/subscriptions'
+      path: '/subscriptions'
+      fullPath: '/subscriptions'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminSubscriptionsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/support-tickets': {
+      id: '/_authenticated/_platformAdmin/support-tickets'
+      path: '/support-tickets'
+      fullPath: '/support-tickets'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminSupportTicketsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/tenants': {
+      id: '/_authenticated/_platformAdmin/tenants'
+      path: '/tenants'
+      fullPath: '/tenants'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminTenantsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/dashboard/': {
+      id: '/_authenticated/dashboard/'
+      path: '/dashboard'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/businesses': {
+      id: '/_authenticated/dashboard/businesses'
+      path: '/dashboard/businesses'
+      fullPath: '/dashboard/businesses'
+      preLoaderRoute: typeof AuthenticatedDashboardBusinessesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/customers': {
+      id: '/_authenticated/dashboard/customers'
+      path: '/dashboard/customers'
+      fullPath: '/dashboard/customers'
+      preLoaderRoute: typeof AuthenticatedDashboardCustomersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/notifications': {
+      id: '/_authenticated/dashboard/notifications'
+      path: '/dashboard/notifications'
+      fullPath: '/dashboard/notifications'
+      preLoaderRoute: typeof AuthenticatedDashboardNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/reports': {
+      id: '/_authenticated/dashboard/reports'
+      path: '/dashboard/reports'
+      fullPath: '/dashboard/reports'
+      preLoaderRoute: typeof AuthenticatedDashboardReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/services': {
+      id: '/_authenticated/dashboard/services'
+      path: '/dashboard/services'
+      fullPath: '/dashboard/services'
+      preLoaderRoute: typeof AuthenticatedDashboardServicesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/settings': {
+      id: '/_authenticated/dashboard/settings'
+      path: '/dashboard/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof AuthenticatedDashboardSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/support': {
+      id: '/_authenticated/dashboard/support'
+      path: '/dashboard/support'
+      fullPath: '/dashboard/support'
+      preLoaderRoute: typeof AuthenticatedDashboardSupportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/queues/active': {
+      id: '/_authenticated/dashboard/queues/active'
+      path: '/dashboard/queues/active'
+      fullPath: '/dashboard/queues/active'
+      preLoaderRoute: typeof AuthenticatedDashboardQueuesActiveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/queues/completed': {
+      id: '/_authenticated/dashboard/queues/completed'
+      path: '/dashboard/queues/completed'
+      fullPath: '/dashboard/queues/completed'
+      preLoaderRoute: typeof AuthenticatedDashboardQueuesCompletedRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/queues/now-serving': {
+      id: '/_authenticated/dashboard/queues/now-serving'
+      path: '/dashboard/queues/now-serving'
+      fullPath: '/dashboard/queues/now-serving'
+      preLoaderRoute: typeof AuthenticatedDashboardQueuesNowServingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/queues/scheduled': {
+      id: '/_authenticated/dashboard/queues/scheduled'
+      path: '/dashboard/queues/scheduled'
+      fullPath: '/dashboard/queues/scheduled'
+      preLoaderRoute: typeof AuthenticatedDashboardQueuesScheduledRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedPlatformAdminRouteRouteChildren {
+  AuthenticatedPlatformAdminActivityRoute: typeof AuthenticatedPlatformAdminActivityRoute
+  AuthenticatedPlatformAdminAuditLogsRoute: typeof AuthenticatedPlatformAdminAuditLogsRoute
+  AuthenticatedPlatformAdminPlansRoute: typeof AuthenticatedPlatformAdminPlansRoute
+  AuthenticatedPlatformAdminPlatformReportsRoute: typeof AuthenticatedPlatformAdminPlatformReportsRoute
+  AuthenticatedPlatformAdminPlatformSettingsRoute: typeof AuthenticatedPlatformAdminPlatformSettingsRoute
+  AuthenticatedPlatformAdminSubscriptionsRoute: typeof AuthenticatedPlatformAdminSubscriptionsRoute
+  AuthenticatedPlatformAdminSupportTicketsRoute: typeof AuthenticatedPlatformAdminSupportTicketsRoute
+  AuthenticatedPlatformAdminTenantsRoute: typeof AuthenticatedPlatformAdminTenantsRoute
+}
+
+const AuthenticatedPlatformAdminRouteRouteChildren: AuthenticatedPlatformAdminRouteRouteChildren =
+  {
+    AuthenticatedPlatformAdminActivityRoute:
+      AuthenticatedPlatformAdminActivityRoute,
+    AuthenticatedPlatformAdminAuditLogsRoute:
+      AuthenticatedPlatformAdminAuditLogsRoute,
+    AuthenticatedPlatformAdminPlansRoute: AuthenticatedPlatformAdminPlansRoute,
+    AuthenticatedPlatformAdminPlatformReportsRoute:
+      AuthenticatedPlatformAdminPlatformReportsRoute,
+    AuthenticatedPlatformAdminPlatformSettingsRoute:
+      AuthenticatedPlatformAdminPlatformSettingsRoute,
+    AuthenticatedPlatformAdminSubscriptionsRoute:
+      AuthenticatedPlatformAdminSubscriptionsRoute,
+    AuthenticatedPlatformAdminSupportTicketsRoute:
+      AuthenticatedPlatformAdminSupportTicketsRoute,
+    AuthenticatedPlatformAdminTenantsRoute:
+      AuthenticatedPlatformAdminTenantsRoute,
+  }
+
+const AuthenticatedPlatformAdminRouteRouteWithChildren =
+  AuthenticatedPlatformAdminRouteRoute._addFileChildren(
+    AuthenticatedPlatformAdminRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedPlatformAdminRouteRoute: typeof AuthenticatedPlatformAdminRouteRouteWithChildren
+  AuthenticatedDashboardBusinessesRoute: typeof AuthenticatedDashboardBusinessesRoute
+  AuthenticatedDashboardCustomersRoute: typeof AuthenticatedDashboardCustomersRoute
+  AuthenticatedDashboardNotificationsRoute: typeof AuthenticatedDashboardNotificationsRoute
+  AuthenticatedDashboardReportsRoute: typeof AuthenticatedDashboardReportsRoute
+  AuthenticatedDashboardServicesRoute: typeof AuthenticatedDashboardServicesRoute
+  AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
+  AuthenticatedDashboardSupportRoute: typeof AuthenticatedDashboardSupportRoute
+  AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+  AuthenticatedDashboardQueuesActiveRoute: typeof AuthenticatedDashboardQueuesActiveRoute
+  AuthenticatedDashboardQueuesCompletedRoute: typeof AuthenticatedDashboardQueuesCompletedRoute
+  AuthenticatedDashboardQueuesNowServingRoute: typeof AuthenticatedDashboardQueuesNowServingRoute
+  AuthenticatedDashboardQueuesScheduledRoute: typeof AuthenticatedDashboardQueuesScheduledRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedPlatformAdminRouteRoute:
+    AuthenticatedPlatformAdminRouteRouteWithChildren,
+  AuthenticatedDashboardBusinessesRoute: AuthenticatedDashboardBusinessesRoute,
+  AuthenticatedDashboardCustomersRoute: AuthenticatedDashboardCustomersRoute,
+  AuthenticatedDashboardNotificationsRoute:
+    AuthenticatedDashboardNotificationsRoute,
+  AuthenticatedDashboardReportsRoute: AuthenticatedDashboardReportsRoute,
+  AuthenticatedDashboardServicesRoute: AuthenticatedDashboardServicesRoute,
+  AuthenticatedDashboardSettingsRoute: AuthenticatedDashboardSettingsRoute,
+  AuthenticatedDashboardSupportRoute: AuthenticatedDashboardSupportRoute,
+  AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+  AuthenticatedDashboardQueuesActiveRoute:
+    AuthenticatedDashboardQueuesActiveRoute,
+  AuthenticatedDashboardQueuesCompletedRoute:
+    AuthenticatedDashboardQueuesCompletedRoute,
+  AuthenticatedDashboardQueuesNowServingRoute:
+    AuthenticatedDashboardQueuesNowServingRoute,
+  AuthenticatedDashboardQueuesScheduledRoute:
+    AuthenticatedDashboardQueuesScheduledRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  LoginRoute: LoginRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SetPasswordRoute: SetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,16 +1,23 @@
-import { Button } from '#/components/ui/button'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { useAuthStore } from '#/feature/auth/auth-store'
+import { ensureAuthInitialized } from '#/lib/client'
+import { isEndUser, isPlatformAdmin } from '#/lib/isPlatformAdmin'
 
-export const Route = createFileRoute('/')({ component: Home })
+export const Route = createFileRoute('/')({
+  beforeLoad: async () => {
+    await ensureAuthInitialized()
 
-function Home() {
-  return (
-    <div className="p-8">
-      <h1 className="text-4xl font-bold">Welcome to TanStack Start</h1>
-      <p className="mt-4 text-lg">
-        Edit <code>src/routes/index.tsx</code> to get started.
-      </p>
-      <Button>Something</Button>
-    </div>
-  )
-}
+    const { isAuthenticated, user } = useAuthStore.getState()
+
+    if (!isAuthenticated || isEndUser(user)) {
+      throw redirect({ to: '/login' })
+    }
+
+    if (isPlatformAdmin(user)) {
+      throw redirect({ to: '/plans' })
+    }
+
+    throw redirect({ to: '/dashboard' })
+  },
+  component: () => null,
+})

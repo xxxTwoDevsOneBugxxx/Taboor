@@ -29,4 +29,10 @@ artifacts/
 ## Environment / secrets
 *.env
 .env
-appsettings.*.local.json
+**/appsettings.Development.json
+**/appsettings.Production.json
+
+## macOS
+.DS_Store
+**/.DS_Storepublish/
+**/publish/

@@ -1,0 +1,45 @@
+{
+  "brand": "taboor",
+  "toggleSidebar": "Toggle sidebar",
+  "groups": {
+    "overview": "Overview",
+    "queues": "Queues",
+    "management": "Management",
+    "system": "System",
+    "platform": "Platform",
+    "analytics": "Analytics",
+    "ops": "Ops"
+  },
+  "items": {
+    "dashboard": "Dashboard",
+    "nowServing": "Now Serving",
+    "activeQueues": "Active Queues",
+    "scheduled": "Scheduled",
+    "completed": "Completed",
+    "customers": "Customers",
+    "services": "Services",
+    "businesses": "Businesses",
+    "reports": "Reports",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "support": "Support",
+    "plans": "Plans",
+    "tenants": "Tenants",
+    "subscriptions": "Subscriptions",
+    "auditLogs": "Audit Logs",
+    "platformReports": "Reports",
+    "platformSettings": "Settings",
+    "supportTickets": "Support Tickets",
+    "activity": "Activity"
+  },
+  "account": {
+    "label": "Account",
+    "billing": "Billing",
+    "notifications": "Notifications",
+    "signOut": "Sign out",
+    "menuAria": "Open account menu"
+  },
+  "language": {
+    "label": "Language"
+  }
+}

@@ -1,0 +1,58 @@
+name: Deploy API to RunASP.net
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy to RunASP.net
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore Dependencies
+        run: dotnet restore apps/api/Taboor_API/Taboor_API.csproj
+
+      - name: Inject Production AppSettings (if secret provided)
+        env:
+          APPSETTINGS_CONTENT: ${{ secrets.APPSETTINGS_PRODUCTION }}
+        shell: pwsh
+        run: |
+          if (![string]::IsNullOrWhiteSpace($env:APPSETTINGS_CONTENT)) {
+            Set-Content -Path "apps/api/Taboor_API/appsettings.production.json" -Value $env:APPSETTINGS_CONTENT
+            Write-Host "Production appsettings injected successfully."
+          } else {
+            Write-Host "No APPSETTINGS_PRODUCTION secret provided; skipping."
+          }
+
+      - name: Build and Publish via WebDeploy
+        env:
+          RUNASP_PASSWORD: ${{ secrets.RUNASP_PASSWORD }}
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:RUNASP_PASSWORD)) {
+            Write-Error "ERROR: GitHub Secret 'RUNASP_PASSWORD' is missing or empty! Please add it in Repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          }
+
+          $cleanPassword = $env:RUNASP_PASSWORD.Trim().Trim('"').Trim("'")
+
+          & dotnet publish apps/api/Taboor_API/Taboor_API.csproj `
+            -c Release `
+            /p:PublishProfile=site86834-WebDeploy `
+            "/p:Password=$cleanPassword" `
+            /p:AllowUntrustedCertificate=True
