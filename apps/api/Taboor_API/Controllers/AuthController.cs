@@ -3,6 +3,7 @@ using Taboor_Application.Common;
 using Taboor_Application.Features.Auth.Commands.Login;
 using Taboor_Application.Features.Auth.Commands.Register;
 using Taboor_Application.Features.Auth.Commands.RefreshToken;
+using Taboor_Application.Features.Auth.Requests;
 using Taboor_Application.Features.Auth.Commands.RevokeToken;
 using Taboor_Application.Features.Auth.Commands.LogoutWeb;
 using Taboor_Application.Features.Auth.Commands.SendVerificationCode;
@@ -153,7 +154,7 @@ namespace Taboor_API.Controllers
         /// Refreshes an access token using a valid refresh token.
         /// </summary>
         [HttpPost("refresh")]
-        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenCommand? request, CancellationToken ct)
+        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest? request = null, CancellationToken ct = default)
         {
             _logger.LogInformation("Refresh token request received");
 
