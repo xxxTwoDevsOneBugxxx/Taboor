@@ -28,7 +28,7 @@ export function TenantContactCard({ tenant }: TenantContactCardProps) {
             <span className="text-[11px] text-muted-foreground">
               {t('tenantDetails.fields.ownerName')}
             </span>
-            <span dir="auto" className="font-medium text-foreground">
+            <span dir="auto" className="self-start font-medium text-foreground">
               {owner.fullName}
             </span>
           </div>

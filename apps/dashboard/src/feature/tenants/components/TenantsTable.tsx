@@ -24,6 +24,7 @@ import {
 } from '@/components/common/data-table'
 import { getTenantsColumns } from './tenants-columns'
 import { TenantDetailSheet } from './TenantDetailSheet'
+import { TenantFormSheet, type EditableTenant } from './TenantFormSheet'
 import { TenantMobileCard } from './TenantMobileCard'
 import { ManageSubscriptionDialog } from './detail/ManageSubscriptionDialog'
 import {
@@ -65,6 +66,11 @@ export function TenantsTable() {
     currentSubscription?: TenantSubscription | null
   } | null>(null)
   const [isManageSubOpen, setIsManageSubOpen] = React.useState(false)
+
+  // Edit Tenant Sheet State
+  const [editingTenant, setEditingTenant] =
+    React.useState<EditableTenant | null>(null)
+  const [isEditOpen, setIsEditOpen] = React.useState(false)
 
   // Debounce search input to prevent server query spam (300ms sweet spot)
   const debouncedSearch = useDebounce(searchTerm, 300)
@@ -110,6 +116,18 @@ export function TenantsTable() {
     setIsDetailOpen(true)
   }, [])
 
+  const handleEditTenant = React.useCallback((tenant: TenantListItem) => {
+    setEditingTenant({
+      id: tenant.id,
+      name: tenant.name,
+      slug: tenant.slug,
+      contactEmail: tenant.contactEmail,
+      contactPhone: tenant.contactPhone,
+      logoUrl: tenant.logoUrl,
+    })
+    setIsEditOpen(true)
+  }, [])
+
   const handleManageSubscription = React.useCallback((tenant: TenantListItem) => {
     setManageSubTenant({
       id: tenant.id,
@@ -135,11 +153,20 @@ export function TenantsTable() {
     () =>
       getTenantsColumns(t, i18n, {
         onViewDetails: handleOpenDetails,
+        onEditTenant: handleEditTenant,
         onHoverDetails: (tenant) => prefetchTenant(tenant.id),
         onToggleStatus: (tenant) => toggleStatus(tenant),
         onManageSubscription: handleManageSubscription,
       }),
-    [t, i18n, handleOpenDetails, prefetchTenant, toggleStatus, handleManageSubscription],
+    [
+      t,
+      i18n,
+      handleOpenDetails,
+      handleEditTenant,
+      prefetchTenant,
+      toggleStatus,
+      handleManageSubscription,
+    ],
   )
 
   const subscriptionOptions: FilterOption[] = React.useMemo(
@@ -231,6 +258,7 @@ export function TenantsTable() {
           <TenantMobileCard
             tenant={tenant}
             onViewDetails={handleOpenDetails}
+            onEditTenant={handleEditTenant}
             onToggleStatus={(t) => toggleStatus(t)}
             onManageSubscription={handleManageSubscription}
           />
@@ -360,6 +388,13 @@ export function TenantsTable() {
         onOpenChange={setIsManageSubOpen}
         tenant={manageSubTenant}
         currentSubscription={manageSubTenant?.currentSubscription}
+      />
+
+      {/* Edit Tenant Profile Sheet (Triggered from Row / Mobile Actions) */}
+      <TenantFormSheet
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        tenant={editingTenant}
       />
     </>
   )

@@ -1,3 +1,4 @@
+using System.Net;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,8 +7,10 @@ using Taboor_Application.Common.Constants;
 using Taboor_Application.Features.Tenants.Commands.ActivateTenant;
 using Taboor_Application.Features.Tenants.Commands.CancelTenantSubscription;
 using Taboor_Application.Features.Tenants.Commands.ChangeTenantPlan;
+using Taboor_Application.Features.Tenants.Commands.CreateTenant;
 using Taboor_Application.Features.Tenants.Commands.RenewTenantSubscription;
 using Taboor_Application.Features.Tenants.Commands.SuspendTenant;
+using Taboor_Application.Features.Tenants.Commands.UpdateTenant;
 using Taboor_Application.Features.Tenants.DTOs;
 using Taboor_Application.Features.Tenants.Queries.GetAllTenants;
 using Taboor_Application.Features.Tenants.Queries.GetTenantById;
@@ -60,6 +63,48 @@ public class TenantsController(ISender sender) : ControllerBase
     {
         var tenant = await sender.Send(new GetTenantByIdQuery(id), ct);
         return Ok(ApiResponse<TenantDetailDto>.SuccessResponse(tenant));
+    }
+
+    /// <summary>
+    /// Onboards a new tenant organization with its primary owner and initial subscription.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> Create(
+        [FromBody] CreateTenantCommand command,
+        CancellationToken ct = default)
+    {
+        var id = await sender.Send(command, ct);
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id },
+            ApiResponse<object>.SuccessResponse(
+                new { id },
+                "Tenant created successfully.",
+                HttpStatusCode.Created));
+    }
+
+    /// <summary>
+    /// Updates a tenant organization's commercial profile (Slug remains immutable).
+    /// </summary>
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Update(
+        [FromRoute] Guid id,
+        [FromBody] UpdateTenantRequest request,
+        CancellationToken ct = default)
+    {
+        var command = new UpdateTenantCommand(
+            id,
+            request.Name,
+            request.ContactEmail,
+            request.ContactPhone,
+            request.LogoUrl);
+
+        await sender.Send(command, ct);
+
+        return Ok(ApiResponse<object>.SuccessResponse(
+            null,
+            "Tenant updated successfully."));
     }
 
     /// <summary>

@@ -11,6 +11,7 @@ import {
   UserIcon,
   BanIcon,
   CheckCircle2Icon,
+  Edit2Icon,
 } from 'lucide-react'
 import type { TenantListItem } from '../types/tenant-types'
 import { Button } from '@/components/ui/button'
@@ -32,6 +33,7 @@ import {
 interface TenantMobileCardProps {
   tenant: TenantListItem
   onViewDetails?: (tenant: TenantListItem) => void
+  onEditTenant?: (tenant: TenantListItem) => void
   onToggleStatus?: (tenant: TenantListItem) => void
   onManageSubscription?: (tenant: TenantListItem) => void
 }
@@ -39,6 +41,7 @@ interface TenantMobileCardProps {
 export function TenantMobileCard({
   tenant,
   onViewDetails,
+  onEditTenant,
   onToggleStatus,
   onManageSubscription,
 }: TenantMobileCardProps) {
@@ -108,6 +111,14 @@ export function TenantMobileCard({
               >
                 <EyeIcon className="size-3.5 text-muted-foreground" />
                 {t('tenantsTable.actions.viewDetails')}
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                onClick={() => onEditTenant?.(tenant)}
+                className="gap-2 cursor-pointer"
+              >
+                <Edit2Icon className="size-3.5 text-muted-foreground" />
+                {t('tenantsTable.actions.editTenant')}
               </DropdownMenuItem>
 
               <DropdownMenuItem

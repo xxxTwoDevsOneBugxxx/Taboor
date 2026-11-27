@@ -12,6 +12,7 @@ import {
   MoreVerticalIcon,
   EyeIcon,
   BanIcon,
+  Edit2Icon,
   ExternalLinkIcon,
 } from 'lucide-react'
 import type {
@@ -106,6 +107,7 @@ function getTenantStatusBadge(
 
 interface TenantsColumnsOptions {
   onViewDetails?: (tenant: TenantListItem) => void
+  onEditTenant?: (tenant: TenantListItem) => void
   onToggleStatus?: (tenant: TenantListItem) => void
   onManageSubscription?: (tenant: TenantListItem) => void
   onHoverDetails?: (tenant: TenantListItem) => void
@@ -289,6 +291,14 @@ export function getTenantsColumns(
                 >
                   <EyeIcon className="size-3.5 text-muted-foreground" />
                   {t('tenantsTable.actions.viewDetails')}
+                </DropdownMenuItem>
+
+                <DropdownMenuItem
+                  onClick={() => options?.onEditTenant?.(item)}
+                  className="gap-2 cursor-pointer"
+                >
+                  <Edit2Icon className="size-3.5 text-muted-foreground" />
+                  {t('tenantsTable.actions.editTenant')}
                 </DropdownMenuItem>
 
                 <DropdownMenuItem

@@ -115,6 +115,8 @@
       "perMonth": "ج.م / شهر"
     },
     "actions": {
+      "addTenant": "إضافة منشأة",
+      "editTenant": "تعديل البيانات",
       "viewDetails": "عرض التفاصيل",
       "visitPage": "زيارة صفحة الحجز",
       "manageSubscription": "إدارة الاشتراك",
@@ -122,6 +124,10 @@
       "activate": "تفعيل المشترك"
     },
     "toasts": {
+      "createdSuccess": "تم تسجيل المنشأة بنجاح",
+      "createError": "فشل تسجيل المنشأة",
+      "updatedSuccess": "تم تحديث بيانات المنشأة بنجاح",
+      "updateError": "فشل تحديث بيانات المنشأة",
       "suspendedSuccess": "تم إيقاف حساب الشركة بنجاح",
       "activatedSuccess": "تم تفعيل حساب الشركة بنجاح",
       "statusError": "فشل في تحديث حالة الشركة",
@@ -178,6 +184,80 @@
       "changePlan": "تغيير الباقة",
       "renew": "تجديد الاشتراك",
       "cancelSubscription": "إلغاء الاشتراك"
+    }
+  },
+  "tenantForm": {
+    "titleCreate": "إضافة منشأة جديدة",
+    "titleEdit": "تعديل بيانات: {{name}}",
+    "subtitleCreate": "تسجيل منشأة جديدة مع حساب المالك الأساسي والاشتراك المبدئي.",
+    "subtitleEdit": "تحديث البيانات التجارية ومعلومات التواصل الخاصة بالمنشأة.",
+    "saveCreate": "إنشاء المنشأة",
+    "saveEdit": "حفظ التعديلات",
+    "saving": "جاري الحفظ...",
+    "sections": {
+      "organization": "بيانات المنشأة",
+      "owner": "حساب المالك الأساسي",
+      "subscription": "الاشتراك المبدئي"
+    },
+    "fields": {
+      "name": "اسم المنشأة",
+      "slug": "الرابط العام (Slug)",
+      "contactEmail": "بريد التواصل",
+      "contactPhone": "هاتف التواصل",
+      "logoUrl": "رابط الشعار (اختياري)",
+      "ownerFullName": "اسم المالك الكامل",
+      "ownerEmail": "بريد المالك",
+      "ownerPhone": "هاتف المالك",
+      "ownerJobTitle": "المسمى الوظيفي (اختياري)",
+      "plan": "اختيار الباقة",
+      "startType": "نوع بداية الاشتراك",
+      "trialOption": "فترة تجريبية",
+      "activePaidOption": "اشتراك مدفوع مفعل",
+      "trialDays": "مدة التجربة (بالأيام)",
+      "billingCycle": "دورة الفوترة"
+    },
+    "placeholders": {
+      "name": "مثال: مركز الأمل الطبي",
+      "slug": "al-amal-medical",
+      "contactEmail": "info@business.com",
+      "contactPhone": "+201012345678",
+      "logoUrl": "https://cdn.example.com/logo.png",
+      "ownerFullName": "مثال: د. أحمد حسن",
+      "ownerEmail": "owner@business.com",
+      "ownerPhone": "+201012345678",
+      "ownerJobTitle": "مثال: المؤسس والمدير"
+    },
+    "hints": {
+      "slugAuto": "يُنشأ تلقائياً من الاسم بالإنجليزية ويُستخدم في رابط الحجز العام (/t/slug).",
+      "slugImmutable": "الرابط العام ثابت بعد الإنشاء حفاظاً على روابط الحجز وأكواد الـ QR.",
+      "ownerOnboarding": "يستلم المالك الجديد بريداً ترحيبياً مع كود إعداد كلمة المرور (24 ساعة)، وإذا كان مسجلاً مسبقاً يُربط حسابه مباشرة.",
+      "loadingPlans": "جاري تحميل الباقات المفعلة...",
+      "noActivePlans": "لا توجد باقات مفعلة حالياً. يرجى تفعيل باقة أولاً."
+    },
+    "cycles": {
+      "default": "دورة الباقة",
+      "Monthly": "شهري",
+      "Yearly": "سنوي"
+    },
+    "validation": {
+      "nameRequired": "اسم المنشأة مطلوب.",
+      "nameMax": "لا يمكن أن يتجاوز 150 حرفاً.",
+      "slugRequired": "الرابط العام (Slug) مطلوب.",
+      "slugMax": "الرابط لا يمكن أن يتجاوز 100 حرف.",
+      "slugInvalid": "استخدم حروفاً إنجليزية صغيرة وأرقاماً وشرطات فقط (مثال: al-amal).",
+      "contactEmailRequired": "بريد التواصل مطلوب.",
+      "contactPhoneRequired": "هاتف التواصل مطلوب.",
+      "ownerNameRequired": "اسم المالك مطلوب.",
+      "ownerEmailRequired": "بريد المالك مطلوب.",
+      "ownerPhoneRequired": "هاتف المالك مطلوب.",
+      "emailInvalid": "يرجى إدخال بريد إلكتروني صحيح.",
+      "emailMax": "البريد لا يمكن أن يتجاوز 255 حرفاً.",
+      "phoneMax": "رقم الهاتف لا يمكن أن يتجاوز 20 حرفاً.",
+      "jobTitleMax": "المسمى الوظيفي لا يمكن أن يتجاوز 100 حرف.",
+      "logoMax": "رابط الشعار لا يمكن أن يتجاوز 500 حرف.",
+      "logoInvalid": "يرجى إدخال رابط يبدأ بـ http:// أو https://.",
+      "planRequired": "يرجى اختيار باقة مفعلة.",
+      "trialDaysRange": "مدة التجربة يجب أن تكون بين 1 و 365 يوماً."
     }
   }
 }

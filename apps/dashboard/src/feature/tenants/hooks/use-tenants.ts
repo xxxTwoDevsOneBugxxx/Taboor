@@ -12,7 +12,9 @@ import { tenantsApi } from '../api/tenants-api'
 import type {
   CancelTenantSubscriptionPayload,
   ChangeTenantPlanPayload,
+  CreateTenantPayload,
   RenewTenantSubscriptionPayload,
+  UpdateTenantPayload,
 } from '../api/tenants-api'
 import type {
   PagedTenantsResult,
@@ -364,6 +366,72 @@ export function useCancelTenantSubscription() {
     onError: (error) => {
       toast.add({
         title: t('tenantsTable.toasts.cancelError'),
+        description:
+          error.response?.data?.errors?.[0] ??
+          error.response?.data?.message ??
+          undefined,
+        type: 'error',
+      })
+    },
+  })
+}
+
+/**
+ * Mutation hook to onboard a new tenant organization with its owner and initial subscription.
+ */
+export function useCreateTenant() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('common')
+
+  return useMutation<
+    { id: string },
+    AxiosError<{ message?: string; errors?: string[] }>,
+    CreateTenantPayload
+  >({
+    mutationFn: (payload) => tenantsApi.createTenant(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
+      toast.add({
+        title: t('tenantsTable.toasts.createdSuccess'),
+        type: 'success',
+      })
+    },
+    onError: (error) => {
+      toast.add({
+        title: t('tenantsTable.toasts.createError'),
+        description:
+          error.response?.data?.errors?.[0] ??
+          error.response?.data?.message ??
+          undefined,
+        type: 'error',
+      })
+    },
+  })
+}
+
+/**
+ * Mutation hook to update a tenant organization's commercial profile.
+ */
+export function useUpdateTenant() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('common')
+
+  return useMutation<
+    void,
+    AxiosError<{ message?: string; errors?: string[] }>,
+    { id: string; payload: UpdateTenantPayload }
+  >({
+    mutationFn: ({ id, payload }) => tenantsApi.updateTenant(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
+      toast.add({
+        title: t('tenantsTable.toasts.updatedSuccess'),
+        type: 'success',
+      })
+    },
+    onError: (error) => {
+      toast.add({
+        title: t('tenantsTable.toasts.updateError'),
         description:
           error.response?.data?.errors?.[0] ??
           error.response?.data?.message ??

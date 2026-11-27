@@ -4,6 +4,7 @@ import {
   BanIcon,
   Building2Icon,
   CheckCircle2Icon,
+  Edit2Icon,
   ExternalLinkIcon,
 } from 'lucide-react'
 import {
@@ -25,6 +26,7 @@ import { TenantSubscriptionCard } from './TenantSubscriptionCard'
 import { TenantMembersCard } from './TenantMembersCard'
 import { TenantHistoryCard } from './TenantHistoryCard'
 import { ManageSubscriptionDialog } from './ManageSubscriptionDialog'
+import { TenantFormSheet } from '../TenantFormSheet'
 
 export interface TenantDetailSheetProps {
   tenantId: string | null
@@ -41,6 +43,7 @@ export function TenantDetailSheet({
   const direction = useDirection()
   const { toggleStatus, isToggling } = useToggleTenantStatus()
   const [isManageSubOpen, setIsManageSubOpen] = React.useState(false)
+  const [isEditOpen, setIsEditOpen] = React.useState(false)
 
   // Fetch tenant details when sheet is open and tenantId is present
   const { data: tenant, isLoading } = useTenant(
@@ -131,6 +134,16 @@ export function TenantDetailSheet({
               <Button
                 variant="outline"
                 size="sm"
+                onClick={() => setIsEditOpen(true)}
+                className="text-xs gap-1.5 cursor-pointer"
+              >
+                <Edit2Icon className="size-3.5" />
+                <span>{t('tenantsTable.actions.editTenant')}</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => onOpenChange(false)}
                 className="text-xs cursor-pointer"
               >
@@ -157,6 +170,13 @@ export function TenantDetailSheet({
         onOpenChange={setIsManageSubOpen}
         tenant={tenant ? { id: tenant.id, name: tenant.name } : null}
         currentSubscription={tenant?.currentSubscription}
+      />
+
+      {/* Edit Tenant Profile Sheet */}
+      <TenantFormSheet
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        tenant={tenant ?? null}
       />
     </Sheet>
   )

@@ -24,6 +24,29 @@ export interface CancelTenantSubscriptionPayload {
   reason?: string
 }
 
+export interface CreateTenantPayload {
+  name: string
+  slug: string
+  contactEmail: string
+  contactPhone: string
+  logoUrl?: string
+  ownerFullName: string
+  ownerEmail: string
+  ownerPhone: string
+  ownerJobTitle?: string
+  planId: number
+  isTrial: boolean
+  trialDays?: number
+  billingCycle?: BillingCycle
+}
+
+export interface UpdateTenantPayload {
+  name: string
+  contactEmail: string
+  contactPhone: string
+  logoUrl?: string
+}
+
 export const tenantsApi = {
   getTenants: async (
     params?: TenantsQueryParams,
@@ -53,6 +76,23 @@ export const tenantsApi = {
       `/Tenants/${id}`,
     )
     return response.data.data
+  },
+
+  createTenant: async (
+    payload: CreateTenantPayload,
+  ): Promise<{ id: string }> => {
+    const response = await apiClient.post<ApiResponse<{ id: string }>>(
+      '/Tenants',
+      payload,
+    )
+    return response.data.data
+  },
+
+  updateTenant: async (
+    id: string,
+    payload: UpdateTenantPayload,
+  ): Promise<void> => {
+    await apiClient.put(`/Tenants/${id}`, payload)
   },
 
   activateTenant: async (id: string): Promise<void> => {
