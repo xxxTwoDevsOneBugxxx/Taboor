@@ -34,6 +34,9 @@ export function PlanCard({ plan, onEdit }: PlanCardProps) {
   }
 
   const derivedQueues = plan.maxBranches * plan.maxServicesPerBranch
+  const isYearly =
+    plan.billingCycle === BillingCycle.Yearly ||
+    String(plan.billingCycle).toLowerCase() === 'yearly'
 
   return (
     <div
@@ -46,15 +49,19 @@ export function PlanCard({ plan, onEdit }: PlanCardProps) {
       <div>
         {/* Header: Name + Status Badge */}
         <div className="flex items-start justify-between gap-2">
-          <div>
-            <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
+          <div className="min-w-0 flex-1">
+            <h3
+              dir="auto"
+              className="font-heading text-xl font-bold tracking-tight text-foreground truncate"
+            >
               {plan.name}
             </h3>
-            {plan.description && (
-              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                {plan.description}
-              </p>
-            )}
+            <p
+              dir="auto"
+              className="mt-1 min-h-8 line-clamp-2 text-xs text-muted-foreground"
+            >
+              {plan.description || '\u00A0'}
+            </p>
           </div>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -88,16 +95,14 @@ export function PlanCard({ plan, onEdit }: PlanCardProps) {
                   {t('egp')}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {plan.billingCycle === BillingCycle.Monthly
-                    ? t('perMonth')
-                    : t('perYear')}
+                  {isYearly ? t('perYear') : t('perMonth')}
                 </span>
               </>
             )}
           </div>
           {plan.price > 0 && (
-            <p className="text-xs font-semibold text-teal">
-              {plan.billingCycle === BillingCycle.Yearly
+            <p className="min-h-4 text-xs font-semibold text-teal">
+              {isYearly
                 ? t('monthlyEquivalent', {
                     amount: (plan.price / 12).toLocaleString(undefined, {
                       minimumFractionDigits: 2,
@@ -105,7 +110,7 @@ export function PlanCard({ plan, onEdit }: PlanCardProps) {
                     }),
                     currency: t('egp'),
                   })
-                : t('billedAnnually')}
+                : t('monthly')}
             </p>
           )}
         </div>

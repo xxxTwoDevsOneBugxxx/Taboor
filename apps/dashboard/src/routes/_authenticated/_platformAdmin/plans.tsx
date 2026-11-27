@@ -53,6 +53,8 @@ function PlansPage() {
             <Button
               variant="outline"
               size="sm"
+              aria-label={t('refresh', { defaultValue: 'Refresh plans' })}
+              title={t('refresh', { defaultValue: 'Refresh plans' })}
               onClick={() => refetch()}
               disabled={isFetching}
               className="gap-1.5"
