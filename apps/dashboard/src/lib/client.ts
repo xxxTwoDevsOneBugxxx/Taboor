@@ -1,4 +1,5 @@
 import { useAuthStore } from '#/feature/auth/auth-store'
+import { useTenantStore } from '#/feature/my-tenant/tenant-store'
 import { isEndUser } from '#/lib/isPlatformAdmin'
 import axios from 'axios'
 
@@ -151,6 +152,11 @@ apiClient.interceptors.request.use(
 
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`
+    }
+
+    const activeTenantId = useTenantStore.getState().activeTenantId
+    if (activeTenantId) {
+      config.headers['X-Tenant-Id'] = activeTenantId
     }
 
     // State-changing requests must carry the double-submit CSRF token (web flow).

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { useTenantStore } from '#/feature/my-tenant/tenant-store'
 import type { AppUser } from './auth-types'
 
 interface AuthState {
@@ -38,10 +39,12 @@ export const useAuthStore = create<AuthState>((set) => ({
       isInitializing: value,
     }),
 
-  clearAuth: () =>
+  clearAuth: () => {
+    useTenantStore.getState().clearActiveTenant()
     set({
       user: null,
       accessToken: null,
       isAuthenticated: false,
-    }),
+    })
+  },
 }))

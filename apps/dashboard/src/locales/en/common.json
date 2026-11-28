@@ -259,5 +259,22 @@
       "planRequired": "Please select an active plan.",
       "trialDaysRange": "Trial days must be between 1 and 365."
     }
+  },
+  "workspace": {
+    "switchWorkspace": "Switch Workspace",
+    "copyBookingLink": "Copy Booking Link",
+    "bookingLinkCopied": "Booking link copied to clipboard",
+    "switchedTo": "Switched to {{name}}",
+    "statusBanner": {
+      "readOnlyBadge": "Read-Only",
+      "suspendedTitle": "Business Account Suspended",
+      "suspendedDescription": "Your business account is currently suspended. You can view your settings, but edits and operations are disabled. Please contact support.",
+      "subscriptionTitle": "Subscription Inactive or Expired",
+      "subscriptionDescription": "Your subscription is no longer active. Changes and queue operations are disabled until the subscription is renewed."
+    },
+    "settings": {
+      "saveSuccess": "Business profile updated successfully",
+      "saveError": "Failed to update business profile"
+    }
   }
 }
