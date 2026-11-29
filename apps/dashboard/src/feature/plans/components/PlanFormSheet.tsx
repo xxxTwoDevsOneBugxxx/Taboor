@@ -32,6 +32,19 @@ interface PlanFormSheetProps {
   plan: Plan | null
 }
 
+function normalizeBillingCycle(
+  cycle: BillingCycle | string | number,
+): BillingCycle {
+  if (
+    cycle === BillingCycle.Monthly ||
+    String(cycle).toLowerCase() === 'monthly' ||
+    cycle === 1
+  ) {
+    return BillingCycle.Monthly
+  }
+  return BillingCycle.Yearly
+}
+
 export function PlanFormSheet({
   open,
   onOpenChange,
@@ -70,7 +83,7 @@ export function PlanFormSheet({
           name: plan.name,
           description: plan.description ?? '',
           price: plan.price,
-          billingCycle: plan.billingCycle,
+          billingCycle: normalizeBillingCycle(plan.billingCycle),
           maxBranches: plan.maxBranches,
           maxServices: plan.maxServices,
           maxServicesPerBranch: plan.maxServicesPerBranch,
