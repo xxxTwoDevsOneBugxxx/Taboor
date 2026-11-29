@@ -57,5 +57,10 @@ function AuthenticatedLayout() {
 
   const navConfig = isPlatformRoute ? platformNavConfig : tenantNavConfig
 
-  return <DashboardShell navConfig={navConfig} />
+  return (
+    <DashboardShell
+      navConfig={navConfig}
+      isTenantLayout={!isPlatformRoute}
+    />
+  )
 }
