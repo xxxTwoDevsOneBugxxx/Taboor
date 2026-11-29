@@ -1,4 +1,3 @@
-using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -20,8 +19,7 @@ namespace Taboor_Application.Features.Auth.Commands.RefreshToken;
 public class RefreshTokenCommandHandler(
     UserManager<ApplicationUser> userManager,
     ITokenService tokenService,
-    IApplicationDbContext context,
-    IMapper mapper) 
+    IApplicationDbContext context) 
     : IRequestHandler<RefreshTokenCommand, TokenResponseDto>
 {
     public async Task<TokenResponseDto> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
@@ -89,7 +87,18 @@ public class RefreshTokenCommandHandler(
         // 8. Map user details to UserDto
         var roles = await userManager.GetRolesAsync(user);
         var primaryRole = roles.FirstOrDefault() ?? SD.Customer;
-        var userDto = mapper.Map<UserDto>(user) with { Role = primaryRole };
+        var userDto = new UserDto(
+            user.Id,
+            user.FullName,
+            user.Email ?? string.Empty,
+            user.PhoneNumber,
+            user.NationalId,
+            user.PreferredLanguage,
+            user.NoShowCount,
+            user.IsBlocked,
+            primaryRole,
+            user.IsLocked,
+            user.CreatedAt);
 
         return new TokenResponseDto(
             newAccessToken,

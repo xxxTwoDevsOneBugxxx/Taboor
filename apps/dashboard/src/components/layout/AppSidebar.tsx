@@ -25,13 +25,15 @@ import {
   useSidebar,
 } from '#/components/ui/sidebar'
 import type { SidebarConfig } from './sidebarConfig'
+import { WorkspaceSwitcher } from '#/feature/my-tenant/components/WorkspaceSwitcher'
 import NavUser from './NavUser'
 
 type AppSidebarProps = {
   config: SidebarConfig
+  isTenantLayout?: boolean
 }
 
-export function AppSidebar({ config }: AppSidebarProps) {
+export function AppSidebar({ config, isTenantLayout = false }: AppSidebarProps) {
   const { state, isMobile, setOpenMobile } = useSidebar()
   const { pathname } = useLocation()
   const direction = useDirection()
@@ -72,6 +74,13 @@ export function AppSidebar({ config }: AppSidebarProps) {
       <SidebarSeparator className="mx-0" />
 
       <SidebarContent>
+        {isTenantLayout && (
+          <SidebarGroup className="pb-0">
+            <SidebarGroupContent>
+              <WorkspaceSwitcher />
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
         {config.map((section) => {
           if (section.type === 'collapsible') {
             return (

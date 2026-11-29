@@ -259,5 +259,47 @@
       "planRequired": "Please select an active plan.",
       "trialDaysRange": "Trial days must be between 1 and 365."
     }
+  },
+  "workspace": {
+    "switchWorkspace": "Switch Workspace",
+    "copyBookingLink": "Copy Booking Link",
+    "bookingLinkCopied": "Booking link copied to clipboard",
+    "switchedTo": "Switched to {{name}}",
+    "statusBanner": {
+      "readOnlyBadge": "Read-Only",
+      "suspendedTitle": "Business Account Suspended",
+      "suspendedDescription": "Your business account is currently suspended. You can view your settings, but edits and operations are disabled. Please contact support.",
+      "subscriptionTitle": "Subscription Inactive or Expired",
+      "subscriptionDescription": "Your subscription is no longer active. Changes and queue operations are disabled until the subscription is renewed."
+    },
+    "settings": {
+      "saveSuccess": "Business profile updated successfully",
+      "saveError": "Failed to update business profile",
+      "profileTitle": "Business Profile",
+      "profileSubtitle": "Manage your organization's public display name, contact details, and logo.",
+      "logoPreviewHint": "Live Logo Preview",
+      "saveChanges": "Save Changes",
+      "saving": "Saving...",
+      "readOnlyNotOwner": "Only the business owner can modify these settings. You have read-only access.",
+      "readOnlyInactive": "Settings cannot be edited while the account is suspended or the subscription is inactive.",
+      "bookingLinkTitle": "Public Booking Link",
+      "bookingLinkSubtitle": "Share this link or QR destination with customers to join queues online.",
+      "slugLabel": "Public Slug",
+      "publicUrlLabel": "Booking URL",
+      "copy": "Copy",
+      "copied": "Copied",
+      "planTitle": "Plan & Quotas",
+      "planSubtitle": "Your active subscription plan and resource usage limits.",
+      "planLabel": "Current Plan",
+      "validUntil": "Valid Until",
+      "trialEndsAt": "Trial Ends",
+      "branchesQuota": "Branches",
+      "servicesQuota": "Services Catalog",
+      "maxServicesPerBranch": "Services / Branch",
+      "activeMembers": "Active Team Members",
+      "quotaOf": "{{used}} / {{limit}}",
+      "perBranchLimit": "Up to {{limit}} / branch",
+      "noWorkspaceFound": "No active business workspace is linked to your account."
+    }
   }
 }
