@@ -274,7 +274,32 @@
     },
     "settings": {
       "saveSuccess": "تم تحديث بيانات المنشأة بنجاح",
-      "saveError": "فشل تحديث بيانات المنشأة"
+      "saveError": "فشل تحديث بيانات المنشأة",
+      "profileTitle": "ملف المنشأة",
+      "profileSubtitle": "إدارة الاسم التجاري الظاهر للعملاء وبيانات التواصل والشعار.",
+      "logoPreviewHint": "معاينة الشعار",
+      "saveChanges": "حفظ التغييرات",
+      "saving": "جاري الحفظ...",
+      "readOnlyNotOwner": "مالك المنشأة فقط يمكنه تعديل هذه الإعدادات. صلاحيتك الحالية للقراءة فقط.",
+      "readOnlyInactive": "لا يمكن تعديل الإعدادات أثناء إيقاف الحساب أو انتهاء الاشتراك.",
+      "bookingLinkTitle": "رابط الحجز العام",
+      "bookingLinkSubtitle": "شارك هذا الرابط مع عملائك لحجز الأدوار أونلاين.",
+      "slugLabel": "المعرّف العام (Slug)",
+      "publicUrlLabel": "رابط صفحة الحجز",
+      "copy": "نسخ",
+      "copied": "تم النسخ",
+      "planTitle": "الباقة والحدود",
+      "planSubtitle": "تفاصيل اشتراكك الحالي واستهلاك حدود الباقة.",
+      "planLabel": "الباقة الحالية",
+      "validUntil": "ساري حتى",
+      "trialEndsAt": "نهاية التجربة",
+      "branchesQuota": "الفروع",
+      "servicesQuota": "دليل الخدمات",
+      "maxServicesPerBranch": "الخدمات / الفرع",
+      "activeMembers": "أعضاء الفريق النشطين",
+      "quotaOf": "{{used}} / {{limit}}",
+      "perBranchLimit": "حتى {{limit}} / فرع",
+      "noWorkspaceFound": "لا توجد منشأة نشطة مرتبطة بحسابك حالياً."
     }
   }
 }
