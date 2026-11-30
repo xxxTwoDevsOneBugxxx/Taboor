@@ -23,7 +23,9 @@ public class UpdateBranchValidator : AbstractValidator<UpdateBranchCommand>
 
         RuleFor(x => x.Phone)
             .NotEmpty()
-            .MaximumLength(20);
+            .MaximumLength(20)
+            .Must(BranchWorkingHoursHelper.IsValidEgyptianPhone)
+            .WithMessage("Please enter a valid Egyptian phone number (e.g., 01012345678 or +201012345678).");
 
         BranchWorkingHoursHelper.AddLocationAndScheduleRules(
             this,

@@ -1,15 +1,33 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using FluentValidation;
 using Taboor_Application.Features.Branches.DTOs;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Branches;
 
-internal static class BranchWorkingHoursHelper
+internal static partial class BranchWorkingHoursHelper
 {
     public static readonly TenantRole[] BranchManagerRoles = [TenantRole.Owner, TenantRole.Admin];
 
     private static readonly string[] TimeFormats = ["HH:mm", "H:mm"];
+
+    public static bool IsValidEgyptianPhone(string? phone)
+    {
+        if (string.IsNullOrWhiteSpace(phone))
+        {
+            return false;
+        }
+
+        var normalized = PhoneSeparatorsRegex().Replace(phone.Trim(), string.Empty);
+        return EgyptianPhoneRegex().IsMatch(normalized);
+    }
+
+    [GeneratedRegex(@"[\s\-()]+")]
+    private static partial Regex PhoneSeparatorsRegex();
+
+    [GeneratedRegex(@"^(?:(?:\+20|0020|0)1[0125]\d{8}|(?:\+20|0020|0)(?:2\d{8}|[3-9]\d{7,8}))$")]
+    private static partial Regex EgyptianPhoneRegex();
 
     public static bool TryParseTime(string? value, out TimeOnly result)
     {
