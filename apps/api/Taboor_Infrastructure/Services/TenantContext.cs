@@ -13,41 +13,33 @@ public class TenantContext(
     ICurrentUserService currentUser,
     IApplicationDbContext context) : ITenantContext
 {
-    public async Task<ResolvedTenantContext> GetRequiredActiveTenantAsync(
+    public async Task<ReadOnlyTenantContext> GetRequiredTenantForReadAsync(CancellationToken ct = default)
+    {
+        var member = await ResolveActiveMembershipAsync(asNoTracking: true, ct);
+
+        return new ReadOnlyTenantContext(
+            member.TenantId,
+            member.Role,
+            member.JobTitle);
+    }
+
+    public Task<ResolvedTenantContext> GetRequiredActiveTenantAsync(
         TenantRole? requiredRole = null,
         CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(currentUser.UserId))
-        {
-            throw AppException.Unauthorized("User is not authenticated.");
-        }
+        IReadOnlyCollection<TenantRole> allowedRoles = requiredRole.HasValue
+            ? [requiredRole.Value]
+            : [];
 
-        Guid? requestedTenantId = null;
-        if (!string.IsNullOrWhiteSpace(currentUser.RequestedTenantIdRaw))
-        {
-            if (!Guid.TryParse(currentUser.RequestedTenantIdRaw, out var parsedTenantId))
-            {
-                throw AppException.Validation("X-Tenant-Id", "Invalid X-Tenant-Id header format.");
-            }
+        return GetRequiredActiveTenantAsync(allowedRoles, ct);
+    }
 
-            requestedTenantId = parsedTenantId;
-        }
-
+    public async Task<ResolvedTenantContext> GetRequiredActiveTenantAsync(
+        IReadOnlyCollection<TenantRole> allowedRoles,
+        CancellationToken ct = default)
+    {
         // Load tracked entities so command handlers can mutate Tenant and persist changes directly.
-        var baseQuery = context.TenantMembers
-            .Include(m => m.Tenant)
-            .Where(m => m.UserId == currentUser.UserId && m.IsActive);
-
-        var member = requestedTenantId.HasValue
-            ? await baseQuery.FirstOrDefaultAsync(m => m.TenantId == requestedTenantId.Value, ct)
-            : await baseQuery.OrderBy(m => m.JoinedAt).FirstOrDefaultAsync(ct);
-
-        if (member is null)
-        {
-            throw AppException.Forbidden(requestedTenantId.HasValue
-                ? "You do not have access to the requested tenant."
-                : "No active tenant membership found for this account.");
-        }
+        var member = await ResolveActiveMembershipAsync(asNoTracking: false, ct);
 
         if (member.Tenant.Status != TenantStatus.Active)
         {
@@ -66,7 +58,7 @@ public class TenantContext(
             throw AppException.Forbidden("An active subscription is required to perform this action.");
         }
 
-        if (requiredRole.HasValue && member.Role != requiredRole.Value)
+        if (allowedRoles.Count > 0 && !allowedRoles.Contains(member.Role))
         {
             throw AppException.Forbidden("You do not have sufficient permissions within this business.");
         }
@@ -77,5 +69,44 @@ public class TenantContext(
             member.JobTitle,
             member.Tenant,
             subscription);
+    }
+
+    private async Task<TenantMember> ResolveActiveMembershipAsync(bool asNoTracking, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(currentUser.UserId))
+        {
+            throw AppException.Unauthorized("User is not authenticated.");
+        }
+
+        Guid? requestedTenantId = null;
+        if (!string.IsNullOrWhiteSpace(currentUser.RequestedTenantIdRaw))
+        {
+            if (!Guid.TryParse(currentUser.RequestedTenantIdRaw, out var parsedTenantId))
+            {
+                throw AppException.Validation("X-Tenant-Id", "Invalid X-Tenant-Id header format.");
+            }
+
+            requestedTenantId = parsedTenantId;
+        }
+
+        IQueryable<TenantMember> baseQuery = context.TenantMembers;
+        baseQuery = asNoTracking
+            ? baseQuery.AsNoTracking()
+            : baseQuery.Include(m => m.Tenant);
+
+        baseQuery = baseQuery.Where(m => m.UserId == currentUser.UserId && m.IsActive);
+
+        var member = requestedTenantId.HasValue
+            ? await baseQuery.FirstOrDefaultAsync(m => m.TenantId == requestedTenantId.Value, ct)
+            : await baseQuery.OrderBy(m => m.JoinedAt).FirstOrDefaultAsync(ct);
+
+        if (member is null)
+        {
+            throw AppException.Forbidden(requestedTenantId.HasValue
+                ? "You do not have access to the requested tenant."
+                : "No active tenant membership found for this account.");
+        }
+
+        return member;
     }
 }

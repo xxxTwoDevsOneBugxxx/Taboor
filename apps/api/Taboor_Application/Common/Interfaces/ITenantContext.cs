@@ -14,15 +14,39 @@ public record ResolvedTenantContext(
 );
 
 /// <summary>
+/// Lightweight tenant context for read-only operations that remain accessible
+/// even when the tenant or subscription is suspended or expired.
+/// </summary>
+public record ReadOnlyTenantContext(
+    Guid TenantId,
+    TenantRole Role,
+    string? JobTitle
+);
+
+/// <summary>
 /// Resolves and enforces the active tenant context for authenticated business requests.
 /// </summary>
 public interface ITenantContext
 {
+    /// <summary>
+    /// Resolves the current user's active tenant membership for read-only access,
+    /// without blocking suspended tenants or expired subscriptions.
+    /// </summary>
+    Task<ReadOnlyTenantContext> GetRequiredTenantForReadAsync(CancellationToken ct = default);
+
     /// <summary>
     /// Resolves the current user's active tenant membership, ensuring the tenant is Active,
     /// has an operational subscription (Active or Trialing), and optionally satisfies the required role.
     /// </summary>
     Task<ResolvedTenantContext> GetRequiredActiveTenantAsync(
         TenantRole? requiredRole = null,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Resolves the current user's active tenant membership, ensuring the tenant is Active,
+    /// has an operational subscription (Active or Trialing), and the member holds one of the allowed roles.
+    /// </summary>
+    Task<ResolvedTenantContext> GetRequiredActiveTenantAsync(
+        IReadOnlyCollection<TenantRole> allowedRoles,
         CancellationToken ct = default);
 }
