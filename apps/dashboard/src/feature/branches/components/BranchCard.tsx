@@ -9,6 +9,7 @@ import {
   Phone,
   Power,
   PowerOff,
+  Trash2,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -58,23 +59,29 @@ function getDirectionsUrl(branch: Branch): string | null {
 interface BranchCardProps {
   branch: Branch
   canManage: boolean
+  canDelete: boolean
   isOperational: boolean
   isQuotaReached: boolean
   maxBranches: number
   isToggling: boolean
+  isDeleting: boolean
   onEdit: (branch: Branch) => void
   onRequestToggle: (branch: Branch) => void
+  onRequestDelete: (branch: Branch) => void
 }
 
 export function BranchCard({
   branch,
   canManage,
+  canDelete,
   isOperational,
   isQuotaReached,
   maxBranches,
   isToggling,
+  isDeleting,
   onEdit,
   onRequestToggle,
+  onRequestDelete,
 }: BranchCardProps) {
   const { t } = useTranslation('branches')
   const [showSchedule, setShowSchedule] = useState(false)
@@ -265,7 +272,7 @@ export function BranchCard({
               type="button"
               variant="outline"
               size="sm"
-              disabled={isToggling || activateBlocked}
+              disabled={isToggling || isDeleting || activateBlocked}
               title={
                 activateBlocked
                   ? t('quotaReached', { limit: maxBranches })
@@ -290,6 +297,21 @@ export function BranchCard({
                 </>
               )}
             </Button>
+
+            {!branch.isActive && canDelete && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={isDeleting || isToggling}
+                onClick={() => onRequestDelete(branch)}
+                title={t('actions.delete')}
+                aria-label={t('actions.delete')}
+                className="h-8 px-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            )}
           </div>
         )}
       </div>

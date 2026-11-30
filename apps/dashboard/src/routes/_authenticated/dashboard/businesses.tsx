@@ -19,6 +19,7 @@ import {
   useActivateBranch,
   useBranches,
   useDeactivateBranch,
+  useDeleteBranch,
 } from '#/feature/branches/hooks/use-branches'
 import { useCurrentTenant } from '#/feature/my-tenant/use-current-tenant'
 import { createFileRoute } from '@tanstack/react-router'
@@ -36,6 +37,7 @@ function RouteComponent() {
   const { t } = useTranslation('branches')
   const {
     activeTenant,
+    isOwner,
     canManageBranches,
     isOperational,
     isLoading: isTenantLoading,
@@ -49,6 +51,8 @@ function RouteComponent() {
   const [editingBranch, setEditingBranch] = useState<Branch | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [confirmTarget, setConfirmTarget] = useState<Branch | null>(null)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<Branch | null>(null)
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -67,6 +71,7 @@ function RouteComponent() {
 
   const activateBranch = useActivateBranch()
   const deactivateBranch = useDeactivateBranch()
+  const deleteBranch = useDeleteBranch()
 
   const maxBranches = activeTenant?.subscription?.maxBranches ?? 0
   const activeBranchesCount = activeTenant?.usage.branchesCount ?? 0
@@ -91,6 +96,11 @@ function RouteComponent() {
     setConfirmOpen(true)
   }
 
+  const handleRequestDelete = (branch: Branch) => {
+    setDeleteTarget(branch)
+    setDeleteOpen(true)
+  }
+
   const handleConfirmToggle = async () => {
     if (!confirmTarget) return
     try {
@@ -100,6 +110,16 @@ function RouteComponent() {
         await activateBranch.mutateAsync(confirmTarget.id)
       }
       setConfirmOpen(false)
+    } catch {
+      // Error toast already handled in mutation hook
+    }
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return
+    try {
+      await deleteBranch.mutateAsync(deleteTarget.id)
+      setDeleteOpen(false)
     } catch {
       // Error toast already handled in mutation hook
     }
@@ -225,12 +245,15 @@ function RouteComponent() {
               key={branch.id}
               branch={branch}
               canManage={canManageBranches}
+              canDelete={isOwner && isOperational}
               isOperational={isOperational}
               isQuotaReached={isQuotaReached}
               maxBranches={maxBranches}
               isToggling={isToggling}
+              isDeleting={deleteBranch.isPending}
               onEdit={handleOpenEdit}
               onRequestToggle={handleRequestToggle}
+              onRequestDelete={handleRequestDelete}
             />
           ))}
         </div>
@@ -287,6 +310,43 @@ function RouteComponent() {
                 ? t('actions.deactivate')
                 : t('actions.activate')}
               {isToggling && <Spinner className="ms-1.5 size-4" />}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Branch Confirmation Dialog */}
+      <Dialog
+        open={deleteOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !deleteBranch.isPending) setDeleteOpen(false)
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('confirm.deleteTitle')}</DialogTitle>
+            <DialogDescription>
+              {deleteTarget &&
+                t('confirm.deleteDescription', { name: deleteTarget.name })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={deleteBranch.isPending}
+              onClick={() => setDeleteOpen(false)}
+            >
+              {t('actions.cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deleteBranch.isPending}
+              onClick={() => void handleConfirmDelete()}
+            >
+              {t('actions.delete')}
+              {deleteBranch.isPending && <Spinner className="ms-1.5 size-4" />}
             </Button>
           </DialogFooter>
         </DialogContent>

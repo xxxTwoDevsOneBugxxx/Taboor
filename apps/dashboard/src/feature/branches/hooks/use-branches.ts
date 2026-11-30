@@ -127,6 +127,30 @@ export function useDeactivateBranch() {
   })
 }
 
+export function useDeleteBranch() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('branches')
+
+  return useMutation({
+    mutationFn: (id: string) => branchesApi.deleteBranch(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: BRANCHES_QUERY_KEY })
+      void queryClient.invalidateQueries({ queryKey: MY_TENANTS_QUERY_KEY })
+      toast.add({
+        title: t('toasts.deleted'),
+        type: 'success',
+      })
+    },
+    onError: (error) => {
+      toast.add({
+        title: t('toasts.deleteError'),
+        description: extractErrorMessage(error, t('toasts.deleteError')),
+        type: 'error',
+      })
+    },
+  })
+}
+
 export function useResolveMapUrl() {
   return useMutation({
     mutationFn: (url: string) => branchesApi.resolveMapUrl(url),

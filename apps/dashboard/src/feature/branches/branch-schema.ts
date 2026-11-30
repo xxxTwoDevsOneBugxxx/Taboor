@@ -4,6 +4,13 @@ import { DAYS_OF_WEEK } from './branches-types'
 import type { BranchWorkingHour } from './branches-types'
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
+const EGYPTIAN_PHONE_PATTERN =
+  /^(?:(?:\+20|0020|0)1[0125]\d{8}|(?:\+20|0020|0)(?:2\d{8}|[3-9]\d{7,8}))$/
+
+function isValidEgyptianPhone(value: string): boolean {
+  const normalized = value.trim().replace(/[\s\-()]+/g, '')
+  return EGYPTIAN_PHONE_PATTERN.test(normalized)
+}
 
 export function createDefaultWorkingHours(): BranchWorkingHour[] {
   return DAYS_OF_WEEK.map((dayOfWeek) =>
@@ -45,7 +52,10 @@ export const createBranchFormSchema = (t: TFunction<'branches'>) =>
         .string()
         .trim()
         .min(1, { message: t('validation.phoneRequired') })
-        .max(20, { message: t('validation.phoneMax') }),
+        .max(20, { message: t('validation.phoneMax') })
+        .refine(isValidEgyptianPhone, {
+          message: t('validation.phoneInvalid'),
+        }),
       latitude: z
         .number()
         .min(-90, { message: t('validation.invalidCoordinates') })

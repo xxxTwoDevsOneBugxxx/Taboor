@@ -33,6 +33,7 @@
     "edit": "Edit",
     "activate": "Activate",
     "deactivate": "Deactivate",
+    "delete": "Delete",
     "directions": "Directions",
     "viewSchedule": "Show weekly hours",
     "hideSchedule": "Hide weekly hours",
@@ -45,7 +46,9 @@
     "deactivateTitle": "Deactivate branch?",
     "deactivateDescription": "Customers will no longer be able to book at \"{{name}}\", and it will free 1 slot in your active branches quota.",
     "activateTitle": "Activate branch?",
-    "activateDescription": "Make \"{{name}}\" active and available for bookings again. This uses 1 slot in your active branches quota."
+    "activateDescription": "Make \"{{name}}\" active and available for bookings again. This uses 1 slot in your active branches quota.",
+    "deleteTitle": "Delete branch?",
+    "deleteDescription": "Permanently delete \"{{name}}\"? This action cannot be undone and is only allowed for inactive branches without linked data."
   },
   "empty": {
     "title": "No branches yet",
@@ -106,6 +109,7 @@
     "cityMax": "City must be 100 characters or fewer.",
     "phoneRequired": "Branch phone number is required.",
     "phoneMax": "Phone number must be 20 characters or fewer.",
+    "phoneInvalid": "Please enter a valid Egyptian phone number (e.g., 01012345678 or +201012345678).",
     "invalidCoordinates": "Coordinates are out of valid range.",
     "coordinatesPairRequired": "Both latitude and longitude are required together.",
     "googleMapsUrlMax": "Google Maps URL must be 500 characters or fewer.",
@@ -120,7 +124,9 @@
     "updated": "Branch updated successfully.",
     "activated": "Branch activated successfully.",
     "deactivated": "Branch deactivated successfully.",
+    "deleted": "Branch deleted successfully.",
     "saveError": "Failed to save branch",
-    "toggleError": "Failed to update branch status"
+    "toggleError": "Failed to update branch status",
+    "deleteError": "Failed to delete branch"
   }
 }

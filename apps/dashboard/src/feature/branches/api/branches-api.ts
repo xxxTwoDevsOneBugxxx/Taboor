@@ -59,6 +59,10 @@ export const branchesApi = {
     return response.data.data
   },
 
+  deleteBranch: async (id: string): Promise<void> => {
+    await apiClient.delete(`/Branches/${id}`)
+  },
+
   resolveMapUrl: async (url: string): Promise<ResolvedMapLocation> => {
     const response = await apiClient.get<ApiResponse<ResolvedMapLocation>>(
       '/Branches/resolve-map-url',
