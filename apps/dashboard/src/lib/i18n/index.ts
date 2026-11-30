@@ -20,7 +20,7 @@ void i18n
     resources,
     fallbackLng: 'en',
     supportedLngs: ['en', 'ar'],
-    ns: ['common', 'auth', 'navbar', 'plans'],
+    ns: ['common', 'auth', 'navbar', 'plans', 'branches'],
     defaultNS: 'common',
     detection: {
       order: ['localStorage', 'navigator'],

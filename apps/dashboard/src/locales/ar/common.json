@@ -146,6 +146,7 @@
       "overview": "نظرة عامة",
       "contactAndOwner": "معلومات التواصل والمالك",
       "currentSubscription": "الاشتراك الحالي",
+      "branches": "الفروع والمواقع",
       "teamMembers": "فريق العمل والموظفين",
       "subscriptionHistory": "سجل الاشتراكات"
     },
@@ -170,7 +171,10 @@
       "joinedDate": "تاريخ الانضمام",
       "role": "الدور",
       "noSubscription": "لا يوجد اشتراك نشط حالياً.",
-      "noMembers": "لا يوجد موظفين مسجلين."
+      "noMembers": "لا يوجد موظفين مسجلين.",
+      "noBranches": "لا توجد فروع مضافة بعد.",
+      "noCoordinates": "بدون موقع على الخريطة",
+      "branchesQuota": "{{active}} / {{max}} نشط"
     },
     "roles": {
       "owner": "مالك",

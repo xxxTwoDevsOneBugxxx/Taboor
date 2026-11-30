@@ -1,13 +1,15 @@
+using System.Globalization;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Branches.DTOs;
 using Taboor_Application.Features.Tenants.DTOs;
 
 namespace Taboor_Application.Features.Tenants.Queries.GetTenantById;
 
 /// <summary>
-/// Query handler retrieving complete tenant profile, subscriptions, and team roster.
+/// Query handler retrieving complete tenant profile, subscriptions, team roster, and branches.
 /// </summary>
 public class GetTenantByIdQueryHandler(IApplicationDbContext context)
     : IRequestHandler<GetTenantByIdQuery, TenantDetailDto>
@@ -53,7 +55,8 @@ public class GetTenantByIdQueryHandler(IApplicationDbContext context)
                 s.AutoRenew,
                 s.ExternalSubscriptionId,
                 s.CanceledAt,
-                s.CancellationReason))
+                s.CancellationReason,
+                s.Plan.MaxBranches))
             .ToListAsync(ct);
 
         var members = await context.TenantMembers
@@ -73,6 +76,61 @@ public class GetTenantByIdQueryHandler(IApplicationDbContext context)
                 m.JoinedAt))
             .ToListAsync(ct);
 
+        var branchRows = await context.Branches
+            .AsNoTracking()
+            .Where(b => b.TenantId == request.Id)
+            .OrderByDescending(b => b.IsActive)
+            .ThenBy(b => b.Name)
+            .Select(b => new
+            {
+                b.Id,
+                b.TenantId,
+                b.Name,
+                b.Address,
+                b.City,
+                b.Phone,
+                b.Latitude,
+                b.Longitude,
+                b.GoogleMapsUrl,
+                b.IsActive,
+                b.CreatedAt,
+                b.UpdatedAt,
+                WorkingHours = b.WorkingHours
+                    .OrderBy(h => h.DayOfWeek)
+                    .Select(h => new
+                    {
+                        h.DayOfWeek,
+                        h.IsOpen,
+                        h.OpenTime,
+                        h.CloseTime
+                    })
+                    .ToList()
+            })
+            .ToListAsync(ct);
+
+        var branches = branchRows
+            .Select(b => new BranchDto(
+                b.Id,
+                b.TenantId,
+                b.Name,
+                b.Address,
+                b.City,
+                b.Phone,
+                b.Latitude,
+                b.Longitude,
+                b.GoogleMapsUrl,
+                b.IsActive,
+                b.CreatedAt,
+                b.UpdatedAt,
+                b.WorkingHours
+                    .Select(h => new BranchWorkingHourDto(
+                        h.DayOfWeek,
+                        h.IsOpen,
+                        h.OpenTime.HasValue ? h.OpenTime.Value.ToString("HH:mm", CultureInfo.InvariantCulture) : null,
+                        h.CloseTime.HasValue ? h.CloseTime.Value.ToString("HH:mm", CultureInfo.InvariantCulture) : null))
+                    .ToList()))
+            .ToList();
+
         var currentSub = subscriptions.FirstOrDefault();
 
         return new TenantDetailDto(
@@ -87,6 +145,7 @@ public class GetTenantByIdQueryHandler(IApplicationDbContext context)
             tenant.UpdatedAt,
             currentSub,
             subscriptions,
-            members);
+            members,
+            branches);
     }
 }

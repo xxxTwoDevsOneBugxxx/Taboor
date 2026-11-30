@@ -16,6 +16,7 @@ public interface IApplicationDbContext
     DbSet<Tenant> Tenants { get; set; }
     DbSet<TenantSubscription> TenantSubscriptions { get; set; }
     DbSet<TenantMember> TenantMembers { get; set; }
+    DbSet<Branch> Branches { get; set; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

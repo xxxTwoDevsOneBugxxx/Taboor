@@ -23,6 +23,7 @@ import { TenantDetailSkeleton } from './TenantDetailSkeleton'
 import { TenantDetailHeader } from './TenantDetailHeader'
 import { TenantContactCard } from './TenantContactCard'
 import { TenantSubscriptionCard } from './TenantSubscriptionCard'
+import { TenantBranchesCard } from './TenantBranchesCard'
 import { TenantMembersCard } from './TenantMembersCard'
 import { TenantHistoryCard } from './TenantHistoryCard'
 import { ManageSubscriptionDialog } from './ManageSubscriptionDialog'
@@ -92,6 +93,12 @@ export function TenantDetailSheet({
               <TenantSubscriptionCard
                 subscription={tenant.currentSubscription}
                 onManageSubscription={() => setIsManageSubOpen(true)}
+              />
+
+              {/* Branches & Locations */}
+              <TenantBranchesCard
+                branches={tenant.branches ?? []}
+                maxBranches={tenant.currentSubscription?.maxBranches}
               />
 
               {/* Team Members */}

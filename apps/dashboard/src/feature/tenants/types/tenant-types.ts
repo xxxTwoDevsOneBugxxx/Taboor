@@ -1,3 +1,4 @@
+import type { Branch } from '#/feature/branches/branches-types'
 import type { PaginationMetadata } from '#/types/api'
 
 export type TenantStatus = 'Active' | 'Suspended'
@@ -54,6 +55,7 @@ export interface TenantSubscription {
   externalSubscriptionId?: string | null
   canceledAt?: string | null
   cancellationReason?: string | null
+  maxBranches?: number
 }
 
 export interface TenantMember {
@@ -81,6 +83,7 @@ export interface TenantDetail {
   currentSubscription?: TenantSubscription | null
   subscriptions: TenantSubscription[]
   members: TenantMember[]
+  branches?: Branch[]
 }
 
 export interface TenantsQueryParams {
