@@ -146,6 +146,7 @@
       "overview": "Overview",
       "contactAndOwner": "Contact & Owner Information",
       "currentSubscription": "Current Subscription",
+      "branches": "Branches & Locations",
       "teamMembers": "Team Members",
       "subscriptionHistory": "Subscription History"
     },
@@ -170,7 +171,10 @@
       "joinedDate": "Joined Date",
       "role": "Role",
       "noSubscription": "No active subscription found.",
-      "noMembers": "No team members found."
+      "noMembers": "No team members found.",
+      "noBranches": "No branches created yet.",
+      "noCoordinates": "No map pin",
+      "branchesQuota": "{{active}} / {{max}} active"
     },
     "roles": {
       "owner": "Owner",
