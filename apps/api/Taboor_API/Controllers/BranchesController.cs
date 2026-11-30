@@ -7,6 +7,7 @@ using Taboor_Application.Common.Constants;
 using Taboor_Application.Features.Branches.Commands.ActivateBranch;
 using Taboor_Application.Features.Branches.Commands.CreateBranch;
 using Taboor_Application.Features.Branches.Commands.DeactivateBranch;
+using Taboor_Application.Features.Branches.Commands.DeleteBranch;
 using Taboor_Application.Features.Branches.Commands.UpdateBranch;
 using Taboor_Application.Features.Branches.DTOs;
 using Taboor_Application.Features.Branches.Queries.GetBranchById;
@@ -98,5 +99,12 @@ public class BranchesController(ISender sender) : ControllerBase
     {
         var branch = await sender.Send(new DeactivateBranchCommand(id), ct);
         return Ok(ApiResponse<BranchDto>.SuccessResponse(branch, "Branch deactivated successfully."));
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete([FromRoute] Guid id, CancellationToken ct = default)
+    {
+        await sender.Send(new DeleteBranchCommand(id), ct);
+        return Ok(ApiResponse<object>.SuccessResponse(null, "Branch deleted successfully."));
     }
 }
