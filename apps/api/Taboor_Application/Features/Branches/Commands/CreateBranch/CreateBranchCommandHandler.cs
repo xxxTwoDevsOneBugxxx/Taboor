@@ -1,0 +1,55 @@
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using Taboor_Application.Common.Exceptions;
+using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Branches.DTOs;
+using Taboor_Domain.Entities;
+
+namespace Taboor_Application.Features.Branches.Commands.CreateBranch;
+
+public class CreateBranchCommandHandler(
+    ITenantContext tenantContext,
+    IApplicationDbContext context) : IRequestHandler<CreateBranchCommand, BranchDto>
+{
+    public async Task<BranchDto> Handle(CreateBranchCommand request, CancellationToken ct)
+    {
+        var ctx = await tenantContext.GetRequiredActiveTenantAsync(
+            BranchWorkingHoursHelper.BranchManagerRoles,
+            ct);
+
+        var maxBranches = ctx.ActiveSubscription.Plan.MaxBranches;
+        var activeBranchesCount = await context.Branches
+            .CountAsync(b => b.TenantId == ctx.TenantId && b.IsActive, ct);
+
+        if (activeBranchesCount >= maxBranches)
+        {
+            throw AppException.Conflict(
+                $"Your current plan allows up to {maxBranches} active branches. Upgrade your plan or deactivate an existing branch first.");
+        }
+
+        var normalizedName = request.Name.Trim().ToLower();
+        if (await context.Branches.AnyAsync(
+                b => b.TenantId == ctx.TenantId && b.Name.ToLower() == normalizedName,
+                ct))
+        {
+            throw AppException.Conflict("A branch with this name already exists.");
+        }
+
+        var branch = Branch.Create(
+            ctx.TenantId,
+            request.Name,
+            request.Address,
+            request.City,
+            request.Phone,
+            request.Latitude,
+            request.Longitude,
+            request.GoogleMapsUrl);
+
+        branch.SetWorkingHours(BranchWorkingHoursHelper.ToSchedule(request.WorkingHours));
+
+        context.Branches.Add(branch);
+        await context.SaveChangesAsync(ct);
+
+        return BranchWorkingHoursHelper.ToDto(branch);
+    }
+}
