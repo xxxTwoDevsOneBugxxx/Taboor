@@ -74,14 +74,14 @@ function PlansPage() {
 
       {/* Filter Segmented Controls */}
       <div className="flex items-center justify-between">
-        <div className="flex w-fit items-center rounded-lg border border-border bg-muted/50 p-1 text-xs">
+        <div className="flex w-fit items-center gap-1 rounded-lg border border-border bg-muted/50 p-1 text-xs">
           <button
             type="button"
             onClick={() => setActiveTab('all')}
-            className={`rounded-md px-3 py-1.5 font-medium transition-all ${
+            className={`rounded-md px-3.5 py-1.5 font-medium transition-all ${
               activeTab === 'all'
                 ? 'bg-card text-foreground shadow-xs font-semibold'
-                : 'text-muted-foreground hover:text-foreground'
+                : 'text-muted-foreground hover:bg-card/60 hover:text-foreground'
             }`}
           >
             {t('all')}
@@ -89,10 +89,10 @@ function PlansPage() {
           <button
             type="button"
             onClick={() => setActiveTab('active')}
-            className={`rounded-md px-3 py-1.5 font-medium transition-all ${
+            className={`rounded-md px-3.5 py-1.5 font-medium transition-all ${
               activeTab === 'active'
                 ? 'bg-card text-foreground shadow-xs font-semibold'
-                : 'text-muted-foreground hover:text-foreground'
+                : 'text-muted-foreground hover:bg-card/60 hover:text-foreground'
             }`}
           >
             {t('activeOnly')}
@@ -100,10 +100,10 @@ function PlansPage() {
           <button
             type="button"
             onClick={() => setActiveTab('inactive')}
-            className={`rounded-md px-3 py-1.5 font-medium transition-all ${
+            className={`rounded-md px-3.5 py-1.5 font-medium transition-all ${
               activeTab === 'inactive'
                 ? 'bg-card text-foreground shadow-xs font-semibold'
-                : 'text-muted-foreground hover:text-foreground'
+                : 'text-muted-foreground hover:bg-card/60 hover:text-foreground'
             }`}
           >
             {t('inactiveOnly')}

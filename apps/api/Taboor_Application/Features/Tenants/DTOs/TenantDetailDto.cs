@@ -1,9 +1,10 @@
+using Taboor_Application.Features.Branches.DTOs;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Tenants.DTOs;
 
 /// <summary>
-/// Detailed DTO representing a specific tenant, including active & historical subscriptions and members.
+/// Detailed DTO representing a specific tenant, including active & historical subscriptions, members, and branches.
 /// </summary>
 public record TenantDetailDto(
     Guid Id,
@@ -17,7 +18,8 @@ public record TenantDetailDto(
     DateTime? UpdatedAt,
     TenantSubscriptionDto? CurrentSubscription,
     IReadOnlyList<TenantSubscriptionDto> Subscriptions,
-    IReadOnlyList<TenantMemberDto> Members
+    IReadOnlyList<TenantMemberDto> Members,
+    IReadOnlyList<BranchDto> Branches
 );
 
 /// <summary>
@@ -36,7 +38,8 @@ public record TenantSubscriptionDto(
     bool AutoRenew,
     string? ExternalSubscriptionId,
     DateTime? CanceledAt,
-    string? CancellationReason
+    string? CancellationReason,
+    int MaxBranches
 ) ;
 
 /// <summary>

@@ -2,14 +2,28 @@ import commonEn from '../../locales/en/common.json'
 import authEn from '../../locales/en/auth.json'
 import navbarEn from '../../locales/en/navbar.json'
 import plansEn from '../../locales/en/plans.json'
+import branchesEn from '../../locales/en/branches.json'
 import commonAr from '../../locales/ar/common.json'
 import authAr from '../../locales/ar/auth.json'
 import navbarAr from '../../locales/ar/navbar.json'
 import plansAr from '../../locales/ar/plans.json'
+import branchesAr from '../../locales/ar/branches.json'
 
 const resources = {
-  en: { common: commonEn, auth: authEn, navbar: navbarEn, plans: plansEn },
-  ar: { common: commonAr, auth: authAr, navbar: navbarAr, plans: plansAr },
+  en: {
+    common: commonEn,
+    auth: authEn,
+    navbar: navbarEn,
+    plans: plansEn,
+    branches: branchesEn,
+  },
+  ar: {
+    common: commonAr,
+    auth: authAr,
+    navbar: navbarAr,
+    plans: plansAr,
+    branches: branchesAr,
+  },
 } as const
 
 export default resources
