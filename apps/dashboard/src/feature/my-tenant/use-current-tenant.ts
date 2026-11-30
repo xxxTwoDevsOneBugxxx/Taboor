@@ -60,6 +60,8 @@ export function useCurrentTenant() {
   )
 
   const isOwner = activeTenant?.role === 'Owner'
+  const isAdmin = activeTenant?.role === 'Admin'
+  const canManageBranches = isOwner || isAdmin
   const isSuspended = activeTenant?.status === 'Suspended'
   const isSubscriptionOperational = Boolean(
     activeTenant?.subscription?.isOperational,
@@ -73,6 +75,8 @@ export function useCurrentTenant() {
     activeTenant,
     switchTenant,
     isOwner,
+    isAdmin,
+    canManageBranches,
     isSuspended,
     isSubscriptionOperational,
     isOperational,
