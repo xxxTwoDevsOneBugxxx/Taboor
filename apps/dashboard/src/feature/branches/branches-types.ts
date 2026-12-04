@@ -31,6 +31,7 @@ export interface Branch {
   createdAt: string
   updatedAt?: string | null
   workingHours: BranchWorkingHour[]
+  activeServicesCount: number
 }
 
 export interface BranchPayload {
