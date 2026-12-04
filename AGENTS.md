@@ -396,8 +396,8 @@ When creating or refactoring any feature, follow this exact workflow:
 | **`Plans`** | ✅ **Completed** | Vertical Slice (VSA) + MediatR | Subscription plans management (CRUD + Activate/Deactivate) for Platform Admin across API & Dashboard. |
 | **`Tenants & Subscriptions`** | ✅ **Completed** | Vertical Slice (VSA) + MediatR | Multi-tenant onboarding (`CreateTenant` with passwordless owner provisioning & 24h setup OTP email), `UpdateTenant`, Activate/Suspend lifecycle, Subscription management (`ChangePlan`, `Renew`, `Cancel`), and full Platform Admin Dashboard UI. |
 | **`Phase 1: Tenant Context & Business Settings`** | ✅ **Completed** | Vertical Slice (VSA) + MediatR | `ICurrentUserService` / `ITenantContext` resolver via `TenantMembers` + `X-Tenant-Id` header, active tenant/subscription enforcement, `GET/PUT /api/tenants/me`, `useCurrentTenant` + Workspace Switcher + Read-Only Status Banner, and `/dashboard/settings`. |
-| **`Phase 2: Branches Management`** | ⏳ **Next Up** | Vertical Slice (VSA) + MediatR | `Branch` entity (with working hours) + migration, Vertical Slices (`Create`, `Update`, `Activate/Deactivate`, `GetBranches`) enforcing `Plan.MaxBranches`, and `/dashboard/businesses` UI. |
-| **`Phase 3: Services Catalog & Branch Assignment`** | 📋 **Planned** | Vertical Slice (VSA) + MediatR | `Service` (`TicketPrefix`, duration, price) & `BranchService` entities, Vertical Slices enforcing `MaxServices` and `MaxServicesPerBranch`, and `/dashboard/services` UI. |
+| **`Phase 2: Branches Management`** | ✅ **Completed** | Vertical Slice (VSA) + MediatR | `Branch` & `BranchWorkingHour` entities (in-place working hours updates) + `AddBranchesAndWorkingHours` migration, Vertical Slices (`GetBranches`, `GetBranchById`, `Create`, `Update`, `Activate`/`Deactivate`, Owner-only guarded `Delete`, `ResolveGoogleMapsUrl`) enforcing `Plan.MaxBranches` & Egyptian phone validation, live `BranchesCount` quota sync, `/dashboard/businesses` UI with MapLibre location picker & working hours editor, and Platform Admin `TenantDetailSheet` branches list & pin map. |
+| **`Phase 3: Services Catalog & Branch Assignment`** | ⏳ **Next Up** | Vertical Slice (VSA) + MediatR | `Service` (`TicketPrefix`, duration, price) & `BranchService` entities, Vertical Slices enforcing `MaxServices` and `MaxServicesPerBranch`, and `/dashboard/services` UI. |
 | **`Phase 4: Staff & Service Counters`** | 📋 **Planned** | Vertical Slice (VSA) + MediatR | Team invitations (`InviteMember`, `ChangeRole`, `Activate/Deactivate` reusing `/set-password`), `ServiceCounter` per branch, and staff-to-branch/counter assignment. |
 | **`Phase 5: Real-Time Queue Engine & Public Booking`** | 📋 **Planned** | Vertical Slice (VSA) + MediatR | `QueueTicket` & `Appointment` entities, SignalR live board (Call Next / Serve / Skip / Complete), `/dashboard` KPIs, `/dashboard/queues/*`, `customers`, `reports`, and public `/t/{slug}` APIs + Flutter mobile integration. |
 | **`Phase 6: Platform Polish & Integrations`** | 📋 **Backlog** | Infrastructure & UI | Cloud media upload (Cloudinary / Cloudflare R2 for logos & branch images), custom `noreply@` domain email (SPF/DKIM/DMARC), platform audit logs & analytics. |
@@ -408,8 +408,10 @@ When creating or refactoring any feature, follow this exact workflow:
 
 ### Starting Context (What Is Already Built)
 * **Auth & Account Activation (`✅`)**: Platform Admin (`PlatformAdmin` / `Admin`) and Business (`SD.Business`) login, dual-client auth (HttpOnly refresh cookies + CSRF + JWT), `/set-password` (for passwordless tenant owners created via `CreateTenant`) and `/reset-password` (with grouped shadcn `InputOTP`, `autoFocus`, and `onComplete` submit), plus multipart OTP/onboarding emails linking straight to `/set-password?email=...`.
-* **Platform Admin (`✅`)**: Full `Plans` management and `Tenants & Subscriptions` lifecycle (`CreateTenant` with unique normalized `Slug` generation, `UpdateTenant`, Activate/Suspend, `ChangePlan`, `Renew`, `Cancel`).
-* **Customer Dashboard Shell (`🚧 Scaffolded`)**: Route isolation is already enforced in `apps/dashboard/src/routes/_authenticated/route.tsx` — business users (`!isPlatformAdmin`) are routed to `/dashboard/*` with `tenantNavConfig` from `apps/dashboard/src/components/layout/sidebarConfig.ts`. All child routes under `routes/_authenticated/dashboard/*` are currently placeholder pages ready to be wired.
+* **Platform Admin (`✅`)**: Full `Plans` management and `Tenants & Subscriptions` lifecycle (`CreateTenant` with unique normalized `Slug` generation, `UpdateTenant`, Activate/Suspend, `ChangePlan`, `Renew`, `Cancel`), plus read-only branch list & MapLibre pin overview in `TenantDetailSheet`.
+* **Tenant Context & Business Settings (`✅`)**: Multi-tenant workspace resolution (`ITenantContext` via `TenantMembers` + `X-Tenant-Id`), `GET/PUT /api/tenants/me` with live `BranchesCount` quota tracking, workspace switcher, read-only status banner, and `/dashboard/settings`.
+* **Branches Management & Admin Map Inspection (`✅`)**: Full `/api/branches` Vertical Slices (`GetBranches`, `GetBranchById`, `Create`, `Update`, `Activate`/`Deactivate`, Owner-only guarded `Delete`, `ResolveGoogleMapsUrl`) with Egyptian phone validation and `Plan.MaxBranches` enforcement, `/dashboard/businesses` UI (MapLibre location picker + progressive place search, 7-day working hours editor), and `TenantBranchesCard` / `TenantBranchesMap` in Platform Admin tenant details.
+* **Customer Dashboard Shell (`🚧 In Progress`)**: Route isolation is enforced in `apps/dashboard/src/routes/_authenticated/route.tsx` — business users (`!isPlatformAdmin`) are routed to `/dashboard/*` with `tenantNavConfig` from `apps/dashboard/src/components/layout/sidebarConfig.ts`. `/dashboard/settings` and `/dashboard/businesses` are live; remaining child routes under `routes/_authenticated/dashboard/*` are placeholder pages ready to be wired.
 
 ---
 
@@ -427,15 +429,16 @@ When creating or refactoring any feature, follow this exact workflow:
    * Display the active organization badge, public booking link (`/t/{slug}` with copy button), and tenant switcher (when user belongs to >1 tenant) in the Customer Dashboard shell.
    * Implement `/dashboard/settings` (`routes/_authenticated/dashboard/settings.tsx`): business profile editor (Owner-only fields), public slug & `/t/{slug}` copy card, and live Plan Quota usage meters (`MaxBranches`, `MaxServices`, `MaxServicesPerBranch`).
 
-#### Phase 2 — Branches Management (`Branches` Slice + `/dashboard/businesses`)
+#### Phase 2 — Branches Management (`Branches` Slice + `/dashboard/businesses`) — ✅ Completed
 > Goal: Enable business owners/managers to create and manage physical locations while respecting `Plan.MaxBranches`.
 1. **Backend (`Taboor_Domain` + `Taboor_Application` + `Taboor_API`)**:
-   * Design rich `Branch` entity (`Id`, `TenantId`, `Name`, `Address`, `Phone`, `City?`, `WorkingHours` / open-close schedule, `IsActive`, `CreatedAt`, `UpdatedAt`) using `private set;` and `Branch.Create(...)`.
-   * Expose `DbSet<Branch>` on `IApplicationDbContext` and create EF Core migration.
-   * Implement Vertical Slices in `Features/Branches/`: `CreateBranch` (enforces `currentBranchCount < plan.MaxBranches` + active subscription), `UpdateBranch`, `ActivateBranch`, `DeactivateBranch`, `GetBranches` (filtered to current tenant).
-   * Expose thin `BranchesController` (`[Authorize(Roles = SD.Business)]` or Tenant Member access).
+   * Rich `Branch` & `BranchWorkingHour` entities (`Id`, `TenantId`, `Name`, `Address`, `City?`, `Phone`, `Latitude?`, `Longitude?`, `GoogleMapsUrl?`, 7-day `WorkingHours` updated in place by `DayOfWeek`, `IsActive`, `CreatedAt`, `UpdatedAt`) using `private set;` and `Branch.Create(...)`.
+   * Exposed `DbSet<Branch>` on `IApplicationDbContext` with EF Core migration `20261130174447_AddBranchesAndWorkingHours`.
+   * Implemented Vertical Slices in `Features/Branches/`: `CreateBranch` (enforces `activeBranchesCount < plan.MaxBranches` + active subscription), `UpdateBranch`, `ActivateBranch`, `DeactivateBranch`, Owner-only inactive-only guarded `DeleteBranch`, `GetBranches`, `GetBranchById`, and `ResolveGoogleMapsUrl`, with Egyptian phone validation (`IsValidEgyptianPhone`) and live `BranchesCount` in `GetMyTenants`.
+   * Exposed thin `BranchesController` (`[Authorize(Roles = SD.Business)]` + `ITenantContext` role checks). Also extended `TenantDetailDto` / `GetTenantByIdQueryHandler` with branch summaries & `MaxBranches` for Platform Admin inspection.
 2. **Frontend (`apps/dashboard`)**:
-   * Create `src/feature/branches/` (`api`, `hooks`, `branch-schema.ts`, form sheet/cards, EN/AR translations) and wire `/dashboard/businesses` (`routes/_authenticated/dashboard/businesses.tsx`) with branch CRUD, working hours display, and `MaxBranches` quota indicator.
+   * Created `src/feature/branches/` (`api`, `hooks`, `branch-schema.ts` with Egyptian phone validation, `WorkingHoursEditor`, `BranchLocationPicker` with MapLibre GL + Nominatim progressive-radius search + Google Maps URL resolution, `BranchFormSheet`, `BranchCard`, EN/AR translations) and wired `/dashboard/businesses` (`routes/_authenticated/dashboard/businesses.tsx`) with branch CRUD, filters, and `MaxBranches` quota indicator.
+   * Added read-only `TenantBranchesCard` and `TenantBranchesMap` (MapLibre pin overview) inside Platform Admin `TenantDetailSheet`.
 
 #### Phase 3 — Services Catalog & Branch Assignment (`Services` Slice + `/dashboard/services`)
 > Goal: Define queued services (prefix, duration) and link them to branches while enforcing `Plan.MaxServices` and `Plan.MaxServicesPerBranch`.
@@ -457,4 +460,4 @@ When creating or refactoring any feature, follow this exact workflow:
 ---
 
 ### How to Start the Next Chat
-Phase 1 (`Tenant Context, GET/PUT /api/tenants/me, and /dashboard/settings`) is completed. Start the next session by asking to plan & implement **Phase 2 (`Branches` & `/dashboard/businesses`)**, then proceed directly into **Phase 3 (`Services` & `/dashboard/services`)**.
+Phases 1 (`Tenant Context, GET/PUT /api/tenants/me, and /dashboard/settings`) and 2 (`Branches` Management, `/dashboard/businesses`, and Platform Admin Branch Map Details) are completed. Start the next session by asking to plan & implement **Phase 3 (`Services` Catalog, Branch Assignment & `/dashboard/services`)**, then proceed into **Phase 4 (Staff Invitations & Service Counters)**.
