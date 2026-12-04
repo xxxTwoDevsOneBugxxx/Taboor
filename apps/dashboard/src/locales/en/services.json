@@ -1,0 +1,95 @@
+{
+  "title": "Services",
+  "subtitle": "Define queued services, ticket prefixes, durations, and branch availability.",
+  "addService": "Add Service",
+  "editService": "Edit Service",
+  "quotaLabel": "{{used}} / {{limit}} active services",
+  "quotaReached": "Active service limit reached ({{limit}}). Upgrade your plan or deactivate an existing service to add another.",
+  "readOnlyNotOperational": "Your workspace is currently read-only. Service changes are disabled until the account and subscription are active.",
+  "readOnlyStaff": "You have read-only access. Only workspace Owners and Admins can create or modify services.",
+  "searchPlaceholder": "Search by name or prefix...",
+  "filters": {
+    "all": "All",
+    "active": "Active",
+    "inactive": "Inactive",
+    "allBranches": "All branches"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "durationMinutes": "{{minutes}} min",
+  "priceEgp": "{{price}} EGP",
+  "priceFree": "Free",
+  "branches": {
+    "title": "Assigned branches",
+    "noBranches": "No branches yet.",
+    "addBranchLink": "Add a branch",
+    "branchQuotaFull": "Branch \"{{name}}\" has reached the plan limit ({{limit}} active services).",
+    "branchInactiveTag": "Inactive",
+    "quotaCount": "{{used}}/{{limit}}",
+    "fullBadge": "Full"
+  },
+  "actions": {
+    "edit": "Edit",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "delete": "Delete",
+    "save": "Save Service",
+    "create": "Create Service",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "confirm": {
+    "deactivateTitle": "Deactivate service?",
+    "deactivateDescription": "Customers will no longer be able to book \"{{name}}\", and it will free 1 slot in your active services quota. Branch links will be preserved.",
+    "activateTitle": "Activate service?",
+    "activateDescription": "Make \"{{name}}\" active and available again. This checks both your tenant service quota and assigned branch quotas.",
+    "deleteTitle": "Delete service?",
+    "deleteDescription": "Permanently delete \"{{name}}\"? This action cannot be undone and is only allowed for inactive services without linked data."
+  },
+  "empty": {
+    "title": "No services yet",
+    "description": "Add your first service with a ticket prefix and estimated duration so branches can start serving queues.",
+    "filteredTitle": "No matching services",
+    "filteredDescription": "Try adjusting your search term, status filter, or selected branch.",
+    "clearFilters": "Clear filters"
+  },
+  "form": {
+    "nameLabel": "Service Name",
+    "namePlaceholder": "e.g. Dental Consultation",
+    "ticketPrefixLabel": "Ticket Prefix",
+    "ticketPrefixPlaceholder": "e.g. A or VIP",
+    "ticketPreview": "Preview: {{sample}}",
+    "ticketPrefixHint": "1 to 4 English letters (auto-uppercased), unique across your business.",
+    "durationLabel": "Estimated Duration (minutes)",
+    "durationPlaceholder": "e.g. 20",
+    "priceLabel": "Price (EGP, optional)",
+    "pricePlaceholder": "Leave empty if unpriced or 0 for free",
+    "descriptionLabel": "Description (optional)",
+    "descriptionPlaceholder": "Short summary shown to customers when choosing this service...",
+    "branchesLabel": "Assign to Branches (optional)",
+    "branchesHint": "Select which branches currently offer this service.",
+    "nameMin": "Service name must be at least 2 characters.",
+    "nameMax": "Service name cannot exceed 120 characters.",
+    "descriptionMax": "Description cannot exceed 500 characters.",
+    "ticketPrefixRequired": "Ticket prefix is required.",
+    "ticketPrefixInvalid": "Ticket prefix must be 1 to 4 English letters (A-Z).",
+    "durationRequired": "Estimated duration is required.",
+    "durationRange": "Duration must be a whole number between 1 and 480 minutes.",
+    "priceInvalid": "Price must be 0 or greater."
+  },
+  "toasts": {
+    "created": "Service created successfully.",
+    "updated": "Service updated successfully.",
+    "activated": "Service activated successfully.",
+    "deactivated": "Service deactivated successfully.",
+    "deleted": "Service deleted successfully.",
+    "branchAssigned": "Service assigned to branch.",
+    "branchUnassigned": "Service unassigned from branch.",
+    "saveError": "Could not save service",
+    "toggleError": "Could not update service status",
+    "deleteError": "Could not delete service",
+    "branchToggleError": "Could not update branch assignment"
+  }
+}
