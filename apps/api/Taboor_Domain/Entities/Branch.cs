@@ -7,6 +7,7 @@ namespace Taboor_Domain.Entities;
 public class Branch
 {
     private readonly List<BranchWorkingHour> _workingHours = [];
+    private readonly List<BranchService> _branchServices = [];
 
     public Guid Id { get; private set; }
     public Guid TenantId { get; private set; }
@@ -23,6 +24,7 @@ public class Branch
 
     public Tenant Tenant { get; private set; } = null!;
     public IReadOnlyCollection<BranchWorkingHour> WorkingHours => _workingHours.AsReadOnly();
+    public IReadOnlyCollection<BranchService> BranchServices => _branchServices.AsReadOnly();
 
     private Branch() { }
 

@@ -18,7 +18,10 @@
     "inactive": "غير نشط",
     "openNow": "مفتوح الآن",
     "closedNow": "مغلق الآن",
-    "closed": "مغلق"
+    "closed": "مغلق",
+    "noActiveServices": "لا توجد خدمات نشطة",
+    "activeServicesCount": "{{count}} خدمات نشطة",
+    "activeServicesCount_one": "خدمة نشطة واحدة"
   },
   "days": {
     "Saturday": "السبت",

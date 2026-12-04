@@ -49,6 +49,7 @@ public class GetBranchesQueryHandler(
                 b.IsActive,
                 b.CreatedAt,
                 b.UpdatedAt,
+                ActiveServicesCount = b.BranchServices.Count(bs => bs.IsActive && bs.Service.IsActive),
                 WorkingHours = b.WorkingHours
                     .OrderBy(h => h.DayOfWeek)
                     .Select(h => new
@@ -82,7 +83,8 @@ public class GetBranchesQueryHandler(
                         h.IsOpen,
                         h.OpenTime.HasValue ? h.OpenTime.Value.ToString("HH:mm", CultureInfo.InvariantCulture) : null,
                         h.CloseTime.HasValue ? h.CloseTime.Value.ToString("HH:mm", CultureInfo.InvariantCulture) : null))
-                    .ToList()))
+                    .ToList(),
+                b.ActiveServicesCount))
             .ToList();
     }
 }

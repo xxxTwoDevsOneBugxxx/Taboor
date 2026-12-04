@@ -3,11 +3,13 @@ import authEn from '../../locales/en/auth.json'
 import navbarEn from '../../locales/en/navbar.json'
 import plansEn from '../../locales/en/plans.json'
 import branchesEn from '../../locales/en/branches.json'
+import servicesEn from '../../locales/en/services.json'
 import commonAr from '../../locales/ar/common.json'
 import authAr from '../../locales/ar/auth.json'
 import navbarAr from '../../locales/ar/navbar.json'
 import plansAr from '../../locales/ar/plans.json'
 import branchesAr from '../../locales/ar/branches.json'
+import servicesAr from '../../locales/ar/services.json'
 
 const resources = {
   en: {
@@ -16,6 +18,7 @@ const resources = {
     navbar: navbarEn,
     plans: plansEn,
     branches: branchesEn,
+    services: servicesEn,
   },
   ar: {
     common: commonAr,
@@ -23,6 +26,7 @@ const resources = {
     navbar: navbarAr,
     plans: plansAr,
     branches: branchesAr,
+    services: servicesAr,
   },
 } as const
 

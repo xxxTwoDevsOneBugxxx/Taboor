@@ -98,7 +98,12 @@ export function TenantDetailSheet({
               {/* Branches & Locations */}
               <TenantBranchesCard
                 branches={tenant.branches ?? []}
+                services={tenant.services ?? []}
                 maxBranches={tenant.currentSubscription?.maxBranches}
+                maxServices={tenant.currentSubscription?.maxServices}
+                maxServicesPerBranch={
+                  tenant.currentSubscription?.maxServicesPerBranch
+                }
               />
 
               {/* Team Members */}

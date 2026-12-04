@@ -19,7 +19,8 @@ public record BranchDto(
     bool IsActive,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
-    IReadOnlyList<BranchWorkingHourDto> WorkingHours);
+    IReadOnlyList<BranchWorkingHourDto> WorkingHours,
+    int ActiveServicesCount = 0);
 
 public record ResolvedMapLocationDto(
     double Latitude,

@@ -28,6 +28,8 @@ namespace Taboor_Infrastructure.DB
         public DbSet<TenantSubscription> TenantSubscriptions { get; set; }
         public DbSet<TenantMember> TenantMembers { get; set; }
         public DbSet<Branch> Branches { get; set; }
+        public DbSet<Service> Services { get; set; }
+        public DbSet<BranchService> BranchServices { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

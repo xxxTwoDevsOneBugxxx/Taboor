@@ -116,6 +116,13 @@ public class GetMyTenantsQueryHandler(
             .Select(g => new { TenantId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.TenantId, x => x.Count, ct);
 
+        var activeServiceCounts = await context.Services
+            .AsNoTracking()
+            .Where(s => tenantIds.Contains(s.TenantId) && s.IsActive)
+            .GroupBy(s => s.TenantId)
+            .Select(g => new { TenantId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.TenantId, x => x.Count, ct);
+
         return memberships
             .Select(m => new MyTenantDto(
                 m.Id,
@@ -132,7 +139,7 @@ public class GetMyTenantsQueryHandler(
                 subscriptionByTenant.GetValueOrDefault(m.Id),
                 new MyTenantUsageDto(
                     BranchesCount: activeBranchCounts.GetValueOrDefault(m.Id),
-                    ServicesCount: 0,
+                    ServicesCount: activeServiceCounts.GetValueOrDefault(m.Id),
                     MembersCount: memberCounts.GetValueOrDefault(m.Id))))
             .ToList();
     }

@@ -1,0 +1,95 @@
+{
+  "title": "الخدمات",
+  "subtitle": "إدارة خدمات الطابور، بادئة التذكرة، المدة التقديرية، وتوفرها في الفروع.",
+  "addService": "إضافة خدمة",
+  "editService": "تعديل الخدمة",
+  "quotaLabel": "{{used}} / {{limit}} خدمات نشطة",
+  "quotaReached": "وصلت للحد الأقصى للخدمات النشطة ({{limit}}). قم بترقية باقتك أو تعطيل خدمة حالية لإضافة خدمة جديدة.",
+  "readOnlyNotOperational": "مساحة العمل في وضع القراءة فقط حاليًا. يتم تعطيل تعديلات الخدمات حتى يصبح الحساب والاشتراك نشطين.",
+  "readOnlyStaff": "لديك صلاحية العرض فقط. يمكن لمالكي ومديري مساحة العمل فقط إنشاء الخدمات أو تعديلها.",
+  "searchPlaceholder": "ابحث بالاسم أو البادئة...",
+  "filters": {
+    "all": "الكل",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "allBranches": "كل الفروع"
+  },
+  "status": {
+    "active": "نشط",
+    "inactive": "غير نشط"
+  },
+  "durationMinutes": "{{minutes}} دقيقة",
+  "priceEgp": "{{price}} ج.م",
+  "priceFree": "مجاني",
+  "branches": {
+    "title": "الفروع المفعّلة",
+    "noBranches": "لا توجد فروع بعد.",
+    "addBranchLink": "إضافة فرع",
+    "branchQuotaFull": "وصل فرع \"{{name}}\" إلى الحد الأقصى للباقة ({{limit}} خدمات نشطة).",
+    "branchInactiveTag": "غير نشط",
+    "quotaCount": "{{used}}/{{limit}}",
+    "fullBadge": "ممتلئ"
+  },
+  "actions": {
+    "edit": "تعديل",
+    "activate": "تفعيل",
+    "deactivate": "تعطيل",
+    "delete": "حذف",
+    "save": "حفظ الخدمة",
+    "create": "إنشاء الخدمة",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد"
+  },
+  "confirm": {
+    "deactivateTitle": "تعطيل الخدمة؟",
+    "deactivateDescription": "لن يتمكن العملاء من حجز \"{{name}}\"، وسيتم تحرير مساحة خدمة واحدة من باقتك مع الاحتفاظ بارتباطات الفروع.",
+    "activateTitle": "تفعيل الخدمة؟",
+    "activateDescription": "إعادة تفعيل \"{{name}}\" وإتاحتها مجددًا. سيتم التحقق من حد الخدمات الإجمالي وحد كل فرع مرتبط.",
+    "deleteTitle": "حذف الخدمة؟",
+    "deleteDescription": "حذف \"{{name}}\" نهائيًا؟ لا يمكن التراجع عن هذا الإجراء، ويُسمح به فقط للخدمات غير النشطة التي لا تحتوي على بيانات مرتبطة."
+  },
+  "empty": {
+    "title": "لا توجد خدمات بعد",
+    "description": "أضف خدمتك الأولى مع بادئة التذكرة والمدة التقديرية ليتمكن الفروع من استقبال العملاء.",
+    "filteredTitle": "لا توجد خدمات مطابقة",
+    "filteredDescription": "جرّب تعديل كلمات البحث أو فلتر الحالة أو الفرع المحدد.",
+    "clearFilters": "مسح الفلاتر"
+  },
+  "form": {
+    "nameLabel": "اسم الخدمة",
+    "namePlaceholder": "مثال: كشف أسنان",
+    "ticketPrefixLabel": "بادئة التذكرة",
+    "ticketPrefixPlaceholder": "مثال: A أو VIP",
+    "ticketPreview": "معاينة: {{sample}}",
+    "ticketPrefixHint": "من 1 إلى 4 أحرف إنجليزية (تُحوّل تلقائيًا لأحرف كبيرة)، وفريدة على مستوى النشاط.",
+    "durationLabel": "المدة التقديرية (بالدقائق)",
+    "durationPlaceholder": "مثال: 20",
+    "priceLabel": "السعر (ج.م، اختياري)",
+    "pricePlaceholder": "اتركه فارغًا إذا كان غير محدد أو 0 للمجاني",
+    "descriptionLabel": "الوصف (اختياري)",
+    "descriptionPlaceholder": "وصف مختصر يظهر للعملاء عند اختيار الخدمة...",
+    "branchesLabel": "تعيين للفروع (اختياري)",
+    "branchesHint": "اختر الفروع التي تقدم هذه الخدمة حاليًا.",
+    "nameMin": "يجب أن يكون اسم الخدمة حرفين على الأقل.",
+    "nameMax": "لا يمكن أن يتجاوز اسم الخدمة 120 حرفًا.",
+    "descriptionMax": "لا يمكن أن يتجاوز الوصف 500 حرف.",
+    "ticketPrefixRequired": "بادئة التذكرة مطلوبة.",
+    "ticketPrefixInvalid": "يجب أن تتكون بادئة التذكرة من 1 إلى 4 أحرف إنجليزية (A-Z).",
+    "durationRequired": "المدة التقديرية مطلوبة.",
+    "durationRange": "يجب أن تكون المدة رقمًا صحيحًا بين 1 و 480 دقيقة.",
+    "priceInvalid": "يجب أن يكون السعر 0 أو أكثر."
+  },
+  "toasts": {
+    "created": "تم إنشاء الخدمة بنجاح.",
+    "updated": "تم تحديث الخدمة بنجاح.",
+    "activated": "تم تفعيل الخدمة بنجاح.",
+    "deactivated": "تم تعطيل الخدمة بنجاح.",
+    "deleted": "تم حذف الخدمة بنجاح.",
+    "branchAssigned": "تم تعيين الخدمة للفرع.",
+    "branchUnassigned": "تم إلغاء تعيين الخدمة من الفرع.",
+    "saveError": "تعذر حفظ الخدمة",
+    "toggleError": "تعذر تحديث حالة الخدمة",
+    "deleteError": "تعذر حذف الخدمة",
+    "branchToggleError": "تعذر تحديث ارتباط الفرع"
+  }
+}
