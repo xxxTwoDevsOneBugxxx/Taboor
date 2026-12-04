@@ -74,18 +74,29 @@ public class Branch
     public void SetWorkingHours(
         IEnumerable<(DayOfWeek DayOfWeek, bool IsOpen, TimeOnly? OpenTime, TimeOnly? CloseTime)> schedule)
     {
-        _workingHours.Clear();
+        var existingByDay = _workingHours.ToDictionary(h => h.DayOfWeek);
+        var incomingDays = new HashSet<DayOfWeek>();
 
         foreach (var item in schedule)
         {
-            _workingHours.Add(BranchWorkingHour.Create(
-                Id,
-                item.DayOfWeek,
-                item.IsOpen,
-                item.OpenTime,
-                item.CloseTime));
+            incomingDays.Add(item.DayOfWeek);
+
+            if (existingByDay.TryGetValue(item.DayOfWeek, out var existing))
+            {
+                existing.Update(item.IsOpen, item.OpenTime, item.CloseTime);
+            }
+            else
+            {
+                _workingHours.Add(BranchWorkingHour.Create(
+                    Id,
+                    item.DayOfWeek,
+                    item.IsOpen,
+                    item.OpenTime,
+                    item.CloseTime));
+            }
         }
 
+        _workingHours.RemoveAll(h => !incomingDays.Contains(h.DayOfWeek));
         UpdatedAt = DateTime.UtcNow;
     }
 
