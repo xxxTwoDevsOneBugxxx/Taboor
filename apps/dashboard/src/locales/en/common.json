@@ -174,7 +174,13 @@
       "noMembers": "No team members found.",
       "noBranches": "No branches created yet.",
       "noCoordinates": "No map pin",
-      "branchesQuota": "{{active}} / {{max}} active"
+      "branchesQuota": "{{active}} / {{max}} active",
+      "servicesQuota": "{{active}} / {{max}} services",
+      "servicesCount": "{{count}} services",
+      "branchServicesTitle": "Provided services",
+      "noBranchServices": "No services assigned to this branch.",
+      "unassignedServicesTitle": "Unassigned catalog services",
+      "branchServicesQuota": "{{active}} / {{max}}"
     },
     "roles": {
       "owner": "Owner",
