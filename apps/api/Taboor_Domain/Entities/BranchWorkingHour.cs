@@ -32,4 +32,11 @@ public class BranchWorkingHour
             CloseTime = isOpen ? closeTime : null
         };
     }
+
+    public void Update(bool isOpen, TimeOnly? openTime, TimeOnly? closeTime)
+    {
+        IsOpen = isOpen;
+        OpenTime = isOpen ? openTime : null;
+        CloseTime = isOpen ? closeTime : null;
+    }
 }
