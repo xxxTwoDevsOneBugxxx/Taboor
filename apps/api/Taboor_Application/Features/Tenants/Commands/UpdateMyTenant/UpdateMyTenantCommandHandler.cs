@@ -29,6 +29,14 @@ public class UpdateMyTenantCommandHandler(
             .AsNoTracking()
             .CountAsync(m => m.TenantId == ctx.TenantId && m.IsActive, ct);
 
+        var branchesCount = await context.Branches
+            .AsNoTracking()
+            .CountAsync(b => b.TenantId == ctx.TenantId && b.IsActive, ct);
+
+        var servicesCount = await context.Services
+            .AsNoTracking()
+            .CountAsync(s => s.TenantId == ctx.TenantId && s.IsActive, ct);
+
         return new MyTenantDto(
             ctx.Tenant.Id,
             ctx.Tenant.Name,
@@ -43,8 +51,8 @@ public class UpdateMyTenantCommandHandler(
             ctx.Tenant.UpdatedAt,
             MyTenantSubscriptionDto.FromEntity(ctx.ActiveSubscription),
             new MyTenantUsageDto(
-                BranchesCount: 0,
-                ServicesCount: 0,
+                BranchesCount: branchesCount,
+                ServicesCount: servicesCount,
                 MembersCount: membersCount));
     }
 }
