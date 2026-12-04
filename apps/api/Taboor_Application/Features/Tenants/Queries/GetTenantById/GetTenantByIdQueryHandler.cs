@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Branches.DTOs;
+using Taboor_Application.Features.Services.DTOs;
 using Taboor_Application.Features.Tenants.DTOs;
 
 namespace Taboor_Application.Features.Tenants.Queries.GetTenantById;
@@ -56,7 +57,9 @@ public class GetTenantByIdQueryHandler(IApplicationDbContext context)
                 s.ExternalSubscriptionId,
                 s.CanceledAt,
                 s.CancellationReason,
-                s.Plan.MaxBranches))
+                s.Plan.MaxBranches,
+                s.Plan.MaxServices,
+                s.Plan.MaxServicesPerBranch))
             .ToListAsync(ct);
 
         var members = await context.TenantMembers
@@ -95,6 +98,7 @@ public class GetTenantByIdQueryHandler(IApplicationDbContext context)
                 b.IsActive,
                 b.CreatedAt,
                 b.UpdatedAt,
+                ActiveServicesCount = b.BranchServices.Count(bs => bs.IsActive && bs.Service.IsActive),
                 WorkingHours = b.WorkingHours
                     .OrderBy(h => h.DayOfWeek)
                     .Select(h => new
@@ -128,8 +132,36 @@ public class GetTenantByIdQueryHandler(IApplicationDbContext context)
                         h.IsOpen,
                         h.OpenTime.HasValue ? h.OpenTime.Value.ToString("HH:mm", CultureInfo.InvariantCulture) : null,
                         h.CloseTime.HasValue ? h.CloseTime.Value.ToString("HH:mm", CultureInfo.InvariantCulture) : null))
-                    .ToList()))
+                    .ToList(),
+                b.ActiveServicesCount))
             .ToList();
+
+        var services = await context.Services
+            .AsNoTracking()
+            .Where(s => s.TenantId == request.Id)
+            .OrderByDescending(s => s.IsActive)
+            .ThenBy(s => s.TicketPrefix)
+            .ThenBy(s => s.Name)
+            .Select(s => new ServiceDto(
+                s.Id,
+                s.TenantId,
+                s.Name,
+                s.Description,
+                s.TicketPrefix,
+                s.EstimatedDurationMinutes,
+                s.Price,
+                s.IsActive,
+                s.CreatedAt,
+                s.UpdatedAt,
+                s.BranchServices
+                    .OrderBy(bs => bs.Branch.Name)
+                    .Select(bs => new ServiceBranchAssignmentDto(
+                        bs.BranchId,
+                        bs.Branch.Name,
+                        bs.Branch.IsActive,
+                        bs.IsActive))
+                    .ToList()))
+            .ToListAsync(ct);
 
         var currentSub = subscriptions.FirstOrDefault();
 
@@ -146,6 +178,7 @@ public class GetTenantByIdQueryHandler(IApplicationDbContext context)
             currentSub,
             subscriptions,
             members,
-            branches);
+            branches,
+            services);
     }
 }

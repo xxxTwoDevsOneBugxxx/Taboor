@@ -52,6 +52,9 @@ public class BranchConfiguration : IEntityTypeConfiguration<Branch>
         builder.Navigation(b => b.WorkingHours)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        builder.Navigation(b => b.BranchServices)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
         builder.HasIndex(b => new { b.TenantId, b.Name })
             .IsUnique();
 

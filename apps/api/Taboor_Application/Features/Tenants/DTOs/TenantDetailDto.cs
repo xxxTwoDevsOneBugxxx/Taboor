@@ -1,4 +1,5 @@
 using Taboor_Application.Features.Branches.DTOs;
+using Taboor_Application.Features.Services.DTOs;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Tenants.DTOs;
@@ -19,7 +20,8 @@ public record TenantDetailDto(
     TenantSubscriptionDto? CurrentSubscription,
     IReadOnlyList<TenantSubscriptionDto> Subscriptions,
     IReadOnlyList<TenantMemberDto> Members,
-    IReadOnlyList<BranchDto> Branches
+    IReadOnlyList<BranchDto> Branches,
+    IReadOnlyList<ServiceDto> Services
 );
 
 /// <summary>
@@ -39,7 +41,9 @@ public record TenantSubscriptionDto(
     string? ExternalSubscriptionId,
     DateTime? CanceledAt,
     string? CancellationReason,
-    int MaxBranches
+    int MaxBranches,
+    int MaxServices = 0,
+    int MaxServicesPerBranch = 0
 ) ;
 
 /// <summary>

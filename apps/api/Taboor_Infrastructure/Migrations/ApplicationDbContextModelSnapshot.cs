@@ -316,6 +316,34 @@ namespace Taboor_Infrastructure.Migrations
                     b.ToTable("Branches", (string)null);
                 });
 
+            modelBuilder.Entity("Taboor_Domain.Entities.BranchService", b =>
+                {
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ServiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("BranchId", "ServiceId");
+
+                    b.HasIndex("BranchId", "IsActive");
+
+                    b.HasIndex("ServiceId", "IsActive");
+
+                    b.ToTable("BranchServices", (string)null);
+                });
+
             modelBuilder.Entity("Taboor_Domain.Entities.BranchWorkingHour", b =>
                 {
                     b.Property<int>("Id")
@@ -477,6 +505,60 @@ namespace Taboor_Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.Service", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("EstimatedDurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<decimal?>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TicketPrefix")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "IsActive");
+
+                    b.HasIndex("TenantId", "Name")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "TicketPrefix")
+                        .IsUnique();
+
+                    b.ToTable("Services", (string)null);
                 });
 
             modelBuilder.Entity("Taboor_Domain.Entities.Tenant", b =>
@@ -695,6 +777,25 @@ namespace Taboor_Infrastructure.Migrations
                     b.Navigation("Tenant");
                 });
 
+            modelBuilder.Entity("Taboor_Domain.Entities.BranchService", b =>
+                {
+                    b.HasOne("Taboor_Domain.Entities.Branch", "Branch")
+                        .WithMany("BranchServices")
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Taboor_Domain.Entities.Service", "Service")
+                        .WithMany("BranchServices")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Service");
+                });
+
             modelBuilder.Entity("Taboor_Domain.Entities.BranchWorkingHour", b =>
                 {
                     b.HasOne("Taboor_Domain.Entities.Branch", "Branch")
@@ -715,6 +816,17 @@ namespace Taboor_Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.Service", b =>
+                {
+                    b.HasOne("Taboor_Domain.Entities.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
                 });
 
             modelBuilder.Entity("Taboor_Domain.Entities.TenantMember", b =>
@@ -757,7 +869,14 @@ namespace Taboor_Infrastructure.Migrations
 
             modelBuilder.Entity("Taboor_Domain.Entities.Branch", b =>
                 {
+                    b.Navigation("BranchServices");
+
                     b.Navigation("WorkingHours");
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.Service", b =>
+                {
+                    b.Navigation("BranchServices");
                 });
 #pragma warning restore 612, 618
         }

@@ -18,7 +18,10 @@
     "inactive": "Inactive",
     "openNow": "Open now",
     "closedNow": "Closed now",
-    "closed": "Closed"
+    "closed": "Closed",
+    "noActiveServices": "No active services",
+    "activeServicesCount": "{{count}} active services",
+    "activeServicesCount_one": "{{count}} active service"
   },
   "days": {
     "Saturday": "Saturday",

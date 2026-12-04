@@ -174,7 +174,13 @@
       "noMembers": "لا يوجد موظفين مسجلين.",
       "noBranches": "لا توجد فروع مضافة بعد.",
       "noCoordinates": "بدون موقع على الخريطة",
-      "branchesQuota": "{{active}} / {{max}} نشط"
+      "branchesQuota": "{{active}} / {{max}} نشط",
+      "servicesQuota": "{{active}} / {{max}} خدمات",
+      "servicesCount": "{{count}} خدمات",
+      "branchServicesTitle": "الخدمات المقدمة",
+      "noBranchServices": "لا توجد خدمات مرتبطة بهذا الفرع.",
+      "unassignedServicesTitle": "خدمات غير مرتبطة بفرع",
+      "branchServicesQuota": "{{active}} / {{max}}"
     },
     "roles": {
       "owner": "مالك",

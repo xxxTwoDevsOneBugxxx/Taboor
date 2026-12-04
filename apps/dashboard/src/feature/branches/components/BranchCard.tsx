@@ -1,10 +1,12 @@
 import { Button } from '#/components/ui/button'
 import {
+  AlertTriangle,
   CalendarDays,
   ChevronDown,
   Clock,
   Edit2,
   ExternalLink,
+  Layers,
   MapPin,
   Phone,
   Power,
@@ -114,20 +116,36 @@ export function BranchCard({
               {branch.name}
             </h3>
             {branch.isActive && (
-              <span
-                className={`mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium ${
-                  isOpenNow
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-muted-foreground'
-                }`}
-              >
+              <div className="mt-1 flex flex-wrap items-center gap-2">
                 <span
-                  className={`size-1.5 rounded-full ${
-                    isOpenNow ? 'bg-emerald-500' : 'bg-muted-foreground/60'
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
+                    isOpenNow
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-muted-foreground'
                   }`}
-                />
-                {isOpenNow ? t('status.openNow') : t('status.closedNow')}
-              </span>
+                >
+                  <span
+                    className={`size-1.5 rounded-full ${
+                      isOpenNow ? 'bg-emerald-500' : 'bg-muted-foreground/60'
+                    }`}
+                  />
+                  {isOpenNow ? t('status.openNow') : t('status.closedNow')}
+                </span>
+
+                {branch.activeServicesCount === 0 ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400">
+                    <AlertTriangle className="size-3" />
+                    {t('status.noActiveServices')}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                    <Layers className="size-3" />
+                    {t('status.activeServicesCount', {
+                      count: branch.activeServicesCount,
+                    })}
+                  </span>
+                )}
+              </div>
             )}
           </div>
 
