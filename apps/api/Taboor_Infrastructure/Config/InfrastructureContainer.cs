@@ -49,9 +49,11 @@ namespace Taboor_Infrastructure.Config
       .AddEntityFrameworkStores<ApplicationDbContext>()
       .AddDefaultTokenProviders();
 
+      services.AddMemoryCache();
       services.AddHttpContextAccessor();
       services.AddScoped<ICurrentUserService, CurrentUserService>();
       services.AddScoped<ITenantContext, TenantContext>();
+      services.AddScoped<IPlatformPermissionService, PlatformPermissionService>();
 
       return services;
     }

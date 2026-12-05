@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Groups.Dashboard" xml:space="preserve">
+    <value>لوحة تحكم المنصة</value>
+  </data>
+  <data name="Groups.Roles" xml:space="preserve">
+    <value>إدارة الأدوار</value>
+  </data>
+  <data name="Groups.Plans" xml:space="preserve">
+    <value>إدارة الخطط</value>
+  </data>
+  <data name="Groups.Tenants" xml:space="preserve">
+    <value>إدارة المستأجرين</value>
+  </data>
+  <data name="Groups.Subscriptions" xml:space="preserve">
+    <value>إدارة الاشتراكات</value>
+  </data>
+  <data name="Permissions.Dashboard.View.Name" xml:space="preserve">
+    <value>عرض لوحة تحكم المنصة</value>
+  </data>
+  <data name="Permissions.Dashboard.View.Description" xml:space="preserve">
+    <value>الوصول إلى واجهة إدارة المنصة والنظرة العامة.</value>
+  </data>
+  <data name="Permissions.Roles.View.Name" xml:space="preserve">
+    <value>عرض الأدوار</value>
+  </data>
+  <data name="Permissions.Roles.View.Description" xml:space="preserve">
+    <value>عرض أدوار المنصة وبياناتها وعدد الصلاحيات.</value>
+  </data>
+  <data name="Permissions.Roles.Create.Name" xml:space="preserve">
+    <value>إنشاء الأدوار</value>
+  </data>
+  <data name="Permissions.Roles.Create.Description" xml:space="preserve">
+    <value>إنشاء أدوار مخصصة جديدة للمنصة.</value>
+  </data>
+  <data name="Permissions.Roles.Edit.Name" xml:space="preserve">
+    <value>تعديل الأدوار</value>
+  </data>
+  <data name="Permissions.Roles.Edit.Description" xml:space="preserve">
+    <value>تحديث اسم ووصف الأدوار المخصصة.</value>
+  </data>
+  <data name="Permissions.Roles.Delete.Name" xml:space="preserve">
+    <value>حذف الأدوار</value>
+  </data>
+  <data name="Permissions.Roles.Delete.Description" xml:space="preserve">
+    <value>حذف الأدوار المخصصة غير النشطة التي لا تحتوي على مستخدمين نهائياً.</value>
+  </data>
+  <data name="Permissions.Roles.Activate.Name" xml:space="preserve">
+    <value>تفعيل الأدوار</value>
+  </data>
+  <data name="Permissions.Roles.Activate.Description" xml:space="preserve">
+    <value>إعادة تفعيل أدوار المنصة المخصصة غير النشطة.</value>
+  </data>
+  <data name="Permissions.Roles.Deactivate.Name" xml:space="preserve">
+    <value>تعطيل الأدوار</value>
+  </data>
+  <data name="Permissions.Roles.Deactivate.Description" xml:space="preserve">
+    <value>تعطيل أدوار المنصة المخصصة وإيقاف صلاحياتها مؤقتاً.</value>
+  </data>
+  <data name="Permissions.Roles.ManagePermissions.Name" xml:space="preserve">
+    <value>إدارة صلاحيات الدور</value>
+  </data>
+  <data name="Permissions.Roles.ManagePermissions.Description" xml:space="preserve">
+    <value>تعيين أو إزالة صلاحيات المنصة للأدوار.</value>
+  </data>
+  <data name="Permissions.Roles.ViewAssignedUsers.Name" xml:space="preserve">
+    <value>عرض المستخدمين المعينين</value>
+  </data>
+  <data name="Permissions.Roles.ViewAssignedUsers.Description" xml:space="preserve">
+    <value>عرض قائمة المستخدمين المعينين لدور منصة (للقراءة فقط).</value>
+  </data>
+  <data name="Permissions.Plans.View.Name" xml:space="preserve">
+    <value>عرض الخطط</value>
+  </data>
+  <data name="Permissions.Plans.View.Description" xml:space="preserve">
+    <value>عرض خطط الاشتراك وحدود الاستخدام الخاصة بها.</value>
+  </data>
+  <data name="Permissions.Plans.Create.Name" xml:space="preserve">
+    <value>إنشاء الخطط</value>
+  </data>
+  <data name="Permissions.Plans.Create.Description" xml:space="preserve">
+    <value>إنشاء خطط اشتراك جديدة.</value>
+  </data>
+  <data name="Permissions.Plans.Edit.Name" xml:space="preserve">
+    <value>تعديل الخطط</value>
+  </data>
+  <data name="Permissions.Plans.Edit.Description" xml:space="preserve">
+    <value>تعديل خطط الاشتراك الحالية.</value>
+  </data>
+  <data name="Permissions.Plans.Delete.Name" xml:space="preserve">
+    <value>حذف الخطط</value>
+  </data>
+  <data name="Permissions.Plans.Delete.Description" xml:space="preserve">
+    <value>حذف خطط الاشتراك غير المستخدمة.</value>
+  </data>
+  <data name="Permissions.Plans.Activate.Name" xml:space="preserve">
+    <value>تفعيل الخطط</value>
+  </data>
+  <data name="Permissions.Plans.Activate.Description" xml:space="preserve">
+    <value>إعادة تفعيل خطط الاشتراك المعطلة.</value>
+  </data>
+  <data name="Permissions.Plans.Deactivate.Name" xml:space="preserve">
+    <value>تعطيل الخطط</value>
+  </data>
+  <data name="Permissions.Plans.Deactivate.Description" xml:space="preserve">
+    <value>تعطيل خطط الاشتراك.</value>
+  </data>
+  <data name="Permissions.Tenants.View.Name" xml:space="preserve">
+    <value>عرض المستأجرين</value>
+  </data>
+  <data name="Permissions.Tenants.View.Description" xml:space="preserve">
+    <value>عرض الأنشطة التجارية المسجلة والفروع والاشتراكات.</value>
+  </data>
+  <data name="Permissions.Tenants.Create.Name" xml:space="preserve">
+    <value>إنشاء المستأجرين</value>
+  </data>
+  <data name="Permissions.Tenants.Create.Description" xml:space="preserve">
+    <value>تسجيل أنشطة تجارية جديدة ومالكيها.</value>
+  </data>
+  <data name="Permissions.Tenants.Edit.Name" xml:space="preserve">
+    <value>تعديل المستأجرين</value>
+  </data>
+  <data name="Permissions.Tenants.Edit.Description" xml:space="preserve">
+    <value>تحديث بيانات الملف التجاري للمستأجرين.</value>
+  </data>
+  <data name="Permissions.Tenants.Activate.Name" xml:space="preserve">
+    <value>تفعيل المستأجرين</value>
+  </data>
+  <data name="Permissions.Tenants.Activate.Description" xml:space="preserve">
+    <value>إعادة تفعيل الأنشطة التجارية الموقوفة.</value>
+  </data>
+  <data name="Permissions.Tenants.Suspend.Name" xml:space="preserve">
+    <value>إيقاف المستأجرين</value>
+  </data>
+  <data name="Permissions.Tenants.Suspend.Description" xml:space="preserve">
+    <value>إيقاف الأنشطة التجارية النشطة.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ChangePlan.Name" xml:space="preserve">
+    <value>تغيير خطة الاشتراك</value>
+  </data>
+  <data name="Permissions.Subscriptions.ChangePlan.Description" xml:space="preserve">
+    <value>ترقية أو تغيير خطة اشتراك المستأجر.</value>
+  </data>
+  <data name="Permissions.Subscriptions.Renew.Name" xml:space="preserve">
+    <value>تجديد الاشتراكات</value>
+  </data>
+  <data name="Permissions.Subscriptions.Renew.Description" xml:space="preserve">
+    <value>تجديد اشتراكات المستأجرين لدورة فوترة جديدة.</value>
+  </data>
+  <data name="Permissions.Subscriptions.Cancel.Name" xml:space="preserve">
+    <value>إلغاء الاشتراكات</value>
+  </data>
+  <data name="Permissions.Subscriptions.Cancel.Description" xml:space="preserve">
+    <value>إلغاء اشتراكات المستأجرين النشطة.</value>
+  </data>
+  <data name="Errors.RoleNotFound" xml:space="preserve">
+    <value>الدور غير موجود.</value>
+  </data>
+  <data name="Errors.RoleNameAlreadyExists" xml:space="preserve">
+    <value>يوجد دور آخر بنفس الاسم بالفعل.</value>
+  </data>
+  <data name="Errors.RoleNameReserved" xml:space="preserve">
+    <value>هذا الاسم محجوز لأدوار النظام.</value>
+  </data>
+  <data name="Errors.SystemRoleCannotBeModified" xml:space="preserve">
+    <value>لا يمكن تعديل أدوار النظام بهذه الطريقة.</value>
+  </data>
+  <data name="Errors.SystemRoleCannotBeDeactivated" xml:space="preserve">
+    <value>لا يمكن تعطيل أدوار النظام.</value>
+  </data>
+  <data name="Errors.SystemRoleCannotBeDeleted" xml:space="preserve">
+    <value>لا يمكن حذف أدوار النظام.</value>
+  </data>
+  <data name="Errors.SystemRolePermissionsProtected" xml:space="preserve">
+    <value>لا يمكن تعديل صلاحيات أدوار النظام الأساسية.</value>
+  </data>
+  <data name="Errors.RoleAlreadyActive" xml:space="preserve">
+    <value>الدور مفعل بالفعل.</value>
+  </data>
+  <data name="Errors.RoleAlreadyInactive" xml:space="preserve">
+    <value>الدور معطل بالفعل.</value>
+  </data>
+  <data name="Errors.RoleDeleteMustBeInactive" xml:space="preserve">
+    <value>يمكن حذف الأدوار غير النشطة فقط. يرجى تعطيل الدور أولاً.</value>
+  </data>
+  <data name="Errors.RoleDeleteHasAssignedUsers" xml:space="preserve">
+    <value>لا يمكن حذف دور ما زال مرتبطاً بمستخدمين.</value>
+  </data>
+  <data name="Errors.InvalidPermission" xml:space="preserve">
+    <value>مفتاح صلاحية غير معروف أو غير مدعوم: {0}.</value>
+  </data>
+  <data name="Errors.TenantPermissionForbidden" xml:space="preserve">
+    <value>لا يمكن تعيين صلاحيات المستأجرين لأدوار المنصة: {0}.</value>
+  </data>
+  <data name="Errors.DuplicatePermission" xml:space="preserve">
+    <value>تم تكرار مفتاح الصلاحية في الطلب: {0}.</value>
+  </data>
+  <data name="Errors.PrivilegeEscalationDenied" xml:space="preserve">
+    <value>لا يمكنك منح صلاحيات لا تمتلكها.</value>
+  </data>
+  <data name="Errors.LastAdminLockout" xml:space="preserve">
+    <value>لا يمكن إزالة أو تعطيل آخر مسؤول مفوض للمنصة.</value>
+  </data>
+  <data name="Validation.RoleNameRequired" xml:space="preserve">
+    <value>اسم الدور مطلوب.</value>
+  </data>
+  <data name="Validation.RoleNameMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز اسم الدور 100 حرف.</value>
+  </data>
+  <data name="Validation.RoleDescriptionMaxLength" xml:space="preserve">
+    <value>يجب ألا يتجاوز وصف الدور 500 حرف.</value>
+  </data>
+  <data name="Validation.PermissionsRequired" xml:space="preserve">
+    <value>قائمة الصلاحيات لا يمكن أن تكون فارغة.</value>
+  </data>
+</root>

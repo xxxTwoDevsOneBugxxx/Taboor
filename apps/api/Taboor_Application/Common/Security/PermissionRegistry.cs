@@ -1,0 +1,229 @@
+using System.Collections.ObjectModel;
+
+namespace Taboor_Application.Common.Security;
+
+/// <summary>
+/// Centralized, immutable registry of all supported platform permissions.
+/// Adding a new permission requires only adding a constant to <see cref="Permissions"/>,
+/// registering its <see cref="PermissionDefinition"/> here, and adding localization entries.
+/// No database migration is required.
+/// </summary>
+public sealed class PermissionRegistry
+{
+    private readonly IReadOnlyList<PermissionDefinition> _all;
+    private readonly IReadOnlyDictionary<string, PermissionDefinition> _byKey;
+    private readonly IReadOnlySet<string> _allKeys;
+
+    private PermissionRegistry(IEnumerable<PermissionDefinition> definitions)
+    {
+        var list = new List<PermissionDefinition>();
+        var map = new Dictionary<string, PermissionDefinition>(StringComparer.Ordinal);
+
+        foreach (var def in definitions)
+        {
+            if (string.IsNullOrWhiteSpace(def.Key))
+            {
+                throw new InvalidOperationException("Permission key cannot be null or whitespace.");
+            }
+
+            if (string.IsNullOrWhiteSpace(def.Group))
+            {
+                throw new InvalidOperationException($"Permission '{def.Key}' must specify a group.");
+            }
+
+            if (string.IsNullOrWhiteSpace(def.TranslationKey))
+            {
+                throw new InvalidOperationException($"Permission '{def.Key}' must specify a translation key.");
+            }
+
+            if (!def.Key.StartsWith(Permissions.PlatformPrefix, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    $"Platform permission '{def.Key}' must start with '{Permissions.PlatformPrefix}'.");
+            }
+
+            if (!map.TryAdd(def.Key, def))
+            {
+                throw new InvalidOperationException($"Duplicate permission key detected: '{def.Key}'.");
+            }
+
+            list.Add(def);
+        }
+
+        _all = new ReadOnlyCollection<PermissionDefinition>(list);
+        _byKey = new ReadOnlyDictionary<string, PermissionDefinition>(map);
+        _allKeys = map.Keys.ToHashSet(StringComparer.Ordinal);
+    }
+
+    public static PermissionRegistry Default { get; } = Create(
+    [
+        // Dashboard
+        new(
+            Permissions.Dashboard.View,
+            Permissions.Dashboard.Group,
+            "Permissions.Dashboard.View.Name",
+            "Groups.Dashboard",
+            "Permissions.Dashboard.View.Description"),
+
+        // Roles Management
+        new(
+            Permissions.Roles.View,
+            Permissions.Roles.Group,
+            "Permissions.Roles.View.Name",
+            "Groups.Roles",
+            "Permissions.Roles.View.Description"),
+        new(
+            Permissions.Roles.Create,
+            Permissions.Roles.Group,
+            "Permissions.Roles.Create.Name",
+            "Groups.Roles",
+            "Permissions.Roles.Create.Description"),
+        new(
+            Permissions.Roles.Edit,
+            Permissions.Roles.Group,
+            "Permissions.Roles.Edit.Name",
+            "Groups.Roles",
+            "Permissions.Roles.Edit.Description"),
+        new(
+            Permissions.Roles.Delete,
+            Permissions.Roles.Group,
+            "Permissions.Roles.Delete.Name",
+            "Groups.Roles",
+            "Permissions.Roles.Delete.Description"),
+        new(
+            Permissions.Roles.Activate,
+            Permissions.Roles.Group,
+            "Permissions.Roles.Activate.Name",
+            "Groups.Roles",
+            "Permissions.Roles.Activate.Description"),
+        new(
+            Permissions.Roles.Deactivate,
+            Permissions.Roles.Group,
+            "Permissions.Roles.Deactivate.Name",
+            "Groups.Roles",
+            "Permissions.Roles.Deactivate.Description"),
+        new(
+            Permissions.Roles.ManagePermissions,
+            Permissions.Roles.Group,
+            "Permissions.Roles.ManagePermissions.Name",
+            "Groups.Roles",
+            "Permissions.Roles.ManagePermissions.Description"),
+        new(
+            Permissions.Roles.ViewAssignedUsers,
+            Permissions.Roles.Group,
+            "Permissions.Roles.ViewAssignedUsers.Name",
+            "Groups.Roles",
+            "Permissions.Roles.ViewAssignedUsers.Description"),
+
+        // Plans Management
+        new(
+            Permissions.Plans.View,
+            Permissions.Plans.Group,
+            "Permissions.Plans.View.Name",
+            "Groups.Plans",
+            "Permissions.Plans.View.Description"),
+        new(
+            Permissions.Plans.Create,
+            Permissions.Plans.Group,
+            "Permissions.Plans.Create.Name",
+            "Groups.Plans",
+            "Permissions.Plans.Create.Description"),
+        new(
+            Permissions.Plans.Edit,
+            Permissions.Plans.Group,
+            "Permissions.Plans.Edit.Name",
+            "Groups.Plans",
+            "Permissions.Plans.Edit.Description"),
+        new(
+            Permissions.Plans.Delete,
+            Permissions.Plans.Group,
+            "Permissions.Plans.Delete.Name",
+            "Groups.Plans",
+            "Permissions.Plans.Delete.Description"),
+        new(
+            Permissions.Plans.Activate,
+            Permissions.Plans.Group,
+            "Permissions.Plans.Activate.Name",
+            "Groups.Plans",
+            "Permissions.Plans.Activate.Description"),
+        new(
+            Permissions.Plans.Deactivate,
+            Permissions.Plans.Group,
+            "Permissions.Plans.Deactivate.Name",
+            "Groups.Plans",
+            "Permissions.Plans.Deactivate.Description"),
+
+        // Tenants Management
+        new(
+            Permissions.Tenants.View,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.View.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.View.Description"),
+        new(
+            Permissions.Tenants.Create,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.Create.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.Create.Description"),
+        new(
+            Permissions.Tenants.Edit,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.Edit.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.Edit.Description"),
+        new(
+            Permissions.Tenants.Activate,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.Activate.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.Activate.Description"),
+        new(
+            Permissions.Tenants.Suspend,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.Suspend.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.Suspend.Description"),
+
+        // Subscriptions Management
+        new(
+            Permissions.Subscriptions.ChangePlan,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.ChangePlan.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.ChangePlan.Description"),
+        new(
+            Permissions.Subscriptions.Renew,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.Renew.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.Renew.Description"),
+        new(
+            Permissions.Subscriptions.Cancel,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.Cancel.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.Cancel.Description")
+    ]);
+
+    public static PermissionRegistry Create(IEnumerable<PermissionDefinition> definitions) =>
+        new(definitions);
+
+    public IReadOnlyList<PermissionDefinition> All => _all;
+
+    public IReadOnlySet<string> AllKeys => _allKeys;
+
+    public bool IsValid(string? key) =>
+        !string.IsNullOrWhiteSpace(key) && _byKey.ContainsKey(key);
+
+    public bool IsPlatformPermission(string? key) =>
+        !string.IsNullOrWhiteSpace(key)
+        && key.StartsWith(Permissions.PlatformPrefix, StringComparison.Ordinal)
+        && _byKey.ContainsKey(key);
+
+    public PermissionDefinition? FindByKey(string? key) =>
+        !string.IsNullOrWhiteSpace(key) && _byKey.TryGetValue(key, out var def) ? def : null;
+
+    public IReadOnlyList<IGrouping<string, PermissionDefinition>> GetGrouped() =>
+        _all.GroupBy(p => p.Group, StringComparer.Ordinal).ToList();
+}

@@ -28,6 +28,12 @@ namespace Taboor_Application.Common
         public string? Error { get; set; }
 
         /// <summary>
+        /// Stable machine-readable error code independent of localization.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ErrorCode { get; set; }
+
+        /// <summary>
         /// Flat list of error messages (for simple toast/alert display in Mobile/Web).
         /// </summary>
         public List<string> Errors { get; set; } = new();
@@ -102,13 +108,15 @@ namespace Taboor_Application.Common
             string message,
             List<string>? errors = null,
             IDictionary<string, string[]>? validationErrors = null,
-            HttpStatusCode statusCode = HttpStatusCode.BadRequest)
+            HttpStatusCode statusCode = HttpStatusCode.BadRequest,
+            string? errorCode = null)
         {
             return new ApiResponse<T>
             {
                 Success = false,
                 Message = message,
                 Error = message,
+                ErrorCode = errorCode,
                 Errors = errors ?? new List<string>(),
                 ValidationErrors = validationErrors,
                 StatusCode = statusCode
