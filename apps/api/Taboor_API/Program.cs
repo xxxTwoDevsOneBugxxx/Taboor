@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
@@ -8,6 +9,7 @@ using Scalar.AspNetCore;
 using System.Globalization;
 using System.Security.Claims;
 using System.Text;
+using Taboor_API.Authorization;
 using Taboor_API.MappingConfig;
 using Taboor_Application.Config;
 using Taboor_Domain.Entities;
@@ -19,6 +21,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddApplicationServices();
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
 builder.Services.AddExceptionHandler<Taboor_API.Middlewares.GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
@@ -241,3 +245,5 @@ app.MapGet("/", context =>
 });
 
 app.Run();
+
+public partial class Program { }
