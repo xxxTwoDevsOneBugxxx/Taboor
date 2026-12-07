@@ -1,11 +1,5 @@
 import type { AppUser } from '#/feature/auth/auth-types'
 
-export function isPlatformAdmin(user: AppUser | null): boolean {
-  if (!user?.role) return false
-  const normalized = user.role.toLowerCase()
-  return normalized === 'platformadmin' || normalized === 'admin'
-}
-
 export function isBusinessTenant(user: AppUser | null): boolean {
   if (!user?.role) return false
   const normalized = user.role.toLowerCase()
@@ -19,6 +13,12 @@ export function isEndUser(user: AppUser | null): boolean {
   return normalized === 'customer' || normalized === 'user'
 }
 
+// Platform users include built-in PlatformAdmin/Admin and any custom platform roles
+export function isPlatformAdmin(user: AppUser | null): boolean {
+  if (!user?.role) return false
+  return !isBusinessTenant(user) && !isEndUser(user)
+}
+
 export function isAllowedForDashboard(user: AppUser | null): boolean {
   return isPlatformAdmin(user) || isBusinessTenant(user)
 }
@@ -26,4 +26,3 @@ export function isAllowedForDashboard(user: AppUser | null): boolean {
 // Aliases for backward-compatibility with existing usages
 export const isCustomer = isBusinessTenant
 export const isUser = isEndUser
-

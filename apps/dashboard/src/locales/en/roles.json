@@ -1,0 +1,156 @@
+{
+  "title": "Roles & Permissions",
+  "description": "Manage platform roles, lifecycle status, and fine-grained permission assignments.",
+  "createRole": "Create Role",
+  "refresh": "Refresh roles",
+  "searchPlaceholder": "Search roles by name or description...",
+  "filters": {
+    "status": "Status",
+    "allStatuses": "All Statuses",
+    "active": "Active",
+    "inactive": "Inactive",
+    "type": "Role Type",
+    "allTypes": "All Types",
+    "system": "System",
+    "custom": "Custom",
+    "reset": "Reset"
+  },
+  "columns": {
+    "name": "Role",
+    "description": "Description",
+    "type": "Type",
+    "status": "Status",
+    "assignedUsers": "Users",
+    "permissions": "Permissions",
+    "createdAt": "Created",
+    "actions": "Actions"
+  },
+  "badges": {
+    "system": "System",
+    "custom": "Custom",
+    "active": "Active",
+    "inactive": "Inactive",
+    "blocked": "Blocked"
+  },
+  "actions": {
+    "viewDetails": "View Details",
+    "viewAssignedUsers": "View Assigned Users",
+    "edit": "Edit Role",
+    "managePermissions": "Manage Permissions",
+    "activate": "Activate Role",
+    "deactivate": "Deactivate Role",
+    "delete": "Delete Role",
+    "openMenu": "Open actions menu"
+  },
+  "empty": {
+    "title": "No roles found",
+    "description": "Try adjusting your search or filters, or create a new custom role."
+  },
+  "error": {
+    "title": "Failed to load roles",
+    "description": "Could not retrieve platform roles from the server.",
+    "retry": "Retry"
+  },
+  "unauthorized": {
+    "title": "Access Restricted",
+    "description": "You do not have permission to view platform roles."
+  },
+  "pagination": {
+    "showing": "Showing {{from}}–{{to}} of {{total}} roles",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{totalPages}}"
+  },
+  "form": {
+    "createTitle": "Create Custom Role",
+    "createDescription": "Define a new platform role and optionally assign initial permissions.",
+    "editTitle": "Edit Role",
+    "editDescription": "Update the custom role name and description.",
+    "name": "Role Name",
+    "namePlaceholder": "e.g., Support Lead",
+    "description": "Description",
+    "descriptionPlaceholder": "Optional summary of this role's responsibilities...",
+    "initialPermissions": "Initial Permissions",
+    "roleInfoSection": "Role Information",
+    "configurePermissions": "Configure Permissions — {{count}} selected",
+    "confirmSelection": "Confirm Selection",
+    "backToDetails": "Back",
+    "collapsePermissions": "Collapse permissions panel",
+    "submitCreate": "Create Role",
+    "submitEdit": "Save Changes",
+    "partialUpdateError": "Role details were saved, but updating permissions failed. Your permission changes are preserved—please try saving again.",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "validation": {
+      "nameRequired": "Role name is required.",
+      "nameMaxLength": "Role name must not exceed 100 characters.",
+      "descriptionMaxLength": "Description must not exceed 500 characters."
+    }
+  },
+  "permissionsEditor": {
+    "title": "Manage Role Permissions",
+    "subtitle": "Configure platform permissions for {{name}}",
+    "searchPlaceholder": "Search permissions or groups...",
+    "selectedCount": "{{count}} selected",
+    "selectAllGroup": "Select all",
+    "clearGroup": "Clear",
+    "save": "Save Permissions",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "unsavedChanges": "You have unsaved permission changes.",
+    "discardConfirm": "You have unsaved changes. Discard them and close?",
+    "emptySearch": "No permissions match your search.",
+    "showTechnicalKeys": "Show technical keys",
+    "hideTechnicalKeys": "Hide technical keys",
+    "systemProtected": "Permissions of built-in system roles cannot be modified.",
+    "sensitiveConfirmTitle": "Confirm Sensitive Permission Change",
+    "sensitiveConfirmDescription": "You are modifying high-privilege administrative permissions (Manage Permissions or Delete Roles). Are you sure you want to apply these changes?",
+    "sensitiveConfirmProceed": "Confirm & Save"
+  },
+  "details": {
+    "title": "Role Details",
+    "overview": "Overview",
+    "assignedPermissions": "Assigned Permissions",
+    "assignedUsers": "Assigned Users",
+    "noDescription": "No description provided.",
+    "createdAt": "Created At",
+    "updatedAt": "Last Updated",
+    "neverUpdated": "Never",
+    "noPermissions": "No permissions assigned to this role.",
+    "usersSearchPlaceholder": "Search assigned users...",
+    "noUsers": "No users are currently assigned to this role.",
+    "usersSubtitle": "Read-only list of users assigned to {{name}}",
+    "close": "Close",
+    "usersRestricted": "You do not have permission to view assigned users.",
+    "readOnlyNote": "User assignments are read-only in this view."
+  },
+  "lifecycle": {
+    "activateTitle": "Activate Role",
+    "activateDescription": "Are you sure you want to activate \"{{name}}\"? Assigned users will immediately regain this role's permissions.",
+    "activateConfirm": "Activate",
+    "deactivateTitle": "Deactivate Role",
+    "deactivateDescription": "Deactivating \"{{name}}\" will preserve its permission assignments and user relationships, but will immediately stop granting permissions through this role.",
+    "deactivateConfirm": "Deactivate",
+    "deleteTitle": "Permanently Delete Role",
+    "deleteDescription": "This action permanently deletes \"{{name}}\" and its permission claims. This cannot be undone.",
+    "deleteConfirm": "Delete Permanently",
+    "prohibitedSystem": "Built-in system roles cannot be deactivated, edited, or deleted.",
+    "prohibitedActiveDelete": "Deactivate this role before deleting it.",
+    "prohibitedAssignedDelete": "Cannot delete a role that still has {{count}} assigned user(s)."
+  },
+  "discardDialog": {
+    "title": "Discard unsaved changes?",
+    "description": "You have unsaved changes. Are you sure you want to close and discard them?",
+    "confirm": "Discard",
+    "keepEditing": "Keep Editing"
+  },
+  "toasts": {
+    "created": "Role created successfully.",
+    "updated": "Role updated successfully.",
+    "activated": "Role activated successfully.",
+    "deactivated": "Role deactivated successfully.",
+    "deleted": "Role deleted successfully.",
+    "permissionsUpdated": "Role permissions updated successfully.",
+    "error": "Operation failed"
+  }
+}
