@@ -14,6 +14,7 @@ namespace Taboor_Application.Services
     private readonly int _port;
     private readonly string _username;
     private readonly string _password;
+    private readonly bool _useSsl;
 
     public EmailSender(IConfiguration config)
     {
@@ -21,6 +22,7 @@ namespace Taboor_Application.Services
       _port = config.GetValue<int>("GoogleSMTP:Port", 587);
       _username = config["GoogleSMTP:Username"] ?? string.Empty;
       _password = config["GoogleSMTP:Password"] ?? string.Empty;
+      _useSsl = config.GetValue<bool>("GoogleSMTP:UseSsl", true);
     }
 
     /// <summary>
@@ -54,11 +56,17 @@ namespace Taboor_Application.Services
 
       using var client = new SmtpClient();
 
-      // Connect to Google's SMTP server
-      await client.ConnectAsync(_host, _port, MailKit.Security.SecureSocketOptions.StartTls);
+      // Connect to SMTP server
+      var socketOptions = _useSsl
+        ? MailKit.Security.SecureSocketOptions.StartTls
+        : MailKit.Security.SecureSocketOptions.None;
+      await client.ConnectAsync(_host, _port, socketOptions);
 
-      // Authenticate with credentials
-      await client.AuthenticateAsync(_username, _password);
+      // Authenticate when credentials are provided
+      if (!string.IsNullOrWhiteSpace(_username) && !string.IsNullOrWhiteSpace(_password))
+      {
+        await client.AuthenticateAsync(_username, _password);
+      }
 
       // Send email
       await client.SendAsync(emailMessage);

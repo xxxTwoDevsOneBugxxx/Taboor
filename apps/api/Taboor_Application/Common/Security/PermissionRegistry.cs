@@ -203,7 +203,27 @@ public sealed class PermissionRegistry
             Permissions.Subscriptions.Group,
             "Permissions.Subscriptions.Cancel.Name",
             "Groups.Subscriptions",
-            "Permissions.Subscriptions.Cancel.Description")
+            "Permissions.Subscriptions.Cancel.Description"),
+
+        // Users Management
+        new(Permissions.Users.View, Permissions.Users.Group, "Permissions.Users.View.Name", "Groups.Users", "Permissions.Users.View.Description"),
+        new(Permissions.Users.Create, Permissions.Users.Group, "Permissions.Users.Create.Name", "Groups.Users", "Permissions.Users.Create.Description"),
+        new(Permissions.Users.Edit, Permissions.Users.Group, "Permissions.Users.Edit.Name", "Groups.Users", "Permissions.Users.Edit.Description"),
+        new(Permissions.Users.ChangeEmail, Permissions.Users.Group, "Permissions.Users.ChangeEmail.Name", "Groups.Users", "Permissions.Users.ChangeEmail.Description"),
+        new(Permissions.Users.ManageRoles, Permissions.Users.Group, "Permissions.Users.ManageRoles.Name", "Groups.Users", "Permissions.Users.ManageRoles.Description"),
+        new(Permissions.Users.ManageMemberships, Permissions.Users.Group, "Permissions.Users.ManageMemberships.Name", "Groups.Users", "Permissions.Users.ManageMemberships.Description"),
+        new(Permissions.Users.ResendInvitation, Permissions.Users.Group, "Permissions.Users.ResendInvitation.Name", "Groups.Users", "Permissions.Users.ResendInvitation.Description"),
+        new(Permissions.Users.CancelInvitation, Permissions.Users.Group, "Permissions.Users.CancelInvitation.Name", "Groups.Users", "Permissions.Users.CancelInvitation.Description"),
+        new(Permissions.Users.Block, Permissions.Users.Group, "Permissions.Users.Block.Name", "Groups.Users", "Permissions.Users.Block.Description"),
+        new(Permissions.Users.Unblock, Permissions.Users.Group, "Permissions.Users.Unblock.Name", "Groups.Users", "Permissions.Users.Unblock.Description"),
+        new(Permissions.Users.ResetPassword, Permissions.Users.Group, "Permissions.Users.ResetPassword.Name", "Groups.Users", "Permissions.Users.ResetPassword.Description"),
+        new(Permissions.Users.ViewSessions, Permissions.Users.Group, "Permissions.Users.ViewSessions.Name", "Groups.Users", "Permissions.Users.ViewSessions.Description"),
+        new(Permissions.Users.RevokeSessions, Permissions.Users.Group, "Permissions.Users.RevokeSessions.Name", "Groups.Users", "Permissions.Users.RevokeSessions.Description"),
+        new(Permissions.Users.Delete, Permissions.Users.Group, "Permissions.Users.Delete.Name", "Groups.Users", "Permissions.Users.Delete.Description"),
+        new(Permissions.Users.ViewDeleted, Permissions.Users.Group, "Permissions.Users.ViewDeleted.Name", "Groups.Users", "Permissions.Users.ViewDeleted.Description"),
+        new(Permissions.Users.Restore, Permissions.Users.Group, "Permissions.Users.Restore.Name", "Groups.Users", "Permissions.Users.Restore.Description"),
+        new(Permissions.Users.PermanentDelete, Permissions.Users.Group, "Permissions.Users.PermanentDelete.Name", "Groups.Users", "Permissions.Users.PermanentDelete.Description"),
+        new(Permissions.Users.ViewActivity, Permissions.Users.Group, "Permissions.Users.ViewActivity.Name", "Groups.Users", "Permissions.Users.ViewActivity.Description")
     ]);
 
     public static PermissionRegistry Create(IEnumerable<PermissionDefinition> definitions) =>

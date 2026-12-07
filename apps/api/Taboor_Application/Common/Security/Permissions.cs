@@ -57,4 +57,27 @@ public static class Permissions
         public const string Renew = "Platform.Subscriptions.Renew";
         public const string Cancel = "Platform.Subscriptions.Cancel";
     }
+
+    public static class Users
+    {
+        public const string Group = "Users";
+        public const string View = "Platform.Users.View";
+        public const string Create = "Platform.Users.Create";
+        public const string Edit = "Platform.Users.Edit";
+        public const string ChangeEmail = "Platform.Users.ChangeEmail";
+        public const string ManageRoles = "Platform.Users.ManageRoles";
+        public const string ManageMemberships = "Platform.Users.ManageMemberships";
+        public const string ResendInvitation = "Platform.Users.ResendInvitation";
+        public const string CancelInvitation = "Platform.Users.CancelInvitation";
+        public const string Block = "Platform.Users.Block";
+        public const string Unblock = "Platform.Users.Unblock";
+        public const string ResetPassword = "Platform.Users.ResetPassword";
+        public const string ViewSessions = "Platform.Users.ViewSessions";
+        public const string RevokeSessions = "Platform.Users.RevokeSessions";
+        public const string Delete = "Platform.Users.Delete";
+        public const string ViewDeleted = "Platform.Users.ViewDeleted";
+        public const string Restore = "Platform.Users.Restore";
+        public const string PermanentDelete = "Platform.Users.PermanentDelete";
+        public const string ViewActivity = "Platform.Users.ViewActivity";
+    }
 }

@@ -43,7 +43,7 @@ namespace Taboor_Application.Services
         /// </summary>
         /// <param name="user">The application user for whom to generate the token.</param>
         /// <returns>A JWT access token string.</returns>
-        public async Task<string> GenerateAccessToken(ApplicationUser user)
+        public async Task<string> GenerateAccessToken(ApplicationUser user, Guid? sessionId = null)
         {
             try
             {
@@ -70,6 +70,11 @@ namespace Taboor_Application.Services
                     new Claim(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
                     new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
                 };
+
+                if (sessionId.HasValue)
+                {
+                    claims.Add(new Claim("sid", sessionId.Value.ToString()));
+                }
 
                 // Add user roles and role claims (active roles only)
                 var roles = await _userManager.GetRolesAsync(user);

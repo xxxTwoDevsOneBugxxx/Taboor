@@ -271,4 +271,115 @@
   <data name="Validation.PermissionsRequired" xml:space="preserve">
     <value>Permissions list cannot be null.</value>
   </data>
+  <data name="Groups.Users" xml:space="preserve">
+    <value>Users Management</value>
+  </data>
+  <data name="Permissions.Users.View.Name" xml:space="preserve">
+    <value>View Users</value>
+  </data>
+  <data name="Permissions.Users.View.Description" xml:space="preserve">
+    <value>View platform users and their profiles.</value>
+  </data>
+  <data name="Permissions.Users.Create.Name" xml:space="preserve">
+    <value>Create Users</value>
+  </data>
+  <data name="Permissions.Users.Create.Description" xml:space="preserve">
+    <value>Create user accounts and send invitations.</value>
+  </data>
+  <data name="Permissions.Users.Edit.Name" xml:space="preserve">
+    <value>Edit Users</value>
+  </data>
+  <data name="Permissions.Users.Edit.Description" xml:space="preserve">
+    <value>Update user profile information.</value>
+  </data>
+  <data name="Permissions.Users.ChangeEmail.Name" xml:space="preserve">
+    <value>Change User Email</value>
+  </data>
+  <data name="Permissions.Users.ChangeEmail.Description" xml:space="preserve">
+    <value>Initiate verified email address changes for users.</value>
+  </data>
+  <data name="Permissions.Users.ManageRoles.Name" xml:space="preserve">
+    <value>Manage User Roles</value>
+  </data>
+  <data name="Permissions.Users.ManageRoles.Description" xml:space="preserve">
+    <value>Assign or remove platform roles for users.</value>
+  </data>
+  <data name="Permissions.Users.ManageMemberships.Name" xml:space="preserve">
+    <value>Manage Tenant Memberships</value>
+  </data>
+  <data name="Permissions.Users.ManageMemberships.Description" xml:space="preserve">
+    <value>Add, update, or remove user memberships across businesses.</value>
+  </data>
+  <data name="Permissions.Users.ResendInvitation.Name" xml:space="preserve">
+    <value>Resend Invitations</value>
+  </data>
+  <data name="Permissions.Users.ResendInvitation.Description" xml:space="preserve">
+    <value>Resend or reissue user account invitations.</value>
+  </data>
+  <data name="Permissions.Users.CancelInvitation.Name" xml:space="preserve">
+    <value>Cancel Invitations</value>
+  </data>
+  <data name="Permissions.Users.CancelInvitation.Description" xml:space="preserve">
+    <value>Cancel pending user account invitations.</value>
+  </data>
+  <data name="Permissions.Users.Block.Name" xml:space="preserve">
+    <value>Block Users</value>
+  </data>
+  <data name="Permissions.Users.Block.Description" xml:space="preserve">
+    <value>Temporarily or indefinitely block user accounts.</value>
+  </data>
+  <data name="Permissions.Users.Unblock.Name" xml:space="preserve">
+    <value>Unblock Users</value>
+  </data>
+  <data name="Permissions.Users.Unblock.Description" xml:space="preserve">
+    <value>Remove active blocks from user accounts.</value>
+  </data>
+  <data name="Permissions.Users.ResetPassword.Name" xml:space="preserve">
+    <value>Reset Passwords</value>
+  </data>
+  <data name="Permissions.Users.ResetPassword.Description" xml:space="preserve">
+    <value>Send password reset instructions to user accounts.</value>
+  </data>
+  <data name="Permissions.Users.ViewSessions.Name" xml:space="preserve">
+    <value>View User Sessions</value>
+  </data>
+  <data name="Permissions.Users.ViewSessions.Description" xml:space="preserve">
+    <value>Inspect active sessions and devices for users.</value>
+  </data>
+  <data name="Permissions.Users.RevokeSessions.Name" xml:space="preserve">
+    <value>Revoke User Sessions</value>
+  </data>
+  <data name="Permissions.Users.RevokeSessions.Description" xml:space="preserve">
+    <value>Terminate individual or all active user sessions.</value>
+  </data>
+  <data name="Permissions.Users.Delete.Name" xml:space="preserve">
+    <value>Soft Delete Users</value>
+  </data>
+  <data name="Permissions.Users.Delete.Description" xml:space="preserve">
+    <value>Soft-delete user accounts while preserving historical records.</value>
+  </data>
+  <data name="Permissions.Users.ViewDeleted.Name" xml:space="preserve">
+    <value>View Deleted Users</value>
+  </data>
+  <data name="Permissions.Users.ViewDeleted.Description" xml:space="preserve">
+    <value>View soft-deleted user accounts.</value>
+  </data>
+  <data name="Permissions.Users.Restore.Name" xml:space="preserve">
+    <value>Restore Users</value>
+  </data>
+  <data name="Permissions.Users.Restore.Description" xml:space="preserve">
+    <value>Restore soft-deleted user accounts.</value>
+  </data>
+  <data name="Permissions.Users.PermanentDelete.Name" xml:space="preserve">
+    <value>Permanently Delete Users</value>
+  </data>
+  <data name="Permissions.Users.PermanentDelete.Description" xml:space="preserve">
+    <value>Permanently delete eligible soft-deleted user accounts.</value>
+  </data>
+  <data name="Permissions.Users.ViewActivity.Name" xml:space="preserve">
+    <value>View User Activity</value>
+  </data>
+  <data name="Permissions.Users.ViewActivity.Description" xml:space="preserve">
+    <value>View audit history for user accounts.</value>
+  </data>
 </root>

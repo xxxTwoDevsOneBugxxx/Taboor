@@ -593,5 +593,78 @@ namespace Taboor_Application.Services
 </body>
 </html>";
         }
+
+        public string GenerateUserInvitationEmail(string fullName, string inviteUrl, int expiryHours, string language)
+        {
+            var isAr = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+            var dir = isAr ? "rtl" : "ltr";
+            var align = isAr ? "right" : "left";
+            var encodedName = System.Net.WebUtility.HtmlEncode(fullName);
+            var encodedUrl = System.Net.WebUtility.HtmlEncode(inviteUrl);
+            var title = isAr ? "دعوة لتفعيل حسابك في طابور" : "You're Invited to Taboor";
+            var body = isAr
+                ? $"مرحباً {encodedName}، تم إنشاء حساب لك على منصة طابور. اضغط على الزر أدناه لتعيين كلمة المرور وتفعيل حسابك. تنتهي صلاحية هذه الدعوة خلال {expiryHours} ساعة."
+                : $"Hello {encodedName}, an account has been created for you on Taboor. Click the button below to set your password and activate your account. This invitation expires in {expiryHours} hours.";
+            var cta = isAr ? "تفعيل الحساب وتعيين كلمة المرور" : "Activate Account & Set Password";
+
+            return BuildActionEmailHtml(dir, align, title, body, cta, encodedUrl);
+        }
+
+        public string GenerateEmailChangeVerificationEmail(string fullName, string verifyUrl, string newEmail, int expiryHours, string language)
+        {
+            var isAr = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+            var dir = isAr ? "rtl" : "ltr";
+            var align = isAr ? "right" : "left";
+            var encodedName = System.Net.WebUtility.HtmlEncode(fullName);
+            var encodedEmail = System.Net.WebUtility.HtmlEncode(newEmail);
+            var encodedUrl = System.Net.WebUtility.HtmlEncode(verifyUrl);
+            var title = isAr ? "تأكيد تغيير البريد الإلكتروني" : "Confirm Your New Email Address";
+            var body = isAr
+                ? $"مرحباً {encodedName}، تم طلب تغيير البريد الإلكتروني لحسابك إلى {encodedEmail}. اضغط على الزر أدناه لتأكيد هذا التغيير خلال {expiryHours} ساعة."
+                : $"Hello {encodedName}, a request was made to change your Taboor account email to {encodedEmail}. Click the button below to confirm within {expiryHours} hours.";
+            var cta = isAr ? "تأكيد البريد الإلكتروني الجديد" : "Confirm New Email";
+
+            return BuildActionEmailHtml(dir, align, title, body, cta, encodedUrl);
+        }
+
+        public string GenerateEmailChangeNotificationEmail(string fullName, string newEmail, string language)
+        {
+            var isAr = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+            var dir = isAr ? "rtl" : "ltr";
+            var align = isAr ? "right" : "left";
+            var encodedName = System.Net.WebUtility.HtmlEncode(fullName);
+            var encodedEmail = System.Net.WebUtility.HtmlEncode(newEmail);
+            var title = isAr ? "تنبيه أمني: طلب تغيير البريد الإلكتروني" : "Security Notice: Email Change Requested";
+            var body = isAr
+                ? $"مرحباً {encodedName}، تم تقديم طلب لتغيير البريد الإلكتروني المرتبط بحسابك إلى {encodedEmail}. إذا لم تتعرف على هذا الطلب، يرجى التواصل مع الدعم فوراً."
+                : $"Hello {encodedName}, a request was initiated to change your Taboor account email to {encodedEmail}. If you did not authorize this, contact support immediately.";
+
+            return BuildActionEmailHtml(dir, align, title, body, null, null);
+        }
+
+        private static string BuildActionEmailHtml(string dir, string align, string title, string body, string? ctaText, string? ctaUrl)
+        {
+            var buttonHtml = !string.IsNullOrWhiteSpace(ctaText) && !string.IsNullOrWhiteSpace(ctaUrl)
+                ? $"<div style='margin:24px 0;text-align:center;'><a href='{ctaUrl}' style='display:inline-block;background-color:#1d5358;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 24px;border-radius:10px;'>{ctaText}</a></div>"
+                : string.Empty;
+
+            return $@"<!DOCTYPE html>
+<html dir='{dir}'>
+<body style='margin:0;padding:24px;background-color:#f7f5ec;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;'>
+<table role='presentation' width='100%' border='0' cellspacing='0' cellpadding='0'>
+<tr><td align='center'>
+<table role='presentation' width='560' border='0' cellspacing='0' cellpadding='0' style='max-width:560px;background-color:#ffffff;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;'>
+<tr><td style='padding:24px 32px;background-color:#1d5358;color:#ffffff;font-size:20px;font-weight:700;'>taboor<span style='color:#efa253;'>.</span></td></tr>
+<tr><td dir='{dir}' align='{align}' style='padding:28px 32px;'>
+<h1 dir='{dir}' style='margin:0 0 12px;font-size:20px;color:#1d5358;'>{title}</h1>
+<p dir='{dir}' style='margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563;'>{body}</p>
+{buttonHtml}
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>";
+        }
     }
 }

@@ -124,11 +124,37 @@ public class GoogleMobileLoginCommandHandler(
         bool isNewUser,
         CancellationToken cancellationToken)
     {
-        var accessToken = await tokenService.GenerateAccessToken(user);
+        if (user.IsDeleted)
+        {
+            throw AppException.Forbidden("This account has been deleted.");
+        }
+
+        if (user.IsCurrentlyBlocked)
+        {
+            throw AppException.Forbidden("This account has been blocked. Please contact support.");
+        }
+
+        if (!user.IsActivated)
+        {
+            throw AppException.Forbidden("Account is pending invitation acceptance.");
+        }
+
+        var sessionId = Guid.NewGuid();
+        var accessToken = await tokenService.GenerateAccessToken(user, sessionId);
         var refreshToken = tokenService.GenerateRefreshToken();
         var refreshTokenExpiry = DateTime.UtcNow.AddDays(7);
 
-        var refreshTokenEntity = RefreshTokenEntity.Create(user.Id, TokenHasher.Hash(refreshToken), refreshTokenExpiry);
+        user.RecordLogin();
+        var refreshTokenEntity = RefreshTokenEntity.CreateSession(
+            user.Id,
+            TokenHasher.Hash(refreshToken),
+            refreshTokenExpiry,
+            sessionId,
+            "mobile",
+            "Google Sign-In",
+            null,
+            null,
+            null);
         context.RefreshTokens.Add(refreshTokenEntity);
         await context.SaveChangesAsync(cancellationToken);
 

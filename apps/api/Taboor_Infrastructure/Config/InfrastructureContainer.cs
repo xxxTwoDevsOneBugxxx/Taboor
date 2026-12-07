@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using Taboor_Infrastructure.DB;
 using Taboor_Infrastructure.Services;
@@ -54,6 +55,8 @@ namespace Taboor_Infrastructure.Config
       services.AddScoped<ICurrentUserService, CurrentUserService>();
       services.AddScoped<ITenantContext, TenantContext>();
       services.AddScoped<IPlatformPermissionService, PlatformPermissionService>();
+      services.AddScoped<ISessionValidationService, SessionValidationService>();
+      services.AddScoped<IAuditLogService, AuditLogService>();
 
       return services;
     }
