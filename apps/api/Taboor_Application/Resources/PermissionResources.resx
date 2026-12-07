@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Groups.Dashboard" xml:space="preserve">
+    <value>Platform Dashboard</value>
+  </data>
+  <data name="Groups.Roles" xml:space="preserve">
+    <value>Role Management</value>
+  </data>
+  <data name="Groups.Plans" xml:space="preserve">
+    <value>Plans Management</value>
+  </data>
+  <data name="Groups.Tenants" xml:space="preserve">
+    <value>Tenants Management</value>
+  </data>
+  <data name="Groups.Subscriptions" xml:space="preserve">
+    <value>Subscriptions Management</value>
+  </data>
+  <data name="Permissions.Dashboard.View.Name" xml:space="preserve">
+    <value>View Platform Dashboard</value>
+  </data>
+  <data name="Permissions.Dashboard.View.Description" xml:space="preserve">
+    <value>Access the platform administration shell and overview.</value>
+  </data>
+  <data name="Permissions.Roles.View.Name" xml:space="preserve">
+    <value>View Roles</value>
+  </data>
+  <data name="Permissions.Roles.View.Description" xml:space="preserve">
+    <value>View platform roles, metadata, and permission counts.</value>
+  </data>
+  <data name="Permissions.Roles.Create.Name" xml:space="preserve">
+    <value>Create Roles</value>
+  </data>
+  <data name="Permissions.Roles.Create.Description" xml:space="preserve">
+    <value>Create new custom platform roles.</value>
+  </data>
+  <data name="Permissions.Roles.Edit.Name" xml:space="preserve">
+    <value>Edit Roles</value>
+  </data>
+  <data name="Permissions.Roles.Edit.Description" xml:space="preserve">
+    <value>Update custom role names and descriptions.</value>
+  </data>
+  <data name="Permissions.Roles.Delete.Name" xml:space="preserve">
+    <value>Delete Roles</value>
+  </data>
+  <data name="Permissions.Roles.Delete.Description" xml:space="preserve">
+    <value>Permanently delete inactive custom roles with no assigned users.</value>
+  </data>
+  <data name="Permissions.Roles.Activate.Name" xml:space="preserve">
+    <value>Activate Roles</value>
+  </data>
+  <data name="Permissions.Roles.Activate.Description" xml:space="preserve">
+    <value>Reactivate inactive custom platform roles.</value>
+  </data>
+  <data name="Permissions.Roles.Deactivate.Name" xml:space="preserve">
+    <value>Deactivate Roles</value>
+  </data>
+  <data name="Permissions.Roles.Deactivate.Description" xml:space="preserve">
+    <value>Deactivate active custom platform roles and suspend their permissions.</value>
+  </data>
+  <data name="Permissions.Roles.ManagePermissions.Name" xml:space="preserve">
+    <value>Manage Role Permissions</value>
+  </data>
+  <data name="Permissions.Roles.ManagePermissions.Description" xml:space="preserve">
+    <value>Assign or remove platform permissions on roles.</value>
+  </data>
+  <data name="Permissions.Roles.ViewAssignedUsers.Name" xml:space="preserve">
+    <value>View Assigned Users</value>
+  </data>
+  <data name="Permissions.Roles.ViewAssignedUsers.Description" xml:space="preserve">
+    <value>View read-only list of users assigned to a platform role.</value>
+  </data>
+  <data name="Permissions.Plans.View.Name" xml:space="preserve">
+    <value>View Plans</value>
+  </data>
+  <data name="Permissions.Plans.View.Description" xml:space="preserve">
+    <value>View subscription plans and their quotas.</value>
+  </data>
+  <data name="Permissions.Plans.Create.Name" xml:space="preserve">
+    <value>Create Plans</value>
+  </data>
+  <data name="Permissions.Plans.Create.Description" xml:space="preserve">
+    <value>Create new subscription plans.</value>
+  </data>
+  <data name="Permissions.Plans.Edit.Name" xml:space="preserve">
+    <value>Edit Plans</value>
+  </data>
+  <data name="Permissions.Plans.Edit.Description" xml:space="preserve">
+    <value>Modify existing subscription plans.</value>
+  </data>
+  <data name="Permissions.Plans.Delete.Name" xml:space="preserve">
+    <value>Delete Plans</value>
+  </data>
+  <data name="Permissions.Plans.Delete.Description" xml:space="preserve">
+    <value>Delete unused subscription plans.</value>
+  </data>
+  <data name="Permissions.Plans.Activate.Name" xml:space="preserve">
+    <value>Activate Plans</value>
+  </data>
+  <data name="Permissions.Plans.Activate.Description" xml:space="preserve">
+    <value>Activate deactivated subscription plans.</value>
+  </data>
+  <data name="Permissions.Plans.Deactivate.Name" xml:space="preserve">
+    <value>Deactivate Plans</value>
+  </data>
+  <data name="Permissions.Plans.Deactivate.Description" xml:space="preserve">
+    <value>Deactivate subscription plans.</value>
+  </data>
+  <data name="Permissions.Tenants.View.Name" xml:space="preserve">
+    <value>View Tenants</value>
+  </data>
+  <data name="Permissions.Tenants.View.Description" xml:space="preserve">
+    <value>View registered business tenants, branches, and subscriptions.</value>
+  </data>
+  <data name="Permissions.Tenants.Create.Name" xml:space="preserve">
+    <value>Create Tenants</value>
+  </data>
+  <data name="Permissions.Tenants.Create.Description" xml:space="preserve">
+    <value>Onboard new business tenants and owners.</value>
+  </data>
+  <data name="Permissions.Tenants.Edit.Name" xml:space="preserve">
+    <value>Edit Tenants</value>
+  </data>
+  <data name="Permissions.Tenants.Edit.Description" xml:space="preserve">
+    <value>Update business tenant profile information.</value>
+  </data>
+  <data name="Permissions.Tenants.Activate.Name" xml:space="preserve">
+    <value>Activate Tenants</value>
+  </data>
+  <data name="Permissions.Tenants.Activate.Description" xml:space="preserve">
+    <value>Activate suspended business tenants.</value>
+  </data>
+  <data name="Permissions.Tenants.Suspend.Name" xml:space="preserve">
+    <value>Suspend Tenants</value>
+  </data>
+  <data name="Permissions.Tenants.Suspend.Description" xml:space="preserve">
+    <value>Suspend active business tenants.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ChangePlan.Name" xml:space="preserve">
+    <value>Change Subscription Plan</value>
+  </data>
+  <data name="Permissions.Subscriptions.ChangePlan.Description" xml:space="preserve">
+    <value>Switch a tenant subscription to another plan.</value>
+  </data>
+  <data name="Permissions.Subscriptions.Renew.Name" xml:space="preserve">
+    <value>Renew Subscriptions</value>
+  </data>
+  <data name="Permissions.Subscriptions.Renew.Description" xml:space="preserve">
+    <value>Renew tenant subscriptions for a new billing cycle.</value>
+  </data>
+  <data name="Permissions.Subscriptions.Cancel.Name" xml:space="preserve">
+    <value>Cancel Subscriptions</value>
+  </data>
+  <data name="Permissions.Subscriptions.Cancel.Description" xml:space="preserve">
+    <value>Cancel active tenant subscriptions.</value>
+  </data>
+  <data name="Errors.RoleNotFound" xml:space="preserve">
+    <value>Role was not found.</value>
+  </data>
+  <data name="Errors.RoleNameAlreadyExists" xml:space="preserve">
+    <value>A role with this name already exists.</value>
+  </data>
+  <data name="Errors.RoleNameReserved" xml:space="preserve">
+    <value>This role name is reserved for system roles.</value>
+  </data>
+  <data name="Errors.SystemRoleCannotBeModified" xml:space="preserve">
+    <value>System roles cannot be modified in this way.</value>
+  </data>
+  <data name="Errors.SystemRoleCannotBeDeactivated" xml:space="preserve">
+    <value>System roles cannot be deactivated.</value>
+  </data>
+  <data name="Errors.SystemRoleCannotBeDeleted" xml:space="preserve">
+    <value>System roles cannot be deleted.</value>
+  </data>
+  <data name="Errors.SystemRolePermissionsProtected" xml:space="preserve">
+    <value>Permissions of built-in system roles cannot be modified.</value>
+  </data>
+  <data name="Errors.RoleAlreadyActive" xml:space="preserve">
+    <value>Role is already active.</value>
+  </data>
+  <data name="Errors.RoleAlreadyInactive" xml:space="preserve">
+    <value>Role is already inactive.</value>
+  </data>
+  <data name="Errors.RoleDeleteMustBeInactive" xml:space="preserve">
+    <value>Only inactive roles can be permanently deleted. Deactivate the role first.</value>
+  </data>
+  <data name="Errors.RoleDeleteHasAssignedUsers" xml:space="preserve">
+    <value>Cannot delete a role that still has assigned users.</value>
+  </data>
+  <data name="Errors.InvalidPermission" xml:space="preserve">
+    <value>Unknown or unsupported permission key: {0}.</value>
+  </data>
+  <data name="Errors.TenantPermissionForbidden" xml:space="preserve">
+    <value>Tenant-scoped permissions cannot be assigned to platform roles: {0}.</value>
+  </data>
+  <data name="Errors.DuplicatePermission" xml:space="preserve">
+    <value>Duplicate permission key in request: {0}.</value>
+  </data>
+  <data name="Errors.PrivilegeEscalationDenied" xml:space="preserve">
+    <value>You cannot grant permissions that you do not possess.</value>
+  </data>
+  <data name="Errors.LastAdminLockout" xml:space="preserve">
+    <value>Cannot remove or deactivate the last authorized platform administrator.</value>
+  </data>
+  <data name="Validation.RoleNameRequired" xml:space="preserve">
+    <value>Role name is required.</value>
+  </data>
+  <data name="Validation.RoleNameMaxLength" xml:space="preserve">
+    <value>Role name must not exceed 100 characters.</value>
+  </data>
+  <data name="Validation.RoleDescriptionMaxLength" xml:space="preserve">
+    <value>Role description must not exceed 500 characters.</value>
+  </data>
+  <data name="Validation.PermissionsRequired" xml:space="preserve">
+    <value>Permissions list cannot be null.</value>
+  </data>
+</root>

@@ -71,24 +71,22 @@ namespace Taboor_Application.Services
                     new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
                 };
 
-                // Add user roles to claims
+                // Add user roles and role claims (active roles only)
                 var roles = await _userManager.GetRolesAsync(user);
-                claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
-
-                // Add user specific claims
-                var userClaims = await _userManager.GetClaimsAsync(user);
-                claims.AddRange(userClaims);
-
-                // Add role claims
                 foreach (var roleName in roles)
                 {
                     var role = await _roleManager.FindByNameAsync(roleName);
-                    if (role != null)
+                    if (role != null && role.IsActive)
                     {
+                        claims.Add(new Claim(ClaimTypes.Role, roleName));
                         var roleClaims = await _roleManager.GetClaimsAsync(role);
                         claims.AddRange(roleClaims);
                     }
                 }
+
+                // Add user specific claims
+                var userClaims = await _userManager.GetClaimsAsync(user);
+                claims.AddRange(userClaims);
 
                 var accessTokenExpiryMinutes = _config.GetValue<int?>("JWT:AccessTokenExpiryMinutes")
                     ?? (_config.GetValue<int?>("JWT:AccessTokenExpiryDays") * 1440)

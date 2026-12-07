@@ -1,6 +1,8 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Constants;
+using Taboor_Application.Common.Security;
 using Taboor_Domain.Entities;
 using Taboor_Infrastructure.DB;
 using Taboor_Seeder.SeedData;
@@ -40,18 +42,49 @@ public class DataSeeder(
     private async Task SeedRolesAsync()
     {
         Console.WriteLine("[STEP 1/4] Seeding Platform Identity Roles...");
-        string[] roles = [SD.PlatformAdmin, SD.Business, SD.Customer];
-
-        foreach (var roleName in roles)
+        var systemRoleDefinitions = new (string Name, string Description)[]
         {
-            if (!await roleManager.RoleExistsAsync(roleName))
+            (SD.PlatformAdmin, "Full platform administration access."),
+            (SD.Business, "Business tenant workspace access."),
+            (SD.Customer, "Mobile end-user customer access.")
+        };
+
+        foreach (var def in systemRoleDefinitions)
+        {
+            var existing = await roleManager.FindByNameAsync(def.Name);
+            if (existing == null)
             {
-                await roleManager.CreateAsync(new ApplicationRole { Name = roleName });
-                Console.WriteLine($"  [+] Created Role: {roleName}");
+                var role = ApplicationRole.CreateSystem(def.Name, def.Description);
+                await roleManager.CreateAsync(role);
+                existing = role;
+                Console.WriteLine($"  [+] Created System Role: {def.Name}");
             }
             else
             {
-                Console.WriteLine($"  [.] Role already exists: {roleName}");
+                if (!existing.IsSystemRole || !existing.IsActive || string.IsNullOrWhiteSpace(existing.Description))
+                {
+                    existing.MarkAsSystemRole(def.Description);
+                    await roleManager.UpdateAsync(existing);
+                }
+
+                Console.WriteLine($"  [.] System Role already exists: {def.Name}");
+            }
+
+            if (SD.IsPlatformAdminRoleName(existing.Name))
+            {
+                var existingClaims = await roleManager.GetClaimsAsync(existing);
+                var existingSet = existingClaims
+                    .Where(c => c.Type == Permissions.ClaimType)
+                    .Select(c => c.Value)
+                    .ToHashSet(StringComparer.Ordinal);
+
+                foreach (var key in PermissionRegistry.Default.AllKeys)
+                {
+                    if (!existingSet.Contains(key))
+                    {
+                        await roleManager.AddClaimAsync(existing, new Claim(Permissions.ClaimType, key));
+                    }
+                }
             }
         }
     }

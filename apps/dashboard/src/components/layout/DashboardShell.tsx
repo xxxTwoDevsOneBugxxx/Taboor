@@ -22,7 +22,7 @@ export function DashboardShell({
       <SidebarInset className="h-svh overflow-y-auto">
         <PageHeaderSlotProvider>
           <ShellHeader />
-          <div className="flex-1 p-4">
+          <div className="w-full flex-1 p-4 sm:p-6 lg:p-8">
             {isTenantLayout && <TenantStatusBanner />}
             <Outlet />
           </div>

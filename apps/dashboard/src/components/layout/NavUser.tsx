@@ -20,7 +20,12 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '../ui/sidebar'
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '../ui/sidebar'
 import { Avatar, AvatarFallback } from '../ui/avatar'
 import { useDirection } from '#/hooks/use-direction'
 import { useLogout } from '#/feature/auth/hooks/use-logout'
@@ -38,6 +43,7 @@ function NavUser() {
   const user = useAuthStore((s) => s.user)
   const { t, i18n } = useTranslation('navbar')
   const direction = useDirection()
+  const { isMobile } = useSidebar()
 
   return (
     <SidebarMenu>
@@ -68,7 +74,7 @@ function NavUser() {
             <ChevronsUpDownIcon className="ms-auto size-4 group-data-[collapsible=icon]:hidden" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            side={direction === 'rtl' ? 'left' : 'right'}
+            side={isMobile ? 'top' : direction === 'rtl' ? 'left' : 'right'}
             align="end"
             sideOffset={10}
             className="w-56"
@@ -102,7 +108,9 @@ function NavUser() {
                   {t('language.label')}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent
-                  side={direction === 'rtl' ? 'left' : 'right'}
+                  side={
+                    isMobile ? 'bottom' : direction === 'rtl' ? 'left' : 'right'
+                  }
                 >
                   <DropdownMenuItem onClick={() => i18n.changeLanguage('en')}>
                     English

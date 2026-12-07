@@ -1,6 +1,8 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Constants;
+using Taboor_Application.Common.Security;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Infrastructure.DB
@@ -22,7 +24,11 @@ namespace Taboor_Infrastructure.DB
         RoleManager<ApplicationRole> roleManager,
         UserManager<ApplicationUser> userManager)
     {
-      if (db.Database.GetPendingMigrations().Any())
+      if (db.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true)
+      {
+        await db.Database.EnsureCreatedAsync();
+      }
+      else if (db.Database.GetPendingMigrations().Any())
       {
         await db.Database.MigrateAsync();
       }
@@ -33,13 +39,66 @@ namespace Taboor_Infrastructure.DB
 
     private static async Task SeedRolesAsync(RoleManager<ApplicationRole> roleManager)
     {
-      string[] roles = { SD.PlatformAdmin, SD.Business, SD.Customer };
-
-      foreach (var role in roles)
+      var systemRoleDefinitions = new (string Name, string Description)[]
       {
-        if (!await roleManager.RoleExistsAsync(role))
+        (SD.PlatformAdmin, "Full platform administration access."),
+        (SD.Business, "Business tenant workspace access."),
+        (SD.Customer, "Mobile end-user customer access.")
+      };
+
+      foreach (var def in systemRoleDefinitions)
+      {
+        var existing = await roleManager.FindByNameAsync(def.Name);
+        if (existing == null)
         {
-          await roleManager.CreateAsync(new ApplicationRole { Name = role });
+          var role = ApplicationRole.CreateSystem(def.Name, def.Description);
+          await roleManager.CreateAsync(role);
+          existing = role;
+        }
+        else if (!existing.IsSystemRole || !existing.IsActive || string.IsNullOrWhiteSpace(existing.Description))
+        {
+          existing.MarkAsSystemRole(def.Description);
+          await roleManager.UpdateAsync(existing);
+        }
+
+        if (SD.IsPlatformAdminRoleName(existing.Name))
+        {
+          await EnsurePlatformAdminPermissionsAsync(roleManager, existing);
+        }
+      }
+
+      // Protect any existing legacy admin alias roles without creating new ones
+      foreach (var legacyName in new[] { SD.LegacyAdmin, SD.LegacyPlatformAdmin })
+      {
+        var legacyRole = await roleManager.FindByNameAsync(legacyName);
+        if (legacyRole != null)
+        {
+          if (!legacyRole.IsSystemRole || !legacyRole.IsActive)
+          {
+            legacyRole.MarkAsSystemRole("Legacy platform administrator role.");
+            await roleManager.UpdateAsync(legacyRole);
+          }
+
+          await EnsurePlatformAdminPermissionsAsync(roleManager, legacyRole);
+        }
+      }
+    }
+
+    private static async Task EnsurePlatformAdminPermissionsAsync(
+        RoleManager<ApplicationRole> roleManager,
+        ApplicationRole adminRole)
+    {
+      var existingClaims = await roleManager.GetClaimsAsync(adminRole);
+      var existingPermissionValues = existingClaims
+        .Where(c => c.Type == Permissions.ClaimType)
+        .Select(c => c.Value)
+        .ToHashSet(StringComparer.Ordinal);
+
+      foreach (var permissionKey in PermissionRegistry.Default.AllKeys)
+      {
+        if (!existingPermissionValues.Contains(permissionKey))
+        {
+          await roleManager.AddClaimAsync(adminRole, new Claim(Permissions.ClaimType, permissionKey));
         }
       }
     }

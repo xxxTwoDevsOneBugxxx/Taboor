@@ -1,0 +1,156 @@
+{
+  "title": "الأدوار والصلاحيات",
+  "description": "إدارة أدوار المنصة وحالات التفعيل وتعيين الصلاحيات بدقة.",
+  "createRole": "إنشاء دور",
+  "refresh": "تحديث الأدوار",
+  "searchPlaceholder": "ابحث باسم الدور أو الوصف...",
+  "filters": {
+    "status": "الحالة",
+    "allStatuses": "كل الحالات",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "type": "نوع الدور",
+    "allTypes": "كل الأنواع",
+    "system": "نظام",
+    "custom": "مخصص",
+    "reset": "إعادة ضبط"
+  },
+  "columns": {
+    "name": "الدور",
+    "description": "الوصف",
+    "type": "النوع",
+    "status": "الحالة",
+    "assignedUsers": "المستخدمون",
+    "permissions": "الصلاحيات",
+    "createdAt": "تاريخ الإنشاء",
+    "actions": "الإجراءات"
+  },
+  "badges": {
+    "system": "نظام",
+    "custom": "مخصص",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "blocked": "محظور"
+  },
+  "actions": {
+    "viewDetails": "عرض التفاصيل",
+    "viewAssignedUsers": "عرض المستخدمين المعينين",
+    "edit": "تعديل الدور",
+    "managePermissions": "إدارة الصلاحيات",
+    "activate": "تفعيل الدور",
+    "deactivate": "تعطيل الدور",
+    "delete": "حذف الدور",
+    "openMenu": "فتح قائمة الإجراءات"
+  },
+  "empty": {
+    "title": "لا توجد أدوار",
+    "description": "جرّب تعديل البحث أو الفلاتر، أو أنشئ دوراً مخصصاً جديداً."
+  },
+  "error": {
+    "title": "تعذر تحميل الأدوار",
+    "description": "حدث خطأ أثناء جلب أدوار المنصة من الخادم.",
+    "retry": "إعادة المحاولة"
+  },
+  "unauthorized": {
+    "title": "وصول مقيد",
+    "description": "ليس لديك صلاحية لعرض أدوار المنصة."
+  },
+  "pagination": {
+    "showing": "عرض {{from}}–{{to}} من {{total}} دور",
+    "previous": "السابق",
+    "next": "التالي",
+    "page": "صفحة {{page}} من {{totalPages}}"
+  },
+  "form": {
+    "createTitle": "إنشاء دور مخصص",
+    "createDescription": "عرّف دوراً جديداً للمنصة مع إمكانية اختيار صلاحياته الأولية.",
+    "editTitle": "تعديل الدور",
+    "editDescription": "تحديث اسم ووصف الدور المخصص.",
+    "name": "اسم الدور",
+    "namePlaceholder": "مثال: مسؤول الدعم الفني",
+    "description": "الوصف",
+    "descriptionPlaceholder": "ملخص اختياري لمسؤوليات هذا الدور...",
+    "initialPermissions": "الصلاحيات الأولية",
+    "roleInfoSection": "معلومات الدور",
+    "configurePermissions": "تحديد الصلاحيات — {{count}} محددة",
+    "confirmSelection": "تأكيد الاختيار",
+    "backToDetails": "رجوع",
+    "collapsePermissions": "إغلاق لوحة الصلاحيات",
+    "submitCreate": "إنشاء الدور",
+    "submitEdit": "حفظ التغييرات",
+    "partialUpdateError": "تم حفظ بيانات الدور، لكن فشل تحديث الصلاحيات. تم الاحتفاظ باختيارات الصلاحيات—يرجى المحاولة مرة أخرى.",
+    "saving": "جاري الحفظ...",
+    "cancel": "إلغاء",
+    "validation": {
+      "nameRequired": "اسم الدور مطلوب.",
+      "nameMaxLength": "يجب ألا يتجاوز اسم الدور 100 حرف.",
+      "descriptionMaxLength": "يجب ألا يتجاوز الوصف 500 حرف."
+    }
+  },
+  "permissionsEditor": {
+    "title": "إدارة صلاحيات الدور",
+    "subtitle": "تكوين صلاحيات المنصة للدور {{name}}",
+    "searchPlaceholder": "ابحث في الصلاحيات أو المجموعات...",
+    "selectedCount": "{{count}} محددة",
+    "selectAllGroup": "تحديد الكل",
+    "clearGroup": "مسح",
+    "save": "حفظ الصلاحيات",
+    "saving": "جاري الحفظ...",
+    "cancel": "إلغاء",
+    "unsavedChanges": "لديك تغييرات غير محفوظة في الصلاحيات.",
+    "discardConfirm": "لديك تغييرات غير محفوظة. هل تريد تجاهلها والإغلاق؟",
+    "emptySearch": "لا توجد صلاحيات مطابقة لبحثك.",
+    "showTechnicalKeys": "عرض المفاتيح التقنية",
+    "hideTechnicalKeys": "إخفاء المفاتيح التقنية",
+    "systemProtected": "لا يمكن تعديل صلاحيات أدوار النظام الأساسية.",
+    "sensitiveConfirmTitle": "تأكيد تعديل صلاحيات حساسة",
+    "sensitiveConfirmDescription": "أنت تقوم بتعديل صلاحيات إدارية عالية الحساسية (إدارة الصلاحيات أو حذف الأدوار). هل أنت متأكد من المتابعة؟",
+    "sensitiveConfirmProceed": "تأكيد وحفظ"
+  },
+  "details": {
+    "title": "تفاصيل الدور",
+    "overview": "نظرة عامة",
+    "assignedPermissions": "الصلاحيات المعينة",
+    "assignedUsers": "المستخدمون المعينون",
+    "noDescription": "لا يوجد وصف.",
+    "createdAt": "تاريخ الإنشاء",
+    "updatedAt": "آخر تحديث",
+    "neverUpdated": "لم يتم التحديث",
+    "noPermissions": "لا توجد صلاحيات معينة لهذا الدور.",
+    "usersSearchPlaceholder": "ابحث في المستخدمين المعينين...",
+    "noUsers": "لا يوجد مستخدمون معينون لهذا الدور حالياً.",
+    "usersSubtitle": "قائمة للعرض فقط للمستخدمين المعينين للدور {{name}}",
+    "close": "إغلاق",
+    "usersRestricted": "ليس لديك صلاحية لعرض المستخدمين المعينين.",
+    "readOnlyNote": "قائمة المستخدمين المعينين للعرض فقط."
+  },
+  "lifecycle": {
+    "activateTitle": "تفعيل الدور",
+    "activateDescription": "هل أنت متأكد من تفعيل \"{{name}}\"؟ سيستعيد المستخدمون المعينون صلاحيات هذا الدور فوراً.",
+    "activateConfirm": "تفعيل",
+    "deactivateTitle": "تعطيل الدور",
+    "deactivateDescription": "سيتم الاحتفاظ بالصلاحيات وعلاقات المستخدمين للدور \"{{name}}\"، لكنه سيتوقف فوراً عن منح أي صلاحيات.",
+    "deactivateConfirm": "تعطيل",
+    "deleteTitle": "حذف الدور نهائياً",
+    "deleteDescription": "سيؤدي هذا الإجراء إلى حذف الدور \"{{name}}\" وصلاحياته نهائياً ولا يمكن التراجع عنه.",
+    "deleteConfirm": "حذف نهائي",
+    "prohibitedSystem": "لا يمكن تعديل أو تعطيل أو حذف أدوار النظام الأساسية.",
+    "prohibitedActiveDelete": "يجب تعطيل الدور أولاً قبل حذفه.",
+    "prohibitedAssignedDelete": "لا يمكن حذف دور مرتبط بعدد {{count}} مستخدم."
+  },
+  "discardDialog": {
+    "title": "تجاهل التغييرات غير المحفوظة؟",
+    "description": "لديك تغييرات غير محفوظة. هل أنت متأكد من إغلاق النافذة وتجاهلها؟",
+    "confirm": "تجاهل",
+    "keepEditing": "متابعة التعديل"
+  },
+  "toasts": {
+    "created": "تم إنشاء الدور بنجاح.",
+    "updated": "تم تحديث الدور بنجاح.",
+    "activated": "تم تفعيل الدور بنجاح.",
+    "deactivated": "تم تعطيل الدور بنجاح.",
+    "deleted": "تم حذف الدور بنجاح.",
+    "permissionsUpdated": "تم تحديث صلاحيات الدور بنجاح.",
+    "error": "فشلت العملية"
+  }
+}

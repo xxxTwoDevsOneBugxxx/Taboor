@@ -20,6 +20,7 @@ import { Route as AuthenticatedPlatformAdminAuditLogsRouteImport } from './route
 import { Route as AuthenticatedPlatformAdminPlansRouteImport } from './routes/_authenticated/_platformAdmin/plans'
 import { Route as AuthenticatedPlatformAdminPlatformReportsRouteImport } from './routes/_authenticated/_platformAdmin/platform-reports'
 import { Route as AuthenticatedPlatformAdminPlatformSettingsRouteImport } from './routes/_authenticated/_platformAdmin/platform-settings'
+import { Route as AuthenticatedPlatformAdminRolesRouteImport } from './routes/_authenticated/_platformAdmin/roles'
 import { Route as AuthenticatedPlatformAdminSubscriptionsRouteImport } from './routes/_authenticated/_platformAdmin/subscriptions'
 import { Route as AuthenticatedPlatformAdminSupportTicketsRouteImport } from './routes/_authenticated/_platformAdmin/support-tickets'
 import { Route as AuthenticatedPlatformAdminTenantsRouteImport } from './routes/_authenticated/_platformAdmin/tenants'
@@ -93,6 +94,12 @@ const AuthenticatedPlatformAdminPlatformSettingsRoute =
   AuthenticatedPlatformAdminPlatformSettingsRouteImport.update({
     id: '/platform-settings',
     path: '/platform-settings',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminRolesRoute =
+  AuthenticatedPlatformAdminRolesRouteImport.update({
+    id: '/roles',
+    path: '/roles',
     getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
   } as any)
 const AuthenticatedPlatformAdminSubscriptionsRoute =
@@ -196,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/plans': typeof AuthenticatedPlatformAdminPlansRoute
   '/platform-reports': typeof AuthenticatedPlatformAdminPlatformReportsRoute
   '/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
+  '/roles': typeof AuthenticatedPlatformAdminRolesRoute
   '/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
   '/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
   '/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
@@ -222,6 +230,7 @@ export interface FileRoutesByTo {
   '/plans': typeof AuthenticatedPlatformAdminPlansRoute
   '/platform-reports': typeof AuthenticatedPlatformAdminPlatformReportsRoute
   '/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
+  '/roles': typeof AuthenticatedPlatformAdminRolesRoute
   '/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
   '/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
   '/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
@@ -251,6 +260,7 @@ export interface FileRoutesById {
   '/_authenticated/_platformAdmin/plans': typeof AuthenticatedPlatformAdminPlansRoute
   '/_authenticated/_platformAdmin/platform-reports': typeof AuthenticatedPlatformAdminPlatformReportsRoute
   '/_authenticated/_platformAdmin/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
+  '/_authenticated/_platformAdmin/roles': typeof AuthenticatedPlatformAdminRolesRoute
   '/_authenticated/_platformAdmin/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
   '/_authenticated/_platformAdmin/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
   '/_authenticated/_platformAdmin/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
@@ -279,6 +289,7 @@ export interface FileRouteTypes {
     | '/plans'
     | '/platform-reports'
     | '/platform-settings'
+    | '/roles'
     | '/subscriptions'
     | '/support-tickets'
     | '/tenants'
@@ -305,6 +316,7 @@ export interface FileRouteTypes {
     | '/plans'
     | '/platform-reports'
     | '/platform-settings'
+    | '/roles'
     | '/subscriptions'
     | '/support-tickets'
     | '/tenants'
@@ -333,6 +345,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_platformAdmin/plans'
     | '/_authenticated/_platformAdmin/platform-reports'
     | '/_authenticated/_platformAdmin/platform-settings'
+    | '/_authenticated/_platformAdmin/roles'
     | '/_authenticated/_platformAdmin/subscriptions'
     | '/_authenticated/_platformAdmin/support-tickets'
     | '/_authenticated/_platformAdmin/tenants'
@@ -435,6 +448,13 @@ declare module '@tanstack/react-router' {
       path: '/platform-settings'
       fullPath: '/platform-settings'
       preLoaderRoute: typeof AuthenticatedPlatformAdminPlatformSettingsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/roles': {
+      id: '/_authenticated/_platformAdmin/roles'
+      path: '/roles'
+      fullPath: '/roles'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminRolesRouteImport
       parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
     }
     '/_authenticated/_platformAdmin/subscriptions': {
@@ -551,6 +571,7 @@ interface AuthenticatedPlatformAdminRouteRouteChildren {
   AuthenticatedPlatformAdminPlansRoute: typeof AuthenticatedPlatformAdminPlansRoute
   AuthenticatedPlatformAdminPlatformReportsRoute: typeof AuthenticatedPlatformAdminPlatformReportsRoute
   AuthenticatedPlatformAdminPlatformSettingsRoute: typeof AuthenticatedPlatformAdminPlatformSettingsRoute
+  AuthenticatedPlatformAdminRolesRoute: typeof AuthenticatedPlatformAdminRolesRoute
   AuthenticatedPlatformAdminSubscriptionsRoute: typeof AuthenticatedPlatformAdminSubscriptionsRoute
   AuthenticatedPlatformAdminSupportTicketsRoute: typeof AuthenticatedPlatformAdminSupportTicketsRoute
   AuthenticatedPlatformAdminTenantsRoute: typeof AuthenticatedPlatformAdminTenantsRoute
@@ -567,6 +588,7 @@ const AuthenticatedPlatformAdminRouteRouteChildren: AuthenticatedPlatformAdminRo
       AuthenticatedPlatformAdminPlatformReportsRoute,
     AuthenticatedPlatformAdminPlatformSettingsRoute:
       AuthenticatedPlatformAdminPlatformSettingsRoute,
+    AuthenticatedPlatformAdminRolesRoute: AuthenticatedPlatformAdminRolesRoute,
     AuthenticatedPlatformAdminSubscriptionsRoute:
       AuthenticatedPlatformAdminSubscriptionsRoute,
     AuthenticatedPlatformAdminSupportTicketsRoute:

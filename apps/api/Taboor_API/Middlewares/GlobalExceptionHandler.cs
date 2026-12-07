@@ -48,7 +48,8 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
                 message: appException.Message,
                 errors: flatErrors,
                 validationErrors: appException.ValidationErrors,
-                statusCode: (HttpStatusCode)statusCode);
+                statusCode: (HttpStatusCode)statusCode,
+                errorCode: appException.ErrorCode);
         }
         else
         {

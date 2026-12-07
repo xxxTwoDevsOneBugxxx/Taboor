@@ -3,7 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Taboor_Application.Common;
-using Taboor_Application.Common.Constants;
+using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Tenants.Commands.ActivateTenant;
 using Taboor_Application.Features.Tenants.Commands.CancelTenantSubscription;
 using Taboor_Application.Features.Tenants.Commands.ChangeTenantPlan;
@@ -25,13 +25,14 @@ namespace Taboor_API.Controllers;
 /// </summary>
 [Route("api/[controller]")]
 [ApiController]
-[Authorize(Roles = $"{SD.PlatformAdmin},Admin,PlatformAdmin")]
+[Authorize]
 public class TenantsController(ISender sender) : ControllerBase
 {
     /// <summary>
     /// Retrieves a paginated, filterable, and sortable list of business tenants.
     /// </summary>
     [HttpGet]
+    [Authorize(Policy = Permissions.Tenants.View)]
     public async Task<IActionResult> GetAll(
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 10,
@@ -59,6 +60,7 @@ public class TenantsController(ISender sender) : ControllerBase
     /// Retrieves full profile, subscriptions history, and members for a specific tenant.
     /// </summary>
     [HttpGet("{id:guid}")]
+    [Authorize(Policy = Permissions.Tenants.View)]
     public async Task<IActionResult> GetById([FromRoute] Guid id, CancellationToken ct = default)
     {
         var tenant = await sender.Send(new GetTenantByIdQuery(id), ct);
@@ -69,6 +71,7 @@ public class TenantsController(ISender sender) : ControllerBase
     /// Onboards a new tenant organization with its primary owner and initial subscription.
     /// </summary>
     [HttpPost]
+    [Authorize(Policy = Permissions.Tenants.Create)]
     public async Task<IActionResult> Create(
         [FromBody] CreateTenantCommand command,
         CancellationToken ct = default)
@@ -88,6 +91,7 @@ public class TenantsController(ISender sender) : ControllerBase
     /// Updates a tenant organization's commercial profile (Slug remains immutable).
     /// </summary>
     [HttpPut("{id:guid}")]
+    [Authorize(Policy = Permissions.Tenants.Edit)]
     public async Task<IActionResult> Update(
         [FromRoute] Guid id,
         [FromBody] UpdateTenantRequest request,
@@ -111,6 +115,7 @@ public class TenantsController(ISender sender) : ControllerBase
     /// Activates a tenant organization, restoring active operational access.
     /// </summary>
     [HttpPatch("{id:guid}/activate")]
+    [Authorize(Policy = Permissions.Tenants.Activate)]
     public async Task<IActionResult> Activate([FromRoute] Guid id, CancellationToken ct = default)
     {
         await sender.Send(new ActivateTenantCommand(id), ct);
@@ -121,6 +126,7 @@ public class TenantsController(ISender sender) : ControllerBase
     /// Administratively suspends a tenant organization, blocking operations.
     /// </summary>
     [HttpPatch("{id:guid}/suspend")]
+    [Authorize(Policy = Permissions.Tenants.Suspend)]
     public async Task<IActionResult> Suspend(
         [FromRoute] Guid id,
         [FromBody] SuspendTenantRequest? request = null,
@@ -134,6 +140,7 @@ public class TenantsController(ISender sender) : ControllerBase
     /// Changes, upgrades, or downgrades a tenant's subscription plan.
     /// </summary>
     [HttpPut("{id:guid}/subscription/plan")]
+    [Authorize(Policy = Permissions.Subscriptions.ChangePlan)]
     public async Task<IActionResult> ChangePlan(
         [FromRoute] Guid id,
         [FromBody] ChangeTenantPlanRequest request,
@@ -156,6 +163,7 @@ public class TenantsController(ISender sender) : ControllerBase
     /// Renews an existing tenant subscription contract, extending the active period.
     /// </summary>
     [HttpPost("{id:guid}/subscription/renew")]
+    [Authorize(Policy = Permissions.Subscriptions.Renew)]
     public async Task<IActionResult> RenewSubscription(
         [FromRoute] Guid id,
         [FromBody] RenewTenantSubscriptionRequest? request = null,
@@ -178,6 +186,7 @@ public class TenantsController(ISender sender) : ControllerBase
     /// Cancels an existing tenant subscription contract.
     /// </summary>
     [HttpPost("{id:guid}/subscription/cancel")]
+    [Authorize(Policy = Permissions.Subscriptions.Cancel)]
     public async Task<IActionResult> CancelSubscription(
         [FromRoute] Guid id,
         [FromBody] CancelTenantSubscriptionRequest? request = null,

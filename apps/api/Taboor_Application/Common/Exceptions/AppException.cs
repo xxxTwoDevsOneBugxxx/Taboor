@@ -6,42 +6,45 @@ namespace Taboor_Application.Common.Exceptions;
 public class AppException : Exception
 {
     public ErrorType ErrorType { get; }
+    public string? ErrorCode { get; }
     public IDictionary<string, string[]>? ValidationErrors { get; }
 
-    public AppException(string message, ErrorType errorType) : base(message)
+    public AppException(string message, ErrorType errorType, string? errorCode = null) : base(message)
     {
         ErrorType = errorType;
+        ErrorCode = errorCode;
     }
 
-    public AppException(IDictionary<string, string[]> validationErrors)
+    public AppException(IDictionary<string, string[]> validationErrors, string? errorCode = null)
         : base("One or more validation failures have occurred.")
     {
         ErrorType = ErrorType.Validation;
+        ErrorCode = errorCode;
         ValidationErrors = validationErrors;
     }
 
     #region Static Factory Helpers
 
-    public static AppException NotFound(string message)
-        => new(message, ErrorType.NotFound);
+    public static AppException NotFound(string message, string? errorCode = null)
+        => new(message, ErrorType.NotFound, errorCode);
 
-    public static AppException Conflict(string message)
-        => new(message, ErrorType.Conflict);
+    public static AppException Conflict(string message, string? errorCode = null)
+        => new(message, ErrorType.Conflict, errorCode);
 
-    public static AppException Forbidden(string message = "You do not have permission to access this resource.")
-        => new(message, ErrorType.Forbidden);
+    public static AppException Forbidden(string message = "You do not have permission to access this resource.", string? errorCode = null)
+        => new(message, ErrorType.Forbidden, errorCode);
 
-    public static AppException Unauthorized(string message = "Unauthorized access.")
-        => new(message, ErrorType.Unauthorized);
+    public static AppException Unauthorized(string message = "Unauthorized access.", string? errorCode = null)
+        => new(message, ErrorType.Unauthorized, errorCode);
 
-    public static AppException Validation(string message)
-        => new(message, ErrorType.Validation);
+    public static AppException Validation(string message, string? errorCode = null)
+        => new(message, ErrorType.Validation, errorCode);
 
-    public static AppException Validation(string propertyName, string errorMessage)
-        => new(new Dictionary<string, string[]> { [propertyName] = [errorMessage] });
+    public static AppException Validation(string propertyName, string errorMessage, string? errorCode = null)
+        => new(new Dictionary<string, string[]> { [propertyName] = [errorMessage] }, errorCode);
 
-    public static AppException Validation(IDictionary<string, string[]> errors)
-        => new(errors);
+    public static AppException Validation(IDictionary<string, string[]> errors, string? errorCode = null)
+        => new(errors, errorCode);
 
     #endregion
 }

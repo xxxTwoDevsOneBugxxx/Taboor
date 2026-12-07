@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Domain.Entities;
 
@@ -10,6 +11,9 @@ namespace Taboor_Application.Common.Interfaces;
 public interface IApplicationDbContext
 {
     DbSet<ApplicationUser> ApplicationUsers { get; set; }
+    DbSet<ApplicationRole> Roles { get; set; }
+    DbSet<IdentityUserRole<string>> UserRoles { get; set; }
+    DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
     DbSet<RefreshToken> RefreshTokens { get; set; }
     DbSet<OtpCode> OtpCodes { get; set; }
     DbSet<Plan> Plans { get; set; }
