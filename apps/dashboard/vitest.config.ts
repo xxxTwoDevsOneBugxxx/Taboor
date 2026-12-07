@@ -1,0 +1,36 @@
+import path from 'node:path'
+import { defineConfig } from 'vitest/config'
+import viteReact from '@vitejs/plugin-react'
+
+export default defineConfig({
+  resolve: {
+    tsconfigPaths: true,
+    alias: {
+      '#': path.resolve(import.meta.dirname, 'src'),
+      '@': path.resolve(import.meta.dirname, 'src'),
+    },
+  },
+  plugins: [viteReact()],
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    pool: 'forks',
+    env: {
+      VITE_API_URL: 'http://localhost:3000/api',
+    },
+    setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json-summary'],
+      include: [
+        'src/feature/roles/**/*.{ts,tsx}',
+        'src/components/ui/responsive-row-actions.tsx',
+        'src/components/ui/segmented-control.tsx',
+        'src/components/ui/expandable-dialog.tsx',
+        'src/components/ui/alert-dialog.tsx',
+      ],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/feature/roles/roles-types.ts'],
+    },
+  },
+})
