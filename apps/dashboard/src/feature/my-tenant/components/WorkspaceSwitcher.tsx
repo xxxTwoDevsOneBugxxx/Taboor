@@ -18,6 +18,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '#/components/ui/sidebar'
 import { toast } from '#/components/ui/toast'
 import { useDirection } from '#/hooks/use-direction'
@@ -34,6 +35,7 @@ export function WorkspaceSwitcher() {
   const { tenants, activeTenant, switchTenant, isLoading } = useCurrentTenant()
   const { t } = useTranslation('common')
   const direction = useDirection()
+  const { isMobile } = useSidebar()
 
   if (isLoading) {
     return (
@@ -107,7 +109,7 @@ export function WorkspaceSwitcher() {
           </DropdownMenuTrigger>
 
           <DropdownMenuContent
-            side={direction === 'rtl' ? 'left' : 'right'}
+            side={isMobile ? 'bottom' : direction === 'rtl' ? 'left' : 'right'}
             align="start"
             sideOffset={10}
             className="w-64"

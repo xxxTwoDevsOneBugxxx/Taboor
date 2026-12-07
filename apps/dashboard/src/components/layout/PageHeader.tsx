@@ -12,13 +12,13 @@ function PageHeader({ title, description, actions }: PageHeaderProps) {
   const { container } = usePageHeaderSlot()
 
   const content = (
-    <div className="flex w-full min-w-0 items-center justify-between gap-2">
+    <div className="flex w-full min-w-0 items-center justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="truncate text-base font-semibold tracking-tight">
+        <h1 className="truncate text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
           {title}
         </h1>
         {description && (
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="truncate text-xs text-muted-foreground sm:text-sm">
             {description}
           </p>
         )}

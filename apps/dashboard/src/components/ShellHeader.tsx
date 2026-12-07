@@ -14,18 +14,18 @@ export default function ShellHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-foreground/10 bg-background/95 px-4 backdrop-blur">
+    <header className="sticky top-0 z-10 flex min-h-16 shrink-0 items-center gap-3 border-b border-border bg-card/95 px-4 py-2.5 backdrop-blur sm:px-6">
       <SidebarTrigger />
 
       <div className="min-w-0 flex-1" ref={register} />
 
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="sm"
         onClick={toggleLanguage}
         aria-label={isArabic ? 'Switch to English' : 'التبديل إلى العربية'}
-        className="h-8 gap-1.5 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+        className="shrink-0 gap-1.5 text-xs font-medium"
       >
         <GlobeIcon className="size-3.5" />
         <span>{isArabic ? 'EN' : 'عربي'}</span>

@@ -7,7 +7,6 @@ import {
   ChevronsLeftIcon,
   ChevronsRightIcon,
 } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -40,7 +39,6 @@ export function DataTablePagination<TData>({
   pageSizeOptions = [10, 20, 30, 50],
   className,
 }: DataTablePaginationProps<TData>) {
-  const { t } = useTranslation('common')
   const direction = useDirection()
   const isRtl = direction === 'rtl'
 
