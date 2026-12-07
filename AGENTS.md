@@ -9,9 +9,20 @@ This document serves as the single source of truth for architectural standards, 
 **Taboor (طابور)** is a multi-tenant SaaS platform for **Smart Queue & Appointment Management** serving service-oriented businesses (clinics, beauty salons, auto repair workshops, offices, government/customer centers).
 
 ### Monorepo Structure
-* **`apps/api`**: Backend Web API built with **ASP.NET Core (.NET 10)**.
+* **`apps/api`**: Backend Web API built with **ASP.NET Core (.NET 10)** (`Taboor.slnx` includes `Taboor_API`, `Taboor_Application`, `Taboor_Domain`, `Taboor_Infrastructure`, `Taboor_Seeder`, and `Taboor.Tests`).
 * **`apps/dashboard`**: Web Management Portal built with **React / TanStack Start / TanStack Router** and Tailwind CSS.
 * **`apps/mobile`**: Cross-platform Mobile application built with **Flutter (iOS & Android)**.
+
+### Backend Package Management & Verification (`apps/api`)
+* **Central Package Management (CPM)**: All NuGet package versions for the backend are managed centrally in `apps/api/Directory.Packages.props` (`<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>`). Individual `.csproj` files must **never** declare `Version` attributes on `<PackageReference>` items—this prevents version drift and duplicate transitive vulnerabilities across layers.
+* **Adding a new package**: Add `<PackageVersion Include="<Id>" Version="<Version>" />` to `apps/api/Directory.Packages.props`, then add `<PackageReference Include="<Id>" />` (without `Version`) only to the specific `.csproj` that directly uses it.
+* **Updating an existing package**: Update the single `<PackageVersion>` entry in `apps/api/Directory.Packages.props`, then run restore, build, test, and audit.
+* **Solution-wide build, test & vulnerability scan** (run from `apps/api`):
+  ```powershell
+  dotnet build Taboor.slnx
+  dotnet test Taboor.slnx --no-build
+  dotnet list Taboor.slnx package --vulnerable --include-transitive
+  ```
 
 ---
 
@@ -461,3 +472,91 @@ When creating or refactoring any feature, follow this exact workflow:
 
 ### How to Start the Next Chat
 Phases 1 (`Tenant Context, GET/PUT /api/tenants/me, and /dashboard/settings`) and 2 (`Branches` Management, `/dashboard/businesses`, and Platform Admin Branch Map Details) are completed. Start the next session by asking to plan & implement **Phase 3 (`Services` Catalog, Branch Assignment & `/dashboard/services`)**, then proceed into **Phase 4 (Staff Invitations & Service Counters)**.
+
+
+---
+
+## 11. Frontend Design System & UI Guidelines (`apps/dashboard`)
+
+All future dashboard pages (including Users Management, Audit Logs, Queues, and Reports) **MUST** follow these centralized design system rules rather than inventing page-specific styling:
+
+### Design Tokens (`apps/dashboard/src/styles.css`)
+* **Brand & Surface Palette**: Preserve Taboor's warm neutral background (`--background`: cream), crisp paper surfaces (`--card` / `--popover`), primary ink/teal (`--primary`, `--ring`), and subtle containers (`--surface-subtle`).
+* **Input & Border Contrast**: Always use `--border` and `--input` with `--input-background` (do not use `bg-transparent` for primary search/form inputs on cream backgrounds).
+* **Semantic Status Tokens**: Use `--success`/`--success-foreground`, `--warning`/`--warning-foreground`, `--info`/`--info-foreground`, and `--destructive` via the shared `Badge` component instead of hardcoded Tailwind palette colors.
+* **Typography**:
+  * English: `Inter Variable`; Arabic (`html[dir='rtl']`): `Tajawal`.
+  * Page Title (`PageHeader`): `text-lg sm:text-xl md:text-2xl font-bold tracking-tight`.
+  * Page Description (`PageHeader`): `text-xs sm:text-sm text-muted-foreground`.
+  * Body & Table Text: `text-sm` (`14px`) with `leading-relaxed`.
+
+### Shared Components (`apps/dashboard/src/components/`)
+* **`Input` (`ui/input.tsx`)**: Standard `h-10` (`40px`) height, `bg-input-background`, `border-input`, clear hover/focus rings, and logical `ps-*`/`pe-*` padding when paired with leading icons or clear buttons.
+* **`Button` (`ui/button.tsx`)**: Standardized sizes (`default`: `h-10`, `sm`: `h-8.5`, `lg`: `h-11`, `xs`: `h-7`, `icon`: `size-10`, `icon-sm`: `size-8.5`) and variants (`default`, `outline`, `secondary`, `ghost`, `destructive`, `link`).
+* **`Badge` (`ui/badge.tsx`)**: Use `success`, `warning`, `info`, `destructive`, `muted`, `outline`, `secondary` variants. Never rely on color alone for status—pair with an icon or status dot.
+* **`Table` (`ui/table.tsx`)**: `TableHeader` uses `bg-surface-subtle/75` (`h-11`, `px-4`), `TableCell` uses `px-4 py-3.5` (~52px row height). Wrap toolbars, tables, and pagination inside a unified `rounded-xl border border-border bg-card shadow-2xs overflow-hidden` surface.
+* **Segmented Filter Controls**: Use `role="group"` with `border border-border bg-surface-subtle p-1 rounded-lg` and active pill `bg-card border border-border/80 shadow-2xs font-semibold` + `aria-pressed`.
+* **Layout & Headers**: `ShellHeader` (`min-h-16`) hosts `PageHeader`; `DashboardShell` constrains main content to `max-w-[1600px] mx-auto w-full p-4 sm:p-6 lg:p-8`.
+
+### RTL, LTR & Accessibility
+* Always use logical CSS properties (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`, `border-s`).
+* Flip directional icons (chevrons in pagination, sidebar sub-menus) based on `useDirection()` or `.icon-flip`.
+* Preserve visible focus rings (`focus-visible:ring-3`), `aria-label` on icon-only buttons, and WCAG 2.2 AA contrast.
+
+### Dialog & Confirmation Standard (`apps/dashboard`)
+* **Standard Centered Dialog (`Dialog`, `ui/dialog.tsx`)**: Use for focused read-only inspections, dedicated permission editors, and tabular sub-views:
+  * **Details Dialogs**: `w-[min(95vw,760px)] max-h-[88dvh]` with clear typographic `<dl>` hierarchy instead of a separate card per field, plus collapsible read-only groups where applicable.
+  * **Large Task / Table Dialogs** (e.g., Manage Permissions, Assigned Users): `w-[min(95vw,900px)]` to `920px`, `max-h-[88dvh]`, fixed header & footer, independently scrollable body.
+* **Hybrid Expandable Dialog (`ExpandableDialog`, `ui/expandable-dialog.tsx`)**: Use when a primary form has an optional complex configuration panel (e.g., Create Role / Edit Role + Permissions):
+  * **Collapsed**: `560px` (`w-[min(95vw,560px)]`) with natural content height (`max-h-[90dvh]`).
+  * **Expanded (`>= 1024px`)**: Smoothly expands to `1200px` (`lg:w-[min(95vw,1200px)] lg:h-[min(86dvh,780px)]`) with Primary Panel (`38%`) and Secondary Panel (`62%`).
+  * **Tablet & Mobile (`< 1024px`)**: Switches inside the same dialog instance to a single-panel two-step flow (`Back` + `Confirm Selection`), preserving all entered form values and selections.
+  * **Two-Stage `Escape`**: When the secondary panel is open, `Escape` collapses only the secondary panel and restores focus to its trigger button; a second `Escape` triggers unsaved-changes confirmation if dirty.
+* **Confirmation Dialogs (`AlertDialog`, `ui/alert-dialog.tsx`)**: Use for all destructive, lifecycle, and discard-unsaved-changes confirmations (`w-[min(95vw,440px)]`, horizontal footer buttons, `variant="destructive"` for irreversible/discard actions, loading & disabled states). Never use `window.confirm` for standardized dialogs.
+* **Shared Side Sheet (`Sheet`, `ui/sheet.tsx`)**: Preserved for existing features (`Plans`, `Tenants`, `Branches`, `Services`) using responsive `size="default" | "sm" | "lg"` variants.
+
+### Responsive Table Row Actions Standard (`apps/dashboard`)
+* **Shared Component (`ResponsiveRowActions`, `ui/responsive-row-actions.tsx`)**: All data tables adapting row actions to available table width MUST use `ResponsiveRowActions` paired with `Table` (`ui/table.tsx`), which observes `[data-slot="table-container"]` width via `ResizeObserver` (and marks `@container/table` + `data-container-mode`).
+* **Action Definition Structure (`RowActionItem`)**: Define each row action once with `{ id, label, icon, onSelect, visible?, disabled?, disabledReason?, variant?, priority?, separatorBefore? }`. Never duplicate handlers or authorization checks between inline buttons and dropdown items.
+* **Responsive Modes & Breakpoints** (measured against `[data-slot="table-container"]` `clientWidth`, responding automatically to viewport size and sidebar expand/collapse):
+  * **Compact (`< 1200px`)**: Renders only the `36×36px` (`size-9`) three-dot dropdown trigger with all visible actions inside the menu.
+  * **Intermediate (`1200px–1799px`)**: Renders the top `intermediateCount` (default `3`) highest-priority visible actions inline as `36×36px` icon buttons, and places only remaining actions in the dropdown (hiding the dropdown if none remain).
+  * **Expanded (`>= 1800px`)**: Renders all visible actions inline on a single horizontal row (`gap-1.5`, `flex-nowrap`) and removes the dropdown.
+* **Action Priority**: Sort visible actions by ascending `priority` (lower number = higher priority; e.g., `1: View Details`, `2: Edit`, `3: Manage Permissions`, `4: Assigned Users`, `5: Activate/Deactivate`, `6: Delete`).
+* **Authorization & Restrictions**: Gate visibility at the action definition (`visible: canX && !isSystemRole`) so unauthorized or prohibited actions are never rendered in either inline or dropdown mode.
+* **Accessibility & Tooltips**: Every icon button MUST provide a localized `aria-label`, `size-9` (`36×36px`) target with `size-4` Lucide icon, visible `focus-visible` ring, and a `Tooltip` triggered on both pointer hover and keyboard focus. Disabled actions with a `disabledReason` MUST wrap the disabled `Button` or `DropdownMenuItem` in a focusable `TooltipTrigger` wrapper (`tabIndex={0}`) so users can inspect why the action is blocked.
+* **RTL & LTR Support**: Use logical alignment (`text-end` on the `w-px` Actions `TableHead`/`TableCell`, `justify-end` on `ResponsiveRowActions`, and `side="inline-start"` on dropdown tooltips) so Arabic RTL and English LTR mirror cleanly.
+* **Future Table Integration**: Build `RowActionItem[]` inside each table row (for `Users`, `Plans`, `Tenants`, `Branches`, `Services`, `Subscriptions`) and pass it to `<ResponsiveRowActions actions={rowActions} menuLabel={t('actions.openMenu')} />` inside `<TableCell className="w-px text-end">`.
+
+---
+
+## 12. Project-Wide Testing & Quality Gate Standard
+
+All future Taboor features and bug fixes **MUST** adhere to the following testing rules before closing a feature or merging into `development`:
+
+* **Mandatory Feature Coverage**: Every new feature must include appropriate automated tests across all affected layers.
+* **Backend Unit Tests**: Domain entities, FluentValidation validators, security registries, and isolated business logic require unit tests.
+* **Backend Integration Tests**: API endpoints, MediatR pipelines, authorization policies, localization, and persistence behavior require integration tests. Critical SQL Server-dependent behavior (atomic replacements, transactions, collations, concurrency) must be verified against an isolated SQL Server LocalDB database where SQLite cannot accurately reproduce SQL Server behavior.
+* **Negative & Security Scenarios**: Security-sensitive operations (authentication, RBAC/permissions, privilege escalation, tenant isolation, last-admin/self-lockout protection) require explicit negative test scenarios (`401`, `403`, `409`, `400`).
+* **Frontend Component & Interaction Tests**: Frontend features require meaningful Vitest + React Testing Library + User Event + MSW tests covering rendering, filtering/sorting/pagination, dialogs/confirmations, permission-gated UI, error states, and localization.
+* **Regression Tests**: Bug fixes require regression tests where practical.
+* **Data Safety & Isolation**: Automated tests must **NEVER** modify production or hosted databases; use in-memory SQLite, ephemeral SQL Server LocalDB databases (dropped on teardown), or MSW mocks.
+* **Determinism & Pre-Merge Gate**: Tests must be deterministic and independently executable, and all tests must pass before merging a feature branch into `development`.
+* **Package Governance & Honest Reporting**: New .NET test dependencies must follow Central Package Management (`apps/api/Directory.Packages.props`), and coverage reports must always come from actual test execution.
+
+### Verification & Coverage Commands
+* **Backend build, tests & coverage** (from `apps/api`):
+  ```powershell
+  dotnet build Taboor.slnx
+  dotnet test Taboor.slnx --no-build
+  dotnet test Taboor.slnx --collect:"XPlat Code Coverage" --results-directory ./TestResults
+  dotnet list Taboor.slnx package --vulnerable --include-transitive
+  ```
+* **Frontend type-check, lint, tests, coverage & build** (from `apps/dashboard`):
+  ```powershell
+  .\node_modules\.bin\tsc.cmd -p tsconfig.json --noEmit
+  .\node_modules\.bin\eslint.cmd <modified-or-new-files>
+  npm run test
+  npm run test:coverage
+  npm run build
+  ```
