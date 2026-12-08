@@ -152,6 +152,30 @@ public sealed class PermissionRegistry
             "Permissions.Plans.Deactivate.Name",
             "Groups.Plans",
             "Permissions.Plans.Deactivate.Description"),
+        new(
+            Permissions.Plans.ViewSubscribers,
+            Permissions.Plans.Group,
+            "Permissions.Plans.ViewSubscribers.Name",
+            "Groups.Plans",
+            "Permissions.Plans.ViewSubscribers.Description"),
+        new(
+            Permissions.Plans.ViewActivity,
+            Permissions.Plans.Group,
+            "Permissions.Plans.ViewActivity.Name",
+            "Groups.Plans",
+            "Permissions.Plans.ViewActivity.Description"),
+        new(
+            Permissions.Plans.ManagePricing,
+            Permissions.Plans.Group,
+            "Permissions.Plans.ManagePricing.Name",
+            "Groups.Plans",
+            "Permissions.Plans.ManagePricing.Description"),
+        new(
+            Permissions.Plans.ManageLimits,
+            Permissions.Plans.Group,
+            "Permissions.Plans.ManageLimits.Name",
+            "Groups.Plans",
+            "Permissions.Plans.ManageLimits.Description"),
 
         // Tenants Management
         new(

@@ -38,6 +38,10 @@ public static class Permissions
         public const string Delete = "Platform.Plans.Delete";
         public const string Activate = "Platform.Plans.Activate";
         public const string Deactivate = "Platform.Plans.Deactivate";
+        public const string ViewSubscribers = "Platform.Plans.ViewSubscribers";
+        public const string ViewActivity = "Platform.Plans.ViewActivity";
+        public const string ManagePricing = "Platform.Plans.ManagePricing";
+        public const string ManageLimits = "Platform.Plans.ManageLimits";
     }
 
     public static class Tenants
