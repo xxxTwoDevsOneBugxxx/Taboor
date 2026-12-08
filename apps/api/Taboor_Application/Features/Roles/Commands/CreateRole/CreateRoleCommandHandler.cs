@@ -1,3 +1,4 @@
+using System.Data;
 using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -7,6 +8,7 @@ using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
+using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Roles.Common;
 using Taboor_Application.Features.Roles.DTOs;
 using Taboor_Application.ServiceInterfaces;
@@ -20,6 +22,7 @@ public class CreateRoleCommandHandler(
     ICurrentUserService currentUserService,
     IPlatformPermissionService permissionService,
     IPermissionLocalizer localizer,
+    IAuditLogService auditLogService,
     ILogger<CreateRoleCommandHandler> logger)
     : IRequestHandler<CreateRoleCommand, RoleDetailDto>
 {
@@ -54,7 +57,19 @@ public class CreateRoleCommandHandler(
             ct);
 
         var role = ApplicationRole.CreateCustom(trimmedName, request.Description);
-        var createResult = await roleManager.CreateAsync(role);
+
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+        IdentityResult createResult;
+        try
+        {
+            createResult = await roleManager.CreateAsync(role);
+        }
+        catch (DbUpdateException)
+        {
+            throw AppException.Conflict(
+                localizer.GetMessage("Errors.RoleNameAlreadyExists"),
+                RoleErrorCodes.RoleNameAlreadyExists);
+        }
         if (!createResult.Succeeded)
         {
             var errorMessage = string.Join("; ", createResult.Errors.Select(e => e.Description));
@@ -71,6 +86,23 @@ public class CreateRoleCommandHandler(
             }
         }
 
+        await auditLogService.WriteAsync(new AuditLogEntry(
+            Action: "Role.Created",
+            EntityType: "Role",
+            EntityId: role.Id,
+            NewValues: new Dictionary<string, object?>
+            {
+                ["name"] = role.Name ?? trimmedName,
+                ["description"] = role.Description,
+                ["permissions"] = validatedPermissions.OrderBy(p => p, StringComparer.Ordinal).ToList()
+            },
+            EventKey: HistoryEventKeys.RoleCreated,
+            ActionKey: HistoryActionKeys.Create,
+            ModuleKey: HistoryModuleKeys.Roles,
+            ResourceNameSnapshot: role.Name ?? trimmedName,
+            Scope: HistoryScope.Platform), ct: ct);
+
+        await transaction.CommitAsync(ct);
         permissionService.InvalidateAll();
 
         logger.LogInformation(

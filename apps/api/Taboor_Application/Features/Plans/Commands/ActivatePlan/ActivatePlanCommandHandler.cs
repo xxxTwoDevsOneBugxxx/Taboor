@@ -44,6 +44,7 @@ public class ActivatePlanCommandHandler(
                 Action: "Plan.Activated",
                 EntityType: "Plan",
                 EntityId: plan.Id.ToString(),
+                ResourceNameSnapshot: plan.Name,
                 PreviousValues: new Dictionary<string, object?> { ["isActive"] = false },
                 NewValues: new Dictionary<string, object?> { ["isActive"] = true, ["name"] = plan.Name }), saveChanges: true, ct: ct);
 

@@ -1,3 +1,4 @@
+using Taboor_Application.Features.History.DTOs;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Plans.DTOs;
@@ -105,5 +106,10 @@ public record PlanActivityDto(
     string? ActorEmail,
     string? PreviousValuesJson,
     string? NewValuesJson,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    string? EventKey = null,
+    string? ActionKey = null,
+    string? EventTitle = null,
+    string? ActionLabel = null,
+    IReadOnlyList<HistoryChangeItemDto>? Changes = null
 );

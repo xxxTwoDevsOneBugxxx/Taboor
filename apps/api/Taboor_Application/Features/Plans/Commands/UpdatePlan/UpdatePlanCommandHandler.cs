@@ -153,6 +153,7 @@ public class UpdatePlanCommandHandler(
                     Action: "Plan.Updated",
                     EntityType: "Plan",
                     EntityId: plan.Id.ToString(),
+                    ResourceNameSnapshot: plan.Name,
                     PreviousValues: new Dictionary<string, object?>
                     {
                         ["name"] = prevMetadata.Name,
@@ -171,6 +172,7 @@ public class UpdatePlanCommandHandler(
                     Action: "Plan.PricingUpdated",
                     EntityType: "Plan",
                     EntityId: plan.Id.ToString(),
+                    ResourceNameSnapshot: plan.Name,
                     PreviousValues: new Dictionary<string, object?> { ["prices"] = prevPrices },
                     NewValues: new Dictionary<string, object?>
                     {
@@ -191,6 +193,7 @@ public class UpdatePlanCommandHandler(
                     Action: "Plan.LimitsUpdated",
                     EntityType: "Plan",
                     EntityId: plan.Id.ToString(),
+                    ResourceNameSnapshot: plan.Name,
                     PreviousValues: new Dictionary<string, object?> { ["limits"] = prevLimits },
                     NewValues: new Dictionary<string, object?> { ["limits"] = plan.GetLimits() }), saveChanges: false, ct: ct);
             }

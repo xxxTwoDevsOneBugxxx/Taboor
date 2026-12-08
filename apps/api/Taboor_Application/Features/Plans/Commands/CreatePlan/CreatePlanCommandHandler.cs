@@ -77,6 +77,7 @@ public class CreatePlanCommandHandler(
                 Action: "Plan.Created",
                 EntityType: "Plan",
                 EntityId: plan.Id.ToString(),
+                ResourceNameSnapshot: plan.Name,
                 NewValues: new Dictionary<string, object?>
                 {
                     ["name"] = plan.Name,
