@@ -12,10 +12,15 @@ import {
   DialogTitle,
 } from '#/components/ui/dialog'
 import { Skeleton } from '#/components/ui/skeleton'
+import { SegmentedControl } from '#/components/ui/segmented-control'
+import { HistoryChangeList } from '#/feature/history/components/HistoryChangeList'
+import { useIntentionalViewTracking } from '#/feature/history/hooks/use-intentional-view-tracking'
+import { formatLocalDateTime } from '#/lib/date-format'
 import {
   useGroupedPermissions,
   useHasPlatformPermission,
   usePlatformRole,
+  useRoleActivity,
 } from '../hooks/use-roles'
 import type { RoleListItem } from '../roles-types'
 
@@ -33,12 +38,48 @@ export function RoleDetailDialog({
   onOpenAssignedUsers,
 }: RoleDetailDialogProps) {
   const { t, i18n } = useTranslation('roles')
+  const { t: tHistory } = useTranslation('history')
   const canViewUsers = useHasPlatformPermission(
     'Platform.Roles.ViewAssignedUsers',
   )
 
+  const [activeTab, setActiveTab] = React.useState<'overview' | 'activity'>(
+    'overview',
+  )
+  const [activityPage, setActivityPage] = React.useState(1)
+
+  React.useEffect(() => {
+    if (open) {
+      setActiveTab('overview')
+      setActivityPage(1)
+    }
+  }, [open, role?.id])
+
+  const roleViewPayload = React.useMemo(
+    () =>
+      role
+        ? {
+            moduleKey: 'roles' as const,
+            entityType: 'Role',
+            entityId: role.id,
+            resourceName: role.name,
+          }
+        : null,
+    [role],
+  )
+  useIntentionalViewTracking(
+    open && Boolean(role),
+    roleViewPayload,
+    open && role ? `role-detail:${role.id}` : null,
+  )
+
   const { data: detail, isLoading: isDetailLoading } = usePlatformRole(
     open && role ? role.id : null,
+  )
+  const { data: roleActivity, isLoading: isActivityLoading } = useRoleActivity(
+    open && role && activeTab === 'activity' ? role.id : null,
+    { pageNumber: activityPage, pageSize: 15 },
+    open && Boolean(role) && activeTab === 'activity',
   )
   const { data: groupedCatalog } = useGroupedPermissions(open)
 
@@ -86,13 +127,9 @@ export function RoleDetailDialog({
     })
   }
 
-  const locale = i18n.language.startsWith('ar') ? 'ar-EG' : 'en-US'
   const formatDate = (iso: string | null | undefined) => {
     if (!iso) return t('details.neverUpdated')
-    return new Date(iso).toLocaleString(locale, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    })
+    return formatLocalDateTime(iso, i18n.language)
   }
 
   return (
@@ -133,10 +170,87 @@ export function RoleDetailDialog({
           <DialogDescription className="text-sm text-muted-foreground">
             {t('details.overview')}
           </DialogDescription>
+          <div className="pt-2">
+            <SegmentedControl
+              ariaLabel={t('details.title')}
+              value={activeTab}
+              onValueChange={(val) => setActiveTab(val)}
+              options={[
+                { value: 'overview', label: t('details.overview') },
+                { value: 'activity', label: tHistory('activityTab.title') },
+              ]}
+            />
+          </div>
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
-          {isDetailLoading ? (
+          {activeTab === 'activity' ? (
+            <div className="space-y-3">
+              {isActivityLoading ? (
+                <div className="space-y-2.5">
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                </div>
+              ) : !roleActivity || roleActivity.items.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                  {tHistory('activityTab.empty')}
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-2.5">
+                    {roleActivity.items.map((item) => (
+                      <div
+                        key={item.id}
+                        className="space-y-2 rounded-lg border border-border bg-card p-3 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="outline">{item.actionLabel}</Badge>
+                            <span className="font-semibold text-foreground">
+                              {item.eventTitle}
+                            </span>
+                          </div>
+                          <span className="tabular-nums text-muted-foreground">
+                            {formatDate(item.createdAt)}
+                          </span>
+                        </div>
+                        <p className="text-muted-foreground">
+                          {item.actorDisplayName}
+                        </p>
+                        {item.changes.length > 0 && (
+                          <HistoryChangeList changes={item.changes} compact />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  {roleActivity.totalPages > 1 && (
+                    <div className="flex items-center justify-end gap-2 pt-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={activityPage <= 1}
+                        onClick={() =>
+                          setActivityPage((p) => Math.max(1, p - 1))
+                        }
+                      >
+                        {tHistory('activityTab.previous')}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={activityPage >= roleActivity.totalPages}
+                        onClick={() => setActivityPage((p) => p + 1)}
+                      >
+                        {tHistory('activityTab.next')}
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          ) : isDetailLoading ? (
             <div className="space-y-3">
               <Skeleton className="h-20 w-full" />
               <Skeleton className="h-28 w-full" />

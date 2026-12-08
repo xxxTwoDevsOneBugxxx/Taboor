@@ -76,6 +76,21 @@ export function useRoleAssignedUsers(
   })
 }
 
+export function useRoleActivity(
+  roleId: string | null,
+  params: { pageNumber?: number; pageSize?: number } = {},
+  enabled = true,
+) {
+  const { i18n } = useTranslation()
+  const lang = i18n.language || 'en'
+
+  return useQuery({
+    queryKey: [...ROLES_QUERY_KEY, 'activity', roleId, lang, params],
+    queryFn: () => rolesApi.getRoleActivity(roleId!, params),
+    enabled: Boolean(roleId) && enabled,
+  })
+}
+
 export function useGroupedPermissions(enabled = true) {
   const { i18n } = useTranslation()
   const lang = i18n.language.startsWith('ar') ? 'ar' : 'en'

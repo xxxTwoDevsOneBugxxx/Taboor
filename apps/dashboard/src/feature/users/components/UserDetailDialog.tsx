@@ -36,6 +36,9 @@ import { SegmentedControl } from '#/components/ui/segmented-control'
 import { Skeleton } from '#/components/ui/skeleton'
 import { Spinner } from '#/components/ui/spinner'
 import { Tabs, TabsContent } from '#/components/ui/tabs'
+import { HistoryChangeList } from '#/feature/history/components/HistoryChangeList'
+import { useIntentionalViewTracking } from '#/feature/history/hooks/use-intentional-view-tracking'
+import { formatLocalDateTime } from '#/lib/date-format'
 import { useHasPlatformPermission } from '#/feature/roles/hooks/use-roles'
 import {
   usePlatformUser,
@@ -84,7 +87,6 @@ export function UserDetailDialog({
   user,
 }: UserDetailDialogProps) {
   const { t, i18n } = useTranslation('users')
-  const locale = i18n.language.startsWith('ar') ? 'ar-EG' : 'en-US'
 
   const canViewSessions = useHasPlatformPermission('Platform.Users.ViewSessions')
   const canRevokeSessions = useHasPlatformPermission(
@@ -102,6 +104,25 @@ export function UserDetailDialog({
 
   const { data: detail, isLoading } = usePlatformUser(
     open && user ? user.id : null,
+  )
+
+  const userViewPayload = React.useMemo(
+    () =>
+      user
+        ? {
+            moduleKey: 'users' as const,
+            entityType: 'User',
+            entityId: user.id,
+            resourceName: user.fullName || user.email,
+            targetUserId: user.id,
+          }
+        : null,
+    [user],
+  )
+  useIntentionalViewTracking(
+    open && Boolean(user),
+    userViewPayload,
+    open && user ? `user-detail:${user.id}` : null,
   )
   const { data: sessions, isLoading: isSessionsLoading } = useUserSessions(
     open && user && canViewSessions && activeTab === 'security'
@@ -132,7 +153,7 @@ export function UserDetailDialog({
   if (!user) return null
 
   const formatDate = (iso: string | null | undefined) =>
-    iso ? new Date(iso).toLocaleString(locale) : '—'
+    iso ? formatLocalDateTime(iso, i18n.language) : '—'
 
   return (
     <>
@@ -526,7 +547,7 @@ export function UserDetailDialog({
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold text-foreground">
-                                  {log.action}
+                                  {log.eventTitle || log.action}
                                 </span>
                                 <span className="text-muted-foreground">
                                   {formatDate(log.createdAt)}
@@ -539,6 +560,14 @@ export function UserDetailDialog({
                                 · {log.outcome}
                                 {log.ipAddress ? ` · ${log.ipAddress}` : ''}
                               </p>
+                              {log.changes && log.changes.length > 0 && (
+                                <div className="mt-2">
+                                  <HistoryChangeList
+                                    changes={log.changes}
+                                    compact
+                                  />
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>

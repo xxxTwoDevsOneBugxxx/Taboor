@@ -6,6 +6,7 @@ import type {
   PagedRolesParams,
   PermissionGroup,
   PermissionItem,
+  RoleActivityItem,
   RoleAssignedUser,
   RoleDetail,
   RoleListItem,
@@ -153,5 +154,24 @@ export const rolesApi = {
       '/platform/permissions/me',
     )
     return response.data.data
+  },
+
+  getRoleActivity: async (
+    roleId: string,
+    params: { pageNumber?: number; pageSize?: number } = {},
+  ): Promise<PagedResponse<RoleActivityItem>> => {
+    const response = await apiClient.get<ApiResponse<RoleActivityItem[]>>(
+      `/platform/roles/${encodeURIComponent(roleId)}/activity`,
+      { params },
+    )
+    const pagination = response.data.pagination
+    const items = response.data.data
+    return {
+      items,
+      pageNumber: pagination?.pageNumber ?? params.pageNumber ?? 1,
+      pageSize: pagination?.pageSize ?? params.pageSize ?? 15,
+      totalCount: pagination?.totalCount ?? items.length,
+      totalPages: pagination?.totalPages ?? 1,
+    }
   },
 }

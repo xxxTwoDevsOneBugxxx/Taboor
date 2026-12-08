@@ -1,3 +1,5 @@
+import type { HistoryChangeItem } from '#/feature/history/history-types'
+
 export interface RoleListItem {
   id: string
   name: string
@@ -78,4 +80,20 @@ export interface RolesSummary {
   activeRoles: number
   inactiveRoles: number
   systemRoles: number
+}
+
+export interface RoleActivityItem {
+  id: string
+  action: string
+  actorUserId: string | null
+  actorDisplayName: string
+  actorEmail: string | null
+  eventKey: string
+  actionKey: string
+  eventTitle: string
+  actionLabel: string
+  outcome: string
+  outcomeLabel: string
+  createdAt: string
+  changes: HistoryChangeItem[]
 }
