@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Taboor_Application.Common;
+using Taboor_Application.Common.Models;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Plans.Commands.ActivatePlan;
 using Taboor_Application.Features.Plans.Commands.CreatePlan;
@@ -11,7 +12,11 @@ using Taboor_Application.Features.Plans.Commands.DeletePlan;
 using Taboor_Application.Features.Plans.Commands.UpdatePlan;
 using Taboor_Application.Features.Plans.DTOs;
 using Taboor_Application.Features.Plans.Queries.GetAllPlans;
+using Taboor_Application.Features.Plans.Queries.GetPlanActivity;
 using Taboor_Application.Features.Plans.Queries.GetPlanById;
+using Taboor_Application.Features.Plans.Queries.GetPlanDeleteEligibility;
+using Taboor_Application.Features.Plans.Queries.GetPlansSummary;
+using Taboor_Application.Features.Plans.Queries.GetPlanSubscribers;
 using Taboor_Domain.Entities;
 
 namespace Taboor_API.Controllers;
@@ -26,14 +31,36 @@ namespace Taboor_API.Controllers;
 public class PlansController(ISender sender) : ControllerBase
 {
     /// <summary>
-    /// Retrieves subscription plans.
+    /// Retrieves paginated subscription plans with filtering and sorting.
     /// </summary>
     [HttpGet]
     [Authorize(Policy = Permissions.Plans.View)]
-    public async Task<IActionResult> GetAll([FromQuery] bool onlyActivated = false, CancellationToken ct = default)
+    public async Task<IActionResult> GetAll(
+        [FromQuery] bool onlyActivated = false,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? search = null,
+        [FromQuery] string? status = null,
+        [FromQuery] string? billing = null,
+        [FromQuery] string? sortBy = "createdAt",
+        [FromQuery] bool sortDescending = true,
+        CancellationToken ct = default)
     {
-        var plans = await sender.Send(new GetAllPlansQuery(onlyActivated), ct);
-        return Ok(ApiResponse<IReadOnlyList<PlanDto>>.SuccessResponse(plans));
+        var result = await sender.Send(
+            new GetAllPlansQuery(onlyActivated, pageNumber, pageSize, search, status, billing, sortBy, sortDescending),
+            ct);
+        return Ok(ApiResponse<PagedResult<PlanDto>>.SuccessResponse(result));
+    }
+
+    /// <summary>
+    /// Retrieves global plan summary counts (with active subscribers if authorized).
+    /// </summary>
+    [HttpGet("summary")]
+    [Authorize(Policy = Permissions.Plans.View)]
+    public async Task<IActionResult> GetSummary(CancellationToken ct = default)
+    {
+        var summary = await sender.Send(new GetPlansSummaryQuery(), ct);
+        return Ok(ApiResponse<PlansSummaryDto>.SuccessResponse(summary));
     }
 
     /// <summary>
@@ -48,6 +75,49 @@ public class PlansController(ISender sender) : ControllerBase
     }
 
     /// <summary>
+    /// Checks permanent deletion eligibility for a plan.
+    /// </summary>
+    [HttpGet("{id:int}/delete-eligibility")]
+    [Authorize(Policy = Permissions.Plans.Delete)]
+    public async Task<IActionResult> GetDeleteEligibility([FromRoute] int id, CancellationToken ct = default)
+    {
+        var eligibility = await sender.Send(new GetPlanDeleteEligibilityQuery(id), ct);
+        return Ok(ApiResponse<PlanDeletionEligibilityDto>.SuccessResponse(eligibility));
+    }
+
+    /// <summary>
+    /// Retrieves paginated subscribers linked to a plan.
+    /// </summary>
+    [HttpGet("{id:int}/subscribers")]
+    [Authorize(Policy = Permissions.Plans.ViewSubscribers)]
+    public async Task<IActionResult> GetSubscribers(
+        [FromRoute] int id,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? search = null,
+        [FromQuery] SubscriptionStatus? status = null,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetPlanSubscribersQuery(id, pageNumber, pageSize, search, status), ct);
+        return Ok(ApiResponse<PagedResult<PlanSubscriberDto>>.SuccessResponse(result));
+    }
+
+    /// <summary>
+    /// Retrieves paginated audit activity for a plan.
+    /// </summary>
+    [HttpGet("{id:int}/activity")]
+    [Authorize(Policy = Permissions.Plans.ViewActivity)]
+    public async Task<IActionResult> GetActivity(
+        [FromRoute] int id,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 15,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetPlanActivityQuery(id, pageNumber, pageSize), ct);
+        return Ok(ApiResponse<PagedResult<PlanActivityDto>>.SuccessResponse(result));
+    }
+
+    /// <summary>
     /// Creates a new subscription plan.
     /// </summary>
     [HttpPost]
@@ -55,12 +125,14 @@ public class PlansController(ISender sender) : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreatePlanCommand command, CancellationToken ct = default)
     {
         var plan = await sender.Send(command, ct);
-        return CreatedAtAction(nameof(GetById), new { id = plan.Id }, 
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = plan.Id },
             ApiResponse<PlanDto>.SuccessResponse(plan, "Plan created successfully.", HttpStatusCode.Created));
     }
 
     /// <summary>
-    /// Updates an existing subscription plan.
+    /// Updates an existing subscription plan (field-level permissions govern Pricing and Limits).
     /// </summary>
     [HttpPut("{id:int}")]
     [Authorize(Policy = Permissions.Plans.Edit)]
@@ -70,11 +142,9 @@ public class PlansController(ISender sender) : ControllerBase
             id,
             request.Name,
             request.Description,
-            request.Price,
-            request.BillingCycle,
-            request.MaxBranches,
-            request.MaxServices,
-            request.MaxServicesPerBranch);
+            request.Prices,
+            request.Limits,
+            request.ConcurrencyStamp);
 
         var plan = await sender.Send(command, ct);
         return Ok(ApiResponse<PlanDto>.SuccessResponse(plan, "Plan updated successfully."));
@@ -103,7 +173,7 @@ public class PlansController(ISender sender) : ControllerBase
     }
 
     /// <summary>
-    /// Deletes an inactive subscription plan.
+    /// Permanently deletes an eligible inactive, unreferenced subscription plan.
     /// </summary>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = Permissions.Plans.Delete)]
@@ -114,15 +184,10 @@ public class PlansController(ISender sender) : ControllerBase
     }
 }
 
-/// <summary>
-/// HTTP Request body payload for updating a plan (Id comes from the route).
-/// </summary>
 public record UpdatePlanRequest(
     string Name,
     string? Description,
-    decimal Price,
-    BillingCycle BillingCycle,
-    int MaxBranches,
-    int MaxServices,
-    int MaxServicesPerBranch
+    IReadOnlyList<PlanPriceInput>? Prices = null,
+    PlanLimitsInput? Limits = null,
+    string? ConcurrencyStamp = null
 );

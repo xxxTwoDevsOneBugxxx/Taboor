@@ -40,9 +40,9 @@ public class SetServiceBranchAssignmentCommandHandler(
         var existing = service.BranchServices.FirstOrDefault(bs => bs.BranchId == request.BranchId);
         var isAlreadyActive = existing?.IsActive == true;
 
-        if (request.IsActive && !isAlreadyActive && service.IsActive)
+        var maxPerBranch = ctx.ActiveSubscription.MaxServicesPerBranch;
+        if (request.IsActive && !isAlreadyActive && service.IsActive && maxPerBranch.HasValue)
         {
-            var maxPerBranch = ctx.ActiveSubscription.Plan.MaxServicesPerBranch;
             var activeBranchServicesCount = await context.BranchServices
                 .CountAsync(
                     bs => bs.BranchId == request.BranchId
@@ -51,10 +51,12 @@ public class SetServiceBranchAssignmentCommandHandler(
                           && bs.ServiceId != service.Id,
                     ct);
 
-            if (activeBranchServicesCount >= maxPerBranch)
+            if (activeBranchServicesCount >= maxPerBranch.Value)
             {
                 throw AppException.Conflict(
-                    $"Branch '{branch.Name}' has reached the maximum of {maxPerBranch} active services allowed by your plan.");
+                    maxPerBranch.Value == 0
+                        ? $"Branch '{branch.Name}' does not permit active services under your current subscription."
+                        : $"Branch '{branch.Name}' has reached the maximum of {maxPerBranch.Value} active services allowed by your subscription.");
             }
         }
 

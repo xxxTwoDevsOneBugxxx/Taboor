@@ -47,8 +47,8 @@ public class GetTenantByIdQueryHandler(IApplicationDbContext context)
                 s.Id,
                 s.PlanId,
                 s.Plan.Name,
-                s.Plan.Price,
-                s.Plan.BillingCycle,
+                s.AgreedPrice,
+                s.BillingCycle,
                 s.Status,
                 s.StartDate,
                 s.EndDate,
@@ -57,9 +57,12 @@ public class GetTenantByIdQueryHandler(IApplicationDbContext context)
                 s.ExternalSubscriptionId,
                 s.CanceledAt,
                 s.CancellationReason,
-                s.Plan.MaxBranches,
-                s.Plan.MaxServices,
-                s.Plan.MaxServicesPerBranch))
+                s.MaxBranches,
+                s.MaxServices,
+                s.MaxServicesPerBranch,
+                s.Currency,
+                s.PlanPriceId,
+                s.MaxStaff))
             .ToListAsync(ct);
 
         var members = await context.TenantMembers

@@ -90,9 +90,9 @@ public class UpdateServiceCommandHandler(
                 .Where(id => !currentlyActiveBranchIds.Contains(id))
                 .ToList();
 
-            if (service.IsActive && newlyEnabledBranchIds.Count > 0)
+            var maxPerBranch = ctx.ActiveSubscription.MaxServicesPerBranch;
+            if (service.IsActive && newlyEnabledBranchIds.Count > 0 && maxPerBranch.HasValue)
             {
-                var maxPerBranch = ctx.ActiveSubscription.Plan.MaxServicesPerBranch;
                 var activeCountsByBranch = await context.BranchServices
                     .AsNoTracking()
                     .Where(bs =>
@@ -106,11 +106,13 @@ public class UpdateServiceCommandHandler(
 
                 foreach (var branchId in newlyEnabledBranchIds)
                 {
-                    if (activeCountsByBranch.GetValueOrDefault(branchId) >= maxPerBranch)
+                    if (activeCountsByBranch.GetValueOrDefault(branchId) >= maxPerBranch.Value)
                     {
                         var branchName = branchesById.GetValueOrDefault(branchId).Name ?? branchId.ToString();
                         throw AppException.Conflict(
-                            $"Branch '{branchName}' has reached the maximum of {maxPerBranch} active services allowed by your plan.");
+                            maxPerBranch.Value == 0
+                                ? $"Branch '{branchName}' does not permit active services under your current subscription."
+                                : $"Branch '{branchName}' has reached the maximum of {maxPerBranch.Value} active services allowed by your subscription.");
                     }
                 }
             }

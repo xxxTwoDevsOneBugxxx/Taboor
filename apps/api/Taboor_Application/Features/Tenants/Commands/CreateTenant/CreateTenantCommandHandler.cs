@@ -1,3 +1,4 @@
+using System.Data;
 using System.Security.Cryptography;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -7,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Plans.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 
@@ -37,21 +39,36 @@ public class CreateTenantCommandHandler(
             throw AppException.Conflict($"A tenant with slug '{normalizedSlug}' already exists.");
         }
 
-        // 2. Ensure Plan exists and is active
-        var plan = await context.Plans.FirstOrDefaultAsync(p => p.Id == request.PlanId, ct);
-        if (plan is null)
-        {
-            throw AppException.NotFound($"Plan with ID ({request.PlanId}) was not found.");
-        }
-
-        if (!plan.IsActive)
-        {
-            throw AppException.Conflict($"Plan '{plan.Name}' is currently inactive and cannot be assigned.");
-        }
-
-        // 3. Resolve or create Owner Identity User
-        var user = await userManager.FindByEmailAsync(normalizedOwnerEmail);
+        // 2. Ensure Plan and selected PlanPrice exist and are active inside a ReadCommitted transaction
+        // Locking/checking within a transaction prevents concurrent Plan deletion/deactivation races.
+        Tenant tenant;
+        ApplicationUser? user;
         string? setupCode = null;
+
+        await using (var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct))
+        {
+            try
+            {
+                // Acquire share/update lock on Plan row in SQL Server to serialize against DeletePlan/DeactivatePlan
+                await context.Plans
+                    .Where(p => p.Id == request.PlanId)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.ConcurrencyStamp, p => p.ConcurrencyStamp), ct);
+
+                var plan = await context.Plans
+                    .Include(p => p.Prices)
+                    .FirstOrDefaultAsync(p => p.Id == request.PlanId, ct);
+                if (plan is null)
+                {
+                    throw AppException.NotFound($"Plan with ID ({request.PlanId}) was not found.");
+                }
+
+                var selectedPrice = PlanPricingResolver.ResolveActivePrice(
+                    plan,
+                    request.PlanPriceId,
+                    request.BillingCycle);
+
+                // 3. Resolve or create Owner Identity User
+                user = await userManager.FindByEmailAsync(normalizedOwnerEmail);
 
         if (user is null)
         {
@@ -96,7 +113,7 @@ public class CreateTenantCommandHandler(
         }
 
         // 4. Create Tenant, Owner Membership, and Initial Subscription atomically
-        var tenant = Tenant.Create(
+        tenant = Tenant.Create(
             request.Name,
             normalizedSlug,
             request.ContactEmail,
@@ -108,25 +125,51 @@ public class CreateTenantCommandHandler(
             : request.OwnerJobTitle;
         var ownerMember = TenantMember.CreateOwner(tenant.Id, user.Id, jobTitle);
 
-        TenantSubscription subscription;
-        if (request.IsTrial)
-        {
-            var trialDays = request.TrialDays ?? 14;
-            subscription = TenantSubscription.CreateTrial(tenant.Id, plan.Id, trialDays);
-        }
-        else
-        {
-            var now = DateTime.UtcNow;
-            var cycle = request.BillingCycle ?? plan.BillingCycle;
-            var endDate = cycle == BillingCycle.Yearly ? now.AddYears(1) : now.AddMonths(1);
-            subscription = TenantSubscription.CreateActive(tenant.Id, plan.Id, now, endDate);
-        }
+            TenantSubscription subscription;
+            if (request.IsTrial)
+            {
+                var trialDays = request.TrialDays ?? 14;
+                subscription = TenantSubscription.CreateTrial(
+                    tenant.Id,
+                    plan.Id,
+                    selectedPrice.Id,
+                    selectedPrice.Amount,
+                    selectedPrice.Currency,
+                    selectedPrice.BillingCycle,
+                    plan.GetLimits(),
+                    trialDays);
+            }
+            else
+            {
+                var now = DateTime.UtcNow;
+                var endDate = selectedPrice.BillingCycle == BillingCycle.Yearly
+                    ? now.AddYears(1)
+                    : now.AddMonths(1);
+                subscription = TenantSubscription.CreateActive(
+                    tenant.Id,
+                    plan.Id,
+                    selectedPrice.Id,
+                    selectedPrice.Amount,
+                    selectedPrice.Currency,
+                    selectedPrice.BillingCycle,
+                    plan.GetLimits(),
+                    now,
+                    endDate);
+            }
 
-        context.Tenants.Add(tenant);
-        context.TenantMembers.Add(ownerMember);
-        context.TenantSubscriptions.Add(subscription);
+            context.Tenants.Add(tenant);
+            context.TenantMembers.Add(ownerMember);
+            context.TenantSubscriptions.Add(subscription);
 
-        await context.SaveChangesAsync(ct);
+            await context.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+            }
+            catch
+            {
+                await transaction.RollbackAsync(ct);
+                throw;
+            }
+        }
 
         // 5. Send Welcome / Password-Setup Email (non-fatal on SMTP issues in dev)
         try
