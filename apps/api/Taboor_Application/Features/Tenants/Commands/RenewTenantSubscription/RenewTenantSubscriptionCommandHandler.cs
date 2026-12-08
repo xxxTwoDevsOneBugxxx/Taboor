@@ -100,7 +100,13 @@ public class RenewTenantSubscriptionCommandHandler(
                         ["currency"] = selectedPrice.Currency,
                         ["billingCycle"] = selectedPrice.BillingCycle.ToString(),
                         ["endDate"] = newEndDate
-                    }), saveChanges: true, ct: ct);
+                    },
+                    EventKey: "subscriptions.renewed_current_terms",
+                    ActionKey: "renew",
+                    ModuleKey: "subscriptions",
+                    ResourceNameSnapshot: freshPlan.Name,
+                    Scope: HistoryScope.Platform,
+                    TenantId: request.TenantId), saveChanges: true, ct: ct);
             }
             else
             {
@@ -122,7 +128,12 @@ public class RenewTenantSubscriptionCommandHandler(
                         ["currency"] = currentSub.Currency,
                         ["billingCycle"] = currentSub.BillingCycle.ToString(),
                         ["endDate"] = newEndDate
-                    }), saveChanges: true, ct: ct);
+                    },
+                    EventKey: "subscriptions.renewed_keeping_terms",
+                    ActionKey: "renew",
+                    ModuleKey: "subscriptions",
+                    Scope: HistoryScope.Platform,
+                    TenantId: request.TenantId), saveChanges: true, ct: ct);
             }
 
             await transaction.CommitAsync(ct);

@@ -142,7 +142,13 @@ public class ChangeTenantPlanCommandHandler(
                     ["currency"] = selectedPrice.Currency,
                     ["billingCycle"] = selectedPrice.BillingCycle.ToString(),
                     ["endDate"] = newEndDate
-                }), saveChanges: true, ct: ct);
+                },
+                EventKey: "subscriptions.plan_changed",
+                ActionKey: "update",
+                ModuleKey: "subscriptions",
+                ResourceNameSnapshot: $"{tenant.Name} — {newPlan.Name}",
+                Scope: HistoryScope.Platform,
+                TenantId: tenant.Id), saveChanges: true, ct: ct);
 
             await transaction.CommitAsync(ct);
         }

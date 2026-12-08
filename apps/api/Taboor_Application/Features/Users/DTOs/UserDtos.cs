@@ -1,3 +1,4 @@
+using Taboor_Application.Features.History.DTOs;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Users.DTOs;
@@ -71,7 +72,12 @@ public record UserAuditLogDto(
     string? MetadataJson,
     string? IpAddress,
     string Outcome,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    string? EventKey = null,
+    string? ActionKey = null,
+    string? EventTitle = null,
+    string? ActionLabel = null,
+    IReadOnlyList<HistoryChangeItemDto>? Changes = null
 );
 
 public record UserListItemDto(
