@@ -33,5 +33,11 @@ namespace Taboor_Application.ServiceInterfaces
         /// When setupCode is provided (new user), includes instructions, the OTP code, and an optional direct setup link.
         /// </summary>
         string GenerateTenantOwnerWelcomeEmail(string tenantName, string ownerName, string? setupCode, string language, string? setupUrl = null);
+
+        string GenerateUserInvitationEmail(string fullName, string inviteUrl, int expiryHours, string language);
+
+        string GenerateEmailChangeVerificationEmail(string fullName, string verifyUrl, string newEmail, int expiryHours, string language);
+
+        string GenerateEmailChangeNotificationEmail(string fullName, string newEmail, string language);
     }
 }

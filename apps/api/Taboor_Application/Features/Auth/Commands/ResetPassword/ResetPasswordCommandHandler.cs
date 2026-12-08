@@ -17,7 +17,8 @@ public class ResetPasswordCommandHandler(
     UserManager<ApplicationUser> userManager,
     IApplicationDbContext context,
     IEmailSender emailSender,
-    IEmailTemplateService emailTemplateService) 
+    IEmailTemplateService emailTemplateService,
+    ISessionValidationService sessionValidationService) 
     : IRequestHandler<ResetPasswordCommand>
 {
     public async Task Handle(ResetPasswordCommand request, CancellationToken cancellationToken)
@@ -75,10 +76,12 @@ public class ResetPasswordCommandHandler(
 
         foreach (var token in activeTokens)
         {
-            token.Revoke();
+            token.Revoke(user.Id, "Password reset");
         }
 
+        user.MarkAllSessionsRevoked();
         await context.SaveChangesAsync(cancellationToken);
+        sessionValidationService.InvalidateUser(user.Id);
 
         // 6. Send confirmation email
         var language = user.PreferredLanguage ?? CultureInfo.CurrentUICulture.Name;

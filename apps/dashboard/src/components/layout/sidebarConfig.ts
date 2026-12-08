@@ -123,6 +123,7 @@ export const platformNavConfig: SidebarConfig = [
       { key: 'plans', url: '/plans', icon: CrownIcon },
       { key: 'tenants', url: '/tenants', icon: BuildingIcon },
       { key: 'subscriptions', url: '/subscriptions', icon: CreditCardIcon },
+      { key: 'users', url: '/users', icon: UsersIcon },
       { key: 'roles', url: '/roles', icon: KeyRoundIcon },
       { key: 'auditLogs', url: '/audit-logs', icon: ShieldCheckIcon },
     ],

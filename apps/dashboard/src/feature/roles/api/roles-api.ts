@@ -9,10 +9,17 @@ import type {
   RoleAssignedUser,
   RoleDetail,
   RoleListItem,
+  RolesSummary,
   UpdateRolePayload,
 } from '../roles-types'
 
 export const rolesApi = {
+  getSummary: async (): Promise<RolesSummary> => {
+    const response =
+      await apiClient.get<ApiResponse<RolesSummary>>('/platform/roles/summary')
+    return response.data.data
+  },
+
   getRoles: async (
     params: PagedRolesParams = {},
   ): Promise<PagedResponse<RoleListItem>> => {

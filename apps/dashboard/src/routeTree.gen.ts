@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AcceptInvitationRouteImport } from './routes/accept-invitation'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetPasswordRouteImport } from './routes/set-password'
+import { Route as VerifyEmailChangeRouteImport } from './routes/verify-email-change'
 import { Route as AuthenticatedPlatformAdminRouteRouteImport } from './routes/_authenticated/_platformAdmin/route'
 import { Route as AuthenticatedPlatformAdminActivityRouteImport } from './routes/_authenticated/_platformAdmin/activity'
 import { Route as AuthenticatedPlatformAdminAuditLogsRouteImport } from './routes/_authenticated/_platformAdmin/audit-logs'
@@ -24,6 +26,7 @@ import { Route as AuthenticatedPlatformAdminRolesRouteImport } from './routes/_a
 import { Route as AuthenticatedPlatformAdminSubscriptionsRouteImport } from './routes/_authenticated/_platformAdmin/subscriptions'
 import { Route as AuthenticatedPlatformAdminSupportTicketsRouteImport } from './routes/_authenticated/_platformAdmin/support-tickets'
 import { Route as AuthenticatedPlatformAdminTenantsRouteImport } from './routes/_authenticated/_platformAdmin/tenants'
+import { Route as AuthenticatedPlatformAdminUsersRouteImport } from './routes/_authenticated/_platformAdmin/users'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedDashboardBusinessesRouteImport } from './routes/_authenticated/dashboard/businesses'
 import { Route as AuthenticatedDashboardCustomersRouteImport } from './routes/_authenticated/dashboard/customers'
@@ -46,6 +49,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcceptInvitationRoute = AcceptInvitationRouteImport.update({
+  id: '/accept-invitation',
+  path: '/accept-invitation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -59,6 +67,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SetPasswordRoute = SetPasswordRouteImport.update({
   id: '/set-password',
   path: '/set-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailChangeRoute = VerifyEmailChangeRouteImport.update({
+  id: '/verify-email-change',
+  path: '/verify-email-change',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedPlatformAdminRouteRoute =
@@ -118,6 +131,12 @@ const AuthenticatedPlatformAdminTenantsRoute =
   AuthenticatedPlatformAdminTenantsRouteImport.update({
     id: '/tenants',
     path: '/tenants',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminUsersRoute =
+  AuthenticatedPlatformAdminUsersRouteImport.update({
+    id: '/users',
+    path: '/users',
     getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
   } as any)
 const AuthenticatedDashboardIndexRoute =
@@ -195,9 +214,11 @@ const AuthenticatedDashboardQueuesScheduledRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/accept-invitation': typeof AcceptInvitationRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/set-password': typeof SetPasswordRoute
+  '/verify-email-change': typeof VerifyEmailChangeRoute
   '/activity': typeof AuthenticatedPlatformAdminActivityRoute
   '/audit-logs': typeof AuthenticatedPlatformAdminAuditLogsRoute
   '/plans': typeof AuthenticatedPlatformAdminPlansRoute
@@ -207,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
   '/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
   '/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
+  '/users': typeof AuthenticatedPlatformAdminUsersRoute
   '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
   '/dashboard/customers': typeof AuthenticatedDashboardCustomersRoute
   '/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
@@ -222,9 +244,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/accept-invitation': typeof AcceptInvitationRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/set-password': typeof SetPasswordRoute
+  '/verify-email-change': typeof VerifyEmailChangeRoute
   '/activity': typeof AuthenticatedPlatformAdminActivityRoute
   '/audit-logs': typeof AuthenticatedPlatformAdminAuditLogsRoute
   '/plans': typeof AuthenticatedPlatformAdminPlansRoute
@@ -234,6 +258,7 @@ export interface FileRoutesByTo {
   '/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
   '/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
   '/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
+  '/users': typeof AuthenticatedPlatformAdminUsersRoute
   '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
   '/dashboard/customers': typeof AuthenticatedDashboardCustomersRoute
   '/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
@@ -251,9 +276,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/accept-invitation': typeof AcceptInvitationRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/set-password': typeof SetPasswordRoute
+  '/verify-email-change': typeof VerifyEmailChangeRoute
   '/_authenticated/_platformAdmin': typeof AuthenticatedPlatformAdminRouteRouteWithChildren
   '/_authenticated/_platformAdmin/activity': typeof AuthenticatedPlatformAdminActivityRoute
   '/_authenticated/_platformAdmin/audit-logs': typeof AuthenticatedPlatformAdminAuditLogsRoute
@@ -264,6 +291,7 @@ export interface FileRoutesById {
   '/_authenticated/_platformAdmin/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
   '/_authenticated/_platformAdmin/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
   '/_authenticated/_platformAdmin/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
+  '/_authenticated/_platformAdmin/users': typeof AuthenticatedPlatformAdminUsersRoute
   '/_authenticated/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
   '/_authenticated/dashboard/customers': typeof AuthenticatedDashboardCustomersRoute
   '/_authenticated/dashboard/notifications': typeof AuthenticatedDashboardNotificationsRoute
@@ -281,9 +309,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/accept-invitation'
     | '/login'
     | '/reset-password'
     | '/set-password'
+    | '/verify-email-change'
     | '/activity'
     | '/audit-logs'
     | '/plans'
@@ -293,6 +323,7 @@ export interface FileRouteTypes {
     | '/subscriptions'
     | '/support-tickets'
     | '/tenants'
+    | '/users'
     | '/dashboard/businesses'
     | '/dashboard/customers'
     | '/dashboard/notifications'
@@ -308,9 +339,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/accept-invitation'
     | '/login'
     | '/reset-password'
     | '/set-password'
+    | '/verify-email-change'
     | '/activity'
     | '/audit-logs'
     | '/plans'
@@ -320,6 +353,7 @@ export interface FileRouteTypes {
     | '/subscriptions'
     | '/support-tickets'
     | '/tenants'
+    | '/users'
     | '/dashboard/businesses'
     | '/dashboard/customers'
     | '/dashboard/notifications'
@@ -336,9 +370,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/accept-invitation'
     | '/login'
     | '/reset-password'
     | '/set-password'
+    | '/verify-email-change'
     | '/_authenticated/_platformAdmin'
     | '/_authenticated/_platformAdmin/activity'
     | '/_authenticated/_platformAdmin/audit-logs'
@@ -349,6 +385,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_platformAdmin/subscriptions'
     | '/_authenticated/_platformAdmin/support-tickets'
     | '/_authenticated/_platformAdmin/tenants'
+    | '/_authenticated/_platformAdmin/users'
     | '/_authenticated/dashboard/businesses'
     | '/_authenticated/dashboard/customers'
     | '/_authenticated/dashboard/notifications'
@@ -366,9 +403,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AcceptInvitationRoute: typeof AcceptInvitationRoute
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SetPasswordRoute: typeof SetPasswordRoute
+  VerifyEmailChangeRoute: typeof VerifyEmailChangeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -385,6 +424,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accept-invitation': {
+      id: '/accept-invitation'
+      path: '/accept-invitation'
+      fullPath: '/accept-invitation'
+      preLoaderRoute: typeof AcceptInvitationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -406,6 +452,13 @@ declare module '@tanstack/react-router' {
       path: '/set-password'
       fullPath: '/set-password'
       preLoaderRoute: typeof SetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-email-change': {
+      id: '/verify-email-change'
+      path: '/verify-email-change'
+      fullPath: '/verify-email-change'
+      preLoaderRoute: typeof VerifyEmailChangeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/_platformAdmin': {
@@ -476,6 +529,13 @@ declare module '@tanstack/react-router' {
       path: '/tenants'
       fullPath: '/tenants'
       preLoaderRoute: typeof AuthenticatedPlatformAdminTenantsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/users': {
+      id: '/_authenticated/_platformAdmin/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminUsersRouteImport
       parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
     }
     '/_authenticated/dashboard/': {
@@ -575,6 +635,7 @@ interface AuthenticatedPlatformAdminRouteRouteChildren {
   AuthenticatedPlatformAdminSubscriptionsRoute: typeof AuthenticatedPlatformAdminSubscriptionsRoute
   AuthenticatedPlatformAdminSupportTicketsRoute: typeof AuthenticatedPlatformAdminSupportTicketsRoute
   AuthenticatedPlatformAdminTenantsRoute: typeof AuthenticatedPlatformAdminTenantsRoute
+  AuthenticatedPlatformAdminUsersRoute: typeof AuthenticatedPlatformAdminUsersRoute
 }
 
 const AuthenticatedPlatformAdminRouteRouteChildren: AuthenticatedPlatformAdminRouteRouteChildren =
@@ -595,6 +656,7 @@ const AuthenticatedPlatformAdminRouteRouteChildren: AuthenticatedPlatformAdminRo
       AuthenticatedPlatformAdminSupportTicketsRoute,
     AuthenticatedPlatformAdminTenantsRoute:
       AuthenticatedPlatformAdminTenantsRoute,
+    AuthenticatedPlatformAdminUsersRoute: AuthenticatedPlatformAdminUsersRoute,
   }
 
 const AuthenticatedPlatformAdminRouteRouteWithChildren =
@@ -646,9 +708,11 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AcceptInvitationRoute: AcceptInvitationRoute,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SetPasswordRoute: SetPasswordRoute,
+  VerifyEmailChangeRoute: VerifyEmailChangeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -15,6 +15,7 @@ using Taboor_Application.Features.Roles.Queries.GetPlatformRoleById;
 using Taboor_Application.Features.Roles.Queries.GetPlatformRoles;
 using Taboor_Application.Features.Roles.Queries.GetRoleAssignedUsers;
 using Taboor_Application.Features.Roles.Queries.GetRolePermissions;
+using Taboor_Application.Features.Roles.Queries.GetRolesSummary;
 using Taboor_Application.Features.Roles.Requests;
 
 namespace Taboor_API.Controllers;
@@ -48,6 +49,14 @@ public class PlatformRolesController(ISender sender) : ControllerBase
             result.PageNumber,
             result.PageSize,
             result.TotalCount));
+    }
+
+    [HttpGet("summary")]
+    [Authorize(Policy = Permissions.Roles.View)]
+    public async Task<IActionResult> GetSummary(CancellationToken ct = default)
+    {
+        var summary = await sender.Send(new GetRolesSummaryQuery(), ct);
+        return Ok(ApiResponse<RolesSummaryDto>.SuccessResponse(summary));
     }
 
     [HttpGet("{id}")]

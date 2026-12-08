@@ -124,7 +124,76 @@ describe('RolesTable', () => {
     expect(await screen.findByText('PlatformAdmin')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'كل الحالات' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'كل الأنواع' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /إجمالي الأدوار/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /الأدوار النشطة/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /الأدوار غير النشطة/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /أدوار النظام/i })).toBeInTheDocument()
 
     await i18n.changeLanguage('en')
+  })
+
+  it('renders Roles summary cards, filters table on click, and clears selection on custom filter combo', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<RolesTable />)
+
+    const totalCard = await screen.findByRole('button', { name: /^Total Roles/i })
+    const activeCard = screen.getByRole('button', { name: /^Active Roles/i })
+    const inactiveCard = screen.getByRole('button', { name: /^Inactive Roles/i })
+    const systemCard = screen.getByRole('button', { name: /^System Roles/i })
+
+    expect(totalCard).toHaveAttribute('aria-pressed', 'true')
+    await waitFor(() => {
+      expect(totalCard).toHaveTextContent('3')
+      expect(activeCard).toHaveTextContent('2')
+      expect(inactiveCard).toHaveTextContent('1')
+      expect(systemCard).toHaveTextContent('1')
+    })
+
+    // Click System Roles -> filters to system roles (subset of Total Roles)
+    await user.click(systemCard)
+    await waitFor(() => {
+      expect(systemCard).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByText('PlatformAdmin')).toBeInTheDocument()
+      expect(screen.queryByText('Support Reviewer')).not.toBeInTheDocument()
+    })
+
+    // Combine System + Active manually -> no card matches, so none selected
+    await user.click(screen.getByRole('button', { name: 'Active' }))
+    await waitFor(() => {
+      expect(systemCard).toHaveAttribute('aria-pressed', 'false')
+      expect(totalCard).toHaveAttribute('aria-pressed', 'false')
+      expect(activeCard).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    // Click Inactive Roles -> resets type filter and shows inactive roles
+    await user.click(inactiveCard)
+    await waitFor(() => {
+      expect(inactiveCard).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByText('Legacy Auditor')).toBeInTheDocument()
+      expect(screen.queryByText('PlatformAdmin')).not.toBeInTheDocument()
+    })
+  })
+
+  it('uses container-responsive toolbar with consolidated Filters popover and centered tabular numeric cells', async () => {
+    const user = userEvent.setup()
+    await i18n.changeLanguage('en')
+    const { container } = renderWithProviders(<RolesTable />)
+
+    expect(await screen.findByText('PlatformAdmin')).toBeInTheDocument()
+
+    const toolbar = container.querySelector('[data-slot="roles-toolbar"]')
+    expect(toolbar).toBeInTheDocument()
+    expect(toolbar).toHaveClass('@container/toolbar')
+
+    // Consolidated Filters popover opens and shows active filter count badge when filtered
+    const filtersBtn = screen.getByRole('button', { name: /Filters/i })
+    await user.click(filtersBtn)
+    expect(screen.getAllByLabelText('Status').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByLabelText('Role Type').length).toBeGreaterThanOrEqual(1)
+
+    await user.click(screen.getByRole('button', { name: /System Roles/i }))
+    await waitFor(() => {
+      expect(filtersBtn).toHaveTextContent('1')
+    })
   })
 })

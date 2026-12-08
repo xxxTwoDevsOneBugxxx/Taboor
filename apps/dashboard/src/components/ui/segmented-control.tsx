@@ -11,6 +11,8 @@ export interface SegmentedControlProps<T extends string> {
   onValueChange: (value: T) => void
   options: readonly SegmentedControlOption<T>[]
   ariaLabel: string
+  asTabs?: boolean
+  fullWidth?: boolean
   className?: string
 }
 
@@ -19,6 +21,8 @@ export function SegmentedControl<T extends string>({
   onValueChange,
   options,
   ariaLabel,
+  asTabs = false,
+  fullWidth = false,
   className,
 }: SegmentedControlProps<T>) {
   const containerRef = React.useRef<HTMLDivElement>(null)
@@ -58,10 +62,11 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       ref={containerRef}
-      role="group"
+      role={asTabs ? 'tablist' : 'group'}
       aria-label={ariaLabel}
       className={cn(
-        'relative inline-flex items-center gap-1 rounded-lg border border-border bg-surface-subtle p-1 text-xs',
+        fullWidth ? 'flex w-full' : 'inline-flex',
+        'relative items-center gap-1 rounded-lg border border-border bg-surface-subtle p-1 text-xs',
         className,
       )}
     >
@@ -85,10 +90,13 @@ export function SegmentedControl<T extends string>({
               buttonRefs.current[option.value] = node
             }}
             type="button"
-            aria-pressed={active}
+            role={asTabs ? 'tab' : undefined}
+            aria-selected={asTabs ? active : undefined}
+            aria-pressed={asTabs ? undefined : active}
             onClick={() => onValueChange(option.value)}
             className={cn(
-              'relative z-10 rounded-md px-3 py-1.5 font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+              'relative z-10 rounded-md px-3 py-1.5 whitespace-nowrap font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+              fullWidth && 'flex-1 text-center',
               active
                 ? 'text-primary-foreground'
                 : 'text-muted-foreground hover:text-foreground',

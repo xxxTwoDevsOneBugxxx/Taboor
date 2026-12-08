@@ -72,3 +72,10 @@ export interface PagedResponse<T> {
   totalCount: number
   totalPages: number
 }
+
+export interface RolesSummary {
+  totalRoles: number
+  activeRoles: number
+  inactiveRoles: number
+  systemRoles: number
+}

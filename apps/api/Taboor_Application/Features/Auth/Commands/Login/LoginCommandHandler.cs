@@ -16,7 +16,8 @@ namespace Taboor_Application.Features.Auth.Commands.Login;
 public class LoginCommandHandler(
     UserManager<ApplicationUser> userManager,
     ITokenService tokenService,
-    IApplicationDbContext context) 
+    IApplicationDbContext context,
+    ICurrentUserService currentUserService) 
     : IRequestHandler<LoginCommand, LoginResponseDto>
 {
     public async Task<LoginResponseDto> Handle(LoginCommand request, CancellationToken cancellationToken)
@@ -24,13 +25,18 @@ public class LoginCommandHandler(
         var normalizedEmail = request.Email.Trim().ToLower();
         var user = await userManager.FindByEmailAsync(normalizedEmail);
 
-        if (user == null)
+        if (user == null || user.IsDeleted)
         {
             throw AppException.Unauthorized("Invalid email or password.");
         }
 
         // 1. Account status checks
-        if (user.IsBlocked)
+        if (!user.IsActivated)
+        {
+            throw AppException.Forbidden("Account is pending invitation acceptance.");
+        }
+
+        if (user.IsCurrentlyBlocked)
         {
             throw AppException.Forbidden("This account has been blocked. Please contact support.");
         }
@@ -62,14 +68,26 @@ public class LoginCommandHandler(
         var roles = await userManager.GetRolesAsync(user);
         var primaryRole = roles.FirstOrDefault() ?? "Customer";
 
-        // 4. Generate JWT and cryptographic refresh token
-        var accessToken = await tokenService.GenerateAccessToken(user);
+        // 4. Generate session-aware JWT and cryptographic refresh token
+        var sessionId = Guid.NewGuid();
+        var accessToken = await tokenService.GenerateAccessToken(user, sessionId);
         var rawRefreshToken = tokenService.GenerateRefreshToken();
         var expiryDays = request.RememberMe ? 30 : 7;
         var refreshTokenExpiry = DateTime.UtcNow.AddDays(expiryDays);
 
-        // 5. Persist hashed refresh token directly via IApplicationDbContext
-        var refreshTokenEntity = RefreshTokenEntity.Create(user.Id, TokenHasher.Hash(rawRefreshToken), refreshTokenExpiry);
+        user.RecordLogin();
+
+        // 5. Persist hashed refresh token & session metadata directly via IApplicationDbContext
+        var refreshTokenEntity = RefreshTokenEntity.CreateSession(
+            user.Id,
+            TokenHasher.Hash(rawRefreshToken),
+            refreshTokenExpiry,
+            sessionId,
+            currentUserService.ClientType,
+            currentUserService.DeviceName,
+            currentUserService.OperatingSystem,
+            currentUserService.Browser,
+            currentUserService.IpAddress);
 
         context.RefreshTokens.Add(refreshTokenEntity);
         await context.SaveChangesAsync(cancellationToken);
@@ -83,7 +101,7 @@ public class LoginCommandHandler(
             user.NationalId,
             user.PreferredLanguage,
             user.NoShowCount,
-            user.IsBlocked,
+            user.IsCurrentlyBlocked,
             primaryRole,
             user.IsLocked,
             user.CreatedAt);

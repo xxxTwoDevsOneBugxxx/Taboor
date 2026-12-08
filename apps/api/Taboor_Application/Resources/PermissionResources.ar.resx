@@ -271,4 +271,115 @@
   <data name="Validation.PermissionsRequired" xml:space="preserve">
     <value>قائمة الصلاحيات لا يمكن أن تكون فارغة.</value>
   </data>
+  <data name="Groups.Users" xml:space="preserve">
+    <value>إدارة المستخدمين</value>
+  </data>
+  <data name="Permissions.Users.View.Name" xml:space="preserve">
+    <value>عرض المستخدمين</value>
+  </data>
+  <data name="Permissions.Users.View.Description" xml:space="preserve">
+    <value>عرض حسابات المستخدمين وملفاتهم الشخصية.</value>
+  </data>
+  <data name="Permissions.Users.Create.Name" xml:space="preserve">
+    <value>إنشاء المستخدمين</value>
+  </data>
+  <data name="Permissions.Users.Create.Description" xml:space="preserve">
+    <value>إنشاء حسابات مستخدمين جديدة وإرسال الدعوات.</value>
+  </data>
+  <data name="Permissions.Users.Edit.Name" xml:space="preserve">
+    <value>تعديل المستخدمين</value>
+  </data>
+  <data name="Permissions.Users.Edit.Description" xml:space="preserve">
+    <value>تحديث بيانات الملف الشخصي للمستخدم.</value>
+  </data>
+  <data name="Permissions.Users.ChangeEmail.Name" xml:space="preserve">
+    <value>تغيير البريد الإلكتروني للمستخدم</value>
+  </data>
+  <data name="Permissions.Users.ChangeEmail.Description" xml:space="preserve">
+    <value>بدء تغيير البريد الإلكتروني الموثق لحسابات المستخدمين.</value>
+  </data>
+  <data name="Permissions.Users.ManageRoles.Name" xml:space="preserve">
+    <value>إدارة أدوار المستخدمين</value>
+  </data>
+  <data name="Permissions.Users.ManageRoles.Description" xml:space="preserve">
+    <value>تعيين أو إزالة أدوار المنصة للمستخدمين.</value>
+  </data>
+  <data name="Permissions.Users.ManageMemberships.Name" xml:space="preserve">
+    <value>إدارة عضويات الأنشطة</value>
+  </data>
+  <data name="Permissions.Users.ManageMemberships.Description" xml:space="preserve">
+    <value>إضافة أو تعديل أو إزالة عضويات المستخدم في الأنشطة التجارية.</value>
+  </data>
+  <data name="Permissions.Users.ResendInvitation.Name" xml:space="preserve">
+    <value>إعادة إرسال الدعوات</value>
+  </data>
+  <data name="Permissions.Users.ResendInvitation.Description" xml:space="preserve">
+    <value>إعادة إرسال دعوات تفعيل الحسابات.</value>
+  </data>
+  <data name="Permissions.Users.CancelInvitation.Name" xml:space="preserve">
+    <value>إلغاء الدعوات</value>
+  </data>
+  <data name="Permissions.Users.CancelInvitation.Description" xml:space="preserve">
+    <value>إلغاء دعوات الحسابات المعلقة.</value>
+  </data>
+  <data name="Permissions.Users.Block.Name" xml:space="preserve">
+    <value>حظر المستخدمين</value>
+  </data>
+  <data name="Permissions.Users.Block.Description" xml:space="preserve">
+    <value>حظر حسابات المستخدمين مؤقتاً أو بشكل دائم.</value>
+  </data>
+  <data name="Permissions.Users.Unblock.Name" xml:space="preserve">
+    <value>فك حظر المستخدمين</value>
+  </data>
+  <data name="Permissions.Users.Unblock.Description" xml:space="preserve">
+    <value>إزالة الحظر عن حسابات المستخدمين.</value>
+  </data>
+  <data name="Permissions.Users.ResetPassword.Name" xml:space="preserve">
+    <value>إعادة تعيين كلمات المرور</value>
+  </data>
+  <data name="Permissions.Users.ResetPassword.Description" xml:space="preserve">
+    <value>إرسال رابط أو رمز إعادة تعيين كلمة المرور للمستخدم.</value>
+  </data>
+  <data name="Permissions.Users.ViewSessions.Name" xml:space="preserve">
+    <value>عرض جلسات المستخدمين</value>
+  </data>
+  <data name="Permissions.Users.ViewSessions.Description" xml:space="preserve">
+    <value>عرض الجلسات والأجهزة النشطة لحساب المستخدم.</value>
+  </data>
+  <data name="Permissions.Users.RevokeSessions.Name" xml:space="preserve">
+    <value>إنهاء جلسات المستخدمين</value>
+  </data>
+  <data name="Permissions.Users.RevokeSessions.Description" xml:space="preserve">
+    <value>إنهاء جلسة محددة أو جميع الجلسات النشطة للمستخدم.</value>
+  </data>
+  <data name="Permissions.Users.Delete.Name" xml:space="preserve">
+    <value>حذف المستخدمين مؤقتاً</value>
+  </data>
+  <data name="Permissions.Users.Delete.Description" xml:space="preserve">
+    <value>حذف الحسابات منطقياً مع الاحتفاظ بالسجلات التاريخية.</value>
+  </data>
+  <data name="Permissions.Users.ViewDeleted.Name" xml:space="preserve">
+    <value>عرض المستخدمين المحذوفين</value>
+  </data>
+  <data name="Permissions.Users.ViewDeleted.Description" xml:space="preserve">
+    <value>عرض حسابات المستخدمين المحذوفة منطقياً.</value>
+  </data>
+  <data name="Permissions.Users.Restore.Name" xml:space="preserve">
+    <value>استعادة المستخدمين</value>
+  </data>
+  <data name="Permissions.Users.Restore.Description" xml:space="preserve">
+    <value>استعادة حسابات المستخدمين المحذوفة منطقياً.</value>
+  </data>
+  <data name="Permissions.Users.PermanentDelete.Name" xml:space="preserve">
+    <value>الحذف النهائي للمستخدمين</value>
+  </data>
+  <data name="Permissions.Users.PermanentDelete.Description" xml:space="preserve">
+    <value>الحذف النهائي للحسابات المؤهلة والمحذوفة مسبقاً.</value>
+  </data>
+  <data name="Permissions.Users.ViewActivity.Name" xml:space="preserve">
+    <value>عرض سجل نشاط المستخدم</value>
+  </data>
+  <data name="Permissions.Users.ViewActivity.Description" xml:space="preserve">
+    <value>عرض سجل التدقيق التاريخي لحسابات المستخدمين.</value>
+  </data>
 </root>

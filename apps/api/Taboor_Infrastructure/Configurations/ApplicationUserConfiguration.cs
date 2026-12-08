@@ -30,6 +30,16 @@ namespace Taboor_Infrastructure.Configurations
 
             builder.HasIndex(u => u.NationalId)
                 .IsUnique();
+
+            builder.Property(u => u.BlockReason).HasMaxLength(500);
+            builder.Property(u => u.BlockedByUserId).HasMaxLength(450);
+            builder.Property(u => u.DeletedByUserId).HasMaxLength(450);
+            builder.Property(u => u.IsActivated).HasDefaultValue(true);
+
+            builder.HasIndex(u => u.IsDeleted);
+            builder.HasIndex(u => u.IsBlocked);
+            builder.HasIndex(u => u.IsActivated);
+            builder.HasIndex(u => u.CreatedAt);
         }
     }
 }

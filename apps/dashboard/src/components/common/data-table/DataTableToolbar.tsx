@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { useDirection } from '#/hooks/use-direction'
 
 interface DataTableToolbarProps<TData> {
-  table: Table<TData>
+  table?: Table<TData>
   searchConfig?: {
     value: string
     onChange: (value: string) => void
@@ -35,14 +35,14 @@ export function DataTableToolbar<TData>({
   return (
     <div
       className={cn(
-        'flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 border-b border-border bg-card',
+        '@container/toolbar flex flex-wrap items-center justify-between gap-2.5 @4xl/toolbar:gap-3 border-b border-border bg-card p-3 @3xl/toolbar:p-4',
         className,
       )}
     >
       {/* Search & Filters */}
-      <div className="flex flex-1 flex-wrap items-center gap-2.5">
+      <div className="flex min-w-0 flex-1 flex-wrap @xl/toolbar:flex-nowrap items-center gap-2 @4xl/toolbar:gap-2.5">
         {searchConfig && (
-          <div className="relative w-full sm:w-72 md:w-80">
+          <div className="relative min-w-0 w-full @xl/toolbar:w-auto @xl/toolbar:min-w-[160px] @xl/toolbar:flex-1 max-w-md">
             <SearchIcon className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input
               type="text"

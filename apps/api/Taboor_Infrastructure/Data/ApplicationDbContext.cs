@@ -1,6 +1,8 @@
+using System.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Domain.Entities;
 
@@ -23,6 +25,9 @@ namespace Taboor_Infrastructure.DB
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<OtpCode> OtpCodes { get; set; }
+        public DbSet<UserInvitation> UserInvitations { get; set; }
+        public DbSet<PendingEmailChange> PendingEmailChanges { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<Plan> Plans { get; set; }
         public DbSet<Tenant> Tenants { get; set; }
         public DbSet<TenantSubscription> TenantSubscriptions { get; set; }
@@ -30,6 +35,11 @@ namespace Taboor_Infrastructure.DB
         public DbSet<Branch> Branches { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<BranchService> BranchServices { get; set; }
+
+        public Task<IDbContextTransaction> BeginTransactionAsync(
+            IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
+            CancellationToken cancellationToken = default)
+            => Database.BeginTransactionAsync(isolationLevel, cancellationToken);
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

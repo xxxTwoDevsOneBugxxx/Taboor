@@ -1,5 +1,7 @@
+using System.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Common.Interfaces;
@@ -13,9 +15,15 @@ public interface IApplicationDbContext
     DbSet<ApplicationUser> ApplicationUsers { get; set; }
     DbSet<ApplicationRole> Roles { get; set; }
     DbSet<IdentityUserRole<string>> UserRoles { get; set; }
+    DbSet<IdentityUserClaim<string>> UserClaims { get; set; }
+    DbSet<IdentityUserLogin<string>> UserLogins { get; set; }
+    DbSet<IdentityUserToken<string>> UserTokens { get; set; }
     DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
     DbSet<RefreshToken> RefreshTokens { get; set; }
     DbSet<OtpCode> OtpCodes { get; set; }
+    DbSet<UserInvitation> UserInvitations { get; set; }
+    DbSet<PendingEmailChange> PendingEmailChanges { get; set; }
+    DbSet<AuditLog> AuditLogs { get; set; }
     DbSet<Plan> Plans { get; set; }
     DbSet<Tenant> Tenants { get; set; }
     DbSet<TenantSubscription> TenantSubscriptions { get; set; }
@@ -25,4 +33,7 @@ public interface IApplicationDbContext
     DbSet<BranchService> BranchServices { get; set; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+    Task<IDbContextTransaction> BeginTransactionAsync(
+        IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
+        CancellationToken cancellationToken = default);
 }

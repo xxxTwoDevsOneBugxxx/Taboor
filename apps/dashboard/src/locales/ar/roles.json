@@ -1,10 +1,18 @@
 {
   "title": "الأدوار والصلاحيات",
   "description": "إدارة أدوار المنصة وحالات التفعيل وتعيين الصلاحيات بدقة.",
+  "summary": {
+    "totalRoles": "إجمالي الأدوار",
+    "activeRoles": "الأدوار النشطة",
+    "inactiveRoles": "الأدوار غير النشطة",
+    "systemRoles": "أدوار النظام",
+    "error": "تعذر تحميل إحصائيات الملخص."
+  },
   "createRole": "إنشاء دور",
   "refresh": "تحديث الأدوار",
   "searchPlaceholder": "ابحث باسم الدور أو الوصف...",
   "filters": {
+    "button": "تصفية",
     "status": "الحالة",
     "allStatuses": "كل الحالات",
     "active": "نشط",
