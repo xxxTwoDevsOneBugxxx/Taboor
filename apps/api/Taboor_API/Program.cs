@@ -7,10 +7,13 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using System.Globalization;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using System.Threading.RateLimiting;
 using Taboor_API.Authorization;
 using Taboor_API.MappingConfig;
+using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Config;
 using Taboor_Domain.Entities;
 using Taboor_Infrastructure.Config;
@@ -126,7 +129,59 @@ var authenticationBuilder = builder.Services
         NameClaimType = ClaimTypes.NameIdentifier,
         RoleClaimType = ClaimTypes.Role
       };
+      options.Events = new JwtBearerEvents
+      {
+        OnTokenValidated = async context =>
+        {
+          var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+          if (string.IsNullOrWhiteSpace(userId))
+          {
+            context.Fail("Invalid token subject.");
+            return;
+          }
+
+          Guid? sessionId = null;
+          var sidValue = context.Principal?.FindFirstValue("sid");
+          if (!string.IsNullOrWhiteSpace(sidValue) && Guid.TryParse(sidValue, out var parsedSid))
+          {
+            sessionId = parsedSid;
+          }
+
+          DateTime? issuedAtUtc = null;
+          var iatValue = context.Principal?.FindFirstValue(JwtRegisteredClaimNames.Iat);
+          if (long.TryParse(iatValue, out var iatSeconds))
+          {
+            issuedAtUtc = DateTimeOffset.FromUnixTimeSeconds(iatSeconds).UtcDateTime;
+          }
+
+          var validator = context.HttpContext.RequestServices.GetRequiredService<ISessionValidationService>();
+          var isValid = await validator.IsSessionValidAsync(
+              userId,
+              sessionId,
+              issuedAtUtc,
+              context.HttpContext.RequestAborted);
+
+          if (!isValid)
+          {
+            context.Fail("Session has been revoked or account is inactive.");
+          }
+        }
+      };
     });
+
+builder.Services.AddRateLimiter(options =>
+{
+  options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+  options.AddPolicy("PublicTokenPolicy", httpContext =>
+      RateLimitPartition.GetFixedWindowLimiter(
+          partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+          factory: _ => new FixedWindowRateLimiterOptions
+          {
+            PermitLimit = 20,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+          }));
+});
 
 // External login providers (only registered when credentials are configured)
 var fbAppId = builder.Configuration["Authentication:Facebook:AppId"];
@@ -218,6 +273,8 @@ app.UseRequestLocalization(requestLocalizationOptions);
 app.UseHttpsRedirection();
 
 app.UseCors("Dashboard");
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

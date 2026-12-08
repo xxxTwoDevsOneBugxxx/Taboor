@@ -45,3 +45,10 @@ public record PermissionGroupDto(
     string GroupName,
     IReadOnlyList<PermissionItemDto> Permissions
 );
+
+public record RolesSummaryDto(
+    int TotalRoles,
+    int ActiveRoles,
+    int InactiveRoles,
+    int SystemRoles
+);
