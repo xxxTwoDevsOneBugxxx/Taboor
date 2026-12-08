@@ -6,6 +6,7 @@ import i18n from '#/lib/i18n'
 import { resetMockRolesStore, rolesServer } from './msw/roles-handlers'
 import { resetMockUsersStore, usersHandlers } from './msw/users-handlers'
 import { plansHandlers, resetMockPlansStore } from './msw/plans-handlers'
+import { historyHandlers, resetMockHistoryStore } from './msw/history-handlers'
 
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = class ResizeObserver {
@@ -31,11 +32,14 @@ if (typeof window.matchMedia !== 'function') {
   })
 }
 
-const currentLocalStorage = (window as { localStorage?: Partial<Storage> })
-  .localStorage
-if (typeof currentLocalStorage?.clear !== 'function') {
+function ensureStorage(name: 'localStorage' | 'sessionStorage') {
+  const current = (window as unknown as Record<string, Partial<Storage> | undefined>)[name]
+  if (typeof current?.clear === 'function') {
+    return
+  }
+
   const store = new Map<string, string>()
-  Object.defineProperty(window, 'localStorage', {
+  Object.defineProperty(window, name, {
     configurable: true,
     value: {
       getItem: (key: string) => store.get(key) ?? null,
@@ -56,6 +60,9 @@ if (typeof currentLocalStorage?.clear !== 'function') {
   })
 }
 
+ensureStorage('localStorage')
+ensureStorage('sessionStorage')
+
 function seedTestAuth() {
   useAuthStore.getState().setAccessToken('test-jwt-token', {
     id: 'u-1',
@@ -73,7 +80,7 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
-  rolesServer.use(...usersHandlers, ...plansHandlers)
+  rolesServer.use(...usersHandlers, ...plansHandlers, ...historyHandlers)
 })
 
 afterEach(async () => {
@@ -82,6 +89,7 @@ afterEach(async () => {
   resetMockRolesStore()
   resetMockUsersStore()
   resetMockPlansStore()
+  resetMockHistoryStore()
   seedTestAuth()
   await i18n.changeLanguage('en')
 })
