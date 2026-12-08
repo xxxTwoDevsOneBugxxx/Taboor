@@ -39,6 +39,15 @@ export function useHasPlatformPermission(permission: string): boolean {
   return Boolean(data?.includes(permission))
 }
 
+export function useRolesSummary(enabled = true) {
+  return useQuery({
+    queryKey: [...ROLES_QUERY_KEY, 'summary'],
+    queryFn: () => rolesApi.getSummary(),
+    enabled,
+    staleTime: 30_000,
+  })
+}
+
 export function usePlatformRoles(params: PagedRolesParams, enabled = true) {
   return useQuery({
     queryKey: [...ROLES_QUERY_KEY, params],

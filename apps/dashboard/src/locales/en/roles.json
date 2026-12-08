@@ -1,10 +1,18 @@
 {
   "title": "Roles & Permissions",
   "description": "Manage platform roles, lifecycle status, and fine-grained permission assignments.",
+  "summary": {
+    "totalRoles": "Total Roles",
+    "activeRoles": "Active Roles",
+    "inactiveRoles": "Inactive Roles",
+    "systemRoles": "System Roles",
+    "error": "Unable to load summary statistics."
+  },
   "createRole": "Create Role",
   "refresh": "Refresh roles",
   "searchPlaceholder": "Search roles by name or description...",
   "filters": {
+    "button": "Filters",
     "status": "Status",
     "allStatuses": "All Statuses",
     "active": "Active",

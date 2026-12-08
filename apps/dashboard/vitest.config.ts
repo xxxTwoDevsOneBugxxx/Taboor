@@ -25,12 +25,22 @@ export default defineConfig({
       reporter: ['text', 'json-summary'],
       include: [
         'src/feature/roles/**/*.{ts,tsx}',
+        'src/feature/users/**/*.{ts,tsx}',
+        'src/routes/accept-invitation.tsx',
+        'src/routes/verify-email-change.tsx',
+        'src/components/ui/summary-cards.tsx',
+        'src/components/ui/card.tsx',
+        'src/components/ui/collapsible.tsx',
         'src/components/ui/responsive-row-actions.tsx',
         'src/components/ui/segmented-control.tsx',
         'src/components/ui/expandable-dialog.tsx',
         'src/components/ui/alert-dialog.tsx',
       ],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/feature/roles/roles-types.ts'],
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/feature/roles/roles-types.ts',
+        'src/feature/users/users-types.ts',
+      ],
     },
   },
 })

@@ -13,6 +13,7 @@ import {
   SearchIcon,
   ShieldCheckIcon,
   ShieldIcon,
+  SlidersHorizontalIcon,
   Trash2Icon,
   UserRoundIcon,
   UsersIcon,
@@ -22,6 +23,12 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
+import { Label } from '#/components/ui/label'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '#/components/ui/popover'
 import { ResponsiveRowActions } from '#/components/ui/responsive-row-actions'
 import type { RowActionItem } from '#/components/ui/responsive-row-actions'
 import { SegmentedControl } from '#/components/ui/segmented-control'
@@ -42,6 +49,8 @@ import { RoleFormDialog } from './RoleFormDialog'
 import { RoleLifecycleDialogs } from './RoleLifecycleDialogs'
 import type { RoleLifecycleAction } from './RoleLifecycleDialogs'
 import { RolePermissionsDialog } from './RolePermissionsDialog'
+import { RolesSummaryCards } from './RolesSummaryCards'
+import type { RolesSummaryCardKey } from './RolesSummaryCards'
 
 function getRoleIcon(roleName: string) {
   switch (roleName.trim().toLowerCase()) {
@@ -153,39 +162,44 @@ export function RolesTable() {
   const from = data && data.totalCount > 0 ? (data.pageNumber - 1) * data.pageSize + 1 : 0
   const to = data ? Math.min(data.pageNumber * data.pageSize, data.totalCount) : 0
 
+  const handleSelectSummaryCard = (card: RolesSummaryCardKey) => {
+    switch (card) {
+      case 'total':
+        setStatusFilter('all')
+        setTypeFilter('all')
+        break
+      case 'active':
+        setStatusFilter('active')
+        setTypeFilter('all')
+        break
+      case 'inactive':
+        setStatusFilter('inactive')
+        setTypeFilter('all')
+        break
+      case 'system':
+        setStatusFilter('all')
+        setTypeFilter('system')
+        break
+    }
+    setPageNumber(1)
+  }
+
   return (
     <>
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
-        {/* Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card p-4">
-          <div className="flex flex-1 flex-wrap items-center gap-3">
-            <div className="relative w-full sm:w-80 lg:w-96">
-              <SearchIcon className="pointer-events-none absolute top-1/2 start-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setPageNumber(1)
-                }}
-                placeholder={t('searchPlaceholder')}
-                className="ps-10 pe-9"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearch('')
-                    setPageNumber(1)
-                  }}
-                  aria-label={t('filters.reset')}
-                  className="absolute top-1/2 end-2.5 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  <XIcon className="size-3.5" />
-                </button>
-              )}
-            </div>
+      <div className="space-y-4">
+        <RolesSummaryCards
+          statusFilter={statusFilter}
+          typeFilter={typeFilter}
+          onSelectCard={handleSelectSummaryCard}
+        />
 
-            {/* Status Filter */}
+        <div className="min-w-0 rounded-xl border border-border bg-card overflow-hidden">
+        {/* Fluid Container-Responsive Toolbar */}
+        {(() => {
+          const activeSecondaryCount =
+            (statusFilter !== 'all' ? 1 : 0) + (typeFilter !== 'all' ? 1 : 0)
+
+          const statusControl = (
             <SegmentedControl
               value={statusFilter}
               onValueChange={(status) => {
@@ -193,14 +207,16 @@ export function RolesTable() {
                 setPageNumber(1)
               }}
               ariaLabel={t('filters.status')}
+              className="shrink-0"
               options={[
                 { value: 'all', label: t('filters.allStatuses') },
                 { value: 'active', label: t('filters.active') },
                 { value: 'inactive', label: t('filters.inactive') },
               ]}
             />
+          )
 
-            {/* Type Filter */}
+          const typeControl = (
             <SegmentedControl
               value={typeFilter}
               onValueChange={(type) => {
@@ -208,27 +224,110 @@ export function RolesTable() {
                 setPageNumber(1)
               }}
               ariaLabel={t('filters.type')}
+              className="shrink-0"
               options={[
                 { value: 'all', label: t('filters.allTypes') },
                 { value: 'system', label: t('filters.system') },
                 { value: 'custom', label: t('filters.custom') },
               ]}
             />
-          </div>
+          )
 
-          {hasFilters && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={resetFilters}
-              className="gap-1.5"
+          return (
+            <div
+              data-slot="roles-toolbar"
+              className="@container/toolbar flex flex-wrap @lg/toolbar:flex-nowrap items-center justify-between gap-2 @5xl/toolbar:gap-3 border-b border-border bg-card p-3 @3xl/toolbar:p-4"
             >
-              <XIcon className="size-3.5" />
-              {t('filters.reset')}
-            </Button>
-          )}
-        </div>
+              <div className="flex min-w-0 flex-1 flex-wrap @lg/toolbar:flex-nowrap items-center gap-2 @5xl/toolbar:gap-2.5">
+                <div className="relative min-w-0 w-full @lg/toolbar:w-auto @lg/toolbar:min-w-[160px] @lg/toolbar:flex-1 max-w-md">
+                  <SearchIcon className="pointer-events-none absolute top-1/2 start-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={search}
+                    onChange={(e) => {
+                      setSearch(e.target.value)
+                      setPageNumber(1)
+                    }}
+                    placeholder={t('searchPlaceholder')}
+                    className="ps-10 pe-9 truncate"
+                  />
+                  {search && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearch('')
+                        setPageNumber(1)
+                      }}
+                      aria-label={t('filters.reset')}
+                      className="absolute top-1/2 end-2.5 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <XIcon className="size-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Inline SegmentedControls on wide/medium-wide containers */}
+                <div className="hidden @4xl/toolbar:flex shrink-0 items-center gap-2 @6xl/toolbar:gap-2.5">
+                  {statusControl}
+                  {typeControl}
+                </div>
+
+                {/* Consolidated Popover filters on narrow containers */}
+                <div className="flex @4xl/toolbar:hidden shrink-0 items-center">
+                  <Popover>
+                    <PopoverTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-9 gap-1.5"
+                        />
+                      }
+                    >
+                      <SlidersHorizontalIcon className="size-3.5" />
+                      <span>{t('filters.button')}</span>
+                      {activeSecondaryCount > 0 && (
+                        <Badge
+                          variant="secondary"
+                          className="ms-0.5 px-1.5 py-0 text-[11px] tabular-nums"
+                        >
+                          {activeSecondaryCount}
+                        </Badge>
+                      )}
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-auto min-w-64 space-y-3 p-4">
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium text-muted-foreground">
+                          {t('filters.status')}
+                        </Label>
+                        <div>{statusControl}</div>
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium text-muted-foreground">
+                          {t('filters.type')}
+                        </Label>
+                        <div>{typeControl}</div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </div>
+
+              {hasFilters && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={resetFilters}
+                  className="shrink-0 gap-1.5"
+                >
+                  <XIcon className="size-3.5" />
+                  {t('filters.reset')}
+                </Button>
+              )}
+            </div>
+          )
+        })()}
 
         {/* Table / States */}
         {isLoading ? (
@@ -270,52 +369,58 @@ export function RolesTable() {
           <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>
+                  <TableHead className="min-w-[160px]">
                     <button
                       type="button"
                       onClick={() => toggleSort('name')}
-                      className="inline-flex items-center gap-1 font-medium hover:text-foreground"
+                      className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-inherit hover:text-foreground whitespace-nowrap"
                     >
                       {t('columns.name')}
-                      <ArrowDownUpIcon className="size-3.5 text-muted-foreground" />
+                      <ArrowDownUpIcon className="size-3.5 shrink-0 text-muted-foreground" />
                     </button>
                   </TableHead>
-                  <TableHead className="hidden lg:table-cell">
+                  <TableHead className="hidden @4xl/table:table-cell">
                     {t('columns.description')}
                   </TableHead>
-                  <TableHead>{t('columns.type')}</TableHead>
-                  <TableHead>{t('columns.status')}</TableHead>
-                  <TableHead>
+                  <TableHead className="hidden @2xl/table:table-cell whitespace-nowrap">
+                    {t('columns.type')}
+                  </TableHead>
+                  <TableHead className="whitespace-nowrap">
+                    {t('columns.status')}
+                  </TableHead>
+                  <TableHead className="text-center whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => toggleSort('assignedUsersCount')}
-                      className="inline-flex items-center gap-1 font-medium hover:text-foreground"
+                      className="inline-flex items-center justify-center gap-1.5 font-semibold uppercase tracking-wider text-inherit hover:text-foreground whitespace-nowrap"
                     >
                       {t('columns.assignedUsers')}
-                      <ArrowDownUpIcon className="size-3.5 text-muted-foreground" />
+                      <ArrowDownUpIcon className="size-3.5 shrink-0 text-muted-foreground" />
                     </button>
                   </TableHead>
-                  <TableHead>
+                  <TableHead className="hidden @lg/table:table-cell text-center whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => toggleSort('permissionsCount')}
-                      className="inline-flex items-center gap-1 font-medium hover:text-foreground"
+                      className="inline-flex items-center justify-center gap-1.5 font-semibold uppercase tracking-wider text-inherit hover:text-foreground whitespace-nowrap"
                     >
                       {t('columns.permissions')}
-                      <ArrowDownUpIcon className="size-3.5 text-muted-foreground" />
+                      <ArrowDownUpIcon className="size-3.5 shrink-0 text-muted-foreground" />
                     </button>
                   </TableHead>
-                  <TableHead className="hidden lg:table-cell">
+                  <TableHead className="hidden @5xl/table:table-cell whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => toggleSort('createdAt')}
-                      className="inline-flex items-center gap-1 font-medium hover:text-foreground"
+                      className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-inherit hover:text-foreground whitespace-nowrap"
                     >
                       {t('columns.createdAt')}
-                      <ArrowDownUpIcon className="size-3.5 text-muted-foreground" />
+                      <ArrowDownUpIcon className="size-3.5 shrink-0 text-muted-foreground" />
                     </button>
                   </TableHead>
-                  <TableHead className="w-px text-end">{t('columns.actions')}</TableHead>
+                  <TableHead className="w-px text-end whitespace-nowrap">
+                    {t('columns.actions')}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -400,23 +505,26 @@ export function RolesTable() {
 
                   return (
                     <TableRow key={role.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
+                      <TableCell className="min-w-[160px]">
+                        <div className="flex min-w-0 items-center gap-3">
                           <span className="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-secondary/60 text-primary">
                             <RoleIcon className="size-4" />
                           </span>
                           <span
                             dir="auto"
-                            className="font-semibold text-foreground"
+                            title={role.name}
+                            className="max-w-[180px] @5xl/table:max-w-[240px] truncate font-semibold text-foreground"
                           >
                             {role.name}
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="hidden max-w-[260px] 2xl:max-w-md truncate text-muted-foreground lg:table-cell">
-                        <span dir="auto">{role.description || '—'}</span>
+                      <TableCell className="hidden @4xl/table:table-cell max-w-[240px] @6xl/table:max-w-md truncate text-muted-foreground">
+                        <span dir="auto" title={role.description ?? undefined}>
+                          {role.description || '—'}
+                        </span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden @2xl/table:table-cell whitespace-nowrap">
                         <Badge
                           variant={role.isSystemRole ? 'warning' : 'info'}
                         >
@@ -428,7 +536,7 @@ export function RolesTable() {
                             : t('badges.custom')}
                         </Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="whitespace-nowrap">
                         <Badge variant={role.isActive ? 'success' : 'muted'}>
                           <span
                             aria-hidden="true"
@@ -443,18 +551,18 @@ export function RolesTable() {
                             : t('badges.inactive')}
                         </Badge>
                       </TableCell>
-                      <TableCell className="font-medium tabular-nums text-foreground">
+                      <TableCell className="text-center font-medium tabular-nums whitespace-nowrap text-foreground">
                         {role.assignedUsersCount}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden @lg/table:table-cell text-center whitespace-nowrap">
                         <span className="inline-flex min-w-[2.25rem] items-center justify-center rounded-md border border-border bg-secondary/50 px-2 py-0.5 text-xs font-semibold tabular-nums text-foreground">
                           {role.permissionsCount}
                         </span>
                       </TableCell>
-                      <TableCell className="hidden text-muted-foreground tabular-nums lg:table-cell">
+                      <TableCell className="hidden @5xl/table:table-cell whitespace-nowrap tabular-nums text-muted-foreground">
                         {formatDate(role.createdAt)}
                       </TableCell>
-                      <TableCell className="w-px text-end">
+                      <TableCell className="w-px text-end whitespace-nowrap">
                         <ResponsiveRowActions
                           actions={rowActions}
                           menuLabel={t('actions.openMenu')}
@@ -517,6 +625,7 @@ export function RolesTable() {
             </div>
           </div>
         )}
+        </div>
       </div>
 
       <RoleDetailDialog

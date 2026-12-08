@@ -51,11 +51,14 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
         ref={containerRef}
         data-slot="table-container"
         data-container-mode={mode}
-        className="@container/table relative w-full overflow-x-auto"
+        className="@container/table relative isolate w-full overflow-x-auto"
       >
         <table
           data-slot="table"
-          className={cn('w-full caption-bottom text-sm', className)}
+          className={cn(
+            'w-full caption-bottom border-separate border-spacing-0 text-sm',
+            className,
+          )}
           {...props}
         />
       </div>
@@ -68,7 +71,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
     <thead
       data-slot="table-header"
       className={cn(
-        '[&_tr]:border-b [&_tr]:border-border bg-surface-subtle/75',
+        '[&_th]:border-b [&_th]:border-border bg-surface-subtle/75',
         className,
       )}
       {...props}
@@ -80,7 +83,7 @@ function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn('[&_tr:last-child]:border-0', className)}
+      className={cn('[&_tr:last-child>td]:border-b-0', className)}
       {...props}
     />
   )
@@ -104,7 +107,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     <tr
       data-slot="table-row"
       className={cn(
-        'border-b border-border/80 transition-colors hover:bg-muted/45 data-[state=selected]:bg-muted',
+        'transition-[background-color] duration-100 hover:bg-muted/45 data-[state=selected]:bg-muted [&>td]:border-b [&>td]:border-border/80',
         className,
       )}
       {...props}
