@@ -11,5 +11,6 @@ public record ChangeTenantPlanCommand(
     Guid TenantId,
     int NewPlanId,
     BillingCycle? BillingCycle = null,
-    int? CustomDays = null
+    int? CustomDays = null,
+    Guid? PlanPriceId = null
 ) : IRequest;

@@ -163,6 +163,30 @@
   <data name="Permissions.Plans.Deactivate.Description" xml:space="preserve">
     <value>Deactivate subscription plans.</value>
   </data>
+  <data name="Permissions.Plans.ViewSubscribers.Name" xml:space="preserve">
+    <value>View Plan Subscribers</value>
+  </data>
+  <data name="Permissions.Plans.ViewSubscribers.Description" xml:space="preserve">
+    <value>View subscriber counts and tenant subscriptions linked to plans.</value>
+  </data>
+  <data name="Permissions.Plans.ViewActivity.Name" xml:space="preserve">
+    <value>View Plan Activity</value>
+  </data>
+  <data name="Permissions.Plans.ViewActivity.Description" xml:space="preserve">
+    <value>View audit log activity for subscription plans.</value>
+  </data>
+  <data name="Permissions.Plans.ManagePricing.Name" xml:space="preserve">
+    <value>Manage Plan Pricing</value>
+  </data>
+  <data name="Permissions.Plans.ManagePricing.Description" xml:space="preserve">
+    <value>Configure and update plan billing options and pricing.</value>
+  </data>
+  <data name="Permissions.Plans.ManageLimits.Name" xml:space="preserve">
+    <value>Manage Plan Limits</value>
+  </data>
+  <data name="Permissions.Plans.ManageLimits.Description" xml:space="preserve">
+    <value>Configure and update plan resource limits and quotas.</value>
+  </data>
   <data name="Permissions.Tenants.View.Name" xml:space="preserve">
     <value>View Tenants</value>
   </data>

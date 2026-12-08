@@ -150,7 +150,8 @@ public class TenantsController(ISender sender) : ControllerBase
             id,
             request.NewPlanId,
             request.BillingCycle,
-            request.CustomDays);
+            request.CustomDays,
+            request.PlanPriceId);
 
         await sender.Send(command, ct);
 
@@ -173,7 +174,9 @@ public class TenantsController(ISender sender) : ControllerBase
             id,
             request?.BillingCycle,
             request?.CustomDays,
-            request?.ExternalPaymentId);
+            request?.ExternalPaymentId,
+            request?.RenewalMode ?? RenewalMode.KeepExistingTerms,
+            request?.PlanPriceId);
 
         await sender.Send(command, ct);
 

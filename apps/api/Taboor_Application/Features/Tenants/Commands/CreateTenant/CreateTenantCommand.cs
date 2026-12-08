@@ -19,5 +19,6 @@ public record CreateTenantCommand(
     int PlanId,
     bool IsTrial = true,
     int? TrialDays = 14,
-    BillingCycle? BillingCycle = null
+    BillingCycle? BillingCycle = null,
+    Guid? PlanPriceId = null
 ) : IRequest<Guid>;

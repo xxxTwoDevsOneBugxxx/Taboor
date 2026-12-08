@@ -61,16 +61,18 @@ public class GetMyTenantsQueryHandler(
                 s.Id,
                 s.PlanId,
                 PlanName = s.Plan.Name,
-                s.Plan.Price,
-                s.Plan.BillingCycle,
+                Price = s.AgreedPrice,
+                s.Currency,
+                s.BillingCycle,
                 s.Status,
                 s.StartDate,
                 s.EndDate,
                 s.TrialEndsAt,
                 s.AutoRenew,
-                s.Plan.MaxBranches,
-                s.Plan.MaxServices,
-                s.Plan.MaxServicesPerBranch
+                s.MaxBranches,
+                s.MaxServices,
+                s.MaxServicesPerBranch,
+                s.MaxStaff
             })
             .ToListAsync(ct);
 
@@ -99,7 +101,9 @@ public class GetMyTenantsQueryHandler(
                         isOperational,
                         s.MaxBranches,
                         s.MaxServices,
-                        s.MaxServicesPerBranch);
+                        s.MaxServicesPerBranch,
+                        s.Currency,
+                        s.MaxStaff);
                 });
 
         var memberCounts = await context.TenantMembers

@@ -26,6 +26,8 @@ export default defineConfig({
       include: [
         'src/feature/roles/**/*.{ts,tsx}',
         'src/feature/users/**/*.{ts,tsx}',
+        'src/feature/plans/**/*.{ts,tsx}',
+        'src/routes/_authenticated/_platformAdmin/plans.tsx',
         'src/routes/accept-invitation.tsx',
         'src/routes/verify-email-change.tsx',
         'src/components/ui/summary-cards.tsx',
@@ -40,6 +42,7 @@ export default defineConfig({
         'src/**/*.test.{ts,tsx}',
         'src/feature/roles/roles-types.ts',
         'src/feature/users/users-types.ts',
+        'src/feature/plans/plans-types.ts',
       ],
     },
   },

@@ -1,10 +1,8 @@
 using FluentValidation;
+using Taboor_Application.Features.Plans.Commands.CreatePlan;
 
 namespace Taboor_Application.Features.Plans.Commands.UpdatePlan;
 
-/// <summary>
-/// Validates input data for UpdatePlanCommand before the handler executes.
-/// </summary>
 public class UpdatePlanValidator : AbstractValidator<UpdatePlanCommand>
 {
     public UpdatePlanValidator()
@@ -19,19 +17,19 @@ public class UpdatePlanValidator : AbstractValidator<UpdatePlanCommand>
         RuleFor(x => x.Description)
             .MaximumLength(500).WithMessage("Description cannot exceed 500 characters.");
 
-        RuleFor(x => x.Price)
-            .GreaterThanOrEqualTo(0).WithMessage("Price must be greater than or equal to 0.");
+        When(x => x.Prices is not null, () =>
+        {
+            RuleFor(x => x.Prices!)
+                .NotEmpty().WithMessage("At least one pricing option is required when updating pricing.")
+                .Must(prices => prices.Select(p => (p.BillingCycle, (p.Currency ?? string.Empty).Trim().ToUpperInvariant())).Distinct().Count() == prices.Count)
+                .WithMessage("Duplicate pricing options for the same billing cycle and currency are not allowed.");
 
-        RuleFor(x => x.BillingCycle)
-            .IsInEnum().WithMessage("Invalid billing cycle.");
+            RuleForEach(x => x.Prices!).SetValidator(new PlanPriceInputValidator());
+        });
 
-        RuleFor(x => x.MaxBranches)
-            .GreaterThan(0).WithMessage("MaxBranches must be at least 1.");
-
-        RuleFor(x => x.MaxServices)
-            .GreaterThan(0).WithMessage("MaxServices must be at least 1.");
-
-        RuleFor(x => x.MaxServicesPerBranch)
-            .GreaterThan(0).WithMessage("MaxServicesPerBranch must be at least 1.");
+        When(x => x.Limits is not null, () =>
+        {
+            RuleFor(x => x.Limits!).SetValidator(new PlanLimitsInputValidator());
+        });
     }
 }

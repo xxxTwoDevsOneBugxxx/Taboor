@@ -163,6 +163,30 @@
   <data name="Permissions.Plans.Deactivate.Description" xml:space="preserve">
     <value>تعطيل خطط الاشتراك.</value>
   </data>
+  <data name="Permissions.Plans.ViewSubscribers.Name" xml:space="preserve">
+    <value>عرض مشتركي الخطط</value>
+  </data>
+  <data name="Permissions.Plans.ViewSubscribers.Description" xml:space="preserve">
+    <value>عرض أعداد المشتركين واشتراكات المنشآت المرتبطة بالخطط.</value>
+  </data>
+  <data name="Permissions.Plans.ViewActivity.Name" xml:space="preserve">
+    <value>عرض نشاط الخطط</value>
+  </data>
+  <data name="Permissions.Plans.ViewActivity.Description" xml:space="preserve">
+    <value>عرض سجل التدقيق والنشاط الخاص بخطط الاشتراك.</value>
+  </data>
+  <data name="Permissions.Plans.ManagePricing.Name" xml:space="preserve">
+    <value>إدارة تسعير الخطط</value>
+  </data>
+  <data name="Permissions.Plans.ManagePricing.Description" xml:space="preserve">
+    <value>تهيئة وتحديث خيارات الفوترة وأسعار الخطط.</value>
+  </data>
+  <data name="Permissions.Plans.ManageLimits.Name" xml:space="preserve">
+    <value>إدارة حدود الخطط</value>
+  </data>
+  <data name="Permissions.Plans.ManageLimits.Description" xml:space="preserve">
+    <value>تهيئة وتحديث حدود الموارد والحصص الخاصة بالخطط.</value>
+  </data>
   <data name="Permissions.Tenants.View.Name" xml:space="preserve">
     <value>عرض المستأجرين</value>
   </data>

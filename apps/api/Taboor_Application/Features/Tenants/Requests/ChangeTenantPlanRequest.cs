@@ -8,5 +8,6 @@ namespace Taboor_Application.Features.Tenants.Requests;
 public record ChangeTenantPlanRequest(
     int NewPlanId,
     BillingCycle? BillingCycle = null,
-    int? CustomDays = null
+    int? CustomDays = null,
+    Guid? PlanPriceId = null
 );

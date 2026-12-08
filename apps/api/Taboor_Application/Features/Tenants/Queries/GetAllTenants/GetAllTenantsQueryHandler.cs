@@ -124,12 +124,12 @@ public class GetAllTenantsQueryHandler(IApplicationDbContext context)
                 context.TenantSubscriptions
                     .Where(s => s.TenantId == t.Id)
                     .OrderByDescending(s => s.StartDate)
-                    .Select(s => (decimal?)s.Plan.Price)
+                    .Select(s => (decimal?)s.AgreedPrice)
                     .FirstOrDefault(),
                 context.TenantSubscriptions
                     .Where(s => s.TenantId == t.Id)
                     .OrderByDescending(s => s.StartDate)
-                    .Select(s => (BillingCycle?)s.Plan.BillingCycle)
+                    .Select(s => (BillingCycle?)s.BillingCycle)
                     .FirstOrDefault(),
                 context.TenantSubscriptions
                     .Where(s => s.TenantId == t.Id)

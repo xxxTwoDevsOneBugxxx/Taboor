@@ -41,10 +41,13 @@ public record TenantSubscriptionDto(
     string? ExternalSubscriptionId,
     DateTime? CanceledAt,
     string? CancellationReason,
-    int MaxBranches,
-    int MaxServices = 0,
-    int MaxServicesPerBranch = 0
-) ;
+    int? MaxBranches,
+    int? MaxServices = null,
+    int? MaxServicesPerBranch = null,
+    string Currency = "EGP",
+    Guid? PlanPriceId = null,
+    int? MaxStaff = null
+);
 
 /// <summary>
 /// DTO representing an organizational member attached to a tenant.

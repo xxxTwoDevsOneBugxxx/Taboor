@@ -1,3 +1,4 @@
+using System.Data;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
@@ -17,14 +18,24 @@ public class CreateServiceCommandHandler(
             ServiceSliceHelper.ServiceManagerRoles,
             ct);
 
-        var maxServices = ctx.ActiveSubscription.Plan.MaxServices;
-        var activeServicesCount = await context.Services
-            .CountAsync(s => s.TenantId == ctx.TenantId && s.IsActive, ct);
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+        await context.Tenants
+            .Where(t => t.Id == ctx.TenantId)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdatedAt, t => t.UpdatedAt), ct);
 
-        if (activeServicesCount >= maxServices)
+        var maxServices = ctx.ActiveSubscription.MaxServices;
+        if (maxServices.HasValue)
         {
-            throw AppException.Conflict(
-                $"Your current plan allows up to {maxServices} active services. Upgrade your plan or deactivate an existing service first.");
+            var activeServicesCount = await context.Services
+                .CountAsync(s => s.TenantId == ctx.TenantId && s.IsActive, ct);
+
+            if (activeServicesCount >= maxServices.Value)
+            {
+                throw AppException.Conflict(
+                    maxServices.Value == 0
+                        ? "Your current subscription does not permit creating services."
+                        : $"Your current subscription allows up to {maxServices.Value} active services. Upgrade your plan or deactivate an existing service first.");
+            }
         }
 
         var normalizedName = request.Name.Trim().ToLower();
@@ -60,20 +71,24 @@ public class CreateServiceCommandHandler(
                 throw AppException.NotFound("One or more selected branches were not found.");
             }
 
-            var maxPerBranch = ctx.ActiveSubscription.Plan.MaxServicesPerBranch;
-            var activeCountsByBranch = await context.BranchServices
-                .AsNoTracking()
-                .Where(bs => branchIds.Contains(bs.BranchId) && bs.IsActive && bs.Service.IsActive)
-                .GroupBy(bs => bs.BranchId)
-                .Select(g => new { BranchId = g.Key, Count = g.Count() })
-                .ToDictionaryAsync(x => x.BranchId, x => x.Count, ct);
+            var maxPerBranch = ctx.ActiveSubscription.MaxServicesPerBranch;
+            var activeCountsByBranch = maxPerBranch.HasValue
+                ? await context.BranchServices
+                    .AsNoTracking()
+                    .Where(bs => branchIds.Contains(bs.BranchId) && bs.IsActive && bs.Service.IsActive)
+                    .GroupBy(bs => bs.BranchId)
+                    .Select(g => new { BranchId = g.Key, Count = g.Count() })
+                    .ToDictionaryAsync(x => x.BranchId, x => x.Count, ct)
+                : [];
 
             foreach (var branch in branches)
             {
-                if (activeCountsByBranch.GetValueOrDefault(branch.Id) >= maxPerBranch)
+                if (maxPerBranch.HasValue && activeCountsByBranch.GetValueOrDefault(branch.Id) >= maxPerBranch.Value)
                 {
                     throw AppException.Conflict(
-                        $"Branch '{branch.Name}' has reached the maximum of {maxPerBranch} active services allowed by your plan.");
+                        maxPerBranch.Value == 0
+                            ? $"Branch '{branch.Name}' does not permit active services under your current subscription."
+                            : $"Branch '{branch.Name}' has reached the maximum of {maxPerBranch.Value} active services allowed by your subscription.");
                 }
 
                 branchesById[branch.Id] = (branch.Name, branch.IsActive);
@@ -95,6 +110,7 @@ public class CreateServiceCommandHandler(
 
         context.Services.Add(service);
         await context.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         return ServiceSliceHelper.ToDto(service, branchesById);
     }
