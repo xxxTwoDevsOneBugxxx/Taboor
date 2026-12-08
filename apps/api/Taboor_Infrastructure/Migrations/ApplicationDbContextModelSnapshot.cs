@@ -617,8 +617,11 @@ namespace Taboor_Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("BillingCycle")
-                        .HasColumnType("int");
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -632,23 +635,37 @@ namespace Taboor_Infrastructure.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(true);
 
-                    b.Property<int>("MaxBranches")
+                    b.Property<int?>("MaxBranches")
                         .HasColumnType("int");
 
-                    b.Property<int>("MaxServices")
+                    b.Property<int?>("MaxCounters")
                         .HasColumnType("int");
 
-                    b.Property<int>("MaxServicesPerBranch")
+                    b.Property<int?>("MaxCountersPerBranch")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxMonthlyAppointments")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxMonthlyTickets")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxServices")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxServicesPerBranch")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxStaff")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxStaffPerBranch")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
-
-                    b.Property<decimal>("Price")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -659,6 +676,54 @@ namespace Taboor_Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Plans", (string)null);
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.PlanPrice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("BillingCycle")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)")
+                        .HasDefaultValue("EGP");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("PlanId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId", "BillingCycle", "Currency")
+                        .IsUnique();
+
+                    b.ToTable("PlanPrices", (string)null);
                 });
 
             modelBuilder.Entity("Taboor_Domain.Entities.RefreshToken", b =>
@@ -895,10 +960,17 @@ namespace Taboor_Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<decimal>("AgreedPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<bool>("AutoRenew")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(true);
+
+                    b.Property<int>("BillingCycle")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("CanceledAt")
                         .HasColumnType("datetime2");
@@ -907,8 +979,21 @@ namespace Taboor_Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)")
+                        .HasDefaultValue("EGP");
 
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
@@ -917,8 +1002,38 @@ namespace Taboor_Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<int?>("MaxBranches")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxCounters")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxCountersPerBranch")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxMonthlyAppointments")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxMonthlyTickets")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxServices")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxServicesPerBranch")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxStaff")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxStaffPerBranch")
+                        .HasColumnType("int");
+
                     b.Property<int>("PlanId")
                         .HasColumnType("int");
+
+                    b.Property<Guid?>("PlanPriceId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
@@ -931,6 +1046,9 @@ namespace Taboor_Infrastructure.Migrations
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime>("TermsCapturedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("TrialEndsAt")
                         .HasColumnType("datetime2");
 
@@ -941,11 +1059,104 @@ namespace Taboor_Infrastructure.Migrations
 
                     b.HasIndex("PlanId");
 
+                    b.HasIndex("PlanPriceId");
+
                     b.HasIndex("TenantId");
 
                     b.HasIndex("TenantId", "Status");
 
                     b.ToTable("TenantSubscriptions", (string)null);
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.TenantSubscriptionTermHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActorUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<decimal>("AgreedPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("BillingCycle")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ChangeType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)")
+                        .HasDefaultValue("EGP");
+
+                    b.Property<int?>("MaxBranches")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxCounters")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxCountersPerBranch")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxMonthlyAppointments")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxMonthlyTickets")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxServices")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxServicesPerBranch")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxStaff")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxStaffPerBranch")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("PeriodEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("PeriodStartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PlanId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("PlanPriceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("SupersededAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TenantSubscriptionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("TermsCapturedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantSubscriptionId");
+
+                    b.ToTable("TenantSubscriptionTermHistories", (string)null);
                 });
 
             modelBuilder.Entity("Taboor_Domain.Entities.UserInvitation", b =>
@@ -1115,6 +1326,17 @@ namespace Taboor_Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Taboor_Domain.Entities.PlanPrice", b =>
+                {
+                    b.HasOne("Taboor_Domain.Entities.Plan", "Plan")
+                        .WithMany("Prices")
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Plan");
+                });
+
             modelBuilder.Entity("Taboor_Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("Taboor_Domain.Entities.ApplicationUser", "User")
@@ -1164,6 +1386,11 @@ namespace Taboor_Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Taboor_Domain.Entities.PlanPrice", "PlanPrice")
+                        .WithMany()
+                        .HasForeignKey("PlanPriceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Taboor_Domain.Entities.Tenant", "Tenant")
                         .WithMany()
                         .HasForeignKey("TenantId")
@@ -1172,7 +1399,20 @@ namespace Taboor_Infrastructure.Migrations
 
                     b.Navigation("Plan");
 
+                    b.Navigation("PlanPrice");
+
                     b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.TenantSubscriptionTermHistory", b =>
+                {
+                    b.HasOne("Taboor_Domain.Entities.TenantSubscription", "TenantSubscription")
+                        .WithMany("TermHistory")
+                        .HasForeignKey("TenantSubscriptionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TenantSubscription");
                 });
 
             modelBuilder.Entity("Taboor_Domain.Entities.UserInvitation", b =>
@@ -1193,9 +1433,19 @@ namespace Taboor_Infrastructure.Migrations
                     b.Navigation("WorkingHours");
                 });
 
+            modelBuilder.Entity("Taboor_Domain.Entities.Plan", b =>
+                {
+                    b.Navigation("Prices");
+                });
+
             modelBuilder.Entity("Taboor_Domain.Entities.Service", b =>
                 {
                     b.Navigation("BranchServices");
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.TenantSubscription", b =>
+                {
+                    b.Navigation("TermHistory");
                 });
 #pragma warning restore 612, 618
         }

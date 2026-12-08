@@ -29,8 +29,10 @@ namespace Taboor_Infrastructure.DB
         public DbSet<PendingEmailChange> PendingEmailChanges { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<Plan> Plans { get; set; }
+        public DbSet<PlanPrice> PlanPrices { get; set; }
         public DbSet<Tenant> Tenants { get; set; }
         public DbSet<TenantSubscription> TenantSubscriptions { get; set; }
+        public DbSet<TenantSubscriptionTermHistory> TenantSubscriptionTermHistories { get; set; }
         public DbSet<TenantMember> TenantMembers { get; set; }
         public DbSet<Branch> Branches { get; set; }
         public DbSet<Service> Services { get; set; }

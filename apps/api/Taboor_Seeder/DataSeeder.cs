@@ -129,28 +129,31 @@ public class DataSeeder(
 
         foreach (var planDef in PlanSeedData.Plans)
         {
-            var existingPlan = await context.Plans.FirstOrDefaultAsync(p => p.Name == planDef.Name);
+            var existingPlan = await context.Plans
+                .Include(p => p.Prices)
+                .FirstOrDefaultAsync(p => p.Name == planDef.Name);
             if (existingPlan == null)
             {
                 var plan = Plan.Create(
                     planDef.Name,
                     planDef.Description,
-                    planDef.Price,
-                    planDef.BillingCycle,
-                    planDef.MaxBranches,
-                    planDef.MaxServices,
-                    planDef.MaxServicesPerBranch);
+                    planDef.Limits,
+                    isActive: false);
+
+                plan.AddPrice(BillingCycle.Monthly, planDef.MonthlyPrice, planDef.Currency, isActive: true);
+                plan.AddPrice(BillingCycle.Yearly, planDef.YearlyPrice, planDef.Currency, isActive: true);
+                plan.Activate();
 
                 context.Plans.Add(plan);
                 await context.SaveChangesAsync();
 
                 Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine($"  [+] Created Plan: {plan.Name} - {plan.Price:C} / Month (Max Branches: {plan.MaxBranches}, Max Services: {plan.MaxServices})");
+                Console.WriteLine($"  [+] Created Plan: {plan.Name} - {planDef.MonthlyPrice:C}/mo | {planDef.YearlyPrice:C}/yr");
                 Console.ResetColor();
             }
             else
             {
-                Console.WriteLine($"  [.] Plan already exists: {existingPlan.Name} ({existingPlan.Price:C})");
+                Console.WriteLine($"  [.] Plan already exists (preserving existing pricing, billing options, and limits): {existingPlan.Name}");
             }
         }
     }
@@ -159,7 +162,9 @@ public class DataSeeder(
     {
         Console.WriteLine("\n[STEP 4/4] Seeding 25 Multi-Tenant Organizations with Members & Subscriptions...");
 
-        var plansMap = await context.Plans.ToDictionaryAsync(p => p.Name, p => p);
+        var plansMap = await context.Plans
+            .Include(p => p.Prices)
+            .ToDictionaryAsync(p => p.Name, p => p);
         int createdCount = 0;
         int skippedCount = 0;
         int tenantIndex = 0;
@@ -254,6 +259,9 @@ public class DataSeeder(
 
             // 5. Create TenantSubscription with desired status
             var now = DateTime.UtcNow;
+            var monthlyPrice = plan.Prices.FirstOrDefault(pp => pp.BillingCycle == BillingCycle.Monthly && pp.IsActive)
+                ?? plan.Prices.First(pp => pp.IsActive);
+            var limits = plan.GetLimits();
             TenantSubscription subscription;
 
             switch (item.DesiredSubscriptionStatus)
@@ -262,6 +270,11 @@ public class DataSeeder(
                     subscription = TenantSubscription.CreateTrial(
                         tenant.Id,
                         plan.Id,
+                        monthlyPrice.Id,
+                        monthlyPrice.Amount,
+                        monthlyPrice.Currency,
+                        monthlyPrice.BillingCycle,
+                        limits,
                         trialDays: 14,
                         externalSubscriptionId: null);
                     break;
@@ -270,6 +283,11 @@ public class DataSeeder(
                     subscription = TenantSubscription.CreateActive(
                         tenant.Id,
                         plan.Id,
+                        monthlyPrice.Id,
+                        monthlyPrice.Amount,
+                        monthlyPrice.Currency,
+                        monthlyPrice.BillingCycle,
+                        limits,
                         startDate: now.AddMonths(-item.DurationMonths),
                         endDate: now.AddMonths(1),
                         externalSubscriptionId: $"sub_paymob_{item.Slug}");
@@ -279,6 +297,11 @@ public class DataSeeder(
                     subscription = TenantSubscription.CreateActive(
                         tenant.Id,
                         plan.Id,
+                        monthlyPrice.Id,
+                        monthlyPrice.Amount,
+                        monthlyPrice.Currency,
+                        monthlyPrice.BillingCycle,
+                        limits,
                         startDate: now.AddMonths(-item.DurationMonths),
                         endDate: now.AddDays(-2),
                         externalSubscriptionId: $"sub_paymob_{item.Slug}");
@@ -289,6 +312,11 @@ public class DataSeeder(
                     subscription = TenantSubscription.CreateActive(
                         tenant.Id,
                         plan.Id,
+                        monthlyPrice.Id,
+                        monthlyPrice.Amount,
+                        monthlyPrice.Currency,
+                        monthlyPrice.BillingCycle,
+                        limits,
                         startDate: now.AddMonths(-item.DurationMonths),
                         endDate: now.AddDays(-10),
                         externalSubscriptionId: $"sub_paymob_{item.Slug}");
@@ -300,6 +328,11 @@ public class DataSeeder(
                     subscription = TenantSubscription.CreateActive(
                         tenant.Id,
                         plan.Id,
+                        monthlyPrice.Id,
+                        monthlyPrice.Amount,
+                        monthlyPrice.Currency,
+                        monthlyPrice.BillingCycle,
+                        limits,
                         startDate: now.AddMonths(-item.DurationMonths),
                         endDate: now.AddDays(-30),
                         externalSubscriptionId: $"sub_paymob_{item.Slug}");

@@ -18,6 +18,33 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
         builder.Property(s => s.PlanId)
             .IsRequired();
 
+        builder.Property(s => s.PlanPriceId);
+
+        builder.Property(s => s.AgreedPrice)
+            .HasPrecision(18, 2)
+            .IsRequired();
+
+        builder.Property(s => s.Currency)
+            .IsRequired()
+            .HasMaxLength(3)
+            .HasDefaultValue("EGP");
+
+        builder.Property(s => s.BillingCycle)
+            .IsRequired();
+
+        builder.Property(s => s.MaxBranches);
+        builder.Property(s => s.MaxStaff);
+        builder.Property(s => s.MaxStaffPerBranch);
+        builder.Property(s => s.MaxServices);
+        builder.Property(s => s.MaxServicesPerBranch);
+        builder.Property(s => s.MaxCounters);
+        builder.Property(s => s.MaxCountersPerBranch);
+        builder.Property(s => s.MaxMonthlyTickets);
+        builder.Property(s => s.MaxMonthlyAppointments);
+
+        builder.Property(s => s.TermsCapturedAt)
+            .IsRequired();
+
         builder.Property(s => s.Status)
             .HasConversion<string>()
             .HasMaxLength(30)
@@ -41,6 +68,11 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
         builder.Property(s => s.CreatedAt)
             .IsRequired();
 
+        builder.Property(s => s.ConcurrencyStamp)
+            .IsRequired()
+            .HasMaxLength(64)
+            .IsConcurrencyToken();
+
         // Foreign Key Relationships
         builder.HasOne(s => s.Tenant)
             .WithMany()
@@ -52,8 +84,17 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
             .HasForeignKey(s => s.PlanId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(s => s.PlanPrice)
+            .WithMany()
+            .HasForeignKey(s => s.PlanPriceId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Navigation(s => s.TermHistory)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
         // Performance Indexes
         builder.HasIndex(s => s.TenantId);
         builder.HasIndex(s => new { s.TenantId, s.Status });
+        builder.HasIndex(s => s.PlanPriceId);
     }
 }

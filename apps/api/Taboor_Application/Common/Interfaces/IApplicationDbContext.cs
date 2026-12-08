@@ -25,8 +25,10 @@ public interface IApplicationDbContext
     DbSet<PendingEmailChange> PendingEmailChanges { get; set; }
     DbSet<AuditLog> AuditLogs { get; set; }
     DbSet<Plan> Plans { get; set; }
+    DbSet<PlanPrice> PlanPrices { get; set; }
     DbSet<Tenant> Tenants { get; set; }
     DbSet<TenantSubscription> TenantSubscriptions { get; set; }
+    DbSet<TenantSubscriptionTermHistory> TenantSubscriptionTermHistories { get; set; }
     DbSet<TenantMember> TenantMembers { get; set; }
     DbSet<Branch> Branches { get; set; }
     DbSet<Service> Services { get; set; }
