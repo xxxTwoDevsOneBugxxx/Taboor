@@ -234,4 +234,68 @@ public class RolesApiEdgeCasesAndRegressionsTests
         Assert.NotEmpty(groupedResp!.Data!);
         Assert.Contains(groupedResp.Data, g => g.Group == Permissions.Roles.Group && g.Permissions.Count > 0);
     }
+
+    [Fact]
+    public async Task Summary_Endpoint_Enforces_Auth_And_Returns_Accurate_Role_Counts()
+    {
+        using var factory = new TaboorApiFactory();
+        using var unauthClient = factory.CreateClient();
+        var unauth = await unauthClient.GetAsync("/api/platform/roles/summary");
+        Assert.Equal(HttpStatusCode.Unauthorized, unauth.StatusCode);
+
+        using var adminClient = await factory.CreateAuthenticatedClientAsync("admin@taboor.com");
+
+        // Seed an activated user with no Platform.Roles.View permission
+        var noPermEmail = $"roles-noperm-{Guid.NewGuid():N}@taboor.com";
+        using (var scope = factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<Taboor_Domain.Entities.ApplicationUser>>();
+            var u = new Taboor_Domain.Entities.ApplicationUser
+            {
+                FullName = "No Roles Perm",
+                Email = noPermEmail,
+                UserName = noPermEmail,
+                IsActivated = true,
+                EmailConfirmed = true
+            };
+            await userManager.CreateAsync(u, "StrongPass1!");
+        }
+        using var viewerClient = await factory.CreateAuthenticatedClientAsync(noPermEmail);
+        var forbidden = await viewerClient.GetAsync("/api/platform/roles/summary");
+        Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+
+        var before = await adminClient.GetFromJsonAsync<ApiResponse<RolesSummaryDto>>(
+            "/api/platform/roles/summary",
+            JsonOptions);
+        Assert.NotNull(before?.Data);
+        Assert.True(before!.Data!.TotalRoles >= before.Data.SystemRoles);
+        Assert.True(before.Data.SystemRoles > 0);
+
+        // Create active custom role + deactivate it to verify Active/Inactive transitions
+        var createResp = await adminClient.PostAsJsonAsync("/api/platform/roles", new
+        {
+            name = $"SummaryRole_{Guid.NewGuid():N}",
+            permissions = new[] { Permissions.Roles.View }
+        });
+        createResp.EnsureSuccessStatusCode();
+        var createdId = (await createResp.Content.ReadFromJsonAsync<ApiResponse<RoleDetailDto>>(JsonOptions))!.Data!.Id;
+
+        var afterCreate = await adminClient.GetFromJsonAsync<ApiResponse<RolesSummaryDto>>(
+            "/api/platform/roles/summary",
+            JsonOptions);
+        Assert.Equal(before.Data.TotalRoles + 1, afterCreate!.Data!.TotalRoles);
+        Assert.Equal(before.Data.ActiveRoles + 1, afterCreate.Data.ActiveRoles);
+        Assert.Equal(before.Data.InactiveRoles, afterCreate.Data.InactiveRoles);
+        Assert.Equal(before.Data.SystemRoles, afterCreate.Data.SystemRoles);
+
+        var deactResp = await adminClient.PatchAsync($"/api/platform/roles/{createdId}/deactivate", null);
+        deactResp.EnsureSuccessStatusCode();
+
+        var afterDeact = await adminClient.GetFromJsonAsync<ApiResponse<RolesSummaryDto>>(
+            "/api/platform/roles/summary",
+            JsonOptions);
+        Assert.Equal(before.Data.TotalRoles + 1, afterDeact!.Data!.TotalRoles);
+        Assert.Equal(before.Data.ActiveRoles, afterDeact.Data.ActiveRoles);
+        Assert.Equal(before.Data.InactiveRoles + 1, afterDeact.Data.InactiveRoles);
+    }
 }
