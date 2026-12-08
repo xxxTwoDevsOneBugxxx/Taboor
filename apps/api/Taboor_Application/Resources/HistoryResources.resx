@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Modules -->
+  <data name="Modules.roles" xml:space="preserve"><value>Roles &amp; Permissions</value></data>
+  <data name="Modules.users" xml:space="preserve"><value>Users Management</value></data>
+  <data name="Modules.plans" xml:space="preserve"><value>Plans Management</value></data>
+  <data name="Modules.tenants" xml:space="preserve"><value>Tenants Management</value></data>
+  <data name="Modules.subscriptions" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="Modules.history" xml:space="preserve"><value>History &amp; Audit Logs</value></data>
+  <data name="Modules.system" xml:space="preserve"><value>System</value></data>
+
+  <!-- Action Categories -->
+  <data name="Actions.create" xml:space="preserve"><value>Create</value></data>
+  <data name="Actions.update" xml:space="preserve"><value>Update</value></data>
+  <data name="Actions.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Actions.activate" xml:space="preserve"><value>Activate</value></data>
+  <data name="Actions.deactivate" xml:space="preserve"><value>Deactivate</value></data>
+  <data name="Actions.block" xml:space="preserve"><value>Block</value></data>
+  <data name="Actions.unblock" xml:space="preserve"><value>Unblock</value></data>
+  <data name="Actions.restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Actions.suspend" xml:space="preserve"><value>Suspend</value></data>
+  <data name="Actions.renew" xml:space="preserve"><value>Renew</value></data>
+  <data name="Actions.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Actions.view" xml:space="preserve"><value>View</value></data>
+  <data name="Actions.security" xml:space="preserve"><value>Security</value></data>
+  <data name="Actions.invite" xml:space="preserve"><value>Invitation</value></data>
+  <data name="Actions.membership" xml:space="preserve"><value>Membership</value></data>
+
+  <!-- Events -->
+  <data name="Events.unknown" xml:space="preserve"><value>System activity</value></data>
+
+  <data name="Events.roles.created" xml:space="preserve"><value>Created role</value></data>
+  <data name="Events.roles.updated" xml:space="preserve"><value>Updated role</value></data>
+  <data name="Events.roles.permissions_updated" xml:space="preserve"><value>Updated role permissions</value></data>
+  <data name="Events.roles.activated" xml:space="preserve"><value>Activated role</value></data>
+  <data name="Events.roles.deactivated" xml:space="preserve"><value>Deactivated role</value></data>
+  <data name="Events.roles.deleted" xml:space="preserve"><value>Deleted role</value></data>
+  <data name="Events.roles.viewed" xml:space="preserve"><value>Viewed role details</value></data>
+
+  <data name="Events.users.created" xml:space="preserve"><value>Created user</value></data>
+  <data name="Events.users.updated" xml:space="preserve"><value>Updated user profile</value></data>
+  <data name="Events.users.roles_updated" xml:space="preserve"><value>Updated user roles</value></data>
+  <data name="Events.users.blocked" xml:space="preserve"><value>Blocked user</value></data>
+  <data name="Events.users.block_updated" xml:space="preserve"><value>Updated user block duration</value></data>
+  <data name="Events.users.unblocked" xml:space="preserve"><value>Unblocked user</value></data>
+  <data name="Events.users.soft_deleted" xml:space="preserve"><value>Moved user to deleted</value></data>
+  <data name="Events.users.restored" xml:space="preserve"><value>Restored user</value></data>
+  <data name="Events.users.permanently_deleted" xml:space="preserve"><value>Permanently deleted user</value></data>
+  <data name="Events.users.password_reset_requested" xml:space="preserve"><value>Requested password reset</value></data>
+  <data name="Events.users.email_changed" xml:space="preserve"><value>Changed user email</value></data>
+  <data name="Events.users.email_change_requested" xml:space="preserve"><value>Requested email change</value></data>
+  <data name="Events.users.email_change_completed" xml:space="preserve"><value>Verified email change</value></data>
+  <data name="Events.users.session_revoked" xml:space="preserve"><value>Revoked user session</value></data>
+  <data name="Events.users.all_sessions_revoked" xml:space="preserve"><value>Revoked all user sessions</value></data>
+  <data name="Events.users.membership_added" xml:space="preserve"><value>Added tenant membership</value></data>
+  <data name="Events.users.membership_updated" xml:space="preserve"><value>Updated tenant membership</value></data>
+  <data name="Events.users.membership_removed" xml:space="preserve"><value>Removed tenant membership</value></data>
+  <data name="Events.users.invitation_accepted" xml:space="preserve"><value>Accepted user invitation</value></data>
+  <data name="Events.users.invitation_cancelled" xml:space="preserve"><value>Cancelled user invitation</value></data>
+  <data name="Events.users.invitation_resent" xml:space="preserve"><value>Resent user invitation</value></data>
+  <data name="Events.users.viewed" xml:space="preserve"><value>Viewed user details</value></data>
+
+  <data name="Events.plans.created" xml:space="preserve"><value>Created plan</value></data>
+  <data name="Events.plans.updated" xml:space="preserve"><value>Updated plan details</value></data>
+  <data name="Events.plans.pricing_updated" xml:space="preserve"><value>Updated plan pricing</value></data>
+  <data name="Events.plans.limits_updated" xml:space="preserve"><value>Updated plan limits</value></data>
+  <data name="Events.plans.activated" xml:space="preserve"><value>Activated plan</value></data>
+  <data name="Events.plans.deactivated" xml:space="preserve"><value>Deactivated plan</value></data>
+  <data name="Events.plans.deleted" xml:space="preserve"><value>Deleted plan</value></data>
+  <data name="Events.plans.viewed" xml:space="preserve"><value>Viewed plan details</value></data>
+
+  <data name="Events.tenants.created" xml:space="preserve"><value>Created tenant</value></data>
+  <data name="Events.tenants.updated" xml:space="preserve"><value>Updated tenant</value></data>
+  <data name="Events.tenants.activated" xml:space="preserve"><value>Activated tenant</value></data>
+  <data name="Events.tenants.suspended" xml:space="preserve"><value>Suspended tenant</value></data>
+  <data name="Events.tenants.viewed" xml:space="preserve"><value>Viewed tenant details</value></data>
+
+  <data name="Events.subscriptions.plan_changed" xml:space="preserve"><value>Changed subscription plan</value></data>
+  <data name="Events.subscriptions.renewed_keeping_terms" xml:space="preserve"><value>Renewed subscription (kept terms)</value></data>
+  <data name="Events.subscriptions.renewed_current_terms" xml:space="preserve"><value>Renewed subscription (current terms)</value></data>
+  <data name="Events.subscriptions.cancelled" xml:space="preserve"><value>Cancelled subscription</value></data>
+
+  <data name="Events.history.viewed" xml:space="preserve"><value>Viewed history records</value></data>
+
+  <!-- Scopes & Outcomes -->
+  <data name="Scope.Platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Scope.Tenant" xml:space="preserve"><value>Tenant</value></data>
+  <data name="Scope.Unknown" xml:space="preserve"><value>Unclassified</value></data>
+  <data name="Outcome.Success" xml:space="preserve"><value>Success</value></data>
+  <data name="Outcome.Failure" xml:space="preserve"><value>Failure</value></data>
+  <data name="Outcome.Denied" xml:space="preserve"><value>Denied</value></data>
+
+  <!-- Special Values -->
+  <data name="Values.Unlimited" xml:space="preserve"><value>Unlimited</value></data>
+  <data name="Values.Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Values.Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Values.No" xml:space="preserve"><value>No</value></data>
+  <data name="Values.Empty" xml:space="preserve"><value>—</value></data>
+  <data name="Actor.System" xml:space="preserve"><value>System</value></data>
+  <data name="SystemResources.history.platform" xml:space="preserve"><value>History &amp; Audit Logs</value></data>
+
+  <!-- Fields -->
+  <data name="Fields.name" xml:space="preserve"><value>Name</value></data>
+  <data name="Fields.description" xml:space="preserve"><value>Description</value></data>
+  <data name="Fields.permissions" xml:space="preserve"><value>Permissions</value></data>
+  <data name="Fields.isActive" xml:space="preserve"><value>Active Status</value></data>
+  <data name="Fields.fullName" xml:space="preserve"><value>Full Name</value></data>
+  <data name="Fields.email" xml:space="preserve"><value>Email</value></data>
+  <data name="Fields.phoneNumber" xml:space="preserve"><value>Phone Number</value></data>
+  <data name="Fields.nationalId" xml:space="preserve"><value>National ID</value></data>
+  <data name="Fields.preferredLanguage" xml:space="preserve"><value>Preferred Language</value></data>
+  <data name="Fields.roles" xml:space="preserve"><value>Roles</value></data>
+  <data name="Fields.role" xml:space="preserve"><value>Role</value></data>
+  <data name="Fields.blockedUntil" xml:space="preserve"><value>Blocked Until</value></data>
+  <data name="Fields.reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Fields.isBlocked" xml:space="preserve"><value>Blocked</value></data>
+  <data name="Fields.isActivated" xml:space="preserve"><value>Activated</value></data>
+  <data name="Fields.status" xml:space="preserve"><value>Status</value></data>
+  <data name="Fields.price" xml:space="preserve"><value>Price</value></data>
+  <data name="Fields.monthlyPrice" xml:space="preserve"><value>Monthly Price</value></data>
+  <data name="Fields.yearlyPrice" xml:space="preserve"><value>Yearly Price</value></data>
+  <data name="Fields.currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="Fields.billingCycle" xml:space="preserve"><value>Billing Cycle</value></data>
+  <data name="Fields.maxBranches" xml:space="preserve"><value>Max Branches</value></data>
+  <data name="Fields.maxServices" xml:space="preserve"><value>Max Services</value></data>
+  <data name="Fields.maxServicesPerBranch" xml:space="preserve"><value>Max Services / Branch</value></data>
+  <data name="Fields.maxStaff" xml:space="preserve"><value>Max Staff</value></data>
+  <data name="Fields.maxDailyTickets" xml:space="preserve"><value>Max Daily Tickets</value></data>
+  <data name="Fields.maxConcurrentActiveTickets" xml:space="preserve"><value>Max Concurrent Active Tickets</value></data>
+  <data name="Fields.maxCountersPerBranch" xml:space="preserve"><value>Max Counters / Branch</value></data>
+  <data name="Fields.analyticsHistoryDays" xml:space="preserve"><value>Analytics Retention (Days)</value></data>
+  <data name="Fields.webhookEndpointsLimit" xml:space="preserve"><value>Webhook Endpoints Limit</value></data>
+  <data name="Fields.planId" xml:space="preserve"><value>Plan ID</value></data>
+  <data name="Fields.planName" xml:space="preserve"><value>Plan</value></data>
+  <data name="Fields.renewalMode" xml:space="preserve"><value>Renewal Mode</value></data>
+  <data name="Fields.startDate" xml:space="preserve"><value>Start Date</value></data>
+  <data name="Fields.endDate" xml:space="preserve"><value>End Date</value></data>
+  <data name="Fields.businessName" xml:space="preserve"><value>Business Name</value></data>
+  <data name="Fields.slug" xml:space="preserve"><value>Slug</value></data>
+  <data name="Fields.contactEmail" xml:space="preserve"><value>Contact Email</value></data>
+  <data name="Fields.contactPhone" xml:space="preserve"><value>Contact Phone</value></data>
+  <data name="Fields.address" xml:space="preserve"><value>Address</value></data>
+  <data name="Fields.country" xml:space="preserve"><value>Country</value></data>
+  <data name="Fields.city" xml:space="preserve"><value>City</value></data>
+  <data name="Fields.tenantId" xml:space="preserve"><value>Tenant</value></data>
+  <data name="Fields.tenantName" xml:space="preserve"><value>Tenant Name</value></data>
+  <data name="Fields.expiresAt" xml:space="preserve"><value>Expires At</value></data>
+  <data name="Fields.expiryMinutes" xml:space="preserve"><value>Expiry (Minutes)</value></data>
+  <data name="Fields.revokedTokensCount" xml:space="preserve"><value>Revoked Sessions</value></data>
+  <data name="Fields.removedMemberships" xml:space="preserve"><value>Removed Memberships</value></data>
+  <data name="Fields.displayOrder" xml:space="preserve"><value>Display Order</value></data>
+  <data name="Fields.isRecommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Fields.addedPermissions" xml:space="preserve"><value>Added Permissions</value></data>
+  <data name="Fields.removedPermissions" xml:space="preserve"><value>Removed Permissions</value></data>
+  <data name="Fields.permissionsCount" xml:space="preserve"><value>Permissions Count</value></data>
+</root>

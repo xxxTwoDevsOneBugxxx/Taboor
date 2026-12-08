@@ -1,3 +1,5 @@
+using Taboor_Domain.Entities;
+
 namespace Taboor_Application.ServiceInterfaces;
 
 public record AuditLogEntry(
@@ -9,13 +11,21 @@ public record AuditLogEntry(
     IReadOnlyDictionary<string, object?>? NewValues = null,
     IReadOnlyDictionary<string, object?>? Metadata = null,
     string Outcome = "Success",
-    string? ActorUserIdOverride = null
+    string? ActorUserIdOverride = null,
+    string? EventKey = null,
+    string? ActionKey = null,
+    string? ModuleKey = null,
+    string? ResourceNameSnapshot = null,
+    HistoryScope? Scope = null,
+    Guid? TenantId = null,
+    Guid? BranchId = null,
+    string? Reason = null,
+    string? InteractionId = null
 );
 
-/// <summary>
-/// Platform-wide audit logging service with explicit redaction of sensitive fields.
-/// </summary>
 public interface IAuditLogService
 {
     Task WriteAsync(AuditLogEntry entry, bool saveChanges = true, CancellationToken ct = default);
+
+    Task<bool> WriteViewIfAbsentAsync(AuditLogEntry entry, CancellationToken ct = default);
 }

@@ -15,4 +15,5 @@ public interface ICurrentUserService
     string? DeviceName => null;
     string? OperatingSystem => null;
     string? Browser => null;
+    string? UserAgent => null;
 }

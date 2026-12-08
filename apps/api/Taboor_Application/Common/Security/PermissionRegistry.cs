@@ -247,7 +247,11 @@ public sealed class PermissionRegistry
         new(Permissions.Users.ViewDeleted, Permissions.Users.Group, "Permissions.Users.ViewDeleted.Name", "Groups.Users", "Permissions.Users.ViewDeleted.Description"),
         new(Permissions.Users.Restore, Permissions.Users.Group, "Permissions.Users.Restore.Name", "Groups.Users", "Permissions.Users.Restore.Description"),
         new(Permissions.Users.PermanentDelete, Permissions.Users.Group, "Permissions.Users.PermanentDelete.Name", "Groups.Users", "Permissions.Users.PermanentDelete.Description"),
-        new(Permissions.Users.ViewActivity, Permissions.Users.Group, "Permissions.Users.ViewActivity.Name", "Groups.Users", "Permissions.Users.ViewActivity.Description")
+        new(Permissions.Users.ViewActivity, Permissions.Users.Group, "Permissions.Users.ViewActivity.Name", "Groups.Users", "Permissions.Users.ViewActivity.Description"),
+
+        // History & Audit Logs
+        new(Permissions.History.View, Permissions.History.Group, "Permissions.History.View.Name", "Groups.History", "Permissions.History.View.Description"),
+        new(Permissions.History.ViewSensitiveData, Permissions.History.Group, "Permissions.History.ViewSensitiveData.Name", "Groups.History", "Permissions.History.ViewSensitiveData.Description")
     ]);
 
     public static PermissionRegistry Create(IEnumerable<PermissionDefinition> definitions) =>

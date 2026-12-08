@@ -84,4 +84,11 @@ public static class Permissions
         public const string PermanentDelete = "Platform.Users.PermanentDelete";
         public const string ViewActivity = "Platform.Users.ViewActivity";
     }
+
+    public static class History
+    {
+        public const string Group = "History";
+        public const string View = "Platform.History.View";
+        public const string ViewSensitiveData = "Platform.History.ViewSensitiveData";
+    }
 }

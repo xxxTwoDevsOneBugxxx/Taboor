@@ -1,0 +1,136 @@
+using Taboor_Application.Common.Security;
+using Taboor_Domain.Entities;
+
+namespace Taboor_Application.Features.History.Registry;
+
+public interface IHistoryEventRegistry
+{
+    IReadOnlyList<HistoryEventDefinition> All { get; }
+    IReadOnlyList<string> AllModuleKeys { get; }
+    IReadOnlyList<string> AllActionKeys { get; }
+    HistoryEventDefinition? FindByEventKey(string? eventKey);
+    HistoryEventDefinition? FindByLegacyAction(string? action);
+    HistoryEventDefinition? Resolve(string? eventKey, string? legacyAction);
+}
+
+public sealed class HistoryEventRegistry : IHistoryEventRegistry
+{
+    private readonly Dictionary<string, HistoryEventDefinition> _byEventKey;
+    private readonly Dictionary<string, HistoryEventDefinition> _byLegacyAction;
+
+    public static HistoryEventRegistry Default { get; } = Create(BuildDefaultDefinitions());
+
+    public IReadOnlyList<HistoryEventDefinition> All { get; }
+    public IReadOnlyList<string> AllModuleKeys { get; }
+    public IReadOnlyList<string> AllActionKeys { get; }
+
+    private HistoryEventRegistry(IEnumerable<HistoryEventDefinition> definitions)
+    {
+        var list = definitions.ToList();
+        var byEvent = new Dictionary<string, HistoryEventDefinition>(StringComparer.OrdinalIgnoreCase);
+        var byLegacy = new Dictionary<string, HistoryEventDefinition>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var def in list)
+        {
+            if (string.IsNullOrWhiteSpace(def.EventKey))
+                throw new InvalidOperationException("HistoryEventDefinition.EventKey cannot be empty.");
+            if (string.IsNullOrWhiteSpace(def.ActionKey))
+                throw new InvalidOperationException($"HistoryEventDefinition '{def.EventKey}' must specify ActionKey.");
+            if (string.IsNullOrWhiteSpace(def.ModuleKey))
+                throw new InvalidOperationException($"HistoryEventDefinition '{def.EventKey}' must specify ModuleKey.");
+
+            if (!byEvent.TryAdd(def.EventKey, def))
+                throw new InvalidOperationException($"Duplicate HistoryEventDefinition EventKey detected: '{def.EventKey}'.");
+
+            if (def.LegacyActions is not null)
+            {
+                foreach (var legacy in def.LegacyActions)
+                {
+                    if (string.IsNullOrWhiteSpace(legacy)) continue;
+                    if (!byLegacy.TryAdd(legacy, def))
+                        throw new InvalidOperationException($"Duplicate LegacyAction mapping '{legacy}' in HistoryEventRegistry.");
+                }
+            }
+        }
+
+        _byEventKey = byEvent;
+        _byLegacyAction = byLegacy;
+        All = list.AsReadOnly();
+        AllModuleKeys = list.Select(d => d.ModuleKey).Distinct(StringComparer.OrdinalIgnoreCase).ToList().AsReadOnly();
+        AllActionKeys = list.Select(d => d.ActionKey).Distinct(StringComparer.OrdinalIgnoreCase).ToList().AsReadOnly();
+    }
+
+    public static HistoryEventRegistry Create(IEnumerable<HistoryEventDefinition> definitions)
+        => new(definitions);
+
+    public HistoryEventDefinition? FindByEventKey(string? eventKey)
+        => !string.IsNullOrWhiteSpace(eventKey) && _byEventKey.TryGetValue(eventKey.Trim(), out var def) ? def : null;
+
+    public HistoryEventDefinition? FindByLegacyAction(string? action)
+        => !string.IsNullOrWhiteSpace(action) && _byLegacyAction.TryGetValue(action.Trim(), out var def) ? def : null;
+
+    public HistoryEventDefinition? Resolve(string? eventKey, string? legacyAction)
+        => FindByEventKey(eventKey) ?? FindByLegacyAction(legacyAction);
+
+    private static IReadOnlyList<HistoryEventDefinition> BuildDefaultDefinitions() =>
+    [
+        // ── Roles ─────────────────────────────────────────────────────────────
+        new(HistoryEventKeys.RoleCreated, HistoryActionKeys.Create, HistoryModuleKeys.Roles, HistoryScope.Platform, "Role", Permissions.Roles.View, false, ["Role.Created"]),
+        new(HistoryEventKeys.RoleUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Roles, HistoryScope.Platform, "Role", Permissions.Roles.View, false, ["Role.Updated"]),
+        new(HistoryEventKeys.RolePermissionsUpdated, HistoryActionKeys.Security, HistoryModuleKeys.Roles, HistoryScope.Platform, "Role", Permissions.Roles.View, false, ["Role.PermissionsUpdated"]),
+        new(HistoryEventKeys.RoleActivated, HistoryActionKeys.Activate, HistoryModuleKeys.Roles, HistoryScope.Platform, "Role", Permissions.Roles.View, false, ["Role.Activated"]),
+        new(HistoryEventKeys.RoleDeactivated, HistoryActionKeys.Deactivate, HistoryModuleKeys.Roles, HistoryScope.Platform, "Role", Permissions.Roles.View, false, ["Role.Deactivated"]),
+        new(HistoryEventKeys.RoleDeleted, HistoryActionKeys.Delete, HistoryModuleKeys.Roles, HistoryScope.Platform, "Role", Permissions.Roles.View, false, ["Role.Deleted"]),
+        new(HistoryEventKeys.RoleViewed, HistoryActionKeys.View, HistoryModuleKeys.Roles, HistoryScope.Platform, "Role", Permissions.Roles.View, true, ["Role.Viewed"]),
+
+        // ── Users ─────────────────────────────────────────────────────────────
+        new(HistoryEventKeys.UserCreated, HistoryActionKeys.Create, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.Created"]),
+        new(HistoryEventKeys.UserUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.Updated"]),
+        new(HistoryEventKeys.UserRolesUpdated, HistoryActionKeys.Security, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.RolesUpdated"]),
+        new(HistoryEventKeys.UserBlocked, HistoryActionKeys.Block, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.Blocked"]),
+        new(HistoryEventKeys.UserBlockUpdated, HistoryActionKeys.Block, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.BlockDurationUpdated"]),
+        new(HistoryEventKeys.UserUnblocked, HistoryActionKeys.Unblock, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.Unblocked"]),
+        new(HistoryEventKeys.UserSoftDeleted, HistoryActionKeys.Delete, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.SoftDeleted"]),
+        new(HistoryEventKeys.UserRestored, HistoryActionKeys.Restore, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.Restored"]),
+        new(HistoryEventKeys.UserPermanentlyDeleted, HistoryActionKeys.Delete, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.PermanentlyDeleted"]),
+        new(HistoryEventKeys.UserPasswordResetRequested, HistoryActionKeys.Security, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.PasswordResetRequested"]),
+        new(HistoryEventKeys.UserEmailChanged, HistoryActionKeys.Update, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.EmailChanged"]),
+        new(HistoryEventKeys.UserEmailChangeRequested, HistoryActionKeys.Security, HistoryModuleKeys.Users, HistoryScope.Platform, "PendingEmailChange", Permissions.Users.View, false, ["User.EmailChangeRequested"]),
+        new(HistoryEventKeys.UserEmailChangeCompleted, HistoryActionKeys.Security, HistoryModuleKeys.Users, HistoryScope.Platform, "PendingEmailChange", Permissions.Users.View, false, ["User.EmailChangeCompleted"]),
+        new(HistoryEventKeys.UserSessionRevoked, HistoryActionKeys.Security, HistoryModuleKeys.Users, HistoryScope.Platform, "UserSession", Permissions.Users.View, false, ["User.SessionRevoked"]),
+        new(HistoryEventKeys.UserAllSessionsRevoked, HistoryActionKeys.Security, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, false, ["User.AllSessionsRevoked"]),
+        new(HistoryEventKeys.UserMembershipAdded, HistoryActionKeys.Membership, HistoryModuleKeys.Users, HistoryScope.Platform, "TenantMember", Permissions.Users.View, false, ["User.MembershipAdded"]),
+        new(HistoryEventKeys.UserMembershipUpdated, HistoryActionKeys.Membership, HistoryModuleKeys.Users, HistoryScope.Platform, "TenantMember", Permissions.Users.View, false, ["User.MembershipUpdated"]),
+        new(HistoryEventKeys.UserMembershipRemoved, HistoryActionKeys.Membership, HistoryModuleKeys.Users, HistoryScope.Platform, "TenantMember", Permissions.Users.View, false, ["User.MembershipRemoved"]),
+        new(HistoryEventKeys.UserInvitationAccepted, HistoryActionKeys.Invite, HistoryModuleKeys.Users, HistoryScope.Platform, "UserInvitation", Permissions.Users.View, false, ["User.InvitationAccepted"]),
+        new(HistoryEventKeys.UserInvitationCancelled, HistoryActionKeys.Invite, HistoryModuleKeys.Users, HistoryScope.Platform, "UserInvitation", Permissions.Users.View, false, ["User.InvitationCancelled"]),
+        new(HistoryEventKeys.UserInvitationResent, HistoryActionKeys.Invite, HistoryModuleKeys.Users, HistoryScope.Platform, "UserInvitation", Permissions.Users.View, false, ["User.InvitationResent"]),
+        new(HistoryEventKeys.UserViewed, HistoryActionKeys.View, HistoryModuleKeys.Users, HistoryScope.Platform, "User", Permissions.Users.View, true, ["User.Viewed"]),
+
+        // ── Plans ─────────────────────────────────────────────────────────────
+        new(HistoryEventKeys.PlanCreated, HistoryActionKeys.Create, HistoryModuleKeys.Plans, HistoryScope.Platform, "Plan", Permissions.Plans.View, false, ["Plan.Created"]),
+        new(HistoryEventKeys.PlanUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Plans, HistoryScope.Platform, "Plan", Permissions.Plans.View, false, ["Plan.Updated"]),
+        new(HistoryEventKeys.PlanPricingUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Plans, HistoryScope.Platform, "Plan", Permissions.Plans.View, false, ["Plan.PricingUpdated"]),
+        new(HistoryEventKeys.PlanLimitsUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Plans, HistoryScope.Platform, "Plan", Permissions.Plans.View, false, ["Plan.LimitsUpdated"]),
+        new(HistoryEventKeys.PlanActivated, HistoryActionKeys.Activate, HistoryModuleKeys.Plans, HistoryScope.Platform, "Plan", Permissions.Plans.View, false, ["Plan.Activated"]),
+        new(HistoryEventKeys.PlanDeactivated, HistoryActionKeys.Deactivate, HistoryModuleKeys.Plans, HistoryScope.Platform, "Plan", Permissions.Plans.View, false, ["Plan.Deactivated"]),
+        new(HistoryEventKeys.PlanDeleted, HistoryActionKeys.Delete, HistoryModuleKeys.Plans, HistoryScope.Platform, "Plan", Permissions.Plans.View, false, ["Plan.Deleted"]),
+        new(HistoryEventKeys.PlanViewed, HistoryActionKeys.View, HistoryModuleKeys.Plans, HistoryScope.Platform, "Plan", Permissions.Plans.View, true, ["Plan.Viewed"]),
+
+        // ── Tenants ───────────────────────────────────────────────────────────
+        new(HistoryEventKeys.TenantCreated, HistoryActionKeys.Create, HistoryModuleKeys.Tenants, HistoryScope.Platform, "Tenant", Permissions.Tenants.View, false, ["Tenant.Created"]),
+        new(HistoryEventKeys.TenantUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Tenants, HistoryScope.Platform, "Tenant", Permissions.Tenants.View, false, ["Tenant.Updated"]),
+        new(HistoryEventKeys.TenantActivated, HistoryActionKeys.Activate, HistoryModuleKeys.Tenants, HistoryScope.Platform, "Tenant", Permissions.Tenants.View, false, ["Tenant.Activated"]),
+        new(HistoryEventKeys.TenantSuspended, HistoryActionKeys.Suspend, HistoryModuleKeys.Tenants, HistoryScope.Platform, "Tenant", Permissions.Tenants.View, false, ["Tenant.Suspended"]),
+        new(HistoryEventKeys.TenantViewed, HistoryActionKeys.View, HistoryModuleKeys.Tenants, HistoryScope.Platform, "Tenant", Permissions.Tenants.View, true, ["Tenant.Viewed"]),
+
+        // ── Subscriptions ─────────────────────────────────────────────────────
+        new(HistoryEventKeys.SubscriptionPlanChanged, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Tenants.View, false, ["Subscription.PlanChanged"]),
+        new(HistoryEventKeys.SubscriptionRenewedKeepingTerms, HistoryActionKeys.Renew, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Tenants.View, false, ["Subscription.RenewedKeepingTerms"]),
+        new(HistoryEventKeys.SubscriptionRenewedCurrentTerms, HistoryActionKeys.Renew, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Tenants.View, false, ["Subscription.RenewedWithCurrentTerms"]),
+        new(HistoryEventKeys.SubscriptionCancelled, HistoryActionKeys.Cancel, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Tenants.View, false, ["Subscription.Cancelled"]),
+
+        // ── History ───────────────────────────────────────────────────────────
+        new(HistoryEventKeys.HistoryViewed, HistoryActionKeys.View, HistoryModuleKeys.History, HistoryScope.Platform, "History", Permissions.History.View, true, ["History.Viewed"])
+    ];
+}

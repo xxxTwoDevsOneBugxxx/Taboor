@@ -406,4 +406,19 @@
   <data name="Permissions.Users.ViewActivity.Description" xml:space="preserve">
     <value>عرض سجل التدقيق التاريخي لحسابات المستخدمين.</value>
   </data>
+  <data name="Groups.History" xml:space="preserve">
+    <value>السجل والتدقيق</value>
+  </data>
+  <data name="Permissions.History.View.Name" xml:space="preserve">
+    <value>عرض سجل التاريخ</value>
+  </data>
+  <data name="Permissions.History.View.Description" xml:space="preserve">
+    <value>عرض سجلات التاريخ والإحصائيات والفلاتر والتفاصيل للوحدات المصرح بها.</value>
+  </data>
+  <data name="Permissions.History.ViewSensitiveData.Name" xml:space="preserve">
+    <value>عرض البيانات الحساسة في السجل</value>
+  </data>
+  <data name="Permissions.History.ViewSensitiveData.Description" xml:space="preserve">
+    <value>عرض البيانات الحساسة مثل البريد الإلكتروني للمنفذ وعنوان IP ومتصفح الطلب.</value>
+  </data>
 </root>
