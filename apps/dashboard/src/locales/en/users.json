@@ -1,0 +1,354 @@
+{
+  "title": "Users Management",
+  "description": "Manage platform users, role assignments, invitations, tenant memberships, sessions, and security controls.",
+  "summary": {
+    "totalUsers": "Total Users",
+    "activeUsers": "Active Users",
+    "pendingInvitations": "Pending Invitations",
+    "blockedUsers": "Blocked Users",
+    "error": "Unable to load summary statistics."
+  },
+  "createUser": "Create User",
+  "searchPlaceholder": "Search by name, email, or phone...",
+  "fullName": "Full Name",
+  "lastLoginAt": "Last Login",
+  "createdAt": "Created",
+  "deletedAt": "Deleted",
+  "views": {
+    "allUsers": "All Users",
+    "deletedUsers": "Deleted Users"
+  },
+  "filters": {
+    "button": "Filters",
+    "view": "User list view",
+    "allStatuses": "All Statuses",
+    "statusPlaceholder": "Status",
+    "roles": "Roles",
+    "rolesPlaceholder": "Filter by roles",
+    "emailVerification": "Verification",
+    "allEmailStates": "All Verification States",
+    "clearSearch": "Clear search",
+    "reset": "Reset"
+  },
+  "status": {
+    "Active": "Active",
+    "Invited": "Invited",
+    "InvitationExpired": "Invitation Expired",
+    "InvitationCancelled": "Invitation Cancelled",
+    "Blocked": "Blocked"
+  },
+  "badges": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "system": "System",
+    "verified": "Verified",
+    "unverified": "Unverified"
+  },
+  "languages": {
+    "en": "English",
+    "ar": "Arabic"
+  },
+  "columns": {
+    "user": "User",
+    "phone": "Phone",
+    "roles": "Roles",
+    "memberships": "Memberships",
+    "emailVerification": "Verification",
+    "status": "Status",
+    "lastLogin": "Last Login",
+    "createdAt": "Created",
+    "deletedAt": "Deleted",
+    "deletedBy": "Deleted By",
+    "actions": "Actions"
+  },
+  "actions": {
+    "openMenu": "Open user actions menu",
+    "viewDetails": "View Details",
+    "edit": "Edit User",
+    "manageRoles": "Manage Roles",
+    "changeEmail": "Change Email",
+    "resendInvitation": "Resend Invitation",
+    "cancelInvitation": "Cancel Invitation",
+    "manageMemberships": "Tenant Memberships",
+    "block": "Block User",
+    "updateBlockDuration": "Update Block Duration",
+    "unblock": "Unblock User",
+    "resetPassword": "Send Password Reset",
+    "revokeSession": "Revoke Session",
+    "revokeAllSessions": "Revoke All Sessions",
+    "softDelete": "Soft Delete",
+    "restore": "Restore User",
+    "permanentDelete": "Delete Permanently"
+  },
+  "form": {
+    "createTitle": "Create & Invite User",
+    "createDescription": "Create a user account and send a secure single-use invitation link to set their password.",
+    "editTitle": "Edit User Profile",
+    "editDescription": "Update profile details and assigned platform roles for {{name}}.",
+    "fullName": "Full Name",
+    "fullNamePlaceholder": "e.g. Ahmed Hassan",
+    "email": "Email Address",
+    "emailPlaceholder": "name@company.com",
+    "phoneNumber": "Phone Number",
+    "phonePlaceholder": "+20 100 000 0000",
+    "nationalId": "National ID",
+    "nationalIdPlaceholder": "Optional national ID",
+    "preferredLanguage": "Preferred Language",
+    "assignedRoles": "Assigned Roles",
+    "cancel": "Cancel",
+    "submitCreate": "Create & Send Invitation",
+    "submitEdit": "Save Changes",
+    "validation": {
+      "required": "This field is required.",
+      "email": "Enter a valid email address.",
+      "max150": "Must be 150 characters or fewer.",
+      "max256": "Must be 256 characters or fewer.",
+      "max20": "Must be 20 characters or fewer.",
+      "max30": "Must be 30 characters or fewer.",
+      "max500": "Must be 500 characters or fewer.",
+      "min8": "Password must be at least 8 characters.",
+      "digit": "Password must include at least one number.",
+      "uppercase": "Password must include at least one uppercase letter.",
+      "mismatch": "Passwords do not match."
+    }
+  },
+  "roleSelector": {
+    "placeholder": "Select roles...",
+    "searchPlaceholder": "Search roles...",
+    "loading": "Loading roles...",
+    "empty": "No matching roles found.",
+    "selectedCount": "{{count}} selected",
+    "removeRole": "Remove {{name}}"
+  },
+  "manageRoles": {
+    "title": "Manage User Roles",
+    "subtitle": "Update platform role assignments for {{name}}.",
+    "save": "Save Roles"
+  },
+  "changeEmail": {
+    "title": "Change User Email",
+    "activeDescription": "Send a verification link to the new email address for {{name}}. The email updates only after verification.",
+    "invitedDescription": "Since {{name}} has not activated their account yet, updating the email will immediately issue a new invitation.",
+    "newEmail": "New Email Address",
+    "submit": "Update Email"
+  },
+  "block": {
+    "title": "Block User",
+    "updateTitle": "Update Block Duration",
+    "description": "Block {{name}} from signing in and immediately revoke active sessions.",
+    "reasonLabel": "Block Reason",
+    "reasonPlaceholder": "Explain why this user is being blocked...",
+    "reasonRequired": "A block reason is required.",
+    "durationLabel": "Block Duration",
+    "customDateLabel": "Block Until",
+    "customDateFuture": "Choose a future date and time.",
+    "expiresLabel": "Expires",
+    "neverExpires": "Indefinite (manual unblock required)",
+    "confirm": "Block User",
+    "updateConfirm": "Update Block",
+    "durations": {
+      "1h": "1 Hour",
+      "6h": "6 Hours",
+      "24h": "24 Hours",
+      "3d": "3 Days",
+      "7d": "7 Days",
+      "14d": "14 Days",
+      "30d": "30 Days",
+      "90d": "90 Days",
+      "custom": "Custom Date & Time",
+      "indefinite": "Indefinite"
+    }
+  },
+  "memberships": {
+    "title": "Tenant Memberships",
+    "subtitle": "Manage business workspaces and roles assigned to {{name}}.",
+    "currentTitle": "Current Memberships",
+    "empty": "No tenant memberships assigned.",
+    "addSectionTitle": "Add Membership",
+    "businessLabel": "Business / Tenant",
+    "selectBusinessPlaceholder": "Select a business...",
+    "searchBusinesses": "Search businesses...",
+    "noBusinessesFound": "No businesses found.",
+    "roleLabel": "Tenant Role",
+    "jobTitleLabel": "Job Title (Optional)",
+    "jobTitlePlaceholder": "e.g. Branch Manager",
+    "addButton": "Add Membership",
+    "removeButton": "Remove",
+    "removeConfirmTitle": "Remove Tenant Membership",
+    "removeConfirmDescription": "Remove this user from {{business}}? They will lose access to that workspace.",
+    "roles": {
+      "Owner": "Owner",
+      "Admin": "Admin",
+      "Staff": "Staff"
+    }
+  },
+  "details": {
+    "close": "Close",
+    "tabs": {
+      "overview": "Overview",
+      "roles": "Roles",
+      "memberships": "Memberships",
+      "security": "Security",
+      "activity": "Activity",
+      "invitation": "Invitation"
+    },
+    "pendingEmail": "Pending Email Change",
+    "updatedAt": "Last Updated",
+    "blockingInfo": "Blocking Details",
+    "notBlocked": "User is not currently blocked.",
+    "assignedRoles": "Assigned Roles",
+    "noRoles": "No platform roles assigned.",
+    "effectivePermissions": "Effective Permissions",
+    "noPermissions": "No effective permissions.",
+    "passwordStatus": "Password Status",
+    "passwordConfigured": "Password Configured",
+    "passwordNotSet": "Not Set (Pending Activation)",
+    "failedAttempts": "Failed Sign-In Attempts",
+    "lockedUntil": "Lockout Ends",
+    "activeSessions": "Active Sessions",
+    "noSessions": "No active sessions.",
+    "unknownDevice": "Unknown Device",
+    "lastActive": "Last Active",
+    "expires": "Expires",
+    "noActivity": "No recorded user activity yet.",
+    "invitationStatus": "Invitation Status",
+    "invitedEmail": "Invited Email",
+    "invitedBy": "Invited By",
+    "invitationSentAt": "Sent At",
+    "invitationExpires": "Expires At",
+    "invitationAcceptedAt": "Accepted At"
+  },
+  "lifecycle": {
+    "resendInvitation": {
+      "title": "Resend Invitation",
+      "description": "Generate a fresh single-use invitation link and email it to {{email}}. Any previous pending link will be invalidated.",
+      "confirm": "Resend Invitation"
+    },
+    "cancelInvitation": {
+      "title": "Cancel Invitation",
+      "description": "Cancel the pending invitation for {{name}} ({{email}})? The invitation link will immediately stop working.",
+      "confirm": "Cancel Invitation"
+    },
+    "unblock": {
+      "title": "Unblock User",
+      "description": "Restore sign-in access for {{name}} ({{email}})?",
+      "confirm": "Unblock User"
+    },
+    "resetPassword": {
+      "title": "Send Password Reset",
+      "description": "Send a password reset code to {{email}}?",
+      "confirm": "Send Reset Email"
+    },
+    "revokeSession": {
+      "title": "Revoke Session",
+      "description": "Sign out this device session immediately?",
+      "confirm": "Revoke Session"
+    },
+    "revokeAllSessions": {
+      "title": "Revoke All Sessions",
+      "description": "Sign out {{name}} from all active devices and invalidate all current tokens?",
+      "confirm": "Revoke All Sessions"
+    },
+    "softDelete": {
+      "title": "Soft Delete User",
+      "description": "Move {{name}} ({{email}}) to Deleted Users and revoke all active sessions? You can restore this user later.",
+      "confirm": "Soft Delete"
+    },
+    "restore": {
+      "title": "Restore User",
+      "description": "Restore {{name}} ({{email}}) back to active users?",
+      "confirm": "Restore User"
+    },
+    "permanentDelete": {
+      "title": "Permanently Delete User",
+      "description": "This action cannot be undone. Type {{email}} below to permanently delete {{name}}.",
+      "confirmEmailLabel": "Type the user's email address to confirm",
+      "confirm": "Delete Permanently",
+      "checkingEligibility": "Checking deletion eligibility...",
+      "eligibilityError": "Unable to verify deletion eligibility right now. Please try again.",
+      "blockedTitle": "Permanent deletion is blocked",
+      "removableMembershipsTitle": "Business memberships to be removed",
+      "removableMembershipsDescription": "The following workspace memberships will be safely removed (tenants and branches will be preserved):",
+      "cleanupSummary": "Account-owned records to be removed: {{roles}} role(s), {{sessions}} session(s), {{invitations}} invitation(s). Audit logs remain preserved."
+    }
+  },
+  "pagination": {
+    "showing": "Showing {{from}}–{{to}} of {{total}}",
+    "page": "Page {{page}} of {{totalPages}}",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "empty": {
+    "title": "No users found",
+    "description": "Try adjusting your search or filter criteria, or create a new user."
+  },
+  "emptyDeleted": {
+    "title": "No deleted users",
+    "description": "Soft-deleted users will appear here and can be restored or permanently deleted."
+  },
+  "error": {
+    "title": "Failed to load users",
+    "description": "There was a problem loading the user directory. Please try again.",
+    "retry": "Retry"
+  },
+  "unauthorized": {
+    "title": "Access Restricted",
+    "description": "You do not have permission to view platform users."
+  },
+  "toasts": {
+    "createdAndInvited": "User created and invitation sent.",
+    "createdEmailFailed": "User created, but the invitation email could not be delivered.",
+    "updated": "User updated successfully.",
+    "rolesUpdated": "User roles updated.",
+    "invitationSent": "Invitation email sent.",
+    "invitationCancelled": "Invitation cancelled.",
+    "emailChangeRequested": "Email change processed successfully.",
+    "blocked": "User blocked and sessions revoked.",
+    "unblocked": "User unblocked.",
+    "softDeleted": "User moved to Deleted Users.",
+    "deleted": "User moved to Deleted Users.",
+    "restored": "User restored.",
+    "permanentlyDeleted": "User permanently deleted.",
+    "passwordResetSent": "Password reset email sent.",
+    "sessionRevoked": "Session revoked.",
+    "allSessionsRevoked": "All user sessions revoked.",
+    "membershipAdded": "Tenant membership added.",
+    "membershipUpdated": "Tenant membership updated.",
+    "membershipRemoved": "Tenant membership removed.",
+    "error": "Operation failed. Please try again."
+  },
+  "publicInvitation": {
+    "badge": "Account Invitation",
+    "title": "Set Up Your Account",
+    "description": "Welcome {{name}}. Create a strong password to activate your Taboor account.",
+    "accountEmail": "Invited Email",
+    "newPassword": "New Password",
+    "passwordPlaceholder": "Enter a strong password",
+    "confirmPassword": "Confirm Password",
+    "confirmPlaceholder": "Re-enter your password",
+    "togglePassword": "Toggle password visibility",
+    "passwordRules": "Use at least 8 characters including an uppercase letter and a number.",
+    "submit": "Activate Account",
+    "submitting": "Activating...",
+    "validating": "Validating your invitation link...",
+    "missingTokenTitle": "Missing Invitation Link",
+    "missingTokenDescription": "This invitation link is incomplete. Please open the full link from your email.",
+    "invalidTitle": "Invitation Unavailable",
+    "invalidDescription": "This invitation link is invalid, expired, cancelled, or has already been used.",
+    "successTitle": "Account Activated",
+    "successDescription": "Your password has been set and your account is now active.",
+    "goToLogin": "Go to Sign In",
+    "backToLogin": "Back to Sign In",
+    "acceptFailed": "Could not activate your account. Please check your password and try again."
+  },
+  "publicEmailChange": {
+    "verifying": "Verifying your new email address...",
+    "successTitle": "Email Address Updated",
+    "successDescription": "Your account email address has been verified and updated.",
+    "goToLogin": "Go to Sign In",
+    "invalidTitle": "Verification Failed",
+    "invalidDescription": "This email verification link is invalid or has expired.",
+    "missingTokenDescription": "This verification link is missing a token.",
+    "backToLogin": "Back to Sign In"
+  }
+}

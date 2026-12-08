@@ -1,0 +1,354 @@
+{
+  "title": "إدارة المستخدمين",
+  "description": "إدارة مستخدمي المنصة وتعيين الأدوار والدعوات وعضويات الأنشطة التجارية والجلسات وضوابط الأمان.",
+  "summary": {
+    "totalUsers": "إجمالي المستخدمين",
+    "activeUsers": "المستخدمون النشطون",
+    "pendingInvitations": "الدعوات المعلقة",
+    "blockedUsers": "المستخدمون المحظورون",
+    "error": "تعذر تحميل إحصائيات الملخص."
+  },
+  "createUser": "إنشاء مستخدم",
+  "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو الهاتف...",
+  "fullName": "الاسم الكامل",
+  "lastLoginAt": "آخر تسجيل دخول",
+  "createdAt": "تاريخ الإنشاء",
+  "deletedAt": "تاريخ الحذف",
+  "views": {
+    "allUsers": "جميع المستخدمين",
+    "deletedUsers": "المستخدمون المحذوفون"
+  },
+  "filters": {
+    "button": "تصفية",
+    "view": "عرض قائمة المستخدمين",
+    "allStatuses": "جميع الحالات",
+    "statusPlaceholder": "الحالة",
+    "roles": "الأدوار",
+    "rolesPlaceholder": "تصفية حسب الأدوار",
+    "emailVerification": "التحقق",
+    "allEmailStates": "جميع حالات التحقق",
+    "clearSearch": "مسح البحث",
+    "reset": "إعادة تعيين"
+  },
+  "status": {
+    "Active": "نشط",
+    "Invited": "مدعو",
+    "InvitationExpired": "انتهت صلاحية الدعوة",
+    "InvitationCancelled": "تم إلغاء الدعوة",
+    "Blocked": "محظور"
+  },
+  "badges": {
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "system": "النظام",
+    "verified": "موثق",
+    "unverified": "غير موثق"
+  },
+  "languages": {
+    "en": "الإنجليزية",
+    "ar": "العربية"
+  },
+  "columns": {
+    "user": "المستخدم",
+    "phone": "الهاتف",
+    "roles": "الأدوار",
+    "memberships": "العضويات",
+    "emailVerification": "التحقق",
+    "status": "الحالة",
+    "lastLogin": "آخر دخول",
+    "createdAt": "تاريخ الإنشاء",
+    "deletedAt": "تاريخ الحذف",
+    "deletedBy": "تم الحذف بواسطة",
+    "actions": "الإجراءات"
+  },
+  "actions": {
+    "openMenu": "فتح قائمة إجراءات المستخدم",
+    "viewDetails": "عرض التفاصيل",
+    "edit": "تعديل المستخدم",
+    "manageRoles": "إدارة الأدوار",
+    "changeEmail": "تغيير البريد الإلكتروني",
+    "resendInvitation": "إعادة إرسال الدعوة",
+    "cancelInvitation": "إلغاء الدعوة",
+    "manageMemberships": "عضويات الأنشطة التجارية",
+    "block": "حظر المستخدم",
+    "updateBlockDuration": "تحديث مدة الحظر",
+    "unblock": "إلغاء الحظر",
+    "resetPassword": "إرسال إعادة تعيين كلمة المرور",
+    "revokeSession": "إنهاء الجلسة",
+    "revokeAllSessions": "إنهاء جميع الجلسات",
+    "softDelete": "حذف مؤقت",
+    "restore": "استعادة المستخدم",
+    "permanentDelete": "حذف نهائي"
+  },
+  "form": {
+    "createTitle": "إنشاء ودعوة مستخدم",
+    "createDescription": "أنشئ حساب مستخدم وأرسل رابط دعوة آمنًا للاستخدام مرة واحدة لتعيين كلمة المرور.",
+    "editTitle": "تعديل ملف المستخدم",
+    "editDescription": "تحديث بيانات الملف الشخصي وأدوار المنصة المخصصة لـ {{name}}.",
+    "fullName": "الاسم الكامل",
+    "fullNamePlaceholder": "مثال: أحمد حسن",
+    "email": "البريد الإلكتروني",
+    "emailPlaceholder": "name@company.com",
+    "phoneNumber": "رقم الهاتف",
+    "phonePlaceholder": "+20 100 000 0000",
+    "nationalId": "الرقم القومي",
+    "nationalIdPlaceholder": "الرقم القومي (اختياري)",
+    "preferredLanguage": "اللغة المفضلة",
+    "assignedRoles": "الأدوار المخصصة",
+    "cancel": "إلغاء",
+    "submitCreate": "إنشاء وإرسال الدعوة",
+    "submitEdit": "حفظ التغييرات",
+    "validation": {
+      "required": "هذا الحقل مطلوب.",
+      "email": "أدخل بريدًا إلكترونيًا صالحًا.",
+      "max150": "يجب ألا يتجاوز 150 حرفًا.",
+      "max256": "يجب ألا يتجاوز 256 حرفًا.",
+      "max20": "يجب ألا يتجاوز 20 حرفًا.",
+      "max30": "يجب ألا يتجاوز 30 حرفًا.",
+      "max500": "يجب ألا يتجاوز 500 حرف.",
+      "min8": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      "digit": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل.",
+      "uppercase": "يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل.",
+      "mismatch": "كلمتا المرور غير متطابقتين."
+    }
+  },
+  "roleSelector": {
+    "placeholder": "اختر الأدوار...",
+    "searchPlaceholder": "ابحث عن الأدوار...",
+    "loading": "جاري تحميل الأدوار...",
+    "empty": "لم يتم العثور على أدوار مطابقة.",
+    "selectedCount": "{{count}} محدد",
+    "removeRole": "إزالة {{name}}"
+  },
+  "manageRoles": {
+    "title": "إدارة أدوار المستخدم",
+    "subtitle": "تحديث تعيينات أدوار المنصة لـ {{name}}.",
+    "save": "حفظ الأدوار"
+  },
+  "changeEmail": {
+    "title": "تغيير البريد الإلكتروني للمستخدم",
+    "activeDescription": "أرسل رابط تحقق إلى البريد الإلكتروني الجديد لـ {{name}}. سيتم التحديث بعد التحقق فقط.",
+    "invitedDescription": "بما أن {{name}} لم يفعّل حسابه بعد، فسيتم إرسال دعوة جديدة فور تحديث البريد.",
+    "newEmail": "البريد الإلكتروني الجديد",
+    "submit": "تحديث البريد الإلكتروني"
+  },
+  "block": {
+    "title": "حظر المستخدم",
+    "updateTitle": "تحديث مدة الحظر",
+    "description": "حظر {{name}} من تسجيل الدخول وإنهاء جميع الجلسات النشطة فورًا.",
+    "reasonLabel": "سبب الحظر",
+    "reasonPlaceholder": "اشرح سبب حظر هذا المستخدم...",
+    "reasonRequired": "سبب الحظر مطلوب.",
+    "durationLabel": "مدة الحظر",
+    "customDateLabel": "الحظر حتى",
+    "customDateFuture": "اختر تاريخًا ووقتًا في المستقبل.",
+    "expiresLabel": "ينتهي في",
+    "neverExpires": "غير محدد المدة (يتطلب إلغاء الحظر يدويًا)",
+    "confirm": "حظر المستخدم",
+    "updateConfirm": "تحديث الحظر",
+    "durations": {
+      "1h": "ساعة واحدة",
+      "6h": "6 ساعات",
+      "24h": "24 ساعة",
+      "3d": "3 أيام",
+      "7d": "7 أيام",
+      "14d": "14 يومًا",
+      "30d": "30 يومًا",
+      "90d": "90 يومًا",
+      "custom": "تاريخ ووقت مخصص",
+      "indefinite": "غير محدد المدة"
+    }
+  },
+  "memberships": {
+    "title": "عضويات الأنشطة التجارية",
+    "subtitle": "إدارة مساحات عمل الأنشطة التجارية والأدوار المعينة لـ {{name}}.",
+    "currentTitle": "العضويات الحالية",
+    "empty": "لا توجد عضويات في الأنشطة التجارية.",
+    "addSectionTitle": "إضافة عضوية",
+    "businessLabel": "النشاط التجاري",
+    "selectBusinessPlaceholder": "اختر نشاطًا تجاريًا...",
+    "searchBusinesses": "ابحث عن نشاط تجاري...",
+    "noBusinessesFound": "لم يتم العثور على أنشطة تجارية.",
+    "roleLabel": "الدور في النشاط",
+    "jobTitleLabel": "المسمى الوظيفي (اختياري)",
+    "jobTitlePlaceholder": "مثال: مدير الفرع",
+    "addButton": "إضافة عضوية",
+    "removeButton": "إزالة",
+    "removeConfirmTitle": "إزالة عضوية النشاط التجاري",
+    "removeConfirmDescription": "هل تريد إزالة هذا المستخدم من {{business}}؟ سيفقد الوصول إلى مساحة العمل هذه.",
+    "roles": {
+      "Owner": "مالك",
+      "Admin": "مدير",
+      "Staff": "موظف"
+    }
+  },
+  "details": {
+    "close": "إغلاق",
+    "tabs": {
+      "overview": "نظرة عامة",
+      "roles": "الأدوار",
+      "memberships": "العضويات",
+      "security": "الأمان",
+      "activity": "النشاط",
+      "invitation": "الدعوة"
+    },
+    "pendingEmail": "تغيير بريد إلكتروني معلق",
+    "updatedAt": "آخر تحديث",
+    "blockingInfo": "تفاصيل الحظر",
+    "notBlocked": "المستخدم غير محظور حاليًا.",
+    "assignedRoles": "الأدوار المخصصة",
+    "noRoles": "لا توجد أدوار منصة مخصصة.",
+    "effectivePermissions": "الصلاحيات الفعلية",
+    "noPermissions": "لا توجد صلاحيات فعلية.",
+    "passwordStatus": "حالة كلمة المرور",
+    "passwordConfigured": "تم تعيين كلمة المرور",
+    "passwordNotSet": "غير معينة (بانتظار التفعيل)",
+    "failedAttempts": "محاولات الدخول الفاشلة",
+    "lockedUntil": "ينتهي القفل في",
+    "activeSessions": "الجلسات النشطة",
+    "noSessions": "لا توجد جلسات نشطة.",
+    "unknownDevice": "جهاز غير معروف",
+    "lastActive": "آخر نشاط",
+    "expires": "تنتهي في",
+    "noActivity": "لا يوجد نشاط مسجل لهذا المستخدم بعد.",
+    "invitationStatus": "حالة الدعوة",
+    "invitedEmail": "البريد المدعو",
+    "invitedBy": "تمت الدعوة بواسطة",
+    "invitationSentAt": "تاريخ الإرسال",
+    "invitationExpires": "تنتهي في",
+    "invitationAcceptedAt": "تاريخ القبول"
+  },
+  "lifecycle": {
+    "resendInvitation": {
+      "title": "إعادة إرسال الدعوة",
+      "description": "إنشاء رابط دعوة جديد للاستخدام مرة واحدة وإرساله إلى {{email}}؟ سيتم إبطال أي رابط معلق سابق.",
+      "confirm": "إعادة إرسال الدعوة"
+    },
+    "cancelInvitation": {
+      "title": "إلغاء الدعوة",
+      "description": "هل تريد إلغاء الدعوة المعلقة لـ {{name}} ({{email}})؟ سيتوقف رابط الدعوة عن العمل فورًا.",
+      "confirm": "إلغاء الدعوة"
+    },
+    "unblock": {
+      "title": "إلغاء حظر المستخدم",
+      "description": "هل تريد استعادة صلاحية تسجيل الدخول لـ {{name}} ({{email}})؟",
+      "confirm": "إلغاء الحظر"
+    },
+    "resetPassword": {
+      "title": "إرسال إعادة تعيين كلمة المرور",
+      "description": "هل تريد إرسال رمز إعادة تعيين كلمة المرور إلى {{email}}؟",
+      "confirm": "إرسال رسالة إعادة التعيين"
+    },
+    "revokeSession": {
+      "title": "إنهاء الجلسة",
+      "description": "هل تريد تسجيل الخروج من جلسة هذا الجهاز فورًا؟",
+      "confirm": "إنهاء الجلسة"
+    },
+    "revokeAllSessions": {
+      "title": "إنهاء جميع الجلسات",
+      "description": "هل تريد تسجيل خروج {{name}} من جميع الأجهزة النشطة وإبطال جميع الرموز الحالية؟",
+      "confirm": "إنهاء جميع الجلسات"
+    },
+    "softDelete": {
+      "title": "حذف المستخدم مؤقتًا",
+      "description": "هل تريد نقل {{name}} ({{email}}) إلى المستخدمين المحذوفين وإنهاء جميع الجلسات النشطة؟ يمكنك استعادته لاحقًا.",
+      "confirm": "حذف مؤقت"
+    },
+    "restore": {
+      "title": "استعادة المستخدم",
+      "description": "هل تريد استعادة {{name}} ({{email}}) إلى قائمة المستخدمين النشطين؟",
+      "confirm": "استعادة المستخدم"
+    },
+    "permanentDelete": {
+      "title": "حذف المستخدم نهائيًا",
+      "description": "لا يمكن التراجع عن هذا الإجراء. اكتب {{email}} أدناه لحذف {{name}} نهائيًا.",
+      "confirmEmailLabel": "اكتب البريد الإلكتروني للمستخدم للتأكيد",
+      "confirm": "حذف نهائي",
+      "checkingEligibility": "جاري التحقق من إمكانية الحذف النهائي...",
+      "eligibilityError": "تعذر التحقق من إمكانية الحذف النهائي الآن. يرجى المحاولة مرة أخرى.",
+      "blockedTitle": "لا يمكن إتمام الحذف النهائي",
+      "removableMembershipsTitle": "عضويات الأنشطة التجارية التي سيتم إزالتها",
+      "removableMembershipsDescription": "سيتم إزالة العضويات التالية بأمان (مع الحفاظ على الأنشطة التجارية والفروع):",
+      "cleanupSummary": "السجلات التابعة للحساب التي سيتم حذفها: {{roles}} دور، {{sessions}} جلسة، {{invitations}} دعوة. ستظل سجلات التدقيق محفوظة."
+    }
+  },
+  "pagination": {
+    "showing": "عرض {{from}}–{{to}} من {{total}}",
+    "page": "صفحة {{page}} من {{totalPages}}",
+    "previous": "السابق",
+    "next": "التالي"
+  },
+  "empty": {
+    "title": "لم يتم العثور على مستخدمين",
+    "description": "حاول تعديل البحث أو معايير التصفية، أو أنشئ مستخدمًا جديدًا."
+  },
+  "emptyDeleted": {
+    "title": "لا يوجد مستخدمون محذوفون",
+    "description": "سيظهر المستخدمون المحذوفون مؤقتًا هنا ويمكن استعادتهم أو حذفهم نهائيًا."
+  },
+  "error": {
+    "title": "فشل تحميل المستخدمين",
+    "description": "حدثت مشكلة أثناء تحميل دليل المستخدمين. يرجى المحاولة مرة أخرى.",
+    "retry": "إعادة المحاولة"
+  },
+  "unauthorized": {
+    "title": "الوصول مقيد",
+    "description": "ليس لديك صلاحية لعرض مستخدمي المنصة."
+  },
+  "toasts": {
+    "createdAndInvited": "تم إنشاء المستخدم وإرسال الدعوة.",
+    "createdEmailFailed": "تم إنشاء المستخدم، لكن تعذر تسليم بريد الدعوة.",
+    "updated": "تم تحديث المستخدم بنجاح.",
+    "rolesUpdated": "تم تحديث أدوار المستخدم.",
+    "invitationSent": "تم إرسال بريد الدعوة.",
+    "invitationCancelled": "تم إلغاء الدعوة.",
+    "emailChangeRequested": "تمت معالجة تغيير البريد الإلكتروني بنجاح.",
+    "blocked": "تم حظر المستخدم وإنهاء جلساته.",
+    "unblocked": "تم إلغاء حظر المستخدم.",
+    "softDeleted": "تم نقل المستخدم إلى المحذوفين.",
+    "deleted": "تم نقل المستخدم إلى المحذوفين.",
+    "restored": "تمت استعادة المستخدم.",
+    "permanentlyDeleted": "تم حذف المستخدم نهائيًا.",
+    "passwordResetSent": "تم إرسال بريد إعادة تعيين كلمة المرور.",
+    "sessionRevoked": "تم إنهاء الجلسة.",
+    "allSessionsRevoked": "تم إنهاء جميع جلسات المستخدم.",
+    "membershipAdded": "تمت إضافة عضوية النشاط التجاري.",
+    "membershipUpdated": "تم تحديث عضوية النشاط التجاري.",
+    "membershipRemoved": "تمت إزالة عضوية النشاط التجاري.",
+    "error": "فشلت العملية. يرجى المحاولة مرة أخرى."
+  },
+  "publicInvitation": {
+    "badge": "دعوة حساب",
+    "title": "إعداد حسابك",
+    "description": "مرحبًا {{name}}. أنشئ كلمة مرور قوية لتفعيل حسابك في طابور.",
+    "accountEmail": "البريد المدعو",
+    "newPassword": "كلمة المرور الجديدة",
+    "passwordPlaceholder": "أدخل كلمة مرور قوية",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "confirmPlaceholder": "أعد إدخال كلمة المرور",
+    "togglePassword": "إظهار أو إخفاء كلمة المرور",
+    "passwordRules": "استخدم 8 أحرف على الأقل تتضمن حرفًا كبيرًا ورقمًا واحدًا على الأقل.",
+    "submit": "تفعيل الحساب",
+    "submitting": "جاري التفعيل...",
+    "validating": "جاري التحقق من رابط الدعوة...",
+    "missingTokenTitle": "رابط الدعوة غير مكتمل",
+    "missingTokenDescription": "رابط الدعوة هذا غير مكتمل. يرجى فتح الرابط الكامل من بريدك الإلكتروني.",
+    "invalidTitle": "الدعوة غير متاحة",
+    "invalidDescription": "رابط الدعوة هذا غير صالح أو منتهي الصلاحية أو ملغى أو تم استخدامه بالفعل.",
+    "successTitle": "تم تفعيل الحساب",
+    "successDescription": "تم تعيين كلمة المرور الخاصة بك وأصبح حسابك نشطًا الآن.",
+    "goToLogin": "الانتقال إلى تسجيل الدخول",
+    "backToLogin": "العودة إلى تسجيل الدخول",
+    "acceptFailed": "تعذر تفعيل حسابك. يرجى التحقق من كلمة المرور والمحاولة مرة أخرى."
+  },
+  "publicEmailChange": {
+    "verifying": "جاري التحقق من بريدك الإلكتروني الجديد...",
+    "successTitle": "تم تحديث البريد الإلكتروني",
+    "successDescription": "تم التحقق من عنوان بريدك الإلكتروني الجديد وتحديثه بنجاح.",
+    "goToLogin": "الانتقال إلى تسجيل الدخول",
+    "invalidTitle": "فشل التحقق",
+    "invalidDescription": "رابط التحقق من البريد الإلكتروني غير صالح أو منتهي الصلاحية.",
+    "missingTokenDescription": "رابط التحقق هذا يفتقد الرمز المميز.",
+    "backToLogin": "العودة إلى تسجيل الدخول"
+  }
+}
