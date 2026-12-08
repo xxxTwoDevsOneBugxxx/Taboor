@@ -9,15 +9,14 @@ import {
   LifeBuoyIcon,
   ListOrderedIcon,
   SettingsIcon,
-  ShieldCheckIcon,
   StoreIcon,
   TicketIcon,
   UsersIcon,
   BuildingIcon,
   CreditCardIcon,
+  HistoryIcon,
   LayoutDashboardIcon,
   Building2Icon,
-  ActivityIcon,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -125,7 +124,7 @@ export const platformNavConfig: SidebarConfig = [
       { key: 'subscriptions', url: '/subscriptions', icon: CreditCardIcon },
       { key: 'users', url: '/users', icon: UsersIcon },
       { key: 'roles', url: '/roles', icon: KeyRoundIcon },
-      { key: 'auditLogs', url: '/audit-logs', icon: ShieldCheckIcon },
+      { key: 'history', url: '/history', icon: HistoryIcon },
     ],
   },
   {
@@ -145,11 +144,12 @@ export const platformNavConfig: SidebarConfig = [
     labelKey: 'groups.ops',
     items: [
       { key: 'supportTickets', url: '/support-tickets', icon: LifeBuoyIcon },
-      { key: 'activity', url: '/activity', icon: ActivityIcon },
     ],
   },
 ]
 
-export const PLATFORM_PATHS = platformNavConfig.flatMap((section) =>
-  section.items.map((item) => item.url),
-)
+export const PLATFORM_PATHS = [
+  ...platformNavConfig.flatMap((section) => section.items.map((item) => item.url)),
+  '/audit-logs',
+  '/activity',
+]

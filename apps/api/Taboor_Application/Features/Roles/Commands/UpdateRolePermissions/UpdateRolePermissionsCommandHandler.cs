@@ -1,3 +1,4 @@
+using System.Data;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
+using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Roles.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
@@ -18,6 +20,7 @@ public class UpdateRolePermissionsCommandHandler(
     ICurrentUserService currentUserService,
     IPlatformPermissionService permissionService,
     IPermissionLocalizer localizer,
+    IAuditLogService auditLogService,
     ILogger<UpdateRolePermissionsCommandHandler> logger)
     : IRequestHandler<UpdateRolePermissionsCommand, IReadOnlyList<string>>
 {
@@ -140,6 +143,35 @@ public class UpdateRolePermissionsCommandHandler(
             if (toAdd.Count > 0)
             {
                 context.RoleClaims.AddRange(toAdd);
+            }
+
+            var addedKeysList = toAdd.Select(c => c.ClaimValue).Where(v => v != null).Select(v => v!).OrderBy(v => v, StringComparer.Ordinal).ToList();
+            var removedKeysList = toRemove.Select(c => c.ClaimValue).Where(v => v != null).Select(v => v!).OrderBy(v => v, StringComparer.Ordinal).ToList();
+
+            if (addedKeysList.Count > 0 || removedKeysList.Count > 0)
+            {
+                await auditLogService.WriteAsync(new AuditLogEntry(
+                    Action: "Role.PermissionsUpdated",
+                    EntityType: "Role",
+                    EntityId: role.Id,
+                    PreviousValues: new Dictionary<string, object?>
+                    {
+                        ["permissions"] = existingSet.OrderBy(p => p, StringComparer.Ordinal).ToList()
+                    },
+                    NewValues: new Dictionary<string, object?>
+                    {
+                        ["permissions"] = targetSet.OrderBy(p => p, StringComparer.Ordinal).ToList()
+                    },
+                    Metadata: new Dictionary<string, object?>
+                    {
+                        ["addedPermissions"] = addedKeysList,
+                        ["removedPermissions"] = removedKeysList
+                    },
+                    EventKey: HistoryEventKeys.RolePermissionsUpdated,
+                    ActionKey: HistoryActionKeys.Security,
+                    ModuleKey: HistoryModuleKeys.Roles,
+                    ResourceNameSnapshot: role.Name,
+                    Scope: HistoryScope.Platform), saveChanges: false, ct: ct);
             }
 
             await context.SaveChangesAsync(ct);

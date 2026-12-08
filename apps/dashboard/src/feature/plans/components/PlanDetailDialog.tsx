@@ -18,6 +18,9 @@ import {
 import { Input } from '#/components/ui/input'
 import { SegmentedControl } from '#/components/ui/segmented-control'
 import { Spinner } from '#/components/ui/spinner'
+import { HistoryChangeList } from '#/feature/history/components/HistoryChangeList'
+import { useIntentionalViewTracking } from '#/feature/history/hooks/use-intentional-view-tracking'
+import { formatLocalDate, formatLocalDateTime } from '#/lib/date-format'
 import { useHasPlatformPermission } from '#/feature/roles/hooks/use-roles'
 import {
   usePlan,
@@ -52,7 +55,6 @@ export function PlanDetailDialog({
   onOpenChange,
 }: PlanDetailDialogProps) {
   const { t, i18n } = useTranslation('plans')
-  const locale = i18n.language.startsWith('ar') ? 'ar-EG' : 'en-US'
 
   const canViewSubscribers = useHasPlatformPermission(
     'Platform.Plans.ViewSubscribers',
@@ -76,6 +78,24 @@ export function PlanDetailDialog({
   const { data: detail } = usePlan(plan?.id ?? null, open)
   const current = detail ?? plan
 
+  const planViewPayload = React.useMemo(
+    () =>
+      current
+        ? {
+            moduleKey: 'plans' as const,
+            entityType: 'Plan',
+            entityId: String(current.id),
+            resourceName: current.name,
+          }
+        : null,
+    [current],
+  )
+  useIntentionalViewTracking(
+    open && Boolean(current),
+    planViewPayload,
+    open && current ? `plan-detail:${current.id}` : null,
+  )
+
   const subscribersQuery = usePlanSubscribers(
     current?.id ?? null,
     { pageNumber: subPage, pageSize: 10, search: subSearch || undefined },
@@ -91,13 +111,10 @@ export function PlanDetailDialog({
   if (!current) return null
 
   const formatDate = (iso?: string | null) =>
-    iso ? new Date(iso).toLocaleDateString(locale, { dateStyle: 'medium' }) : '—'
+    iso ? formatLocalDate(iso, i18n.language) : '—'
 
   const formatDateTime = (iso: string) =>
-    new Date(iso).toLocaleString(locale, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    })
+    formatLocalDateTime(iso, i18n.language)
 
   const tabOptions: Array<{ value: DetailTab; label: string }> = [
     { value: 'overview', label: t('tabs.overview') },
@@ -426,7 +443,16 @@ export function PlanDetailDialog({
                       className="rounded-lg border border-border bg-card p-3 text-xs"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <Badge variant="outline">{item.action}</Badge>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="outline">
+                            {item.actionLabel || item.action}
+                          </Badge>
+                          {item.eventTitle && (
+                            <span className="font-semibold text-foreground">
+                              {item.eventTitle}
+                            </span>
+                          )}
+                        </div>
                         <span className="text-muted-foreground tabular-nums">
                           {formatDateTime(item.createdAt)}
                         </span>
@@ -434,7 +460,11 @@ export function PlanDetailDialog({
                       <p className="mt-1.5 text-muted-foreground">
                         {item.actorName || item.actorEmail || t('details.systemActor')}
                       </p>
-                      {(item.previousValuesJson || item.newValuesJson) && (
+                      {item.changes && item.changes.length > 0 ? (
+                        <div className="mt-2">
+                          <HistoryChangeList changes={item.changes} compact />
+                        </div>
+                      ) : (item.previousValuesJson || item.newValuesJson) && (
                         <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                           {item.previousValuesJson && (
                             <pre className="overflow-x-auto rounded bg-muted/50 p-2 text-[11px] text-muted-foreground">

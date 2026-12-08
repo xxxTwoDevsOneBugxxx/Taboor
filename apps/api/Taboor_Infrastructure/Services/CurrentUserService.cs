@@ -62,4 +62,14 @@ public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICur
             return null;
         }
     }
+
+    public string? UserAgent
+    {
+        get
+        {
+            var ua = httpContextAccessor.HttpContext?.Request.Headers.UserAgent.FirstOrDefault()?.Trim();
+            if (string.IsNullOrWhiteSpace(ua)) return null;
+            return ua.Length > 512 ? ua[..512] : ua;
+        }
+    }
 }

@@ -43,6 +43,7 @@ public class DeactivatePlanCommandHandler(
                 Action: "Plan.Deactivated",
                 EntityType: "Plan",
                 EntityId: plan.Id.ToString(),
+                ResourceNameSnapshot: plan.Name,
                 PreviousValues: new Dictionary<string, object?> { ["isActive"] = true },
                 NewValues: new Dictionary<string, object?> { ["isActive"] = false, ["name"] = plan.Name }), saveChanges: true, ct: ct);
 

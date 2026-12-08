@@ -1,3 +1,4 @@
+using System.Data;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
+using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Roles.DTOs;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
@@ -18,6 +20,7 @@ public class UpdateRoleCommandHandler(
     ICurrentUserService currentUserService,
     IPlatformPermissionService permissionService,
     IPermissionLocalizer localizer,
+    IAuditLogService auditLogService,
     ILogger<UpdateRoleCommandHandler> logger)
     : IRequestHandler<UpdateRoleCommand, RoleDetailDto>
 {
@@ -61,6 +64,7 @@ public class UpdateRoleCommandHandler(
         var previousName = role.Name;
         var previousDescription = role.Description;
 
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         role.UpdateDetails(trimmedName, request.Description);
         var updateResult = await roleManager.UpdateAsync(role);
         if (!updateResult.Succeeded)
@@ -69,6 +73,35 @@ public class UpdateRoleCommandHandler(
             throw AppException.Validation(errorMessage, RoleErrorCodes.RoleOperationFailed);
         }
 
+        var prevValues = new Dictionary<string, object?>();
+        var nextValues = new Dictionary<string, object?>();
+        if (!string.Equals(previousName, role.Name, StringComparison.Ordinal))
+        {
+            prevValues["name"] = previousName;
+            nextValues["name"] = role.Name;
+        }
+        if (!string.Equals(previousDescription, role.Description, StringComparison.Ordinal))
+        {
+            prevValues["description"] = previousDescription;
+            nextValues["description"] = role.Description;
+        }
+
+        if (nextValues.Count > 0)
+        {
+            await auditLogService.WriteAsync(new AuditLogEntry(
+                Action: "Role.Updated",
+                EntityType: "Role",
+                EntityId: role.Id,
+                PreviousValues: prevValues,
+                NewValues: nextValues,
+                EventKey: HistoryEventKeys.RoleUpdated,
+                ActionKey: HistoryActionKeys.Update,
+                ModuleKey: HistoryModuleKeys.Roles,
+                ResourceNameSnapshot: role.Name ?? trimmedName,
+                Scope: HistoryScope.Platform), ct: ct);
+        }
+
+        await transaction.CommitAsync(ct);
         permissionService.InvalidateAll();
 
         logger.LogInformation(

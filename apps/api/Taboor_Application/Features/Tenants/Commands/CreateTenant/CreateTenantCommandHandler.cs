@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Plans.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
@@ -25,6 +26,7 @@ public class CreateTenantCommandHandler(
     IEmailSender emailSender,
     IEmailTemplateService emailTemplateService,
     IConfiguration configuration,
+    IAuditLogService auditLogService,
     ILogger<CreateTenantCommandHandler> logger)
     : IRequestHandler<CreateTenantCommand, Guid>
 {
@@ -162,6 +164,29 @@ public class CreateTenantCommandHandler(
             context.TenantSubscriptions.Add(subscription);
 
             await context.SaveChangesAsync(ct);
+
+            await auditLogService.WriteAsync(new AuditLogEntry(
+                Action: "Tenant.Created",
+                EntityType: "Tenant",
+                EntityId: tenant.Id.ToString(),
+                TargetUserId: user.Id,
+                NewValues: new Dictionary<string, object?>
+                {
+                    ["name"] = tenant.Name,
+                    ["slug"] = tenant.Slug,
+                    ["contactEmail"] = tenant.ContactEmail,
+                    ["contactPhone"] = tenant.ContactPhone,
+                    ["planName"] = plan.Name,
+                    ["billingCycle"] = selectedPrice.BillingCycle.ToString(),
+                    ["status"] = tenant.Status.ToString()
+                },
+                EventKey: HistoryEventKeys.TenantCreated,
+                ActionKey: HistoryActionKeys.Create,
+                ModuleKey: HistoryModuleKeys.Tenants,
+                ResourceNameSnapshot: tenant.Name,
+                Scope: HistoryScope.Platform,
+                TenantId: tenant.Id), saveChanges: true, ct: ct);
+
             await transaction.CommitAsync(ct);
             }
             catch

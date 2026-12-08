@@ -1,3 +1,5 @@
+import type { HistoryChangeItem } from '#/feature/history/history-types'
+
 export type UserAccountStatus =
   | 'Active'
   | 'Invited'
@@ -70,6 +72,11 @@ export interface UserAuditLog {
   ipAddress: string | null
   outcome: string
   createdAt: string
+  eventKey?: string | null
+  actionKey?: string | null
+  eventTitle?: string | null
+  actionLabel?: string | null
+  changes?: HistoryChangeItem[] | null
 }
 
 export interface UserListItem {

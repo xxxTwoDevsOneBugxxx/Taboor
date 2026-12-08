@@ -1,3 +1,4 @@
+using System.Data;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -7,6 +8,7 @@ using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
+using Taboor_Application.Features.History.Registry;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 
@@ -26,6 +28,7 @@ public class DeleteRoleCommandHandler(
     ICurrentUserService currentUserService,
     IPlatformPermissionService permissionService,
     IPermissionLocalizer localizer,
+    IAuditLogService auditLogService,
     ILogger<DeleteRoleCommandHandler> logger)
     : IRequestHandler<DeleteRoleCommand, Unit>
 {
@@ -78,6 +81,7 @@ public class DeleteRoleCommandHandler(
             await context.SaveChangesAsync(ct);
         }
 
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         try
         {
             var result = await roleManager.DeleteAsync(role);
@@ -101,6 +105,23 @@ public class DeleteRoleCommandHandler(
                 RoleErrorCodes.RoleDeleteHasAssignedUsers);
         }
 
+        await auditLogService.WriteAsync(new AuditLogEntry(
+            Action: "Role.Deleted",
+            EntityType: "Role",
+            EntityId: roleId,
+            PreviousValues: new Dictionary<string, object?>
+            {
+                ["name"] = roleName,
+                ["description"] = role.Description,
+                ["permissionsCount"] = claims.Count
+            },
+            EventKey: HistoryEventKeys.RoleDeleted,
+            ActionKey: HistoryActionKeys.Delete,
+            ModuleKey: HistoryModuleKeys.Roles,
+            ResourceNameSnapshot: roleName,
+            Scope: HistoryScope.Platform), ct: ct);
+
+        await transaction.CommitAsync(ct);
         permissionService.InvalidateAll();
 
         logger.LogInformation(

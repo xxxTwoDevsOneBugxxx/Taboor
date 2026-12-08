@@ -1,3 +1,4 @@
+using System.Data;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -5,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
+using Taboor_Application.Features.History.Registry;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 
@@ -20,9 +22,11 @@ public class ActivateRoleValidator : AbstractValidator<ActivateRoleCommand>
 
 public class ActivateRoleCommandHandler(
     RoleManager<ApplicationRole> roleManager,
+    IApplicationDbContext context,
     ICurrentUserService currentUserService,
     IPlatformPermissionService permissionService,
     IPermissionLocalizer localizer,
+    IAuditLogService auditLogService,
     ILogger<ActivateRoleCommandHandler> logger)
     : IRequestHandler<ActivateRoleCommand, Unit>
 {
@@ -43,6 +47,7 @@ public class ActivateRoleCommandHandler(
                 RoleErrorCodes.RoleAlreadyActive);
         }
 
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         role.Activate();
         var result = await roleManager.UpdateAsync(role);
         if (!result.Succeeded)
@@ -51,6 +56,19 @@ public class ActivateRoleCommandHandler(
             throw AppException.Validation(errorMessage, RoleErrorCodes.RoleOperationFailed);
         }
 
+        await auditLogService.WriteAsync(new AuditLogEntry(
+            Action: "Role.Activated",
+            EntityType: "Role",
+            EntityId: role.Id,
+            PreviousValues: new Dictionary<string, object?> { ["isActive"] = false },
+            NewValues: new Dictionary<string, object?> { ["isActive"] = true },
+            EventKey: HistoryEventKeys.RoleActivated,
+            ActionKey: HistoryActionKeys.Activate,
+            ModuleKey: HistoryModuleKeys.Roles,
+            ResourceNameSnapshot: role.Name,
+            Scope: HistoryScope.Platform), ct: ct);
+
+        await transaction.CommitAsync(ct);
         permissionService.InvalidateAll();
 
         logger.LogInformation(

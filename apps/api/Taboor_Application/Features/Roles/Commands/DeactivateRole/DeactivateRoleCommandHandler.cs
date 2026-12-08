@@ -1,3 +1,4 @@
+using System.Data;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -6,6 +7,7 @@ using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
+using Taboor_Application.Features.History.Registry;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 
@@ -21,9 +23,11 @@ public class DeactivateRoleValidator : AbstractValidator<DeactivateRoleCommand>
 
 public class DeactivateRoleCommandHandler(
     RoleManager<ApplicationRole> roleManager,
+    IApplicationDbContext context,
     ICurrentUserService currentUserService,
     IPlatformPermissionService permissionService,
     IPermissionLocalizer localizer,
+    IAuditLogService auditLogService,
     ILogger<DeactivateRoleCommandHandler> logger)
     : IRequestHandler<DeactivateRoleCommand, Unit>
 {
@@ -51,6 +55,7 @@ public class DeactivateRoleCommandHandler(
                 RoleErrorCodes.RoleAlreadyInactive);
         }
 
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         // Preserve role claims and user-role assignments; only mark inactive
         role.Deactivate();
         var result = await roleManager.UpdateAsync(role);
@@ -59,6 +64,20 @@ public class DeactivateRoleCommandHandler(
             var errorMessage = string.Join("; ", result.Errors.Select(e => e.Description));
             throw AppException.Validation(errorMessage, RoleErrorCodes.RoleOperationFailed);
         }
+
+        await auditLogService.WriteAsync(new AuditLogEntry(
+            Action: "Role.Deactivated",
+            EntityType: "Role",
+            EntityId: role.Id,
+            PreviousValues: new Dictionary<string, object?> { ["isActive"] = true },
+            NewValues: new Dictionary<string, object?> { ["isActive"] = false },
+            EventKey: HistoryEventKeys.RoleDeactivated,
+            ActionKey: HistoryActionKeys.Deactivate,
+            ModuleKey: HistoryModuleKeys.Roles,
+            ResourceNameSnapshot: role.Name,
+            Scope: HistoryScope.Platform), ct: ct);
+
+        await transaction.CommitAsync(ct);
 
         // Immediately revoke effective permissions for existing JWT holders
         permissionService.InvalidateAll();

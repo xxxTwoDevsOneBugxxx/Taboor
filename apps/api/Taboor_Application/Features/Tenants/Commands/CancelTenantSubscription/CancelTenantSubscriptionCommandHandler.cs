@@ -2,6 +2,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.History.Registry;
+using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Tenants.Commands.CancelTenantSubscription;
@@ -11,16 +13,21 @@ namespace Taboor_Application.Features.Tenants.Commands.CancelTenantSubscription;
 /// Enforces business rules for cancellation, transitions subscription to Canceled status,
 /// and persists cancellation metadata.
 /// </summary>
-public class CancelTenantSubscriptionCommandHandler(IApplicationDbContext context)
+public class CancelTenantSubscriptionCommandHandler(
+    IApplicationDbContext context,
+    IAuditLogService auditLogService)
     : IRequestHandler<CancelTenantSubscriptionCommand>
 {
     public async Task Handle(CancelTenantSubscriptionCommand request, CancellationToken ct)
     {
         // 1. Ensure Tenant exists
-        var tenantExists = await context.Tenants
-            .AnyAsync(t => t.Id == request.TenantId, ct);
+        var tenant = await context.Tenants
+            .AsNoTracking()
+            .Where(t => t.Id == request.TenantId)
+            .Select(t => new { t.Id, t.Name })
+            .FirstOrDefaultAsync(ct);
 
-        if (!tenantExists)
+        if (tenant is null)
         {
             throw AppException.NotFound($"Tenant with ID ({request.TenantId}) was not found.");
         }
@@ -46,8 +53,24 @@ public class CancelTenantSubscriptionCommandHandler(IApplicationDbContext contex
             throw AppException.Conflict("Subscription has already expired and cannot be canceled.");
         }
 
-        // 3. Execute domain behavior
+        var prevStatus = currentSub.Status.ToString();
+
+        // 3. Execute domain behavior and persist audit log atomically
         currentSub.Cancel(request.Reason);
+
+        await auditLogService.WriteAsync(new AuditLogEntry(
+            Action: "Subscription.Cancelled",
+            EntityType: "TenantSubscription",
+            EntityId: currentSub.Id.ToString(),
+            PreviousValues: new Dictionary<string, object?> { ["status"] = prevStatus },
+            NewValues: new Dictionary<string, object?> { ["status"] = currentSub.Status.ToString(), ["reason"] = request.Reason },
+            EventKey: HistoryEventKeys.SubscriptionCancelled,
+            ActionKey: HistoryActionKeys.Cancel,
+            ModuleKey: HistoryModuleKeys.Subscriptions,
+            ResourceNameSnapshot: tenant.Name,
+            Scope: HistoryScope.Platform,
+            TenantId: tenant.Id,
+            Reason: request.Reason), saveChanges: false, ct: ct);
 
         await context.SaveChangesAsync(ct);
     }

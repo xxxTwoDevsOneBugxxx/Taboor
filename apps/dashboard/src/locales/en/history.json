@@ -1,0 +1,102 @@
+{
+  "title": "History & Audit Logs",
+  "description": "Centralized, immutable record of platform administrative actions and intentional views.",
+  "summary": {
+    "totalRecords": "Total Records",
+    "todayActivity": "Today's Activity",
+    "dataChanges": "Data Changes",
+    "viewActivity": "View Activity"
+  },
+  "toolbar": {
+    "searchPlaceholder": "Search actor, action, module, or resource...",
+    "clearSearch": "Clear search",
+    "module": "Module",
+    "allModules": "All Modules",
+    "action": "Action",
+    "allActions": "All Actions",
+    "actor": "Actor",
+    "allActors": "All Actors",
+    "actorSearchPlaceholder": "Filter actor...",
+    "dateRange": "Date Range",
+    "allTime": "All Time",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "last7days": "Last 7 Days",
+    "last30days": "Last 30 Days",
+    "customRange": "Custom Range",
+    "fromDate": "From",
+    "toDate": "To",
+    "applyRange": "Apply",
+    "sortBy": "Sort by",
+    "sortDirection": "Direction",
+    "resetFilters": "Reset"
+  },
+  "sort": {
+    "createdAt": "Date & Time",
+    "actor": "Actor",
+    "module": "Module",
+    "action": "Action",
+    "desc": "Newest First",
+    "asc": "Oldest First"
+  },
+  "table": {
+    "actor": "Actor",
+    "action": "Action",
+    "module": "Module",
+    "resource": "Resource",
+    "dateTime": "Date and Time",
+    "actions": "Actions",
+    "viewDetails": "View Details",
+    "noResource": "—",
+    "changesCount_one": "{{count}} change",
+    "changesCount_other": "{{count}} changes"
+  },
+  "pagination": {
+    "showing": "Showing {{from}}–{{to}} of {{total}}",
+    "perPage": "Rows per page",
+    "pageOf": "Page {{page}} of {{totalPages}}"
+  },
+  "detail": {
+    "title": "Activity Details",
+    "subtitle": "Immutable audit record captured at execution time.",
+    "overview": "Event Overview",
+    "actor": "Actor",
+    "action": "Action",
+    "module": "Module",
+    "resource": "Resource",
+    "scope": "Scope",
+    "outcome": "Outcome",
+    "dateTime": "Date and Time",
+    "reason": "Reason",
+    "openResource": "Open Resource",
+    "changesTitle": "Field Changes",
+    "noChanges": "No field-level mutations were recorded for this event.",
+    "field": "Field",
+    "previousValue": "Previous Value",
+    "newValue": "New Value",
+    "technicalMetadata": "Technical & Security Metadata",
+    "metadataRestricted": "Technical metadata is restricted to users with sensitive data permission.",
+    "ipAddress": "IP Address",
+    "userAgent": "User Agent",
+    "correlationId": "Correlation ID",
+    "retention": "Retention Policy",
+    "retentionIndefinite": "Retained indefinitely (v{{version}})",
+    "retentionExpires": "Expires on {{date}} (v{{version}})",
+    "additionalMetadata": "Additional Metadata"
+  },
+  "states": {
+    "emptyTitle": "No history records found",
+    "emptyDescription": "Try adjusting your search query or active filters.",
+    "errorTitle": "Unable to load history",
+    "errorDescription": "An error occurred while fetching history records.",
+    "retry": "Retry"
+  },
+  "activityTab": {
+    "title": "Activity",
+    "empty": "No recorded activity for this item yet.",
+    "error": "Unable to load activity log.",
+    "loadMore": "Load More",
+    "previous": "Previous",
+    "next": "Next"
+  }
+}

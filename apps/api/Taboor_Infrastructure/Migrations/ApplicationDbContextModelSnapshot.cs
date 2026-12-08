@@ -332,6 +332,11 @@ namespace Taboor_Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("ActionKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<string>("ActorEmailSnapshot")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -343,6 +348,9 @@ namespace Taboor_Infrastructure.Migrations
                     b.Property<string>("ActorUserId")
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid?>("BranchId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CorrelationId")
                         .HasMaxLength(128)
@@ -361,12 +369,26 @@ namespace Taboor_Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("EventKey")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("InteractionId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
                     b.Property<string>("IpAddress")
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("MetadataJson")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModuleKey")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("NewValuesJson")
                         .HasColumnType("nvarchar(max)");
@@ -379,9 +401,37 @@ namespace Taboor_Infrastructure.Migrations
                     b.Property<string>("PreviousValuesJson")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ResourceNameSnapshot")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("RetentionExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RetentionPolicyVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<int>("Scope")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("TargetUserId")
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
 
                     b.HasKey("Id");
 
@@ -389,9 +439,40 @@ namespace Taboor_Infrastructure.Migrations
 
                     b.HasIndex("CreatedAt");
 
+                    b.HasIndex("RetentionExpiresAt")
+                        .HasDatabaseName("IX_AuditLogs_RetentionExpiresAt")
+                        .HasFilter("[RetentionExpiresAt] IS NOT NULL");
+
                     b.HasIndex("ActorUserId", "CreatedAt");
 
                     b.HasIndex("TargetUserId", "CreatedAt");
+
+                    b.HasIndex("ActorUserId", "InteractionId", "ActionKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AuditLogs_Interaction_View")
+                        .HasFilter("[ActorUserId] IS NOT NULL AND [InteractionId] IS NOT NULL AND [ActionKey] = 'view'");
+
+                    b.HasIndex("EntityType", "EntityId", "CreatedAt")
+                        .IsDescending(false, false, true)
+                        .HasDatabaseName("IX_AuditLogs_EntityType_EntityId_CreatedAt");
+
+                    b.HasIndex("Scope", "ActorUserId", "CreatedAt")
+                        .IsDescending(false, false, true)
+                        .HasDatabaseName("IX_AuditLogs_Scope_ActorUserId_CreatedAt");
+
+                    b.HasIndex("Scope", "CreatedAt", "Id")
+                        .IsDescending(false, true, false)
+                        .HasDatabaseName("IX_AuditLogs_Scope_CreatedAt_Id");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("Scope", "CreatedAt", "Id"), new[] { "ActorUserId", "ActorNameSnapshot", "ActorEmailSnapshot", "EventKey", "ActionKey", "ModuleKey", "EntityType", "EntityId", "ResourceNameSnapshot", "TargetUserId", "TenantId", "Outcome", "Action" });
+
+                    b.HasIndex("Scope", "ActionKey", "CreatedAt", "Id")
+                        .IsDescending(false, false, true, false)
+                        .HasDatabaseName("IX_AuditLogs_Scope_ActionKey_CreatedAt_Id");
+
+                    b.HasIndex("Scope", "ModuleKey", "CreatedAt", "Id")
+                        .IsDescending(false, false, true, false)
+                        .HasDatabaseName("IX_AuditLogs_Scope_ModuleKey_CreatedAt_Id");
 
                     b.ToTable("AuditLogs", (string)null);
                 });

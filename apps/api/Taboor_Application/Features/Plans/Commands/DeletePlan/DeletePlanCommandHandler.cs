@@ -54,6 +54,7 @@ public class DeletePlanCommandHandler(
                 Action: "Plan.Deleted",
                 EntityType: "Plan",
                 EntityId: plan.Id.ToString(),
+                ResourceNameSnapshot: plan.Name,
                 PreviousValues: new Dictionary<string, object?>
                 {
                     ["name"] = plan.Name,

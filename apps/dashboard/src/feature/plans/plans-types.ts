@@ -1,3 +1,5 @@
+import type { HistoryChangeItem } from '#/feature/history/history-types'
+
 export enum BillingCycle {
   Monthly = 1,
   Yearly = 2,
@@ -111,6 +113,11 @@ export interface PlanActivity {
   previousValuesJson?: string | null
   newValuesJson?: string | null
   createdAt: string
+  eventKey?: string | null
+  actionKey?: string | null
+  eventTitle?: string | null
+  actionLabel?: string | null
+  changes?: HistoryChangeItem[] | null
 }
 
 export interface PlansQueryParams {

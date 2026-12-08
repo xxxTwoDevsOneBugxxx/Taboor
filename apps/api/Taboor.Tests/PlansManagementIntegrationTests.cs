@@ -478,6 +478,9 @@ public class PlansManagementIntegrationTests : IClassFixture<TaboorApiFactory>
     {
         public Task WriteAsync(AuditLogEntry entry, bool saveChanges = false, CancellationToken ct = default)
             => throw new InvalidOperationException("Simulated audit log failure.");
+
+        public Task<bool> WriteViewIfAbsentAsync(AuditLogEntry entry, CancellationToken ct = default)
+            => throw new InvalidOperationException("Simulated audit log failure.");
     }
 
     private async Task<HttpClient> CreateAuthenticatedClientAsync(string email)

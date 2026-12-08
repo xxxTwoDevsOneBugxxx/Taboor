@@ -13,6 +13,7 @@ using Taboor_Application.Features.Roles.Commands.UpdateRolePermissions;
 using Taboor_Application.Features.Roles.DTOs;
 using Taboor_Application.Features.Roles.Queries.GetPlatformRoleById;
 using Taboor_Application.Features.Roles.Queries.GetPlatformRoles;
+using Taboor_Application.Features.Roles.Queries.GetRoleActivity;
 using Taboor_Application.Features.Roles.Queries.GetRoleAssignedUsers;
 using Taboor_Application.Features.Roles.Queries.GetRolePermissions;
 using Taboor_Application.Features.Roles.Queries.GetRolesSummary;
@@ -145,6 +146,22 @@ public class PlatformRolesController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(new GetRoleAssignedUsersQuery(id, pageNumber, pageSize, search), ct);
         return Ok(ApiResponse<IReadOnlyList<RoleAssignedUserDto>>.PagedSuccess(
+            result.Items,
+            result.PageNumber,
+            result.PageSize,
+            result.TotalCount));
+    }
+
+    [HttpGet("{id}/activity")]
+    [Authorize(Policy = Permissions.Roles.View)]
+    public async Task<IActionResult> GetActivity(
+        [FromRoute] string id,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 15,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetRoleActivityQuery(id, pageNumber, pageSize), ct);
+        return Ok(ApiResponse<IReadOnlyList<RoleActivityDto>>.PagedSuccess(
             result.Items,
             result.PageNumber,
             result.PageSize,

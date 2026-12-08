@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.History.Options;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using Taboor_Infrastructure.DB;
@@ -57,6 +58,10 @@ namespace Taboor_Infrastructure.Config
       services.AddScoped<IPlatformPermissionService, PlatformPermissionService>();
       services.AddScoped<ISessionValidationService, SessionValidationService>();
       services.AddScoped<IAuditLogService, AuditLogService>();
+
+      services.Configure<HistoryRetentionOptions>(
+          configuration.GetSection(HistoryRetentionOptions.SectionName));
+      services.AddHostedService<HistoryRetentionCleanupService>();
 
       return services;
     }

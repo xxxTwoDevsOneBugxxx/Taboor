@@ -1,0 +1,112 @@
+namespace Taboor_Application.Features.History.Registry;
+
+/// <summary>
+/// Canonical module keys used for audit history classification, filtering, authorization, and localization.
+/// </summary>
+public static class HistoryModuleKeys
+{
+    public const string Roles = "roles";
+    public const string Users = "users";
+    public const string Plans = "plans";
+    public const string Tenants = "tenants";
+    public const string Subscriptions = "subscriptions";
+    public const string History = "history";
+    public const string System = "system";
+
+    public static readonly IReadOnlyList<string> PlatformModules =
+    [
+        Roles,
+        Users,
+        Plans,
+        Tenants,
+        Subscriptions,
+        History
+    ];
+}
+
+/// <summary>
+/// Canonical action categories used for audit history filtering and localization.
+/// </summary>
+public static class HistoryActionKeys
+{
+    public const string Create = "create";
+    public const string Update = "update";
+    public const string Delete = "delete";
+    public const string Activate = "activate";
+    public const string Deactivate = "deactivate";
+    public const string Block = "block";
+    public const string Unblock = "unblock";
+    public const string Restore = "restore";
+    public const string Suspend = "suspend";
+    public const string Renew = "renew";
+    public const string Cancel = "cancel";
+    public const string View = "view";
+    public const string Security = "security";
+    public const string Invite = "invite";
+    public const string Membership = "membership";
+}
+
+/// <summary>
+/// Canonical event keys registered in <see cref="HistoryEventRegistry"/>.
+/// </summary>
+public static class HistoryEventKeys
+{
+    // Roles
+    public const string RoleCreated = "roles.created";
+    public const string RoleUpdated = "roles.updated";
+    public const string RolePermissionsUpdated = "roles.permissions_updated";
+    public const string RoleActivated = "roles.activated";
+    public const string RoleDeactivated = "roles.deactivated";
+    public const string RoleDeleted = "roles.deleted";
+    public const string RoleViewed = "roles.viewed";
+
+    // Users
+    public const string UserCreated = "users.created";
+    public const string UserUpdated = "users.updated";
+    public const string UserRolesUpdated = "users.roles_updated";
+    public const string UserBlocked = "users.blocked";
+    public const string UserBlockUpdated = "users.block_updated";
+    public const string UserUnblocked = "users.unblocked";
+    public const string UserSoftDeleted = "users.soft_deleted";
+    public const string UserRestored = "users.restored";
+    public const string UserPermanentlyDeleted = "users.permanently_deleted";
+    public const string UserPasswordResetRequested = "users.password_reset_requested";
+    public const string UserEmailChanged = "users.email_changed";
+    public const string UserEmailChangeRequested = "users.email_change_requested";
+    public const string UserEmailChangeCompleted = "users.email_change_completed";
+    public const string UserSessionRevoked = "users.session_revoked";
+    public const string UserAllSessionsRevoked = "users.all_sessions_revoked";
+    public const string UserMembershipAdded = "users.membership_added";
+    public const string UserMembershipUpdated = "users.membership_updated";
+    public const string UserMembershipRemoved = "users.membership_removed";
+    public const string UserInvitationAccepted = "users.invitation_accepted";
+    public const string UserInvitationCancelled = "users.invitation_cancelled";
+    public const string UserInvitationResent = "users.invitation_resent";
+    public const string UserViewed = "users.viewed";
+
+    // Plans
+    public const string PlanCreated = "plans.created";
+    public const string PlanUpdated = "plans.updated";
+    public const string PlanPricingUpdated = "plans.pricing_updated";
+    public const string PlanLimitsUpdated = "plans.limits_updated";
+    public const string PlanActivated = "plans.activated";
+    public const string PlanDeactivated = "plans.deactivated";
+    public const string PlanDeleted = "plans.deleted";
+    public const string PlanViewed = "plans.viewed";
+
+    // Tenants
+    public const string TenantCreated = "tenants.created";
+    public const string TenantUpdated = "tenants.updated";
+    public const string TenantActivated = "tenants.activated";
+    public const string TenantSuspended = "tenants.suspended";
+    public const string TenantViewed = "tenants.viewed";
+
+    // Subscriptions
+    public const string SubscriptionPlanChanged = "subscriptions.plan_changed";
+    public const string SubscriptionRenewedKeepingTerms = "subscriptions.renewed_keeping_terms";
+    public const string SubscriptionRenewedCurrentTerms = "subscriptions.renewed_current_terms";
+    public const string SubscriptionCancelled = "subscriptions.cancelled";
+
+    // History
+    public const string HistoryViewed = "history.viewed";
+}
