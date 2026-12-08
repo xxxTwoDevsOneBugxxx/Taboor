@@ -205,6 +205,20 @@ export const rolesHandlers = [
     })
   }),
 
+  http.get(/\/platform\/roles\/summary(\?|$)/, () => {
+    return HttpResponse.json({
+      success: true,
+      statusCode: 200,
+      message: 'OK',
+      data: {
+        totalRoles: rolesStore.length,
+        activeRoles: rolesStore.filter((r) => r.isActive).length,
+        inactiveRoles: rolesStore.filter((r) => !r.isActive).length,
+        systemRoles: rolesStore.filter((r) => r.isSystemRole).length,
+      },
+    })
+  }),
+
   http.get(/\/platform\/permissions\/grouped(\?|$)/, () => {
     return HttpResponse.json({
       success: true,
