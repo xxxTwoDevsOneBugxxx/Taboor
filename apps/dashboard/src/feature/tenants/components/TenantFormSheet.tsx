@@ -36,10 +36,11 @@ import { useCreateTenant, useUpdateTenant } from '../hooks/use-tenants'
 import {
   createTenantFormSchema,
   slugify,
-  updateTenantFormSchema,
-  type CreateTenantFormValues,
-  type UpdateTenantFormValues,
+  updateTenantFormSchema
+  
+  
 } from '../tenant-schema'
+import type {CreateTenantFormValues, UpdateTenantFormValues} from '../tenant-schema';
 import { formatPriceCycleUnit } from './detail/tenant-detail-helpers'
 
 export interface EditableTenant {
@@ -62,13 +63,13 @@ function extractApiError(error: unknown, fallback: string): string {
     message?: string
     errors?: string[] | Record<string, string[]>
   }>
-  const errs = err.response?.data?.errors
+  const errs = err.response?.data.errors
   if (Array.isArray(errs) && errs.length > 0) return errs[0]
   if (errs && typeof errs === 'object') {
     const firstList = Object.values(errs)[0]
     if (Array.isArray(firstList) && firstList.length > 0) return firstList[0]
   }
-  return err.response?.data?.message ?? fallback
+  return err.response?.data.message ?? fallback
 }
 
 export function TenantFormSheet({
@@ -89,7 +90,7 @@ export function TenantFormSheet({
     if (!plansData) return []
     const list = Array.isArray(plansData)
       ? plansData
-      : (plansData as { data?: Plan[] })?.data ?? []
+      : plansData.items
     return list.filter((p) => p.isActive)
   }, [plansData])
 
@@ -130,7 +131,7 @@ export function TenantFormSheet({
 
   React.useEffect(() => {
     if (open && !isEdit && !isSlugManuallyEdited) {
-      form.setValue('slug', slugify(watchedName ?? ''), {
+      form.setValue('slug', slugify(watchedName), {
         shouldValidate: form.formState.isSubmitted,
       })
     }
@@ -588,11 +589,13 @@ export function TenantFormSheet({
                                 {plan.name}
                               </span>
                               <span className="text-[11px] font-mono text-muted-foreground mt-1">
-                                {plan.price.toLocaleString()}{' '}
-                                {formatPriceCycleUnit(
-                                  plan.billingCycle,
-                                  isArabic,
-                                )}
+                                {plan.monthlyPrice !== null
+                                  ? `${plan.monthlyPrice.toLocaleString()} ${formatPriceCycleUnit('Monthly', isArabic)}`
+                                  : plan.yearlyPrice !== null
+                                    ? `${plan.yearlyPrice.toLocaleString()} ${formatPriceCycleUnit('Yearly', isArabic)}`
+                                    : isArabic
+                                      ? 'مجاني'
+                                      : 'Free'}
                               </span>
                             </button>
                           )

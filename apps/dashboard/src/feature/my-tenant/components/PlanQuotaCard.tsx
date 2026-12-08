@@ -19,12 +19,14 @@ function QuotaMeter({
 }: {
   label: string
   used: number
-  limit: number
+  limit: number | null
   quotaText: string
 }) {
   const percentage =
-    limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0
-  const isNearLimit = limit > 0 && used >= limit
+    limit !== null && limit > 0
+      ? Math.min(100, Math.round((used / limit) * 100))
+      : 0
+  const isNearLimit = limit !== null && limit > 0 && used >= limit
 
   return (
     <div className="space-y-1.5">
@@ -116,20 +118,28 @@ export function PlanQuotaCard({ tenant }: PlanQuotaCardProps) {
               label={t('workspace.settings.branchesQuota')}
               used={tenant.usage.branchesCount}
               limit={subscription.maxBranches}
-              quotaText={t('workspace.settings.quotaOf', {
-                used: tenant.usage.branchesCount,
-                limit: subscription.maxBranches,
-              })}
+              quotaText={
+                subscription.maxBranches === null
+                  ? `${tenant.usage.branchesCount} / ${isArabic ? 'غير محدود' : 'Unlimited'}`
+                  : t('workspace.settings.quotaOf', {
+                      used: tenant.usage.branchesCount,
+                      limit: subscription.maxBranches,
+                    })
+              }
             />
 
             <QuotaMeter
               label={t('workspace.settings.servicesQuota')}
               used={tenant.usage.servicesCount}
               limit={subscription.maxServices}
-              quotaText={t('workspace.settings.quotaOf', {
-                used: tenant.usage.servicesCount,
-                limit: subscription.maxServices,
-              })}
+              quotaText={
+                subscription.maxServices === null
+                  ? `${tenant.usage.servicesCount} / ${isArabic ? 'غير محدود' : 'Unlimited'}`
+                  : t('workspace.settings.quotaOf', {
+                      used: tenant.usage.servicesCount,
+                      limit: subscription.maxServices,
+                    })
+              }
             />
           </div>
 
@@ -140,9 +150,13 @@ export function PlanQuotaCard({ tenant }: PlanQuotaCardProps) {
                 <span>{t('workspace.settings.maxServicesPerBranch')}</span>
               </div>
               <p className="mt-1 font-semibold tabular-nums text-foreground">
-                {t('workspace.settings.perBranchLimit', {
-                  limit: subscription.maxServicesPerBranch,
-                })}
+                {subscription.maxServicesPerBranch === null
+                  ? isArabic
+                    ? 'غير محدود'
+                    : 'Unlimited'
+                  : t('workspace.settings.perBranchLimit', {
+                      limit: subscription.maxServicesPerBranch,
+                    })}
               </p>
             </div>
 

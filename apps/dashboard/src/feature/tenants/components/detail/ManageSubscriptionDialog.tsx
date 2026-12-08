@@ -73,8 +73,7 @@ export function ManageSubscriptionDialog({
   const { data: plansData, isLoading: isLoadingPlans } = usePlans()
   const activePlans: Plan[] = React.useMemo(() => {
     if (!plansData) return []
-    const list = Array.isArray(plansData) ? plansData : (plansData as { data?: Plan[] })?.data ?? []
-    return list.filter((p) => p.isActive)
+    return plansData.items.filter((p) => p.isActive)
   }, [plansData])
 
   // Form states: Change Plan
@@ -404,13 +403,36 @@ export function ManageSubscriptionDialog({
 
                         <div className="flex items-baseline justify-between pt-1 border-t text-[11px] gap-2">
                           <span className="text-muted-foreground">
-                            {isArabic
-                              ? `${plan.maxBranches} فروع • ${plan.maxServices} خدمات`
-                              : `${plan.maxBranches} ${plan.maxBranches === 1 ? 'branch' : 'branches'} • ${plan.maxServices} ${plan.maxServices === 1 ? 'service' : 'services'}`}
+                            {(() => {
+                              const maxB = plan.limits.maxBranches
+                              const maxS = plan.limits.maxServices
+                              const bLabel =
+                                maxB === null
+                                  ? isArabic
+                                    ? 'فروع غير محدودة'
+                                    : 'Unlimited branches'
+                                  : isArabic
+                                    ? `${maxB} فروع`
+                                    : `${maxB} ${maxB === 1 ? 'branch' : 'branches'}`
+                              const sLabel =
+                                maxS === null
+                                  ? isArabic
+                                    ? 'خدمات غير محدودة'
+                                    : 'Unlimited services'
+                                  : isArabic
+                                    ? `${maxS} خدمات`
+                                    : `${maxS} ${maxS === 1 ? 'service' : 'services'}`
+                              return `${bLabel} • ${sLabel}`
+                            })()}
                           </span>
                           <span className="font-bold text-foreground tabular-nums shrink-0">
-                            {plan.price.toLocaleString()}{' '}
-                            {formatPriceCycleUnit(plan.billingCycle, isArabic)}
+                            {plan.monthlyPrice !== null
+                              ? `${plan.monthlyPrice.toLocaleString()} ${formatPriceCycleUnit('Monthly', isArabic)}`
+                              : plan.yearlyPrice !== null
+                                ? `${plan.yearlyPrice.toLocaleString()} ${formatPriceCycleUnit('Yearly', isArabic)}`
+                                : isArabic
+                                  ? 'مجاني'
+                                  : 'Free'}
                           </span>
                         </div>
                       </div>

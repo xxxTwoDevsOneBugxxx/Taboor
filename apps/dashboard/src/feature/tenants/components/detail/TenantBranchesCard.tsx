@@ -19,9 +19,9 @@ import { TenantBranchesMap } from './TenantBranchesMap'
 interface TenantBranchesCardProps {
   branches?: Branch[]
   services?: Service[]
-  maxBranches?: number
-  maxServices?: number
-  maxServicesPerBranch?: number
+  maxBranches?: number | null
+  maxServices?: number | null
+  maxServicesPerBranch?: number | null
 }
 
 function getDirectionsUrl(branch: Branch): string | null {

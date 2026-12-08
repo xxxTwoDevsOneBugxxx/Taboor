@@ -56,8 +56,8 @@ export interface TenantSubscription {
   externalSubscriptionId?: string | null
   canceledAt?: string | null
   cancellationReason?: string | null
-  maxBranches?: number
-  maxServices?: number
+  maxBranches?: number | null
+  maxServices?: number | null
   maxServicesPerBranch?: number
 }
 

@@ -1,25 +1,81 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@/components/ui/toast'
-import { useOptimisticDelete } from '@/hooks/use-optimistic-delete'
 import type { AxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
 import { plansApi } from '../api/plans-api'
-import type { CreatePlanInput, Plan, UpdatePlanInput } from '../plans-types'
+import type {
+  CreatePlanInput,
+  PlansQueryParams,
+  UpdatePlanInput,
+} from '../plans-types'
 
 export const PLANS_QUERY_KEY = ['plans'] as const
 
-export function usePlans() {
+function extractErrorMessage(error: unknown, fallback: string): string {
+  const err = error as AxiosError<{
+    message?: string
+    errors?: string[] | Record<string, string[]>
+  }>
+  const errs = err.response?.data.errors
+  if (Array.isArray(errs) && errs.length > 0) return errs[0]
+  if (errs && !Array.isArray(errs)) {
+    const first = Object.values(errs).flat()[0]
+    if (first) return first
+  }
+  return err.response?.data.message ?? fallback
+}
+
+export function usePlans(params: PlansQueryParams = { pageSize: 50 }) {
   return useQuery({
-    queryKey: PLANS_QUERY_KEY,
-    queryFn: () => plansApi.getPlans(),
+    queryKey: [...PLANS_QUERY_KEY, 'list', params],
+    queryFn: () => plansApi.getPlans(params),
   })
 }
 
-export function usePlan(id: number) {
+export function usePlansSummary() {
   return useQuery({
-    queryKey: [...PLANS_QUERY_KEY, id],
-    queryFn: () => plansApi.getPlanById(id),
-    enabled: Number.isInteger(id) && id > 0,
+    queryKey: [...PLANS_QUERY_KEY, 'summary'],
+    queryFn: () => plansApi.getSummary(),
+  })
+}
+
+export function usePlan(id: number | null, enabled = true) {
+  return useQuery({
+    queryKey: [...PLANS_QUERY_KEY, 'detail', id],
+    queryFn: () => plansApi.getPlanById(id!),
+    enabled: enabled && typeof id === 'number' && Number.isInteger(id) && id > 0,
+  })
+}
+
+export function usePlanDeleteEligibility(id: number | null, enabled = true) {
+  return useQuery({
+    queryKey: [...PLANS_QUERY_KEY, 'delete-eligibility', id],
+    queryFn: () => plansApi.getDeleteEligibility(id!),
+    enabled: enabled && typeof id === 'number' && Number.isInteger(id) && id > 0,
+  })
+}
+
+export function usePlanSubscribers(
+  id: number | null,
+  params: { pageNumber?: number; pageSize?: number; search?: string },
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: [...PLANS_QUERY_KEY, 'subscribers', id, params],
+    queryFn: () => plansApi.getSubscribers(id!, params),
+    enabled: enabled && typeof id === 'number' && Number.isInteger(id) && id > 0,
+  })
+}
+
+export function usePlanActivity(
+  id: number | null,
+  params: { pageNumber?: number; pageSize?: number },
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: [...PLANS_QUERY_KEY, 'activity', id, params],
+    queryFn: () => plansApi.getActivity(id!, params),
+    enabled: enabled && typeof id === 'number' && Number.isInteger(id) && id > 0,
   })
 }
 
@@ -37,14 +93,9 @@ export function useCreatePlan() {
       })
     },
     onError: (error) => {
-      const err = error as AxiosError<{ message?: string; errors?: string[] }>
-      const msg =
-        err.response?.data.errors?.[0] ??
-        err.response?.data.message ??
-        t('form.saveError')
       toast.add({
         title: t('form.saveError'),
-        description: msg,
+        description: extractErrorMessage(error, t('form.saveError')),
         type: 'error',
       })
     },
@@ -66,14 +117,9 @@ export function useUpdatePlan() {
       })
     },
     onError: (error) => {
-      const err = error as AxiosError<{ message?: string; errors?: string[] }>
-      const msg =
-        err.response?.data.errors?.[0] ??
-        err.response?.data.message ??
-        t('form.saveError')
       toast.add({
         title: t('form.saveError'),
-        description: msg,
+        description: extractErrorMessage(error, t('form.saveError')),
         type: 'error',
       })
     },
@@ -82,113 +128,69 @@ export function useUpdatePlan() {
 
 export function useActivatePlan() {
   const queryClient = useQueryClient()
+  const { t } = useTranslation('plans')
 
   return useMutation({
     mutationFn: (id: number) => plansApi.activatePlan(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: PLANS_QUERY_KEY })
+      toast.add({
+        title: t('toasts.activated'),
+        type: 'success',
+      })
+    },
+    onError: (error) => {
+      toast.add({
+        title: t('form.saveError'),
+        description: extractErrorMessage(error, t('form.saveError')),
+        type: 'error',
+      })
     },
   })
 }
 
 export function useDeactivatePlan() {
   const queryClient = useQueryClient()
+  const { t } = useTranslation('plans')
 
   return useMutation({
     mutationFn: (id: number) => plansApi.deactivatePlan(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: PLANS_QUERY_KEY })
+      toast.add({
+        title: t('toasts.deactivated'),
+        type: 'success',
+      })
     },
-  })
-}
-
-export function useTogglePlanStatus() {
-  const activatePlan = useActivatePlan()
-  const deactivatePlan = useDeactivatePlan()
-  const { t } = useTranslation('plans')
-
-  const isToggling = activatePlan.isPending || deactivatePlan.isPending
-
-  const toggleStatus = (plan: Plan) => {
-    if (plan.isActive) {
-      deactivatePlan.mutate(plan.id, {
-        onSuccess: () => {
-          toast.add({
-            title: t('toasts.deactivated'),
-            type: 'success',
-          })
-        },
-        onError: (error) => {
-          const err = error as AxiosError<{
-            message?: string
-            errors?: string[]
-          }>
-          const msg =
-            err.response?.data.errors?.[0] ??
-            err.response?.data.message ??
-            t('form.saveError')
-          toast.add({
-            title: t('form.saveError'),
-            description: msg,
-            type: 'error',
-          })
-        },
+    onError: (error) => {
+      toast.add({
+        title: t('form.saveError'),
+        description: extractErrorMessage(error, t('form.saveError')),
+        type: 'error',
       })
-    } else {
-      activatePlan.mutate(plan.id, {
-        onSuccess: () => {
-          toast.add({
-            title: t('toasts.activated'),
-            type: 'success',
-          })
-        },
-        onError: (error) => {
-          const err = error as AxiosError<{
-            message?: string
-            errors?: string[]
-          }>
-          const msg =
-            err.response?.data.errors?.[0] ??
-            err.response?.data.message ??
-            t('form.saveError')
-          toast.add({
-            title: t('form.saveError'),
-            description: msg,
-            type: 'error',
-          })
-        },
-      })
-    }
-  }
-
-  return {
-    toggleStatus,
-    isToggling,
-  }
-}
-
-export function useDeletePlanWithUndo() {
-  const { t } = useTranslation('plans')
-
-  return useOptimisticDelete<Plan, number>({
-    queryKey: PLANS_QUERY_KEY,
-    deleteFn: (id) => plansApi.deletePlan(id),
-    messages: {
-      deleted: t('toasts.deleted'),
-      undo: t('toasts.undo'),
-      restored: t('toasts.restored'),
-      errorTitle: t('toasts.deleteError'),
     },
   })
 }
 
 export function useDeletePlan() {
   const queryClient = useQueryClient()
+  const { t } = useTranslation('plans')
 
   return useMutation({
     mutationFn: (id: number) => plansApi.deletePlan(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: PLANS_QUERY_KEY })
+      toast.add({
+        title: t('toasts.deleted'),
+        type: 'success',
+      })
+    },
+    onError: (error) => {
+      toast.add({
+        title: t('toasts.deleteError'),
+        description: extractErrorMessage(error, t('toasts.deleteError')),
+        type: 'error',
+      })
     },
   })
 }
