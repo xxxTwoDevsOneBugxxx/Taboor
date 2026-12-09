@@ -4,6 +4,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.History.Registry;
+using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.Features.Users.DTOs;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
@@ -30,6 +32,8 @@ public class UpdateUserMembershipValidator : AbstractValidator<UpdateUserMembers
 
 public class UpdateUserMembershipCommandHandler(
     IApplicationDbContext context,
+    ICurrentUserService currentUserService,
+    IPlatformPermissionService permissionService,
     IAuditLogService auditLogService)
     : IRequestHandler<UpdateUserMembershipCommand, UserMembershipSummaryDto>
 {
@@ -38,6 +42,10 @@ public class UpdateUserMembershipCommandHandler(
         await using var transaction = await context.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         try
         {
+            await context.Tenants
+                .Where(t => context.TenantMembers.Any(tm => tm.Id == request.MembershipId && tm.UserId == request.UserId && tm.TenantId == t.Id))
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdatedAt, t => t.UpdatedAt), ct);
+
             var member = await context.TenantMembers
                 .Include(tm => tm.Tenant)
                 .FirstOrDefaultAsync(tm => tm.Id == request.MembershipId && tm.UserId == request.UserId, ct);
@@ -47,19 +55,18 @@ public class UpdateUserMembershipCommandHandler(
                 throw AppException.NotFound("Tenant membership not found.");
             }
 
+            if (member.Tenant.IsDeleted)
+            {
+                throw AppException.Conflict("Cannot modify memberships of a deleted company.");
+            }
+
+            await TenantMembershipRules.EnsureOwnershipPermissionIfNeededAsync(
+                permissionService, currentUserService.UserId, member.Role, request.Role, ct);
+
             if (member.Role == TenantRole.Owner && request.Role != TenantRole.Owner && member.IsActive)
             {
-                var hasOtherOwner = await context.TenantMembers
-                    .AsNoTracking()
-                    .AnyAsync(tm => tm.TenantId == member.TenantId
-                        && tm.Id != member.Id
-                        && tm.IsActive
-                        && tm.Role == TenantRole.Owner, ct);
-
-                if (!hasOtherOwner)
-                {
-                    throw AppException.Conflict("Cannot demote the last active owner of this business.");
-                }
+                await TenantMembershipRules.EnsureNotLastEffectiveOwnerAsync(
+                    context, member.TenantId, excludingUserId: null, excludingMembershipId: member.Id, ct);
             }
 
             var prevRole = member.Role;
@@ -75,7 +82,13 @@ public class UpdateUserMembershipCommandHandler(
                 EntityId: member.Id.ToString(),
                 TargetUserId: request.UserId,
                 PreviousValues: new Dictionary<string, object?> { ["role"] = prevRole.ToString(), ["jobTitle"] = prevTitle },
-                NewValues: new Dictionary<string, object?> { ["role"] = member.Role.ToString(), ["jobTitle"] = member.JobTitle }),
+                NewValues: new Dictionary<string, object?> { ["role"] = member.Role.ToString(), ["jobTitle"] = member.JobTitle },
+                EventKey: HistoryEventKeys.UserMembershipUpdated,
+                ActionKey: HistoryActionKeys.Membership,
+                ModuleKey: HistoryModuleKeys.Users,
+                ResourceNameSnapshot: member.Tenant.Name,
+                Scope: HistoryScope.Platform,
+                TenantId: member.TenantId),
                 saveChanges: true,
                 ct: ct);
 

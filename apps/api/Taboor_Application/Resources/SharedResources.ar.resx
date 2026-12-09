@@ -115,4 +115,25 @@
   <data name="EmailCanLoginNow" xml:space="preserve">
     <value>إذا لم تقم بهذا التغيير، يرجى التواصل مع الدعم الفني فوراً.</value>
   </data>
+  <data name="TenantPermanentDeleteMustSoftDelete" xml:space="preserve">
+    <value>يجب حذف الشركة مؤقتاً قبل الحذف النهائي.</value>
+  </data>
+  <data name="TenantPermanentDeleteCommercialBlocked" xml:space="preserve">
+    <value>تمتلك الشركة سجلات اشتراكات تجارية أو سجل فترات يجب الاحتفاظ بها.</value>
+  </data>
+  <data name="TenantPermanentDeleteOperationalBlocked" xml:space="preserve">
+    <value>تمتلك الشركة فروعاً أو خدمات تشغيلية.</value>
+  </data>
+  <data name="TenantPermanentDeleteProtectedCommercial" xml:space="preserve">
+    <value>الاشتراكات ({0})، سجل الفترات ({1})</value>
+  </data>
+  <data name="TenantPermanentDeleteProtectedOperational" xml:space="preserve">
+    <value>الفروع ({0})، الخدمات ({1})</value>
+  </data>
+  <data name="TenantPermanentDeleteDisposableMembers" xml:space="preserve">
+    <value>عضويات الشركة ({0})</value>
+  </data>
+  <data name="TenantPermanentDeleteDisposableInvitations" xml:space="preserve">
+    <value>دعوات الشركة ({0})</value>
+  </data>
 </root>

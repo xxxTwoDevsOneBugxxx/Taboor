@@ -1,18 +1,22 @@
-using System.Globalization;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
-using Taboor_Application.Features.Branches.DTOs;
-using Taboor_Application.Features.Services.DTOs;
+using Taboor_Application.Common.Security;
+using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.Features.Tenants.DTOs;
+using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Tenants.Queries.GetTenantById;
 
 /// <summary>
-/// Query handler retrieving complete tenant profile, subscriptions, team roster, and branches.
+/// Query handler retrieving privacy-safe, permission-aware tenant profile, commercial subscriptions,
+/// authorized members, and aggregate resource usage (never internal operational branch/service catalogs).
 /// </summary>
-public class GetTenantByIdQueryHandler(IApplicationDbContext context)
+public class GetTenantByIdQueryHandler(
+    IApplicationDbContext context,
+    ICurrentUserService currentUserService,
+    IPlatformPermissionService permissionService)
     : IRequestHandler<GetTenantByIdQuery, TenantDetailDto>
 {
     public async Task<TenantDetailDto> Handle(GetTenantByIdQuery request, CancellationToken ct)
@@ -26,11 +30,26 @@ public class GetTenantByIdQueryHandler(IApplicationDbContext context)
                 t.Name,
                 t.Slug,
                 t.LogoUrl,
+                t.Category,
+                t.Description,
+                t.HeadquartersAddress,
+                t.WebsiteUrl,
+                t.CountryCode,
+                t.DefaultLanguage,
+                t.TimeZone,
+                t.Currency,
+                t.CreationSource,
                 t.ContactEmail,
                 t.ContactPhone,
                 t.Status,
                 t.CreatedAt,
-                t.UpdatedAt
+                t.UpdatedAt,
+                t.SuspendedAt,
+                t.SuspensionReason,
+                t.IsDeleted,
+                t.DeletedAt,
+                t.DeletionReason,
+                t.ConcurrencyStamp
             })
             .FirstOrDefaultAsync(ct);
 
@@ -39,149 +58,124 @@ public class GetTenantByIdQueryHandler(IApplicationDbContext context)
             throw AppException.NotFound($"Tenant with ID ({request.Id}) was not found.");
         }
 
-        var subscriptions = await context.TenantSubscriptions
+        var userId = currentUserService.UserId ?? string.Empty;
+        var canViewSensitive = await permissionService.HasPermissionAsync(userId, Permissions.Tenants.ViewSensitiveData, ct);
+        var canViewMembers = await permissionService.HasPermissionAsync(userId, Permissions.Tenants.ViewMembers, ct);
+        var canViewUsage = await permissionService.HasPermissionAsync(userId, Permissions.Tenants.ViewUsage, ct);
+
+        var subscriptionEntities = await context.TenantSubscriptions
             .AsNoTracking()
+            .Include(s => s.Plan)
             .Where(s => s.TenantId == request.Id)
             .OrderByDescending(s => s.StartDate)
-            .Select(s => new TenantSubscriptionDto(
-                s.Id,
-                s.PlanId,
-                s.Plan.Name,
-                s.AgreedPrice,
-                s.BillingCycle,
-                s.Status,
-                s.StartDate,
-                s.EndDate,
-                s.TrialEndsAt,
-                s.AutoRenew,
-                s.ExternalSubscriptionId,
-                s.CanceledAt,
-                s.CancellationReason,
-                s.MaxBranches,
-                s.MaxServices,
-                s.MaxServicesPerBranch,
-                s.Currency,
-                s.PlanPriceId,
-                s.MaxStaff))
+            .ThenByDescending(s => s.CreatedAt)
             .ToListAsync(ct);
 
-        var members = await context.TenantMembers
-            .AsNoTracking()
-            .Where(m => m.TenantId == request.Id)
-            .OrderBy(m => m.Role)
-            .ThenBy(m => m.JoinedAt)
-            .Select(m => new TenantMemberDto(
-                m.Id,
-                m.UserId,
-                m.User.FullName,
-                m.User.Email!,
-                m.User.PhoneNumber!,
-                m.Role,
-                m.JobTitle,
-                m.IsActive,
-                m.JoinedAt))
-            .ToListAsync(ct);
+        var subscriptions = subscriptionEntities.Select(s => new TenantSubscriptionDto(
+            Id: s.Id,
+            PlanId: s.PlanId,
+            PlanName: s.Plan.Name,
+            Price: s.AgreedPrice,
+            BillingCycle: s.BillingCycle,
+            Status: s.Status,
+            StartDate: s.StartDate,
+            EndDate: s.EndDate,
+            TrialEndsAt: s.TrialEndsAt,
+            AutoRenew: s.AutoRenew,
+            ExternalSubscriptionId: s.ExternalSubscriptionId,
+            CanceledAt: s.CanceledAt,
+            CancellationReason: s.CancellationReason,
+            MaxBranches: s.MaxBranches,
+            MaxServices: s.MaxServices,
+            MaxServicesPerBranch: s.MaxServicesPerBranch,
+            Currency: s.Currency,
+            PlanPriceId: s.PlanPriceId,
+            MaxStaff: s.MaxStaff,
+            MaxStaffPerBranch: s.MaxStaffPerBranch,
+            MaxCounters: s.MaxCounters,
+            MaxCountersPerBranch: s.MaxCountersPerBranch,
+            MaxMonthlyTickets: s.MaxMonthlyTickets,
+            MaxMonthlyAppointments: s.MaxMonthlyAppointments)).ToList();
 
-        var branchRows = await context.Branches
-            .AsNoTracking()
-            .Where(b => b.TenantId == request.Id)
-            .OrderByDescending(b => b.IsActive)
-            .ThenBy(b => b.Name)
-            .Select(b => new
-            {
-                b.Id,
-                b.TenantId,
-                b.Name,
-                b.Address,
-                b.City,
-                b.Phone,
-                b.Latitude,
-                b.Longitude,
-                b.GoogleMapsUrl,
-                b.IsActive,
-                b.CreatedAt,
-                b.UpdatedAt,
-                ActiveServicesCount = b.BranchServices.Count(bs => bs.IsActive && bs.Service.IsActive),
-                WorkingHours = b.WorkingHours
-                    .OrderBy(h => h.DayOfWeek)
-                    .Select(h => new
-                    {
-                        h.DayOfWeek,
-                        h.IsOpen,
-                        h.OpenTime,
-                        h.CloseTime
-                    })
-                    .ToList()
-            })
-            .ToListAsync(ct);
+        var now = DateTime.UtcNow;
+        IReadOnlyList<TenantMemberDto> members = [];
+        if (canViewMembers)
+        {
+            var pendingInviteUserIds = (await context.UserInvitations
+                .AsNoTracking()
+                .Where(inv => inv.TenantId == request.Id
+                    && inv.Status == InvitationStatus.Pending
+                    && inv.ExpiresAt > now)
+                .Select(inv => inv.UserId)
+                .Distinct()
+                .ToListAsync(ct))
+                .ToHashSet(StringComparer.Ordinal);
 
-        var branches = branchRows
-            .Select(b => new BranchDto(
-                b.Id,
-                b.TenantId,
-                b.Name,
-                b.Address,
-                b.City,
-                b.Phone,
-                b.Latitude,
-                b.Longitude,
-                b.GoogleMapsUrl,
-                b.IsActive,
-                b.CreatedAt,
-                b.UpdatedAt,
-                b.WorkingHours
-                    .Select(h => new BranchWorkingHourDto(
-                        h.DayOfWeek,
-                        h.IsOpen,
-                        h.OpenTime.HasValue ? h.OpenTime.Value.ToString("HH:mm", CultureInfo.InvariantCulture) : null,
-                        h.CloseTime.HasValue ? h.CloseTime.Value.ToString("HH:mm", CultureInfo.InvariantCulture) : null))
-                    .ToList(),
-                b.ActiveServicesCount))
-            .ToList();
+            var memberRows = await context.TenantMembers
+                .AsNoTracking()
+                .Where(m => m.TenantId == request.Id)
+                .OrderBy(m => m.Role)
+                .ThenBy(m => m.JoinedAt)
+                .Select(m => new
+                {
+                    m.Id,
+                    m.UserId,
+                    m.User.FullName,
+                    m.User.Email,
+                    m.User.PhoneNumber,
+                    m.Role,
+                    m.JobTitle,
+                    m.IsActive,
+                    m.JoinedAt
+                })
+                .ToListAsync(ct);
 
-        var services = await context.Services
-            .AsNoTracking()
-            .Where(s => s.TenantId == request.Id)
-            .OrderByDescending(s => s.IsActive)
-            .ThenBy(s => s.TicketPrefix)
-            .ThenBy(s => s.Name)
-            .Select(s => new ServiceDto(
-                s.Id,
-                s.TenantId,
-                s.Name,
-                s.Description,
-                s.TicketPrefix,
-                s.EstimatedDurationMinutes,
-                s.Price,
-                s.IsActive,
-                s.CreatedAt,
-                s.UpdatedAt,
-                s.BranchServices
-                    .OrderBy(bs => bs.Branch.Name)
-                    .Select(bs => new ServiceBranchAssignmentDto(
-                        bs.BranchId,
-                        bs.Branch.Name,
-                        bs.Branch.IsActive,
-                        bs.IsActive))
-                    .ToList()))
-            .ToListAsync(ct);
+            members = memberRows.Select(m => new TenantMemberDto(
+                Id: m.Id,
+                UserId: m.UserId,
+                FullName: m.FullName,
+                Email: canViewSensitive ? m.Email : null,
+                PhoneNumber: canViewSensitive ? m.PhoneNumber : null,
+                Role: m.Role,
+                JobTitle: m.JobTitle,
+                IsActive: m.IsActive,
+                HasPendingInvitation: !m.IsActive && pendingInviteUserIds.Contains(m.UserId),
+                JoinedAt: m.JoinedAt)).ToList();
+        }
 
-        var currentSub = subscriptions.FirstOrDefault();
+        var latestSubscriptionEntity = subscriptionEntities.FirstOrDefault();
+        TenantUsageDto? usage = canViewUsage
+            ? await TenantUsageCalculator.CalculateAsync(context, request.Id, latestSubscriptionEntity, ct)
+            : null;
 
         return new TenantDetailDto(
-            tenant.Id,
-            tenant.Name,
-            tenant.Slug,
-            tenant.LogoUrl,
-            tenant.ContactEmail,
-            tenant.ContactPhone,
-            tenant.Status,
-            tenant.CreatedAt,
-            tenant.UpdatedAt,
-            currentSub,
-            subscriptions,
-            members,
-            branches,
-            services);
+            Id: tenant.Id,
+            Name: tenant.Name,
+            Slug: tenant.Slug,
+            LogoUrl: tenant.LogoUrl,
+            Category: tenant.Category,
+            Description: tenant.Description,
+            HeadquartersAddress: tenant.HeadquartersAddress,
+            WebsiteUrl: tenant.WebsiteUrl,
+            CountryCode: tenant.CountryCode,
+            DefaultLanguage: tenant.DefaultLanguage,
+            TimeZone: tenant.TimeZone,
+            Currency: tenant.Currency,
+            CreationSource: tenant.CreationSource,
+            ContactEmail: canViewSensitive ? tenant.ContactEmail : null,
+            ContactPhone: canViewSensitive ? tenant.ContactPhone : null,
+            Status: tenant.Status,
+            CreatedAt: tenant.CreatedAt,
+            UpdatedAt: tenant.UpdatedAt,
+            SuspendedAt: tenant.SuspendedAt,
+            SuspensionReason: tenant.SuspensionReason,
+            IsDeleted: tenant.IsDeleted,
+            DeletedAt: tenant.DeletedAt,
+            DeletionReason: tenant.DeletionReason,
+            ConcurrencyStamp: tenant.ConcurrencyStamp,
+            CurrentSubscription: subscriptions.FirstOrDefault(),
+            Subscriptions: subscriptions,
+            Members: members,
+            Usage: usage);
     }
 }

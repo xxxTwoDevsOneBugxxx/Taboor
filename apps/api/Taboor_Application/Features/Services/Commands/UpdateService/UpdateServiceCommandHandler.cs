@@ -1,8 +1,10 @@
+using System.Data;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Services.DTOs;
+using Taboor_Application.Features.Tenants.Common;
 
 namespace Taboor_Application.Features.Services.Commands.UpdateService;
 
@@ -15,6 +17,9 @@ public class UpdateServiceCommandHandler(
         var ctx = await tenantContext.GetRequiredActiveTenantAsync(
             ServiceSliceHelper.ServiceManagerRoles,
             ct);
+
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+        await TenantMembershipRules.LockTenantAsync(context, ctx.TenantId, ct);
 
         var service = await context.Services
             .Include(s => s.BranchServices)
@@ -132,6 +137,7 @@ public class UpdateServiceCommandHandler(
         }
 
         await context.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         return ServiceSliceHelper.ToDto(service, branchesById);
     }

@@ -13,7 +13,8 @@ public class CancelTenantSubscriptionValidator : AbstractValidator<CancelTenantS
             .NotEmpty().WithMessage("Tenant ID is required.");
 
         RuleFor(x => x.Reason)
-            .MaximumLength(500).WithMessage("Cancellation reason cannot exceed 500 characters.")
-            .When(x => !string.IsNullOrEmpty(x.Reason));
+            .NotEmpty().WithMessage("A cancellation reason is required.")
+            .MinimumLength(3).WithMessage("Cancellation reason must be at least 3 characters.")
+            .MaximumLength(500).WithMessage("Cancellation reason cannot exceed 500 characters.");
     }
 }

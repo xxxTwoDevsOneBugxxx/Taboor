@@ -217,6 +217,66 @@
   <data name="Permissions.Tenants.Suspend.Description" xml:space="preserve">
     <value>Suspend active business tenants.</value>
   </data>
+  <data name="Permissions.Tenants.Delete.Name" xml:space="preserve">
+    <value>Soft Delete Tenants</value>
+  </data>
+  <data name="Permissions.Tenants.Delete.Description" xml:space="preserve">
+    <value>Soft-delete business tenants while preserving data and history.</value>
+  </data>
+  <data name="Permissions.Tenants.Restore.Name" xml:space="preserve">
+    <value>Restore Deleted Tenants</value>
+  </data>
+  <data name="Permissions.Tenants.Restore.Description" xml:space="preserve">
+    <value>Restore soft-deleted business tenants.</value>
+  </data>
+  <data name="Permissions.Tenants.PermanentDelete.Name" xml:space="preserve">
+    <value>Permanently Delete Tenants</value>
+  </data>
+  <data name="Permissions.Tenants.PermanentDelete.Description" xml:space="preserve">
+    <value>Permanently remove eligible mistaken or empty tenants.</value>
+  </data>
+  <data name="Permissions.Tenants.ViewMembers.Name" xml:space="preserve">
+    <value>View Tenant Members</value>
+  </data>
+  <data name="Permissions.Tenants.ViewMembers.Description" xml:space="preserve">
+    <value>View company member lists and roles.</value>
+  </data>
+  <data name="Permissions.Tenants.ManageMembers.Name" xml:space="preserve">
+    <value>Manage Tenant Members</value>
+  </data>
+  <data name="Permissions.Tenants.ManageMembers.Description" xml:space="preserve">
+    <value>Add, invite, activate, deactivate, update roles, and remove tenant members.</value>
+  </data>
+  <data name="Permissions.Tenants.ManageOwnership.Name" xml:space="preserve">
+    <value>Manage Tenant Ownership</value>
+  </data>
+  <data name="Permissions.Tenants.ManageOwnership.Description" xml:space="preserve">
+    <value>Assign additional owners, remove owners, and transfer company ownership.</value>
+  </data>
+  <data name="Permissions.Tenants.ViewSensitiveData.Name" xml:space="preserve">
+    <value>View Tenant Sensitive Data</value>
+  </data>
+  <data name="Permissions.Tenants.ViewSensitiveData.Description" xml:space="preserve">
+    <value>View official company contact details and member email/phone fields.</value>
+  </data>
+  <data name="Permissions.Tenants.ViewUsage.Name" xml:space="preserve">
+    <value>View Tenant Resource Usage</value>
+  </data>
+  <data name="Permissions.Tenants.ViewUsage.Description" xml:space="preserve">
+    <value>View aggregate resource usage and quota states for companies.</value>
+  </data>
+  <data name="Permissions.Tenants.ViewActivity.Name" xml:space="preserve">
+    <value>View Tenant Activity</value>
+  </data>
+  <data name="Permissions.Tenants.ViewActivity.Description" xml:space="preserve">
+    <value>View platform-side administrative audit history for a company.</value>
+  </data>
+  <data name="Permissions.Subscriptions.Create.Name" xml:space="preserve">
+    <value>Assign Subscriptions</value>
+  </data>
+  <data name="Permissions.Subscriptions.Create.Description" xml:space="preserve">
+    <value>Assign an initial or new subscription to a business tenant.</value>
+  </data>
   <data name="Permissions.Subscriptions.ChangePlan.Name" xml:space="preserve">
     <value>Change Subscription Plan</value>
   </data>

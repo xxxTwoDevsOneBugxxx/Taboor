@@ -208,8 +208,68 @@ public sealed class PermissionRegistry
             "Permissions.Tenants.Suspend.Name",
             "Groups.Tenants",
             "Permissions.Tenants.Suspend.Description"),
+        new(
+            Permissions.Tenants.Delete,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.Delete.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.Delete.Description"),
+        new(
+            Permissions.Tenants.Restore,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.Restore.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.Restore.Description"),
+        new(
+            Permissions.Tenants.PermanentDelete,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.PermanentDelete.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.PermanentDelete.Description"),
+        new(
+            Permissions.Tenants.ViewMembers,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.ViewMembers.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.ViewMembers.Description"),
+        new(
+            Permissions.Tenants.ManageMembers,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.ManageMembers.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.ManageMembers.Description"),
+        new(
+            Permissions.Tenants.ManageOwnership,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.ManageOwnership.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.ManageOwnership.Description"),
+        new(
+            Permissions.Tenants.ViewSensitiveData,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.ViewSensitiveData.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.ViewSensitiveData.Description"),
+        new(
+            Permissions.Tenants.ViewUsage,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.ViewUsage.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.ViewUsage.Description"),
+        new(
+            Permissions.Tenants.ViewActivity,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.ViewActivity.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.ViewActivity.Description"),
 
         // Subscriptions Management
+        new(
+            Permissions.Subscriptions.Create,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.Create.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.Create.Description"),
         new(
             Permissions.Subscriptions.ChangePlan,
             Permissions.Subscriptions.Group,

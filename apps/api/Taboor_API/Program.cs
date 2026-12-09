@@ -280,6 +280,8 @@ app.UseRequestLocalization(requestLocalizationOptions);
 
 app.UseHttpsRedirection();
 
+app.UseStaticFiles();
+
 app.UseCors("Dashboard");
 
 app.UseRateLimiter();

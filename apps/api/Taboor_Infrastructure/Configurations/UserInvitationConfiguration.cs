@@ -27,8 +27,13 @@ public class UserInvitationConfiguration : IEntityTypeConfiguration<UserInvitati
         builder.Property(x => x.DeliveryError)
             .HasMaxLength(500);
 
+        builder.Property(x => x.InvitedTenantRole)
+            .HasConversion<string>()
+            .HasMaxLength(50);
+
         builder.HasIndex(x => x.TokenHash).IsUnique();
         builder.HasIndex(x => new { x.UserId, x.Status });
+        builder.HasIndex(x => new { x.TenantId, x.Status });
         builder.HasIndex(x => x.InvitedEmail);
 
         builder.HasOne(x => x.User)

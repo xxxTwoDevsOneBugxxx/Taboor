@@ -26,9 +26,46 @@ public class ActivateTenantCommandHandler(
             throw AppException.NotFound($"Tenant with ID {request.Id} was not found.");
         }
 
+        if (tenant.IsDeleted)
+        {
+            throw AppException.Conflict("Deleted companies cannot be activated. Restore the company first.");
+        }
+
         if (tenant.Status == TenantStatus.Active)
         {
             return;
+        }
+
+        var now = DateTime.UtcNow;
+        var hasEligibleActiveOwner = await context.TenantMembers
+            .AsNoTracking()
+            .AnyAsync(m =>
+                m.TenantId == tenant.Id
+                && m.IsActive
+                && m.Role == TenantRole.Owner
+                && !m.User.IsDeleted
+                && (!m.User.IsBlocked || (m.User.BlockedUntil.HasValue && m.User.BlockedUntil <= now))
+                && m.User.IsActivated,
+                cancellationToken);
+
+        if (!hasEligibleActiveOwner)
+        {
+            throw AppException.Conflict("Cannot activate a company without at least one active, eligible owner.");
+        }
+
+        if (tenant.Status == TenantStatus.Pending)
+        {
+            var hasValidSubscription = await context.TenantSubscriptions
+                .AsNoTracking()
+                .AnyAsync(s => s.TenantId == tenant.Id
+                    && ((s.Status == SubscriptionStatus.Active && s.EndDate >= now)
+                        || (s.Status == SubscriptionStatus.Trialing && s.TrialEndsAt.HasValue && s.TrialEndsAt.Value >= now)),
+                    cancellationToken);
+
+            if (!hasValidSubscription)
+            {
+                throw AppException.Conflict("Cannot activate a pending company without an active or trialing subscription.");
+            }
         }
 
         var prevStatus = tenant.Status.ToString();
@@ -47,6 +84,13 @@ public class ActivateTenantCommandHandler(
             Scope: HistoryScope.Platform,
             TenantId: tenant.Id), saveChanges: false, ct: cancellationToken);
 
-        await context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw AppException.Conflict("This company was modified concurrently. Please reload and try again.");
+        }
     }
 }

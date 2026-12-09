@@ -52,11 +52,21 @@ public static class Permissions
         public const string Edit = "Platform.Tenants.Edit";
         public const string Activate = "Platform.Tenants.Activate";
         public const string Suspend = "Platform.Tenants.Suspend";
+        public const string Delete = "Platform.Tenants.Delete";
+        public const string Restore = "Platform.Tenants.Restore";
+        public const string PermanentDelete = "Platform.Tenants.PermanentDelete";
+        public const string ViewMembers = "Platform.Tenants.ViewMembers";
+        public const string ManageMembers = "Platform.Tenants.ManageMembers";
+        public const string ManageOwnership = "Platform.Tenants.ManageOwnership";
+        public const string ViewSensitiveData = "Platform.Tenants.ViewSensitiveData";
+        public const string ViewUsage = "Platform.Tenants.ViewUsage";
+        public const string ViewActivity = "Platform.Tenants.ViewActivity";
     }
 
     public static class Subscriptions
     {
         public const string Group = "Subscriptions";
+        public const string Create = "Platform.Subscriptions.Create";
         public const string ChangePlan = "Platform.Subscriptions.ChangePlan";
         public const string Renew = "Platform.Subscriptions.Renew";
         public const string Cancel = "Platform.Subscriptions.Cancel";

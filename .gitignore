@@ -36,3 +36,6 @@ artifacts/
 .DS_Store
 **/.DS_Storepublish/
 **/publish/
+
+## Runtime uploads
+apps/api/Taboor_API/wwwroot/uploads/

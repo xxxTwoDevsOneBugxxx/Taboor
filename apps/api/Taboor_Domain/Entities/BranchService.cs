@@ -5,6 +5,7 @@ namespace Taboor_Domain.Entities;
 /// </summary>
 public class BranchService
 {
+    public Guid TenantId { get; private set; }
     public Guid BranchId { get; private set; }
     public Guid ServiceId { get; private set; }
     public bool IsActive { get; private set; } = true;
@@ -16,10 +17,11 @@ public class BranchService
 
     private BranchService() { }
 
-    public static BranchService Create(Guid branchId, Guid serviceId, bool isActive = true)
+    public static BranchService Create(Guid tenantId, Guid branchId, Guid serviceId, bool isActive = true)
     {
         return new BranchService
         {
+            TenantId = tenantId,
             BranchId = branchId,
             ServiceId = serviceId,
             IsActive = isActive,

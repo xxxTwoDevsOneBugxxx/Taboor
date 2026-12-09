@@ -44,6 +44,10 @@ public class UserInvitation
 
     public string? DeliveryError { get; private set; }
 
+    public Guid? TenantId { get; private set; }
+
+    public TenantRole? InvitedTenantRole { get; private set; }
+
     private UserInvitation() { }
 
     public static UserInvitation Create(
@@ -51,7 +55,9 @@ public class UserInvitation
         string invitedEmail,
         string tokenHash,
         DateTime expiresAt,
-        string? invitedByUserId)
+        string? invitedByUserId,
+        Guid? tenantId = null,
+        TenantRole? invitedTenantRole = null)
     {
         return new UserInvitation
         {
@@ -63,7 +69,9 @@ public class UserInvitation
             ExpiresAt = expiresAt,
             CreatedAt = DateTime.UtcNow,
             InvitedByUserId = invitedByUserId,
-            DeliveryFailed = false
+            DeliveryFailed = false,
+            TenantId = tenantId,
+            InvitedTenantRole = invitedTenantRole
         };
     }
 

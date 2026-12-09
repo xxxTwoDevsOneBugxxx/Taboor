@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.History.Registry;
+using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.Features.Users.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
@@ -107,6 +109,38 @@ public class AcceptInvitationCommandHandler(
 
             user.MarkActivated();
             await userManager.UpdateAsync(user);
+
+            if (invitation.TenantId.HasValue)
+            {
+                await TenantMembershipRules.LockTenantAsync(context, invitation.TenantId.Value, ct);
+
+                var tenant = await context.Tenants
+                    .FirstOrDefaultAsync(t => t.Id == invitation.TenantId.Value, ct);
+
+                if (tenant is not null && !tenant.IsDeleted)
+                {
+                    await TenantMembershipRules.EnsureStaffCapacityAsync(
+                        context,
+                        tenant,
+                        isAlreadyReservedInvitation: true,
+                        ct);
+
+                    var pendingMember = await context.TenantMembers
+                        .FirstOrDefaultAsync(m => m.TenantId == tenant.Id && m.UserId == user.Id, ct);
+
+                    if (pendingMember is not null && !pendingMember.IsActive)
+                    {
+                        pendingMember.Activate();
+                    }
+
+                    // Activate pending company ONLY if it is in Pending onboarding state (never auto-reactivate Suspended/Deleted).
+                    if (tenant.Status == TenantStatus.Pending && pendingMember?.Role == TenantRole.Owner)
+                    {
+                        tenant.Activate();
+                    }
+                }
+            }
+
             await context.SaveChangesAsync(ct);
 
             await auditLogService.WriteAsync(new AuditLogEntry(

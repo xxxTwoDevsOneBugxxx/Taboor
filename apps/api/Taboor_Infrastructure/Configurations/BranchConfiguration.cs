@@ -39,6 +39,8 @@ public class BranchConfiguration : IEntityTypeConfiguration<Branch>
         builder.Property(b => b.CreatedAt)
             .IsRequired();
 
+        builder.HasAlternateKey(b => new { b.Id, b.TenantId });
+
         builder.HasOne(b => b.Tenant)
             .WithMany()
             .HasForeignKey(b => b.TenantId)

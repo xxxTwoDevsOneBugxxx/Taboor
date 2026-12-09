@@ -132,7 +132,19 @@
   <data name="Events.tenants.updated" xml:space="preserve"><value>تم تحديث المنشأة</value></data>
   <data name="Events.tenants.activated" xml:space="preserve"><value>تم تفعيل المنشأة</value></data>
   <data name="Events.tenants.suspended" xml:space="preserve"><value>تم إيقاف المنشأة</value></data>
+  <data name="Events.tenants.deleted" xml:space="preserve"><value>تم حذف المنشأة مؤقتاً</value></data>
+  <data name="Events.tenants.restored" xml:space="preserve"><value>تمت استعادة المنشأة</value></data>
+  <data name="Events.tenants.permanently_deleted" xml:space="preserve"><value>تم حذف المنشأة نهائياً</value></data>
+  <data name="Events.tenants.member_added" xml:space="preserve"><value>تمت إضافة عضو للشركة</value></data>
+  <data name="Events.tenants.member_invited" xml:space="preserve"><value>تمت دعوة عضو للشركة</value></data>
+  <data name="Events.tenants.member_updated" xml:space="preserve"><value>تم تحديث عضو الشركة</value></data>
+  <data name="Events.tenants.member_activated" xml:space="preserve"><value>تم تفعيل عضو الشركة</value></data>
+  <data name="Events.tenants.member_deactivated" xml:space="preserve"><value>تم تعطيل عضو الشركة</value></data>
+  <data name="Events.tenants.member_removed" xml:space="preserve"><value>تمت إزالة عضو من الشركة</value></data>
+  <data name="Events.tenants.ownership_transferred" xml:space="preserve"><value>تم نقل ملكية الشركة</value></data>
   <data name="Events.tenants.viewed" xml:space="preserve"><value>تم عرض تفاصيل المنشأة</value></data>
+
+  <data name="Events.subscriptions.created" xml:space="preserve"><value>تم تعيين اشتراك</value></data>
 
   <data name="Events.subscriptions.plan_changed" xml:space="preserve"><value>تم تغيير باقة الاشتراك</value></data>
   <data name="Events.subscriptions.renewed_keeping_terms" xml:space="preserve"><value>تم تجديد الاشتراك (بنفس الشروط)</value></data>
@@ -212,4 +224,16 @@
   <data name="Fields.addedPermissions" xml:space="preserve"><value>الصلاحيات المضافة</value></data>
   <data name="Fields.removedPermissions" xml:space="preserve"><value>الصلاحيات المزالة</value></data>
   <data name="Fields.permissionsCount" xml:space="preserve"><value>عدد الصلاحيات</value></data>
+  <data name="Fields.category" xml:space="preserve"><value>تصنيف النشاط</value></data>
+  <data name="Fields.headquartersAddress" xml:space="preserve"><value>عنوان المقر الرئيسي</value></data>
+  <data name="Fields.websiteUrl" xml:space="preserve"><value>الموقع الإلكتروني</value></data>
+  <data name="Fields.logoUrl" xml:space="preserve"><value>الشعار</value></data>
+  <data name="Fields.suspensionReason" xml:space="preserve"><value>سبب الإيقاف</value></data>
+  <data name="Fields.deletionReason" xml:space="preserve"><value>سبب الحذف</value></data>
+  <data name="Fields.previousOwner" xml:space="preserve"><value>المالك السابق</value></data>
+  <data name="Fields.newOwner" xml:space="preserve"><value>المالك الجديد</value></data>
+  <data name="Fields.memberRole" xml:space="preserve"><value>الدور في الشركة</value></data>
+  <data name="Fields.jobTitle" xml:space="preserve"><value>المسمى الوظيفي</value></data>
+  <data name="Fields.creationSource" xml:space="preserve"><value>مصدر الإنشاء</value></data>
+  <data name="Fields.previousStatus" xml:space="preserve"><value>الحالة السابقة</value></data>
 </root>

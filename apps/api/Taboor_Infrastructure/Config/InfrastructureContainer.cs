@@ -59,6 +59,11 @@ namespace Taboor_Infrastructure.Config
       services.AddScoped<ISessionValidationService, SessionValidationService>();
       services.AddScoped<IAuditLogService, AuditLogService>();
 
+      services.AddOptions<Taboor_Application.Common.Options.TenantDefaultsOptions>()
+          .Bind(configuration.GetSection(Taboor_Application.Common.Options.TenantDefaultsOptions.SectionName))
+          .ValidateOnStart();
+      services.AddSingleton<Microsoft.Extensions.Options.IValidateOptions<Taboor_Application.Common.Options.TenantDefaultsOptions>, Taboor_Application.Common.Options.TenantDefaultsOptionsValidator>();
+
       services.Configure<HistoryRetentionOptions>(
           configuration.GetSection(HistoryRetentionOptions.SectionName));
       services.AddHostedService<HistoryRetentionCleanupService>();

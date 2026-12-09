@@ -13,13 +13,20 @@ import {
 } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
 import { Spinner } from '#/components/ui/spinner'
-import { getInitials } from '#/feature/tenants/components/detail/tenant-detail-helpers'
 import {
-  createBusinessSettingsSchema,
-  type BusinessSettingsFormValues,
+  createBusinessSettingsSchema
+  
 } from '../settings-schema'
+import type {BusinessSettingsFormValues} from '../settings-schema';
 import type { MyTenant } from '../types'
 import { useUpdateMyTenant } from '../use-current-tenant'
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'CO'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+}
 
 interface BusinessProfileCardProps {
   tenant: MyTenant
