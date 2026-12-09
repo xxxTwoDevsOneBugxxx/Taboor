@@ -41,6 +41,16 @@ public class TenantContext(
         // Load tracked entities so command handlers can mutate Tenant and persist changes directly.
         var member = await ResolveActiveMembershipAsync(asNoTracking: false, ct);
 
+        if (member.Tenant.IsDeleted)
+        {
+            throw AppException.Forbidden("This business account has been deleted.");
+        }
+
+        if (member.Tenant.Status == TenantStatus.Pending)
+        {
+            throw AppException.Forbidden("This business account is pending onboarding completion.");
+        }
+
         if (member.Tenant.Status != TenantStatus.Active)
         {
             throw AppException.Forbidden("This business account is currently suspended.");
@@ -94,7 +104,12 @@ public class TenantContext(
             ? baseQuery.AsNoTracking()
             : baseQuery.Include(m => m.Tenant);
 
-        baseQuery = baseQuery.Where(m => m.UserId == currentUser.UserId && m.IsActive);
+        baseQuery = baseQuery.Where(m =>
+            m.UserId == currentUser.UserId &&
+            m.IsActive &&
+            !m.Tenant.IsDeleted &&
+            !m.User.IsDeleted &&
+            (!m.User.IsBlocked || (m.User.BlockedUntil.HasValue && m.User.BlockedUntil <= DateTime.UtcNow)));
 
         var member = requestedTenantId.HasValue
             ? await baseQuery.FirstOrDefaultAsync(m => m.TenantId == requestedTenantId.Value, ct)

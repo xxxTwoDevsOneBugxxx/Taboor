@@ -96,5 +96,9 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
         builder.HasIndex(s => s.TenantId);
         builder.HasIndex(s => new { s.TenantId, s.Status });
         builder.HasIndex(s => s.PlanPriceId);
+        builder.HasIndex(s => s.TenantId)
+            .IsUnique()
+            .HasDatabaseName("UX_TenantSubscriptions_Tenant_ActiveOrTrialing")
+            .HasFilter("[Status] IN ('Active', 'Trialing')");
     }
 }
