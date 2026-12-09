@@ -113,10 +113,22 @@ public static class HistoryEventKeys
 
     // Subscriptions
     public const string SubscriptionCreated = "subscriptions.created";
+    public const string TrialCreated = "subscriptions.trial_created";
+    public const string TrialExtended = "subscriptions.trial_extended";
+    public const string TrialConverted = "subscriptions.trial_converted";
+    public const string SubscriptionPlanUpgraded = "subscriptions.plan_upgraded";
+    public const string SubscriptionPlanDowngraded = "subscriptions.plan_downgraded";
     public const string SubscriptionPlanChanged = "subscriptions.plan_changed";
     public const string SubscriptionRenewedKeepingTerms = "subscriptions.renewed_keeping_terms";
     public const string SubscriptionRenewedCurrentTerms = "subscriptions.renewed_current_terms";
+    public const string SubscriptionCancellationScheduled = "subscriptions.cancellation_scheduled";
+    public const string SubscriptionCancellationUndone = "subscriptions.cancellation_undone";
+    public const string SubscriptionCancellationExecuted = "subscriptions.cancellation_executed";
     public const string SubscriptionCancelled = "subscriptions.cancelled";
+    public const string SubscriptionExpired = "subscriptions.expired";
+    public const string TrialExpired = "subscriptions.trial_expired";
+    public const string SubscriptionAutoRenewUpdated = "subscriptions.auto_renew_updated";
+    public const string SubscriptionViewed = "subscriptions.viewed";
 
     // History
     public const string HistoryViewed = "history.viewed";

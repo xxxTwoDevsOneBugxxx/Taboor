@@ -265,17 +265,17 @@ public sealed class PermissionRegistry
 
         // Subscriptions Management
         new(
+            Permissions.Subscriptions.View,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.View.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.View.Description"),
+        new(
             Permissions.Subscriptions.Create,
             Permissions.Subscriptions.Group,
             "Permissions.Subscriptions.Create.Name",
             "Groups.Subscriptions",
             "Permissions.Subscriptions.Create.Description"),
-        new(
-            Permissions.Subscriptions.ChangePlan,
-            Permissions.Subscriptions.Group,
-            "Permissions.Subscriptions.ChangePlan.Name",
-            "Groups.Subscriptions",
-            "Permissions.Subscriptions.ChangePlan.Description"),
         new(
             Permissions.Subscriptions.Renew,
             Permissions.Subscriptions.Group,
@@ -283,11 +283,53 @@ public sealed class PermissionRegistry
             "Groups.Subscriptions",
             "Permissions.Subscriptions.Renew.Description"),
         new(
+            Permissions.Subscriptions.ChangePlan,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.ChangePlan.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.ChangePlan.Description"),
+        new(
             Permissions.Subscriptions.Cancel,
             Permissions.Subscriptions.Group,
             "Permissions.Subscriptions.Cancel.Name",
             "Groups.Subscriptions",
             "Permissions.Subscriptions.Cancel.Description"),
+        new(
+            Permissions.Subscriptions.UndoCancellation,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.UndoCancellation.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.UndoCancellation.Description"),
+        new(
+            Permissions.Subscriptions.ExtendTrial,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.ExtendTrial.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.ExtendTrial.Description"),
+        new(
+            Permissions.Subscriptions.ConvertTrial,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.ConvertTrial.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.ConvertTrial.Description"),
+        new(
+            Permissions.Subscriptions.ViewHistory,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.ViewHistory.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.ViewHistory.Description"),
+        new(
+            Permissions.Subscriptions.ViewActivity,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.ViewActivity.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.ViewActivity.Description"),
+        new(
+            Permissions.Subscriptions.ViewUsage,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.ViewUsage.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.ViewUsage.Description"),
 
         // Users Management
         new(Permissions.Users.View, Permissions.Users.Group, "Permissions.Users.View.Name", "Groups.Users", "Permissions.Users.View.Description"),

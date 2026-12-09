@@ -66,10 +66,17 @@ public static class Permissions
     public static class Subscriptions
     {
         public const string Group = "Subscriptions";
+        public const string View = "Platform.Subscriptions.View";
         public const string Create = "Platform.Subscriptions.Create";
-        public const string ChangePlan = "Platform.Subscriptions.ChangePlan";
         public const string Renew = "Platform.Subscriptions.Renew";
+        public const string ChangePlan = "Platform.Subscriptions.ChangePlan";
         public const string Cancel = "Platform.Subscriptions.Cancel";
+        public const string UndoCancellation = "Platform.Subscriptions.UndoCancellation";
+        public const string ExtendTrial = "Platform.Subscriptions.ExtendTrial";
+        public const string ConvertTrial = "Platform.Subscriptions.ConvertTrial";
+        public const string ViewHistory = "Platform.Subscriptions.ViewHistory";
+        public const string ViewActivity = "Platform.Subscriptions.ViewActivity";
+        public const string ViewUsage = "Platform.Subscriptions.ViewUsage";
     }
 
     public static class Users
