@@ -13,6 +13,8 @@ public class SuspendTenantValidator : AbstractValidator<SuspendTenantCommand>
             .NotEmpty().WithMessage("Tenant ID is required.");
 
         RuleFor(x => x.Reason)
+            .NotEmpty().WithMessage("A suspension reason is required.")
+            .MinimumLength(3).WithMessage("Suspension reason must be at least 3 characters.")
             .MaximumLength(500).WithMessage("Suspension reason must not exceed 500 characters.");
     }
 }

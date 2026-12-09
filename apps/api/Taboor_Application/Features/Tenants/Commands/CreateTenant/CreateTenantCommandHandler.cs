@@ -1,15 +1,19 @@
 using System.Data;
-using System.Security.Cryptography;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Common.Options;
+using Taboor_Application.Common.Security;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Plans.Common;
+using Taboor_Application.Features.Tenants.Common;
+using Taboor_Application.Features.Users.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 
@@ -17,12 +21,15 @@ namespace Taboor_Application.Features.Tenants.Commands.CreateTenant;
 
 /// <summary>
 /// Handler for CreateTenantCommand.
-/// Onboards a new tenant, resolves or creates the owner account, assigns initial Trial/Active subscription,
-/// and dispatches a welcome/password-setup email.
+/// Supports 3-step onboarding (company profile with Egypt-first defaults, existing owner or invited new owner,
+/// and optional initial Trial/Active subscription) in a single atomic database transaction.
 /// </summary>
 public class CreateTenantCommandHandler(
     IApplicationDbContext context,
     UserManager<ApplicationUser> userManager,
+    ICurrentUserService currentUserService,
+    IPlatformPermissionService permissionService,
+    IOptions<TenantDefaultsOptions> defaultsOptions,
     IEmailSender emailSender,
     IEmailTemplateService emailTemplateService,
     IConfiguration configuration,
@@ -32,162 +39,269 @@ public class CreateTenantCommandHandler(
 {
     public async Task<Guid> Handle(CreateTenantCommand request, CancellationToken ct)
     {
-        var normalizedSlug = request.Slug.Trim().ToLowerInvariant();
-        var normalizedOwnerEmail = request.OwnerEmail.Trim().ToLowerInvariant();
-
-        // 1. Guard unique Slug
-        if (await context.Tenants.AnyAsync(t => t.Slug == normalizedSlug, ct))
+        var actorUserId = currentUserService.UserId;
+        if (!string.IsNullOrWhiteSpace(actorUserId))
         {
-            throw AppException.Conflict($"A tenant with slug '{normalizedSlug}' already exists.");
+            if (!await permissionService.HasPermissionAsync(actorUserId, Permissions.Tenants.ManageOwnership, ct))
+            {
+                throw AppException.Forbidden("Assigning an initial company owner requires Platform.Tenants.ManageOwnership permission.");
+            }
+
+            if (request.AssignSubscription && request.PlanId.HasValue &&
+                !await permissionService.HasPermissionAsync(actorUserId, Permissions.Subscriptions.Create, ct))
+            {
+                throw AppException.Forbidden("Assigning an initial subscription requires Platform.Subscriptions.Create permission.");
+            }
         }
 
-        // 2. Ensure Plan and selected PlanPrice exist and are active inside a ReadCommitted transaction
-        // Locking/checking within a transaction prevents concurrent Plan deletion/deactivation races.
+        var defaults = defaultsOptions.Value;
+
+        if (!string.IsNullOrWhiteSpace(request.Slug))
+        {
+            var explicitSlug = request.Slug.Trim().ToLowerInvariant();
+            if (await context.Tenants.AnyAsync(t => t.Slug == explicitSlug, ct))
+            {
+                throw AppException.Conflict($"A tenant with slug '{explicitSlug}' already exists.");
+            }
+        }
+
+        var resolvedSlug = await TenantSlugHelper.GenerateUniqueSlugAsync(context, request.Name, request.Slug, ct);
+
         Tenant tenant;
-        ApplicationUser? user;
-        string? setupCode = null;
+        ApplicationUser? ownerUser = null;
+        UserInvitation? createdInvitation = null;
+        string? rawInvitationToken = null;
+        bool isPendingInvitation = false;
+        Plan? assignedPlan = null;
+        PlanPrice? assignedPrice = null;
 
         await using (var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct))
         {
             try
             {
-                // Acquire share/update lock on Plan row in SQL Server to serialize against DeletePlan/DeactivatePlan
-                await context.Plans
-                    .Where(p => p.Id == request.PlanId)
-                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.ConcurrencyStamp, p => p.ConcurrencyStamp), ct);
-
-                var plan = await context.Plans
-                    .Include(p => p.Prices)
-                    .FirstOrDefaultAsync(p => p.Id == request.PlanId, ct);
-                if (plan is null)
+                if (request.AssignSubscription && request.PlanId.HasValue)
                 {
-                    throw AppException.NotFound($"Plan with ID ({request.PlanId}) was not found.");
+                    await context.Plans
+                        .Where(p => p.Id == request.PlanId.Value)
+                        .ExecuteUpdateAsync(s => s.SetProperty(p => p.ConcurrencyStamp, p => p.ConcurrencyStamp), ct);
+
+                    assignedPlan = await context.Plans
+                        .Include(p => p.Prices)
+                        .FirstOrDefaultAsync(p => p.Id == request.PlanId.Value, ct);
+                    if (assignedPlan is null)
+                    {
+                        throw AppException.NotFound($"Plan with ID ({request.PlanId.Value}) was not found.");
+                    }
+
+                    assignedPrice = PlanPricingResolver.ResolveActivePrice(
+                        assignedPlan,
+                        request.PlanPriceId,
+                        request.BillingCycle);
                 }
 
-                var selectedPrice = PlanPricingResolver.ResolveActivePrice(
-                    plan,
-                    request.PlanPriceId,
-                    request.BillingCycle);
-
-                // 3. Resolve or create Owner Identity User
-                user = await userManager.FindByEmailAsync(normalizedOwnerEmail);
-
-        if (user is null)
-        {
-            user = new ApplicationUser
-            {
-                UserName = normalizedOwnerEmail,
-                Email = normalizedOwnerEmail,
-                FullName = request.OwnerFullName.Trim(),
-                PhoneNumber = request.OwnerPhone.Trim(),
-                EmailConfirmed = true,
-                PreferredLanguage = "ar",
-                CreatedAt = DateTime.UtcNow
-            };
-
-            var createResult = await userManager.CreateAsync(user);
-            if (!createResult.Succeeded)
-            {
-                var errors = createResult.Errors.Select(e => e.Description).ToArray();
-                throw AppException.Validation(new Dictionary<string, string[]>
+                // Resolve existing owner or invite a new owner
+                if (!string.IsNullOrWhiteSpace(request.ExistingOwnerUserId))
                 {
-                    ["OwnerEmail"] = errors
-                });
-            }
+                    ownerUser = await userManager.FindByIdAsync(request.ExistingOwnerUserId.Trim());
+                    if (ownerUser is null)
+                    {
+                        throw AppException.NotFound("Selected owner user was not found.");
+                    }
 
-            // Generate 24-hour password setup OTP code so owner can set password via Forgot Password flow
-            setupCode = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
-            var otp = OtpCode.Create(normalizedOwnerEmail, setupCode, OtpPurpose.PasswordReset, expiryMinutes: 1440);
-            context.OtpCodes.Add(otp);
-        }
-
-        if (!await userManager.IsInRoleAsync(user, SD.Business))
-        {
-            var roleResult = await userManager.AddToRoleAsync(user, SD.Business);
-            if (!roleResult.Succeeded)
-            {
-                var errors = roleResult.Errors.Select(e => e.Description).ToArray();
-                throw AppException.Validation(new Dictionary<string, string[]>
+                    if (ownerUser.IsDeleted || ownerUser.IsCurrentlyBlocked || !ownerUser.IsActivated)
+                    {
+                        throw AppException.Conflict("Selected user account is not eligible to become a company owner.");
+                    }
+                }
+                else
                 {
-                    ["OwnerEmail"] = errors
-                });
-            }
-        }
+                    var normalizedOwnerEmail = request.OwnerEmail!.Trim().ToLowerInvariant();
+                    ownerUser = await userManager.FindByEmailAsync(normalizedOwnerEmail);
 
-        // 4. Create Tenant, Owner Membership, and Initial Subscription atomically
-        tenant = Tenant.Create(
-            request.Name,
-            normalizedSlug,
-            request.ContactEmail,
-            request.ContactPhone,
-            request.LogoUrl);
+                    if (ownerUser is not null)
+                    {
+                        if (ownerUser.IsDeleted || ownerUser.IsCurrentlyBlocked || !ownerUser.IsActivated)
+                        {
+                            throw AppException.Conflict("Existing account for this email is not eligible to become a company owner.");
+                        }
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrWhiteSpace(actorUserId) &&
+                            !await permissionService.HasPermissionAsync(actorUserId, Permissions.Users.Create, ct))
+                        {
+                            throw AppException.Forbidden("Inviting a new owner user requires Platform.Users.Create permission.");
+                        }
 
-        var jobTitle = string.IsNullOrWhiteSpace(request.OwnerJobTitle)
-            ? "المالك"
-            : request.OwnerJobTitle;
-        var ownerMember = TenantMember.CreateOwner(tenant.Id, user.Id, jobTitle);
+                        ownerUser = new ApplicationUser
+                        {
+                            UserName = normalizedOwnerEmail,
+                            Email = normalizedOwnerEmail,
+                            FullName = request.OwnerFullName!.Trim(),
+                            PhoneNumber = request.OwnerPhone!.Trim(),
+                            EmailConfirmed = false,
+                            IsActivated = false,
+                            IsBlocked = false,
+                            IsDeleted = false,
+                            PreferredLanguage = defaults.DefaultLanguage,
+                            CreatedAt = DateTime.UtcNow
+                        };
 
-            TenantSubscription subscription;
-            if (request.IsTrial)
-            {
-                var trialDays = request.TrialDays ?? 14;
-                subscription = TenantSubscription.CreateTrial(
+                        var createResult = await userManager.CreateAsync(ownerUser);
+                        if (!createResult.Succeeded)
+                        {
+                            var errors = createResult.Errors.Select(e => e.Description).ToArray();
+                            throw AppException.Validation(new Dictionary<string, string[]>
+                            {
+                                ["OwnerEmail"] = errors
+                            });
+                        }
+
+                        isPendingInvitation = true;
+                    }
+                }
+
+                if (!await userManager.IsInRoleAsync(ownerUser, SD.Business))
+                {
+                    var roleResult = await userManager.AddToRoleAsync(ownerUser, SD.Business);
+                    if (!roleResult.Succeeded)
+                    {
+                        var errors = roleResult.Errors.Select(e => e.Description).ToArray();
+                        throw AppException.Validation(new Dictionary<string, string[]>
+                        {
+                            ["OwnerEmail"] = errors
+                        });
+                    }
+                }
+
+                var hasSubscription = assignedPlan is not null && assignedPrice is not null;
+                var initialStatus = (!isPendingInvitation && hasSubscription)
+                    ? TenantStatus.Active
+                    : TenantStatus.Pending;
+
+                tenant = Tenant.Create(
+                    name: request.Name,
+                    slug: resolvedSlug,
+                    contactEmail: request.ContactEmail,
+                    contactPhone: request.ContactPhone,
+                    logoUrl: request.LogoUrl,
+                    category: request.Category,
+                    description: request.Description,
+                    headquartersAddress: request.HeadquartersAddress,
+                    websiteUrl: request.WebsiteUrl,
+                    countryCode: defaults.CountryCode,
+                    defaultLanguage: defaults.DefaultLanguage,
+                    timeZone: defaults.TimeZone,
+                    currency: defaults.Currency,
+                    creationSource: TenantCreationSource.PlatformAdmin,
+                    initialStatus: initialStatus);
+
+                var jobTitle = string.IsNullOrWhiteSpace(request.OwnerJobTitle)
+                    ? null
+                    : request.OwnerJobTitle.Trim();
+
+                var ownerMember = TenantMember.Create(
                     tenant.Id,
-                    plan.Id,
-                    selectedPrice.Id,
-                    selectedPrice.Amount,
-                    selectedPrice.Currency,
-                    selectedPrice.BillingCycle,
-                    plan.GetLimits(),
-                    trialDays);
-            }
-            else
-            {
-                var now = DateTime.UtcNow;
-                var endDate = selectedPrice.BillingCycle == BillingCycle.Yearly
-                    ? now.AddYears(1)
-                    : now.AddMonths(1);
-                subscription = TenantSubscription.CreateActive(
-                    tenant.Id,
-                    plan.Id,
-                    selectedPrice.Id,
-                    selectedPrice.Amount,
-                    selectedPrice.Currency,
-                    selectedPrice.BillingCycle,
-                    plan.GetLimits(),
-                    now,
-                    endDate);
-            }
+                    ownerUser.Id,
+                    TenantRole.Owner,
+                    jobTitle,
+                    isActive: !isPendingInvitation);
 
-            context.Tenants.Add(tenant);
-            context.TenantMembers.Add(ownerMember);
-            context.TenantSubscriptions.Add(subscription);
+                context.Tenants.Add(tenant);
+                context.TenantMembers.Add(ownerMember);
 
-            await context.SaveChangesAsync(ct);
+                if (isPendingInvitation)
+                {
+                    var expiryHours = configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? 48;
+                    rawInvitationToken = UserDomainHelpers.GenerateSecureToken();
+                    var tokenHash = UserDomainHelpers.HashToken(rawInvitationToken);
+                    createdInvitation = UserInvitation.Create(
+                        ownerUser.Id,
+                        ownerUser.Email!,
+                        tokenHash,
+                        DateTime.UtcNow.AddHours(expiryHours),
+                        actorUserId,
+                        tenantId: tenant.Id,
+                        invitedTenantRole: TenantRole.Owner);
+                    context.UserInvitations.Add(createdInvitation);
+                }
 
-            await auditLogService.WriteAsync(new AuditLogEntry(
-                Action: "Tenant.Created",
-                EntityType: "Tenant",
-                EntityId: tenant.Id.ToString(),
-                TargetUserId: user.Id,
-                NewValues: new Dictionary<string, object?>
+                if (hasSubscription)
+                {
+                    TenantSubscription subscription;
+                    if (request.IsTrial)
+                    {
+                        var trialDays = request.TrialDays ?? 14;
+                        subscription = TenantSubscription.CreateTrial(
+                            tenant.Id,
+                            assignedPlan!.Id,
+                            assignedPrice!.Id,
+                            assignedPrice.Amount,
+                            assignedPrice.Currency,
+                            assignedPrice.BillingCycle,
+                            assignedPlan.GetLimits(),
+                            trialDays);
+                    }
+                    else
+                    {
+                        var now = DateTime.UtcNow;
+                        var endDate = assignedPrice!.BillingCycle == BillingCycle.Yearly
+                            ? now.AddYears(1)
+                            : now.AddMonths(1);
+                        subscription = TenantSubscription.CreateActive(
+                            tenant.Id,
+                            assignedPlan!.Id,
+                            assignedPrice.Id,
+                            assignedPrice.Amount,
+                            assignedPrice.Currency,
+                            assignedPrice.BillingCycle,
+                            assignedPlan.GetLimits(),
+                            now,
+                            endDate);
+                    }
+
+                    context.TenantSubscriptions.Add(subscription);
+                }
+
+                try
+                {
+                    await context.SaveChangesAsync(ct);
+                }
+                catch (DbUpdateException)
+                {
+                    throw AppException.Conflict($"A tenant with slug '{resolvedSlug}' already exists.");
+                }
+
+                var newValues = new Dictionary<string, object?>
                 {
                     ["name"] = tenant.Name,
                     ["slug"] = tenant.Slug,
+                    ["category"] = tenant.Category.ToString(),
+                    ["creationSource"] = tenant.CreationSource.ToString(),
                     ["contactEmail"] = tenant.ContactEmail,
                     ["contactPhone"] = tenant.ContactPhone,
-                    ["planName"] = plan.Name,
-                    ["billingCycle"] = selectedPrice.BillingCycle.ToString(),
                     ["status"] = tenant.Status.ToString()
-                },
-                EventKey: HistoryEventKeys.TenantCreated,
-                ActionKey: HistoryActionKeys.Create,
-                ModuleKey: HistoryModuleKeys.Tenants,
-                ResourceNameSnapshot: tenant.Name,
-                Scope: HistoryScope.Platform,
-                TenantId: tenant.Id), saveChanges: true, ct: ct);
+                };
+                if (hasSubscription)
+                {
+                    newValues["planName"] = assignedPlan!.Name;
+                    newValues["billingCycle"] = assignedPrice!.BillingCycle.ToString();
+                }
 
-            await transaction.CommitAsync(ct);
+                await auditLogService.WriteAsync(new AuditLogEntry(
+                    Action: "Tenant.Created",
+                    EntityType: "Tenant",
+                    EntityId: tenant.Id.ToString(),
+                    TargetUserId: ownerUser.Id,
+                    NewValues: newValues,
+                    EventKey: HistoryEventKeys.TenantCreated,
+                    ActionKey: HistoryActionKeys.Create,
+                    ModuleKey: HistoryModuleKeys.Tenants,
+                    ResourceNameSnapshot: tenant.Name,
+                    Scope: HistoryScope.Platform,
+                    TenantId: tenant.Id), saveChanges: true, ct: ct);
+
+                await transaction.CommitAsync(ct);
             }
             catch
             {
@@ -196,44 +310,62 @@ public class CreateTenantCommandHandler(
             }
         }
 
-        // 5. Send Welcome / Password-Setup Email (non-fatal on SMTP issues in dev)
-        try
+        // Send invitation or welcome email ONLY after successful database commit
+        if (createdInvitation is not null && rawInvitationToken is not null && ownerUser is not null)
         {
-            var language = user.PreferredLanguage ?? "ar";
-            var isArabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
-            var dashboardOrigin = configuration["Dashboard:Origin"]?.TrimEnd('/');
-            var setupUrl = string.IsNullOrWhiteSpace(setupCode) || string.IsNullOrWhiteSpace(dashboardOrigin)
-                ? null
-                : $"{dashboardOrigin}/set-password?email={Uri.EscapeDataString(normalizedOwnerEmail)}";
+            var expiryHours = configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? 48;
+            var origin = (configuration["Dashboard:Origin"] ?? "https://localhost:3000").TrimEnd('/');
+            var inviteUrl = $"{origin}/accept-invitation?token={Uri.EscapeDataString(rawInvitationToken)}";
+            var language = ownerUser.PreferredLanguage ?? defaults.DefaultLanguage;
+            var subject = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase)
+                ? $"طابور - دعوة تفعيل حساب {tenant.Name}"
+                : $"Taboor - Invitation for {tenant.Name}";
 
-            var subject = !string.IsNullOrWhiteSpace(setupCode)
-                ? (isArabic ? "[طابور] كود تفعيل حسابك" : "[Taboor] Account verification code")
-                : (isArabic ? $"مرحباً بك في طابور - {tenant.Name}" : $"Welcome to Taboor - {tenant.Name}");
+            try
+            {
+                var html = emailTemplateService.GenerateUserInvitationEmail(ownerUser.FullName, inviteUrl, expiryHours, language);
+                await emailSender.SendEmailAsync(ownerUser.Email!, subject, html);
+                createdInvitation.MarkSent();
+            }
+            catch (Exception ex)
+            {
+                createdInvitation.MarkDeliveryFailed(ex.Message);
+                logger.LogWarning(
+                    ex,
+                    "Tenant {TenantId} created successfully, but failed to send invitation email to {Email}.",
+                    tenant.Id,
+                    ownerUser.Email);
+            }
 
-            var plainText = !string.IsNullOrWhiteSpace(setupCode)
-                ? (isArabic
-                    ? $"أهلاً بك يا {user.FullName}!\n\nتم تسجيل منشأة {tenant.Name} على طابور.\nكود تفعيل حسابك هو: {setupCode}\nهذا الكود صالح لمدة 24 ساعة ويُستخدم مرة واحدة فقط.\n{(setupUrl is not null ? $"تعيين كلمة المرور: {setupUrl}\n" : string.Empty)}\nيرجى عدم مشاركة هذا الكود مع أي شخص."
-                    : $"Welcome, {user.FullName}!\n\nYour business {tenant.Name} has been registered on Taboor.\nYour verification code is: {setupCode}\nThis code is valid for 24 hours and can only be used once.\n{(setupUrl is not null ? $"Set your password: {setupUrl}\n" : string.Empty)}\nPlease don't share this code with anyone.")
-                : (isArabic
-                    ? $"أهلاً بك يا {user.FullName}!\nتم تسجيل منشأة {tenant.Name} على طابور وربطها بحسابك الحالي. يمكنك تسجيل الدخول مباشرة."
-                    : $"Welcome, {user.FullName}!\nYour business {tenant.Name} has been registered on Taboor and linked to your existing account. You can sign in immediately.");
-
-            var htmlBody = emailTemplateService.GenerateTenantOwnerWelcomeEmail(
-                tenant.Name,
-                user.FullName,
-                setupCode,
-                language,
-                setupUrl);
-
-            await emailSender.SendEmailAsync(normalizedOwnerEmail, subject, htmlBody, plainText);
+            await context.SaveChangesAsync(ct);
         }
-        catch (Exception ex)
+        else if (ownerUser?.Email is not null)
         {
-            logger.LogWarning(
-                ex,
-                "Tenant {TenantId} created successfully, but failed to send onboarding email to {Email}.",
-                tenant.Id,
-                normalizedOwnerEmail);
+            try
+            {
+                var language = ownerUser.PreferredLanguage ?? defaults.DefaultLanguage;
+                var isArabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+                var subject = isArabic ? $"مرحباً بك في طابور - {tenant.Name}" : $"Welcome to Taboor - {tenant.Name}";
+                var plainText = isArabic
+                    ? $"أهلاً بك يا {ownerUser.FullName}!\nتم تسجيل منشأة {tenant.Name} على طابور وربطها بحسابك الحالي. يمكنك تسجيل الدخول مباشرة."
+                    : $"Welcome, {ownerUser.FullName}!\nYour business {tenant.Name} has been registered on Taboor and linked to your existing account. You can sign in immediately.";
+                var htmlBody = emailTemplateService.GenerateTenantOwnerWelcomeEmail(
+                    tenant.Name,
+                    ownerUser.FullName,
+                    null,
+                    language,
+                    null);
+
+                await emailSender.SendEmailAsync(ownerUser.Email, subject, htmlBody, plainText);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(
+                    ex,
+                    "Tenant {TenantId} created successfully, but failed to send welcome email to {Email}.",
+                    tenant.Id,
+                    ownerUser.Email);
+            }
         }
 
         return tenant.Id;
