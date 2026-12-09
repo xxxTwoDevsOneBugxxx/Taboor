@@ -99,9 +99,20 @@ public static class HistoryEventKeys
     public const string TenantUpdated = "tenants.updated";
     public const string TenantActivated = "tenants.activated";
     public const string TenantSuspended = "tenants.suspended";
+    public const string TenantDeleted = "tenants.deleted";
+    public const string TenantRestored = "tenants.restored";
+    public const string TenantPermanentlyDeleted = "tenants.permanently_deleted";
+    public const string TenantMemberAdded = "tenants.member_added";
+    public const string TenantMemberInvited = "tenants.member_invited";
+    public const string TenantMemberUpdated = "tenants.member_updated";
+    public const string TenantMemberActivated = "tenants.member_activated";
+    public const string TenantMemberDeactivated = "tenants.member_deactivated";
+    public const string TenantMemberRemoved = "tenants.member_removed";
+    public const string TenantOwnershipTransferred = "tenants.ownership_transferred";
     public const string TenantViewed = "tenants.viewed";
 
     // Subscriptions
+    public const string SubscriptionCreated = "subscriptions.created";
     public const string SubscriptionPlanChanged = "subscriptions.plan_changed";
     public const string SubscriptionRenewedKeepingTerms = "subscriptions.renewed_keeping_terms";
     public const string SubscriptionRenewedCurrentTerms = "subscriptions.renewed_current_terms";

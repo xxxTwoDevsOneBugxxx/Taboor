@@ -132,7 +132,19 @@
   <data name="Events.tenants.updated" xml:space="preserve"><value>Updated tenant</value></data>
   <data name="Events.tenants.activated" xml:space="preserve"><value>Activated tenant</value></data>
   <data name="Events.tenants.suspended" xml:space="preserve"><value>Suspended tenant</value></data>
+  <data name="Events.tenants.deleted" xml:space="preserve"><value>Soft deleted tenant</value></data>
+  <data name="Events.tenants.restored" xml:space="preserve"><value>Restored tenant</value></data>
+  <data name="Events.tenants.permanently_deleted" xml:space="preserve"><value>Permanently deleted tenant</value></data>
+  <data name="Events.tenants.member_added" xml:space="preserve"><value>Added company member</value></data>
+  <data name="Events.tenants.member_invited" xml:space="preserve"><value>Invited company member</value></data>
+  <data name="Events.tenants.member_updated" xml:space="preserve"><value>Updated company member</value></data>
+  <data name="Events.tenants.member_activated" xml:space="preserve"><value>Activated company member</value></data>
+  <data name="Events.tenants.member_deactivated" xml:space="preserve"><value>Deactivated company member</value></data>
+  <data name="Events.tenants.member_removed" xml:space="preserve"><value>Removed company member</value></data>
+  <data name="Events.tenants.ownership_transferred" xml:space="preserve"><value>Transferred company ownership</value></data>
   <data name="Events.tenants.viewed" xml:space="preserve"><value>Viewed tenant details</value></data>
+
+  <data name="Events.subscriptions.created" xml:space="preserve"><value>Assigned subscription</value></data>
 
   <data name="Events.subscriptions.plan_changed" xml:space="preserve"><value>Changed subscription plan</value></data>
   <data name="Events.subscriptions.renewed_keeping_terms" xml:space="preserve"><value>Renewed subscription (kept terms)</value></data>
@@ -212,4 +224,16 @@
   <data name="Fields.addedPermissions" xml:space="preserve"><value>Added Permissions</value></data>
   <data name="Fields.removedPermissions" xml:space="preserve"><value>Removed Permissions</value></data>
   <data name="Fields.permissionsCount" xml:space="preserve"><value>Permissions Count</value></data>
+  <data name="Fields.category" xml:space="preserve"><value>Business Category</value></data>
+  <data name="Fields.headquartersAddress" xml:space="preserve"><value>Headquarters Address</value></data>
+  <data name="Fields.websiteUrl" xml:space="preserve"><value>Website URL</value></data>
+  <data name="Fields.logoUrl" xml:space="preserve"><value>Logo</value></data>
+  <data name="Fields.suspensionReason" xml:space="preserve"><value>Suspension Reason</value></data>
+  <data name="Fields.deletionReason" xml:space="preserve"><value>Deletion Reason</value></data>
+  <data name="Fields.previousOwner" xml:space="preserve"><value>Previous Owner</value></data>
+  <data name="Fields.newOwner" xml:space="preserve"><value>New Owner</value></data>
+  <data name="Fields.memberRole" xml:space="preserve"><value>Membership Role</value></data>
+  <data name="Fields.jobTitle" xml:space="preserve"><value>Job Title</value></data>
+  <data name="Fields.creationSource" xml:space="preserve"><value>Creation Source</value></data>
+  <data name="Fields.previousStatus" xml:space="preserve"><value>Previous Status</value></data>
 </root>

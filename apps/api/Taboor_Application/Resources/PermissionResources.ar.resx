@@ -217,6 +217,66 @@
   <data name="Permissions.Tenants.Suspend.Description" xml:space="preserve">
     <value>إيقاف الأنشطة التجارية النشطة.</value>
   </data>
+  <data name="Permissions.Tenants.Delete.Name" xml:space="preserve">
+    <value>حذف الشركات مؤقتاً</value>
+  </data>
+  <data name="Permissions.Tenants.Delete.Description" xml:space="preserve">
+    <value>أرشفة الشركات مؤقتاً مع الحفاظ على البيانات وسجل التدقيق.</value>
+  </data>
+  <data name="Permissions.Tenants.Restore.Name" xml:space="preserve">
+    <value>استعادة الشركات المحذوفة</value>
+  </data>
+  <data name="Permissions.Tenants.Restore.Description" xml:space="preserve">
+    <value>استعادة الشركات المحذوفة مؤقتاً إلى حالتها السابقة.</value>
+  </data>
+  <data name="Permissions.Tenants.PermanentDelete.Name" xml:space="preserve">
+    <value>الحذف النهائي للشركات</value>
+  </data>
+  <data name="Permissions.Tenants.PermanentDelete.Description" xml:space="preserve">
+    <value>حذف الشركات التجريبية أو الفارغة المؤهلة نهائياً.</value>
+  </data>
+  <data name="Permissions.Tenants.ViewMembers.Name" xml:space="preserve">
+    <value>عرض أعضاء الشركة</value>
+  </data>
+  <data name="Permissions.Tenants.ViewMembers.Description" xml:space="preserve">
+    <value>عرض قائمة أعضاء الشركة وأدوارهم.</value>
+  </data>
+  <data name="Permissions.Tenants.ManageMembers.Name" xml:space="preserve">
+    <value>إدارة أعضاء الشركة</value>
+  </data>
+  <data name="Permissions.Tenants.ManageMembers.Description" xml:space="preserve">
+    <value>إضافة ودعوة وتفعيل وتعطيل وتعديل أدوار وإزالة أعضاء الشركة.</value>
+  </data>
+  <data name="Permissions.Tenants.ManageOwnership.Name" xml:space="preserve">
+    <value>إدارة ملكية الشركة</value>
+  </data>
+  <data name="Permissions.Tenants.ManageOwnership.Description" xml:space="preserve">
+    <value>تعيين ملاك إضافيين وإزالة الملاك ونقل ملكية الشركة.</value>
+  </data>
+  <data name="Permissions.Tenants.ViewSensitiveData.Name" xml:space="preserve">
+    <value>عرض البيانات الحساسة للشركات</value>
+  </data>
+  <data name="Permissions.Tenants.ViewSensitiveData.Description" xml:space="preserve">
+    <value>عرض بيانات التواصل الرسمية للشركة والبريد الإلكتروني والهاتف للأعضاء.</value>
+  </data>
+  <data name="Permissions.Tenants.ViewUsage.Name" xml:space="preserve">
+    <value>عرض استهلاك موارد الشركة</value>
+  </data>
+  <data name="Permissions.Tenants.ViewUsage.Description" xml:space="preserve">
+    <value>عرض إجمالي استهلاك الموارد وحالة الحدود للباقة.</value>
+  </data>
+  <data name="Permissions.Tenants.ViewActivity.Name" xml:space="preserve">
+    <value>عرض سجل نشاط الشركة</value>
+  </data>
+  <data name="Permissions.Tenants.ViewActivity.Description" xml:space="preserve">
+    <value>عرض سجل التدقيق الإداري على مستوى المنصة للشركة.</value>
+  </data>
+  <data name="Permissions.Subscriptions.Create.Name" xml:space="preserve">
+    <value>تعيين الاشتراكات</value>
+  </data>
+  <data name="Permissions.Subscriptions.Create.Description" xml:space="preserve">
+    <value>تعيين اشتراك مبدئي أو جديد للشركة.</value>
+  </data>
   <data name="Permissions.Subscriptions.ChangePlan.Name" xml:space="preserve">
     <value>تغيير خطة الاشتراك</value>
   </data>
