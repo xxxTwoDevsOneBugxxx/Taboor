@@ -25,7 +25,7 @@ public class GetMyTenantsQueryHandler(
 
         var memberships = await context.TenantMembers
             .AsNoTracking()
-            .Where(m => m.UserId == currentUser.UserId && m.IsActive)
+            .Where(m => m.UserId == currentUser.UserId && m.IsActive && !m.Tenant.IsDeleted)
             .OrderBy(m => m.JoinedAt)
             .Select(m => new
             {
