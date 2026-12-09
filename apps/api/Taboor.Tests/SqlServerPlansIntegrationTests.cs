@@ -445,6 +445,24 @@ public class SqlServerPlansIntegrationTests : IAsyncLifetime
 
         var slug = $"qrace-{Guid.NewGuid():N}"[..16];
         var ownerEmail = $"owner-{slug}@taboor.com";
+
+        using var scope = _factory.Services.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var tokenService = scope.ServiceProvider.GetRequiredService<ITokenService>();
+        var ownerUser = new ApplicationUser
+        {
+            UserName = ownerEmail,
+            Email = ownerEmail,
+            FullName = "Quota Owner",
+            PhoneNumber = "01012345679",
+            EmailConfirmed = true,
+            IsActivated = true,
+            CreatedAt = DateTime.UtcNow
+        };
+        var createOwnerRes = await userManager.CreateAsync(ownerUser, "Owner@12345");
+        Assert.True(createOwnerRes.Succeeded);
+        await userManager.AddToRoleAsync(ownerUser, Taboor_Application.Common.Constants.SD.Business);
+
         var tenantResp = await admin.PostAsJsonAsync("/api/Tenants", new CreateTenantCommand(
             "Quota Clinic",
             slug,
@@ -457,14 +475,10 @@ public class SqlServerPlansIntegrationTests : IAsyncLifetime
             "Owner",
             plan.Id,
             IsTrial: false,
-            BillingCycle: BillingCycle.Monthly));
+            BillingCycle: BillingCycle.Monthly,
+            ExistingOwnerUserId: ownerUser.Id));
         var tenantId = (await tenantResp.Content.ReadFromJsonAsync<ApiResponse<JsonElement>>(JsonOptions))!.Data.GetProperty("id").GetGuid();
 
-        using var scope = _factory.Services.CreateScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-        var tokenService = scope.ServiceProvider.GetRequiredService<ITokenService>();
-        var ownerUser = await userManager.FindByEmailAsync(ownerEmail)
-            ?? throw new InvalidOperationException("Owner not found.");
         var ownerJwt = await tokenService.GenerateAccessToken(ownerUser);
 
         using var b1Client = _factory.CreateClient();
