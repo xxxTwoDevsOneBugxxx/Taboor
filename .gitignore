@@ -39,3 +39,7 @@ artifacts/
 
 ## Runtime uploads
 apps/api/Taboor_API/wwwroot/uploads/
+
+## Local test & coverage artifacts
+**/TestResults*/
+apps/dashboard/coverage*/
