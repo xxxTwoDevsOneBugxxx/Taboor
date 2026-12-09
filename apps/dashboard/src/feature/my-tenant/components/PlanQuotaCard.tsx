@@ -1,10 +1,7 @@
 import { CreditCardIcon, LayersIcon, UsersIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  formatBillingCycle,
-  formatDate,
-  renderSubscriptionBadge,
-} from '#/feature/tenants/components/detail/tenant-detail-helpers'
+import { SubscriptionStatusBadge } from '#/feature/tenants/components/TenantStatusBadges'
+import { formatLocalDate } from '#/lib/date-format'
 import type { MyTenant } from '../types'
 
 interface PlanQuotaCardProps {
@@ -72,7 +69,9 @@ export function PlanQuotaCard({ tenant }: PlanQuotaCardProps) {
             </p>
           </div>
         </div>
-        {subscription && renderSubscriptionBadge(subscription.status, t)}
+        {subscription && (
+          <SubscriptionStatusBadge status={subscription.status} />
+        )}
       </div>
 
       {subscription ? (
@@ -92,7 +91,13 @@ export function PlanQuotaCard({ tenant }: PlanQuotaCardProps) {
               </span>
               <span className="text-[11px] text-muted-foreground ms-1">
                 {isArabic ? 'ج.م' : 'EGP'} ·{' '}
-                {formatBillingCycle(subscription.billingCycle, isArabic)}
+                {subscription.billingCycle === 'Yearly'
+                  ? isArabic
+                    ? 'سنوي'
+                    : 'Yearly'
+                  : isArabic
+                    ? 'شهري'
+                    : 'Monthly'}
               </span>
             </div>
           </div>
@@ -104,7 +109,7 @@ export function PlanQuotaCard({ tenant }: PlanQuotaCardProps) {
                 : t('workspace.settings.validUntil')}
             </span>
             <span className="font-mono font-medium text-foreground">
-              {formatDate(
+              {formatLocalDate(
                 subscription.status === 'Trialing' && subscription.trialEndsAt
                   ? subscription.trialEndsAt
                   : subscription.endDate,
