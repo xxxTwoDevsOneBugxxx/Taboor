@@ -1157,6 +1157,11 @@ namespace Taboor_Infrastructure.Migrations
                     b.Property<int>("BillingCycle")
                         .HasColumnType("int");
 
+                    b.Property<bool>("CancelAtPeriodEnd")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<DateTime?>("CanceledAt")
                         .HasColumnType("datetime2");
 
@@ -1217,8 +1222,29 @@ namespace Taboor_Infrastructure.Migrations
                     b.Property<int>("PlanId")
                         .HasColumnType("int");
 
+                    b.Property<string>("PlanNameSnapshot")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasDefaultValue("");
+
                     b.Property<Guid?>("PlanPriceId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ScheduledCancellationEffectiveAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ScheduledCancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ScheduledCancellationRequestedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ScheduledCancellationRequestedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
@@ -1240,6 +1266,11 @@ namespace Taboor_Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("WasTrial")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.HasKey("Id");
 
                     b.HasIndex("PlanId");
@@ -1250,6 +1281,12 @@ namespace Taboor_Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("UX_TenantSubscriptions_Tenant_ActiveOrTrialing")
                         .HasFilter("[Status] IN ('Active', 'Trialing')");
+
+                    b.HasIndex("CancelAtPeriodEnd", "ScheduledCancellationEffectiveAt");
+
+                    b.HasIndex("Status", "EndDate");
+
+                    b.HasIndex("Status", "TrialEndsAt");
 
                     b.HasIndex("TenantId", "Status");
 
@@ -1321,8 +1358,16 @@ namespace Taboor_Infrastructure.Migrations
                     b.Property<int>("PlanId")
                         .HasColumnType("int");
 
+                    b.Property<string>("PlanNameSnapshot")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<Guid?>("PlanPriceId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime>("SupersededAt")
                         .HasColumnType("datetime2");
@@ -1343,6 +1388,10 @@ namespace Taboor_Infrastructure.Migrations
                     b.HasIndex("TenantId");
 
                     b.HasIndex("TenantSubscriptionId");
+
+                    b.HasIndex("TenantId", "SupersededAt");
+
+                    b.HasIndex("TenantSubscriptionId", "SupersededAt");
 
                     b.ToTable("TenantSubscriptionTermHistories", (string)null);
                 });

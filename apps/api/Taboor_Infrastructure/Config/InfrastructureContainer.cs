@@ -68,6 +68,10 @@ namespace Taboor_Infrastructure.Config
           configuration.GetSection(HistoryRetentionOptions.SectionName));
       services.AddHostedService<HistoryRetentionCleanupService>();
 
+      services.Configure<Taboor_Application.Features.Subscriptions.Options.SubscriptionLifecycleOptions>(
+          configuration.GetSection(Taboor_Application.Features.Subscriptions.Options.SubscriptionLifecycleOptions.SectionName));
+      services.AddHostedService<SubscriptionLifecycleBackgroundService>();
+
       return services;
     }
   }

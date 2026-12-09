@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Subscriptions.Common;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Infrastructure.Services;
@@ -34,27 +35,12 @@ public class TenantContext(
         return GetRequiredActiveTenantAsync(allowedRoles, ct);
     }
 
-    public async Task<ResolvedTenantContext> GetRequiredActiveTenantAsync(
-        IReadOnlyCollection<TenantRole> allowedRoles,
+    public async Task<ResolvedTenantContext> GetRequiredRestrictedOrActiveTenantAsync(
+        IReadOnlyCollection<TenantRole>? allowedRoles = null,
         CancellationToken ct = default)
     {
-        // Load tracked entities so command handlers can mutate Tenant and persist changes directly.
         var member = await ResolveActiveMembershipAsync(asNoTracking: false, ct);
-
-        if (member.Tenant.IsDeleted)
-        {
-            throw AppException.Forbidden("This business account has been deleted.");
-        }
-
-        if (member.Tenant.Status == TenantStatus.Pending)
-        {
-            throw AppException.Forbidden("This business account is pending onboarding completion.");
-        }
-
-        if (member.Tenant.Status != TenantStatus.Active)
-        {
-            throw AppException.Forbidden("This business account is currently suspended.");
-        }
+        EnsureNotAdministrativelyDenied(member.Tenant);
 
         var subscription = await context.TenantSubscriptions
             .Include(s => s.Plan)
@@ -63,7 +49,35 @@ public class TenantContext(
             .ThenByDescending(s => s.CreatedAt)
             .FirstOrDefaultAsync(ct);
 
-        if (subscription is null || !subscription.IsActiveOrInTrial())
+        if (allowedRoles is { Count: > 0 } && !allowedRoles.Contains(member.Role))
+        {
+            throw AppException.Forbidden("You do not have sufficient permissions within this business.");
+        }
+
+        return new ResolvedTenantContext(
+            member.TenantId,
+            member.Role,
+            member.JobTitle,
+            member.Tenant,
+            subscription!);
+    }
+
+    public async Task<ResolvedTenantContext> GetRequiredActiveTenantAsync(
+        IReadOnlyCollection<TenantRole> allowedRoles,
+        CancellationToken ct = default)
+    {
+        // Load tracked entities so command handlers can mutate Tenant and persist changes directly.
+        var member = await ResolveActiveMembershipAsync(asNoTracking: false, ct);
+        EnsureNotAdministrativelyDenied(member.Tenant);
+
+        var subscription = await context.TenantSubscriptions
+            .Include(s => s.Plan)
+            .Where(s => s.TenantId == member.TenantId)
+            .OrderByDescending(s => s.StartDate)
+            .ThenByDescending(s => s.CreatedAt)
+            .FirstOrDefaultAsync(ct);
+
+        if (SubscriptionAccessPolicy.Evaluate(member.Tenant, subscription) != SubscriptionAccessMode.Normal)
         {
             throw AppException.Forbidden("An active subscription is required to perform this action.");
         }
@@ -78,7 +92,25 @@ public class TenantContext(
             member.Role,
             member.JobTitle,
             member.Tenant,
-            subscription);
+            subscription!);
+    }
+
+    private static void EnsureNotAdministrativelyDenied(Tenant tenant)
+    {
+        if (tenant.IsDeleted)
+        {
+            throw AppException.Forbidden("This business account has been deleted.");
+        }
+
+        if (tenant.Status == TenantStatus.Pending)
+        {
+            throw AppException.Forbidden("This business account is pending onboarding completion.");
+        }
+
+        if (tenant.Status != TenantStatus.Active)
+        {
+            throw AppException.Forbidden("This business account is currently suspended.");
+        }
     }
 
     private async Task<TenantMember> ResolveActiveMembershipAsync(bool asNoTracking, CancellationToken ct)
