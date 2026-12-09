@@ -2,18 +2,33 @@ using System.Net;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Taboor_API.Services;
 using Taboor_Application.Common;
+using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Common.Models;
 using Taboor_Application.Common.Security;
+using Taboor_Application.Features.History.DTOs;
 using Taboor_Application.Features.Tenants.Commands.ActivateTenant;
+using Taboor_Application.Features.Tenants.Commands.AssignTenantSubscription;
 using Taboor_Application.Features.Tenants.Commands.CancelTenantSubscription;
 using Taboor_Application.Features.Tenants.Commands.ChangeTenantPlan;
 using Taboor_Application.Features.Tenants.Commands.CreateTenant;
+using Taboor_Application.Features.Tenants.Commands.Members;
+using Taboor_Application.Features.Tenants.Commands.Ownership;
+using Taboor_Application.Features.Tenants.Commands.PermanentDeleteTenant;
 using Taboor_Application.Features.Tenants.Commands.RenewTenantSubscription;
+using Taboor_Application.Features.Tenants.Commands.RestoreTenant;
+using Taboor_Application.Features.Tenants.Commands.SoftDeleteTenant;
 using Taboor_Application.Features.Tenants.Commands.SuspendTenant;
 using Taboor_Application.Features.Tenants.Commands.UpdateTenant;
 using Taboor_Application.Features.Tenants.DTOs;
 using Taboor_Application.Features.Tenants.Queries.GetAllTenants;
+using Taboor_Application.Features.Tenants.Queries.GetTenantActivity;
 using Taboor_Application.Features.Tenants.Queries.GetTenantById;
+using Taboor_Application.Features.Tenants.Queries.GetTenantMembers;
+using Taboor_Application.Features.Tenants.Queries.GetTenantPermanentDeleteEligibility;
+using Taboor_Application.Features.Tenants.Queries.GetTenantSummary;
+using Taboor_Application.Features.Tenants.Queries.GetTenantUsage;
 using Taboor_Application.Features.Tenants.Requests;
 using Taboor_Domain.Entities;
 
@@ -26,11 +41,12 @@ namespace Taboor_API.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [Authorize]
-public class TenantsController(ISender sender) : ControllerBase
+public class TenantsController(
+    ISender sender,
+    IWebHostEnvironment env,
+    ICurrentUserService currentUserService,
+    IPlatformPermissionService permissionService) : ControllerBase
 {
-    /// <summary>
-    /// Retrieves a paginated, filterable, and sortable list of business tenants.
-    /// </summary>
     [HttpGet]
     [Authorize(Policy = Permissions.Tenants.View)]
     public async Task<IActionResult> GetAll(
@@ -39,13 +55,28 @@ public class TenantsController(ISender sender) : ControllerBase
         [FromQuery] string? search = null,
         [FromQuery] TenantStatus? status = null,
         [FromQuery] SubscriptionStatus? subStatus = null,
+        [FromQuery] bool noSubscription = false,
         [FromQuery] int? planId = null,
+        [FromQuery] BusinessCategory? category = null,
+        [FromQuery] TenantCreationSource? creationSource = null,
+        [FromQuery] bool deletedOnly = false,
         [FromQuery] string? sortBy = null,
         [FromQuery] bool sortDescending = true,
         CancellationToken ct = default)
     {
         var query = new GetAllTenantsQuery(
-            pageNumber, pageSize, search, status, subStatus, planId, sortBy, sortDescending);
+            pageNumber,
+            pageSize,
+            search,
+            status,
+            subStatus,
+            noSubscription,
+            planId,
+            category,
+            creationSource,
+            deletedOnly,
+            sortBy,
+            sortDescending);
 
         var result = await sender.Send(query, ct);
 
@@ -56,9 +87,14 @@ public class TenantsController(ISender sender) : ControllerBase
             result.TotalCount));
     }
 
-    /// <summary>
-    /// Retrieves full profile, subscriptions history, and members for a specific tenant.
-    /// </summary>
+    [HttpGet("summary")]
+    [Authorize(Policy = Permissions.Tenants.View)]
+    public async Task<IActionResult> GetSummary(CancellationToken ct = default)
+    {
+        var summary = await sender.Send(new GetTenantSummaryQuery(), ct);
+        return Ok(ApiResponse<TenantSummaryDto>.SuccessResponse(summary));
+    }
+
     [HttpGet("{id:guid}")]
     [Authorize(Policy = Permissions.Tenants.View)]
     public async Task<IActionResult> GetById([FromRoute] Guid id, CancellationToken ct = default)
@@ -67,9 +103,63 @@ public class TenantsController(ISender sender) : ControllerBase
         return Ok(ApiResponse<TenantDetailDto>.SuccessResponse(tenant));
     }
 
-    /// <summary>
-    /// Onboards a new tenant organization with its primary owner and initial subscription.
-    /// </summary>
+    [HttpGet("{id:guid}/usage")]
+    [Authorize(Policy = Permissions.Tenants.ViewUsage)]
+    public async Task<IActionResult> GetUsage([FromRoute] Guid id, CancellationToken ct = default)
+    {
+        var usage = await sender.Send(new GetTenantUsageQuery(id), ct);
+        return Ok(ApiResponse<TenantUsageDto>.SuccessResponse(usage));
+    }
+
+    [HttpGet("{id:guid}/members")]
+    [Authorize(Policy = Permissions.Tenants.ViewMembers)]
+    public async Task<IActionResult> GetMembers([FromRoute] Guid id, CancellationToken ct = default)
+    {
+        var members = await sender.Send(new GetTenantMembersQuery(id), ct);
+        return Ok(ApiResponse<IReadOnlyList<TenantMemberDto>>.SuccessResponse(members));
+    }
+
+    [HttpGet("{id:guid}/activity")]
+    [Authorize(Policy = Permissions.Tenants.ViewActivity)]
+    public async Task<IActionResult> GetActivity(
+        [FromRoute] Guid id,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 15,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetTenantActivityQuery(id, pageNumber, pageSize), ct);
+        return Ok(ApiResponse<IReadOnlyList<TenantActivityDto>>.PagedSuccess(
+            result.Items, result.PageNumber, result.PageSize, result.TotalCount));
+    }
+
+    [HttpGet("{id:guid}/permanent-delete-eligibility")]
+    [Authorize(Policy = Permissions.Tenants.PermanentDelete)]
+    public async Task<IActionResult> GetPermanentDeleteEligibility(
+        [FromRoute] Guid id,
+        CancellationToken ct = default)
+    {
+        var eligibility = await sender.Send(new GetTenantPermanentDeleteEligibilityQuery(id), ct);
+        return Ok(ApiResponse<TenantPermanentDeleteEligibilityDto>.SuccessResponse(eligibility));
+    }
+
+    [HttpPost("logo")]
+    [RequestSizeLimit(TenantLogoStorage.MaxFileSizeBytes)]
+    public async Task<IActionResult> UploadLogo(IFormFile file, CancellationToken ct = default)
+    {
+        var userId = currentUserService.UserId;
+        var canUpload = !string.IsNullOrWhiteSpace(userId) &&
+            (await permissionService.HasPermissionAsync(userId, Permissions.Tenants.Create, ct) ||
+             await permissionService.HasPermissionAsync(userId, Permissions.Tenants.Edit, ct));
+
+        if (!canUpload)
+        {
+            return Forbid();
+        }
+
+        var logoUrl = await TenantLogoStorage.SaveLogoAsync(file, env, ct);
+        return Ok(ApiResponse<object>.SuccessResponse(new { logoUrl }, "Logo uploaded successfully."));
+    }
+
     [HttpPost]
     [Authorize(Policy = Permissions.Tenants.Create)]
     public async Task<IActionResult> Create(
@@ -87,9 +177,6 @@ public class TenantsController(ISender sender) : ControllerBase
                 HttpStatusCode.Created));
     }
 
-    /// <summary>
-    /// Updates a tenant organization's commercial profile (Slug remains immutable).
-    /// </summary>
     [HttpPut("{id:guid}")]
     [Authorize(Policy = Permissions.Tenants.Edit)]
     public async Task<IActionResult> Update(
@@ -102,7 +189,12 @@ public class TenantsController(ISender sender) : ControllerBase
             request.Name,
             request.ContactEmail,
             request.ContactPhone,
-            request.LogoUrl);
+            request.LogoUrl,
+            request.Category,
+            request.Description,
+            request.HeadquartersAddress,
+            request.WebsiteUrl,
+            request.ConcurrencyStamp);
 
         await sender.Send(command, ct);
 
@@ -111,9 +203,6 @@ public class TenantsController(ISender sender) : ControllerBase
             "Tenant updated successfully."));
     }
 
-    /// <summary>
-    /// Activates a tenant organization, restoring active operational access.
-    /// </summary>
     [HttpPatch("{id:guid}/activate")]
     [Authorize(Policy = Permissions.Tenants.Activate)]
     public async Task<IActionResult> Activate([FromRoute] Guid id, CancellationToken ct = default)
@@ -122,9 +211,6 @@ public class TenantsController(ISender sender) : ControllerBase
         return Ok(ApiResponse<object>.SuccessResponse(null, "Tenant activated successfully."));
     }
 
-    /// <summary>
-    /// Administratively suspends a tenant organization, blocking operations.
-    /// </summary>
     [HttpPatch("{id:guid}/suspend")]
     [Authorize(Policy = Permissions.Tenants.Suspend)]
     public async Task<IActionResult> Suspend(
@@ -136,9 +222,133 @@ public class TenantsController(ISender sender) : ControllerBase
         return Ok(ApiResponse<object>.SuccessResponse(null, "Tenant suspended successfully."));
     }
 
-    /// <summary>
-    /// Changes, upgrades, or downgrades a tenant's subscription plan.
-    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Policy = Permissions.Tenants.Delete)]
+    public async Task<IActionResult> SoftDelete(
+        [FromRoute] Guid id,
+        [FromBody] SoftDeleteTenantRequest? request = null,
+        CancellationToken ct = default)
+    {
+        await sender.Send(new SoftDeleteTenantCommand(id, request?.Reason), ct);
+        return Ok(ApiResponse<object>.SuccessResponse(null, "Tenant soft-deleted successfully."));
+    }
+
+    [HttpPost("{id:guid}/restore")]
+    [Authorize(Policy = Permissions.Tenants.Restore)]
+    public async Task<IActionResult> Restore([FromRoute] Guid id, CancellationToken ct = default)
+    {
+        await sender.Send(new RestoreTenantCommand(id), ct);
+        return Ok(ApiResponse<object>.SuccessResponse(null, "Tenant restored successfully."));
+    }
+
+    [HttpDelete("{id:guid}/permanent")]
+    [Authorize(Policy = Permissions.Tenants.PermanentDelete)]
+    public async Task<IActionResult> PermanentDelete(
+        [FromRoute] Guid id,
+        [FromBody] PermanentDeleteTenantRequest request,
+        CancellationToken ct = default)
+    {
+        await sender.Send(new PermanentDeleteTenantCommand(id, request.ConfirmationText), ct);
+        return Ok(ApiResponse<object>.SuccessResponse(null, "Tenant permanently deleted."));
+    }
+
+    [HttpPost("{id:guid}/members")]
+    [Authorize(Policy = Permissions.Tenants.ManageMembers)]
+    public async Task<IActionResult> AddOrInviteMember(
+        [FromRoute] Guid id,
+        [FromBody] AddOrInviteTenantMemberRequest request,
+        CancellationToken ct = default)
+    {
+        var member = await sender.Send(new AddOrInviteTenantMemberCommand(
+            id,
+            request.Role,
+            request.JobTitle,
+            request.ExistingUserId,
+            request.FullName,
+            request.Email,
+            request.PhoneNumber), ct);
+
+        return Ok(ApiResponse<TenantMemberDto>.SuccessResponse(member, "Member added successfully."));
+    }
+
+    [HttpPut("{id:guid}/members/{memberId:guid}")]
+    [Authorize(Policy = Permissions.Tenants.ManageMembers)]
+    public async Task<IActionResult> UpdateMember(
+        [FromRoute] Guid id,
+        [FromRoute] Guid memberId,
+        [FromBody] UpdateTenantMemberRequest request,
+        CancellationToken ct = default)
+    {
+        var member = await sender.Send(
+            new UpdateTenantMemberCommand(id, memberId, request.Role, request.JobTitle), ct);
+        return Ok(ApiResponse<TenantMemberDto>.SuccessResponse(member, "Member updated successfully."));
+    }
+
+    [HttpPatch("{id:guid}/members/{memberId:guid}/activate")]
+    [Authorize(Policy = Permissions.Tenants.ManageMembers)]
+    public async Task<IActionResult> ActivateMember(
+        [FromRoute] Guid id,
+        [FromRoute] Guid memberId,
+        CancellationToken ct = default)
+    {
+        await sender.Send(new SetTenantMemberStatusCommand(id, memberId, true), ct);
+        return Ok(ApiResponse<object>.SuccessResponse(null, "Member activated successfully."));
+    }
+
+    [HttpPatch("{id:guid}/members/{memberId:guid}/deactivate")]
+    [Authorize(Policy = Permissions.Tenants.ManageMembers)]
+    public async Task<IActionResult> DeactivateMember(
+        [FromRoute] Guid id,
+        [FromRoute] Guid memberId,
+        CancellationToken ct = default)
+    {
+        await sender.Send(new SetTenantMemberStatusCommand(id, memberId, false), ct);
+        return Ok(ApiResponse<object>.SuccessResponse(null, "Member deactivated successfully."));
+    }
+
+    [HttpDelete("{id:guid}/members/{memberId:guid}")]
+    [Authorize(Policy = Permissions.Tenants.ManageMembers)]
+    public async Task<IActionResult> RemoveMember(
+        [FromRoute] Guid id,
+        [FromRoute] Guid memberId,
+        CancellationToken ct = default)
+    {
+        await sender.Send(new RemoveTenantMemberCommand(id, memberId), ct);
+        return Ok(ApiResponse<object>.SuccessResponse(null, "Member removed successfully."));
+    }
+
+    [HttpPost("{id:guid}/ownership/transfer")]
+    [Authorize(Policy = Permissions.Tenants.ManageOwnership)]
+    public async Task<IActionResult> TransferOwnership(
+        [FromRoute] Guid id,
+        [FromBody] TransferTenantOwnershipRequest request,
+        CancellationToken ct = default)
+    {
+        await sender.Send(new TransferTenantOwnershipCommand(
+            id,
+            request.TargetUserId,
+            request.PreviousOwnerUserId,
+            request.DemotePreviousOwnerToRole), ct);
+        return Ok(ApiResponse<object>.SuccessResponse(null, "Ownership transferred successfully."));
+    }
+
+    [HttpPost("{id:guid}/subscription")]
+    [Authorize(Policy = Permissions.Subscriptions.Create)]
+    public async Task<IActionResult> AssignSubscription(
+        [FromRoute] Guid id,
+        [FromBody] AssignTenantSubscriptionRequest request,
+        CancellationToken ct = default)
+    {
+        var subscriptionId = await sender.Send(new AssignTenantSubscriptionCommand(
+            id,
+            request.PlanId,
+            request.IsTrial,
+            request.TrialDays,
+            request.BillingCycle,
+            request.PlanPriceId), ct);
+        return Ok(ApiResponse<object>.SuccessResponse(new { id = subscriptionId }, "Subscription assigned successfully."));
+    }
+
     [HttpPut("{id:guid}/subscription/plan")]
     [Authorize(Policy = Permissions.Subscriptions.ChangePlan)]
     public async Task<IActionResult> ChangePlan(
@@ -160,9 +370,6 @@ public class TenantsController(ISender sender) : ControllerBase
             "Subscription plan changed successfully."));
     }
 
-    /// <summary>
-    /// Renews an existing tenant subscription contract, extending the active period.
-    /// </summary>
     [HttpPost("{id:guid}/subscription/renew")]
     [Authorize(Policy = Permissions.Subscriptions.Renew)]
     public async Task<IActionResult> RenewSubscription(
@@ -185,9 +392,6 @@ public class TenantsController(ISender sender) : ControllerBase
             "Subscription renewed successfully."));
     }
 
-    /// <summary>
-    /// Cancels an existing tenant subscription contract.
-    /// </summary>
     [HttpPost("{id:guid}/subscription/cancel")]
     [Authorize(Policy = Permissions.Subscriptions.Cancel)]
     public async Task<IActionResult> CancelSubscription(
