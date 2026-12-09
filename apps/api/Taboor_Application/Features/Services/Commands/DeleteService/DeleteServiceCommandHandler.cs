@@ -28,6 +28,15 @@ public class DeleteServiceCommandHandler(
                 "Only inactive services can be deleted. Please deactivate the service first.");
         }
 
+        var branchLinks = await context.BranchServices
+            .Where(bs => bs.TenantId == ctx.TenantId && bs.ServiceId == service.Id)
+            .ToListAsync(ct);
+
+        if (branchLinks.Count > 0)
+        {
+            context.BranchServices.RemoveRange(branchLinks);
+        }
+
         context.Services.Remove(service);
 
         try

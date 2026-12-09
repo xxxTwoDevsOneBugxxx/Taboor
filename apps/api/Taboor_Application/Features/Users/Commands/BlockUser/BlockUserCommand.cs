@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.Features.Users.Common;
 using Taboor_Application.ServiceInterfaces;
 
@@ -54,6 +55,7 @@ public class BlockUserCommandHandler(
         }
 
         await UserDomainHelpers.EnsureNotLastPlatformAdminAsync(context, user.Id, ct);
+        await TenantMembershipRules.EnsureUserIsNotSoleEffectiveOwnerAsync(context, user.Id, ct);
 
         var wasBlocked = user.IsCurrentlyBlocked;
         var prevUntil = user.BlockedUntil;

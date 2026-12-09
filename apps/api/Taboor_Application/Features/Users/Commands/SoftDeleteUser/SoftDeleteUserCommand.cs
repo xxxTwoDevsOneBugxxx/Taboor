@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.Features.Users.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
@@ -38,27 +39,8 @@ public class SoftDeleteUserCommandHandler(
 
         await UserDomainHelpers.EnsureNotLastPlatformAdminAsync(context, user.Id, ct);
 
-        // Protect sole active tenant owner invariant
-        var ownerMemberships = await context.TenantMembers
-            .AsNoTracking()
-            .Where(tm => tm.UserId == user.Id && tm.IsActive && tm.Role == TenantRole.Owner)
-            .Select(tm => tm.TenantId)
-            .ToListAsync(ct);
-
-        foreach (var tenantId in ownerMemberships)
-        {
-            var hasOtherOwner = await context.TenantMembers
-                .AsNoTracking()
-                .AnyAsync(tm => tm.TenantId == tenantId
-                    && tm.UserId != user.Id
-                    && tm.IsActive
-                    && tm.Role == TenantRole.Owner, ct);
-
-            if (!hasOtherOwner)
-            {
-                throw AppException.Conflict("Cannot delete a user who is the sole active owner of a business tenant.");
-            }
-        }
+        // Protect sole effective active tenant owner invariant
+        await TenantMembershipRules.EnsureUserIsNotSoleEffectiveOwnerAsync(context, user.Id, ct);
 
         user.MarkSoftDeleted(currentUserService.UserId);
 

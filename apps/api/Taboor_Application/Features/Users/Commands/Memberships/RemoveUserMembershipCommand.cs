@@ -3,6 +3,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.History.Registry;
+using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 
@@ -12,6 +14,8 @@ public record RemoveUserMembershipCommand(string UserId, Guid MembershipId) : IR
 
 public class RemoveUserMembershipCommandHandler(
     IApplicationDbContext context,
+    ICurrentUserService currentUserService,
+    IPlatformPermissionService permissionService,
     IAuditLogService auditLogService)
     : IRequestHandler<RemoveUserMembershipCommand, Unit>
 {
@@ -35,19 +39,13 @@ public class RemoveUserMembershipCommandHandler(
                 throw AppException.NotFound("Tenant membership not found.");
             }
 
+            await TenantMembershipRules.EnsureOwnershipPermissionIfNeededAsync(
+                permissionService, currentUserService.UserId, member.Role, targetRole: null, ct);
+
             if (member.Role == TenantRole.Owner && member.IsActive)
             {
-                var hasOtherOwner = await context.TenantMembers
-                    .AsNoTracking()
-                    .AnyAsync(tm => tm.TenantId == member.TenantId
-                        && tm.Id != member.Id
-                        && tm.IsActive
-                        && tm.Role == TenantRole.Owner, ct);
-
-                if (!hasOtherOwner)
-                {
-                    throw AppException.Conflict("Cannot remove the last active owner of this business.");
-                }
+                await TenantMembershipRules.EnsureNotLastEffectiveOwnerAsync(
+                    context, member.TenantId, excludingUserId: null, excludingMembershipId: member.Id, ct);
             }
 
             var tenantName = member.Tenant.Name;
@@ -67,7 +65,13 @@ public class RemoveUserMembershipCommandHandler(
                     ["tenantId"] = tenantId,
                     ["tenantName"] = tenantName,
                     ["role"] = role
-                }), saveChanges: true, ct: ct);
+                },
+                EventKey: HistoryEventKeys.UserMembershipRemoved,
+                ActionKey: HistoryActionKeys.Membership,
+                ModuleKey: HistoryModuleKeys.Users,
+                ResourceNameSnapshot: tenantName,
+                Scope: HistoryScope.Platform,
+                TenantId: tenantId), saveChanges: true, ct: ct);
 
             await transaction.CommitAsync(ct);
             return Unit.Value;
