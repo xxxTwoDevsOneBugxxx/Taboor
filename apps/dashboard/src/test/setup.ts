@@ -7,6 +7,7 @@ import { resetMockRolesStore, rolesServer } from './msw/roles-handlers'
 import { resetMockUsersStore, usersHandlers } from './msw/users-handlers'
 import { plansHandlers, resetMockPlansStore } from './msw/plans-handlers'
 import { historyHandlers, resetMockHistoryStore } from './msw/history-handlers'
+import { tenantsHandlers, resetMockTenantsStore } from './msw/tenants-handlers'
 
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = class ResizeObserver {
@@ -80,7 +81,7 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
-  rolesServer.use(...usersHandlers, ...plansHandlers, ...historyHandlers)
+  rolesServer.use(...usersHandlers, ...plansHandlers, ...historyHandlers, ...tenantsHandlers)
 })
 
 afterEach(async () => {
@@ -90,6 +91,7 @@ afterEach(async () => {
   resetMockUsersStore()
   resetMockPlansStore()
   resetMockHistoryStore()
+  resetMockTenantsStore()
   seedTestAuth()
   await i18n.changeLanguage('en')
 })
