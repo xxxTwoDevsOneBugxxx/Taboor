@@ -7,6 +7,7 @@ import servicesEn from '../../locales/en/services.json'
 import rolesEn from '../../locales/en/roles.json'
 import usersEn from '../../locales/en/users.json'
 import historyEn from '../../locales/en/history.json'
+import tenantsEn from '../../locales/en/tenants.json'
 import commonAr from '../../locales/ar/common.json'
 import authAr from '../../locales/ar/auth.json'
 import navbarAr from '../../locales/ar/navbar.json'
@@ -16,6 +17,7 @@ import servicesAr from '../../locales/ar/services.json'
 import rolesAr from '../../locales/ar/roles.json'
 import usersAr from '../../locales/ar/users.json'
 import historyAr from '../../locales/ar/history.json'
+import tenantsAr from '../../locales/ar/tenants.json'
 
 const resources = {
   en: {
@@ -28,6 +30,7 @@ const resources = {
     roles: rolesEn,
     users: usersEn,
     history: historyEn,
+    tenants: tenantsEn,
   },
   ar: {
     common: commonAr,
@@ -39,6 +42,7 @@ const resources = {
     roles: rolesAr,
     users: usersAr,
     history: historyAr,
+    tenants: tenantsAr,
   },
 } as const
 

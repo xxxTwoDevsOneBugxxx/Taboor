@@ -1,4 +1,3 @@
-import * as React from 'react'
 import {
   keepPreviousData,
   useMutation,
@@ -6,438 +5,422 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import type { AxiosError } from 'axios'
+import i18next from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/components/ui/toast'
 import { tenantsApi } from '../api/tenants-api'
 import type {
+  AddOrInviteTenantMemberPayload,
+  AssignTenantSubscriptionPayload,
   CancelTenantSubscriptionPayload,
   ChangeTenantPlanPayload,
   CreateTenantPayload,
   RenewTenantSubscriptionPayload,
+  TransferTenantOwnershipPayload,
+  UpdateTenantMemberPayload,
   UpdateTenantPayload,
 } from '../api/tenants-api'
-import type {
-  PagedTenantsResult,
-  TenantDetail,
-  TenantStatus,
-  TenantsQueryParams,
-} from '../types/tenant-types'
+import type { TenantsQueryParams } from '../types/tenant-types'
 
-export const TENANTS_QUERY_KEY = ['tenants'] as const
-
-interface OptimisticContext {
-  previousListQueries: [readonly unknown[], PagedTenantsResult | undefined][]
-  previousDetail: TenantDetail | undefined
-  tenantId: string
+export function extractTenantErrorMessage(
+  error: unknown,
+  fallback?: string,
+): string {
+  const err = error as
+    | AxiosError<{
+        message?: string
+        errors?: string[] | Record<string, string[]>
+      }>
+    | undefined
+  const errs = err?.response?.data.errors
+  if (Array.isArray(errs) && errs.length > 0) return errs[0]
+  if (errs && !Array.isArray(errs)) {
+    const first = Object.values(errs).flat()[0]
+    if (first) return first
+  }
+  return (
+    err?.response?.data.message ??
+    fallback ??
+    i18next.t('tenants:states.requestFailed')
+  )
 }
 
-export function useTenants(params?: TenantsQueryParams) {
+export const tenantKeys = {
+  all: ['tenants'] as const,
+  lists: () => [...tenantKeys.all, 'list'] as const,
+  list: (params: TenantsQueryParams) => [...tenantKeys.lists(), params] as const,
+  summary: () => [...tenantKeys.all, 'summary'] as const,
+  details: () => [...tenantKeys.all, 'detail'] as const,
+  detail: (id: string) => [...tenantKeys.details(), id] as const,
+  usage: (id: string) => [...tenantKeys.all, 'usage', id] as const,
+  members: (id: string) => [...tenantKeys.all, 'members', id] as const,
+  activity: (id: string, pageNumber: number) =>
+    [...tenantKeys.all, 'activity', id, pageNumber] as const,
+  deleteEligibility: (id: string) =>
+    [...tenantKeys.all, 'delete-eligibility', id] as const,
+}
+
+export function useTenants(params: TenantsQueryParams, enabled = true) {
   return useQuery({
-    queryKey: [...TENANTS_QUERY_KEY, params],
+    queryKey: tenantKeys.list(params),
     queryFn: () => tenantsApi.getTenants(params),
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    enabled,
+  })
+}
+
+export function useTenantSummary(enabled = true) {
+  return useQuery({
+    queryKey: tenantKeys.summary(),
+    queryFn: () => tenantsApi.getTenantSummary(),
+    staleTime: 30_000,
+    enabled,
+  })
+}
+
+export function useTenant(id: string | null, enabled = true) {
+  return useQuery({
+    queryKey: tenantKeys.detail(id ?? ''),
+    queryFn: () => tenantsApi.getTenantById(id!),
+    enabled: enabled && Boolean(id),
+    staleTime: 30_000,
+  })
+}
+
+export function useTenantMembers(id: string | null, enabled = true) {
+  return useQuery({
+    queryKey: tenantKeys.members(id ?? ''),
+    queryFn: () => tenantsApi.getTenantMembers(id!),
+    enabled: enabled && Boolean(id),
+  })
+}
+
+export function useTenantActivity(
+  id: string | null,
+  pageNumber = 1,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: tenantKeys.activity(id ?? '', pageNumber),
+    queryFn: () => tenantsApi.getTenantActivity(id!, pageNumber, 15),
+    enabled: enabled && Boolean(id),
     placeholderData: keepPreviousData,
   })
 }
 
-export function useTenant(id: string) {
+export function useTenantPermanentDeleteEligibility(
+  id: string | null,
+  enabled = true,
+) {
   return useQuery({
-    queryKey: [...TENANTS_QUERY_KEY, id],
-    queryFn: () => tenantsApi.getTenantById(id),
-    enabled: Boolean(id),
-    staleTime: 60 * 1000, // Keep fresh in cache for 1 minute
+    queryKey: tenantKeys.deleteEligibility(id ?? ''),
+    queryFn: () => tenantsApi.getPermanentDeleteEligibility(id!),
+    enabled: enabled && Boolean(id),
   })
 }
 
-/**
- * Hook providing smart prefetch capability for tenant details with cache preservation.
- */
-export function usePrefetchTenant() {
-  const queryClient = useQueryClient()
-
-  return React.useCallback(
-    (id: string) => {
-      if (!id) return
-      queryClient.prefetchQuery({
-        queryKey: [...TENANTS_QUERY_KEY, id],
-        queryFn: () => tenantsApi.getTenantById(id),
-        staleTime: 60 * 1000,
-      })
-    },
-    [queryClient],
-  )
-}
-
-/**
- * Mutation hook to activate a suspended tenant organization with full Optimistic UI & rollback.
- */
-export function useActivateTenant() {
-  const queryClient = useQueryClient()
-  const { t } = useTranslation('common')
-
-  return useMutation<
-    void,
-    AxiosError<{ message?: string; errors?: string[] }>,
-    string,
-    OptimisticContext
-  >({
-    mutationFn: (id: string) => tenantsApi.activateTenant(id),
-    onMutate: async (id: string) => {
-      // 1. Cancel any outgoing refetches so they don't overwrite our optimistic update
-      await queryClient.cancelQueries({ queryKey: TENANTS_QUERY_KEY })
-
-      // 2. Snapshot previous list queries matching TENANTS_QUERY_KEY
-      const previousListQueries = queryClient.getQueriesData<PagedTenantsResult>({
-        queryKey: TENANTS_QUERY_KEY,
-      })
-
-      // 3. Snapshot previous detail query for this tenant
-      const previousDetail = queryClient.getQueryData<TenantDetail>([
-        ...TENANTS_QUERY_KEY,
-        id,
-      ])
-
-      // 4. Optimistically update list queries
-      queryClient.setQueriesData<PagedTenantsResult>(
-        { queryKey: TENANTS_QUERY_KEY },
-        (old) => {
-          if (!old || !Array.isArray(old.items)) return old
-          return {
-            ...old,
-            items: old.items.map((item) =>
-              item.id === id
-                ? { ...item, status: 'Active' as TenantStatus }
-                : item,
-            ),
-          }
-        },
-      )
-
-      // 5. Optimistically update single detail query
-      queryClient.setQueryData<TenantDetail>(
-        [...TENANTS_QUERY_KEY, id],
-        (old) => (old ? { ...old, status: 'Active' as TenantStatus } : old),
-      )
-
-      return { previousListQueries, previousDetail, tenantId: id }
-    },
-    onError: (error, _id, context) => {
-      // Rollback to snapshots
-      if (context?.previousListQueries) {
-        context.previousListQueries.forEach(([key, data]) => {
-          queryClient.setQueryData(key, data)
-        })
-      }
-      if (context?.previousDetail) {
-        queryClient.setQueryData(
-          [...TENANTS_QUERY_KEY, context.tenantId],
-          context.previousDetail,
-        )
-      }
-
-      toast.add({
-        title: t('tenantsTable.toasts.statusError'),
-        description:
-          error.response?.data?.errors?.[0] ??
-          error.response?.data?.message ??
-          undefined,
-        type: 'error',
-      })
-    },
+export function useUploadTenantLogo() {
+  const { t } = useTranslation('tenants')
+  return useMutation({
+    mutationFn: (file: File) => tenantsApi.uploadLogo(file),
     onSuccess: () => {
-      toast.add({
-        title: t('tenantsTable.toasts.activatedSuccess'),
-        type: 'success',
-      })
-    },
-    onSettled: () => {
-      // Re-sync with server state
-      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
-    },
-  })
-}
-
-/**
- * Mutation hook to administratively suspend an active tenant organization with full Optimistic UI & rollback.
- */
-export function useSuspendTenant() {
-  const queryClient = useQueryClient()
-  const { t } = useTranslation('common')
-
-  return useMutation<
-    void,
-    AxiosError<{ message?: string; errors?: string[] }>,
-    { id: string; reason?: string },
-    OptimisticContext
-  >({
-    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
-      tenantsApi.suspendTenant(id, reason),
-    onMutate: async ({ id }) => {
-      // 1. Cancel any outgoing refetches
-      await queryClient.cancelQueries({ queryKey: TENANTS_QUERY_KEY })
-
-      // 2. Snapshot previous list queries
-      const previousListQueries = queryClient.getQueriesData<PagedTenantsResult>({
-        queryKey: TENANTS_QUERY_KEY,
-      })
-
-      // 3. Snapshot previous detail query
-      const previousDetail = queryClient.getQueryData<TenantDetail>([
-        ...TENANTS_QUERY_KEY,
-        id,
-      ])
-
-      // 4. Optimistically update list queries
-      queryClient.setQueriesData<PagedTenantsResult>(
-        { queryKey: TENANTS_QUERY_KEY },
-        (old) => {
-          if (!old || !Array.isArray(old.items)) return old
-          return {
-            ...old,
-            items: old.items.map((item) =>
-              item.id === id
-                ? { ...item, status: 'Suspended' as TenantStatus }
-                : item,
-            ),
-          }
-        },
-      )
-
-      // 5. Optimistically update single detail query
-      queryClient.setQueryData<TenantDetail>(
-        [...TENANTS_QUERY_KEY, id],
-        (old) => (old ? { ...old, status: 'Suspended' as TenantStatus } : old),
-      )
-
-      return { previousListQueries, previousDetail, tenantId: id }
-    },
-    onError: (error, _vars, context) => {
-      // Rollback to snapshots
-      if (context?.previousListQueries) {
-        context.previousListQueries.forEach(([key, data]) => {
-          queryClient.setQueryData(key, data)
-        })
-      }
-      if (context?.previousDetail) {
-        queryClient.setQueryData(
-          [...TENANTS_QUERY_KEY, context.tenantId],
-          context.previousDetail,
-        )
-      }
-
-      toast.add({
-        title: t('tenantsTable.toasts.statusError'),
-        description:
-          error.response?.data?.errors?.[0] ??
-          error.response?.data?.message ??
-          undefined,
-        type: 'error',
-      })
-    },
-    onSuccess: () => {
-      toast.add({
-        title: t('tenantsTable.toasts.suspendedSuccess'),
-        type: 'success',
-      })
-    },
-    onSettled: () => {
-      // Re-sync with server state
-      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
-    },
-  })
-}
-
-/**
- * Convenience hook that toggles a tenant between Active and Suspended states
- * with instant 0ms optimistic UI update, rollback on error, and toast feedback.
- */
-export function useToggleTenantStatus() {
-  const activateMutation = useActivateTenant()
-  const suspendMutation = useSuspendTenant()
-
-  const isToggling = activateMutation.isPending || suspendMutation.isPending
-
-  const toggleStatus = (
-    tenant: {
-      id: string
-      status: TenantStatus | string | number
-      name?: string
-    },
-    reason?: string,
-  ) => {
-    const isActive =
-      tenant.status === 'Active' || (tenant.status as unknown) === 1
-
-    if (isActive) {
-      suspendMutation.mutate({ id: tenant.id, reason })
-    } else {
-      activateMutation.mutate(tenant.id)
-    }
-  }
-
-  return { toggleStatus, isToggling }
-}
-
-/**
- * Mutation hook to change, upgrade, or downgrade a tenant's subscription plan.
- */
-export function useChangeTenantPlan() {
-  const queryClient = useQueryClient()
-  const { t } = useTranslation('common')
-
-  return useMutation<
-    void,
-    AxiosError<{ message?: string; errors?: string[] }>,
-    { id: string; payload: ChangeTenantPlanPayload }
-  >({
-    mutationFn: ({ id, payload }) => tenantsApi.changePlan(id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
-      toast.add({
-        title: t('tenantsTable.toasts.planChangedSuccess'),
-        type: 'success',
-      })
+      toast.add({ title: t('toasts.logoUploaded'), type: 'success' })
     },
     onError: (error) => {
-      toast.add({
-        title: t('tenantsTable.toasts.planChangeError'),
-        description:
-          error.response?.data?.errors?.[0] ??
-          error.response?.data?.message ??
-          undefined,
-        type: 'error',
-      })
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
     },
   })
 }
 
-/**
- * Mutation hook to renew a tenant's subscription contract.
- */
-export function useRenewTenantSubscription() {
-  const queryClient = useQueryClient()
-  const { t } = useTranslation('common')
-
-  return useMutation<
-    void,
-    AxiosError<{ message?: string; errors?: string[] }>,
-    { id: string; payload?: RenewTenantSubscriptionPayload }
-  >({
-    mutationFn: ({ id, payload }) => tenantsApi.renewSubscription(id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
-      toast.add({
-        title: t('tenantsTable.toasts.renewSuccess'),
-        type: 'success',
-      })
-    },
-    onError: (error) => {
-      toast.add({
-        title: t('tenantsTable.toasts.renewError'),
-        description:
-          error.response?.data?.errors?.[0] ??
-          error.response?.data?.message ??
-          undefined,
-        type: 'error',
-      })
-    },
-  })
-}
-
-/**
- * Mutation hook to cancel a tenant's active subscription contract.
- */
-export function useCancelTenantSubscription() {
-  const queryClient = useQueryClient()
-  const { t } = useTranslation('common')
-
-  return useMutation<
-    void,
-    AxiosError<{ message?: string; errors?: string[] }>,
-    { id: string; payload?: CancelTenantSubscriptionPayload }
-  >({
-    mutationFn: ({ id, payload }) => tenantsApi.cancelSubscription(id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
-      toast.add({
-        title: t('tenantsTable.toasts.cancelSuccess'),
-        type: 'success',
-      })
-    },
-    onError: (error) => {
-      toast.add({
-        title: t('tenantsTable.toasts.cancelError'),
-        description:
-          error.response?.data?.errors?.[0] ??
-          error.response?.data?.message ??
-          undefined,
-        type: 'error',
-      })
-    },
-  })
-}
-
-/**
- * Mutation hook to onboard a new tenant organization with its owner and initial subscription.
- */
 export function useCreateTenant() {
   const queryClient = useQueryClient()
-  const { t } = useTranslation('common')
+  const { t } = useTranslation('tenants')
 
-  return useMutation<
-    { id: string },
-    AxiosError<{ message?: string; errors?: string[] }>,
-    CreateTenantPayload
-  >({
-    mutationFn: (payload) => tenantsApi.createTenant(payload),
+  return useMutation({
+    mutationFn: (payload: CreateTenantPayload) => tenantsApi.createTenant(payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
-      toast.add({
-        title: t('tenantsTable.toasts.createdSuccess'),
-        type: 'success',
-      })
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ['users'] })
+      toast.add({ title: t('toasts.created'), type: 'success' })
     },
     onError: (error) => {
-      toast.add({
-        title: t('tenantsTable.toasts.createError'),
-        description:
-          error.response?.data?.errors?.[0] ??
-          error.response?.data?.message ??
-          undefined,
-        type: 'error',
-      })
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
     },
   })
 }
 
-/**
- * Mutation hook to update a tenant organization's commercial profile.
- */
-export function useUpdateTenant() {
+export function useUpdateTenant(id: string) {
   const queryClient = useQueryClient()
-  const { t } = useTranslation('common')
+  const { t } = useTranslation('tenants')
 
-  return useMutation<
-    void,
-    AxiosError<{ message?: string; errors?: string[] }>,
-    { id: string; payload: UpdateTenantPayload }
-  >({
-    mutationFn: ({ id, payload }) => tenantsApi.updateTenant(id, payload),
+  return useMutation({
+    mutationFn: (payload: UpdateTenantPayload) => tenantsApi.updateTenant(id, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: TENANTS_QUERY_KEY })
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.updated'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useActivateTenant() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: (id: string) => tenantsApi.activateTenant(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.activated'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useSuspendTenant() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      tenantsApi.suspendTenant(id, reason),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.suspended'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useSoftDeleteTenant() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
+      tenantsApi.softDeleteTenant(id, reason),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.softDeleted'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useRestoreTenant() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: (id: string) => tenantsApi.restoreTenant(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.restored'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function usePermanentDeleteTenant() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      confirmationText,
+    }: {
+      id: string
+      confirmationText: string
+    }) => tenantsApi.permanentDeleteTenant(id, confirmationText),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.permanentlyDeleted'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useAddOrInviteTenantMember(tenantId: string) {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: (payload: AddOrInviteTenantMemberPayload) =>
+      tenantsApi.addOrInviteMember(tenantId, payload),
+    onSuccess: (member) => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ['users'] })
       toast.add({
-        title: t('tenantsTable.toasts.updatedSuccess'),
+        title: member.hasPendingInvitation
+          ? t('toasts.memberInvited')
+          : t('toasts.memberAdded'),
         type: 'success',
       })
     },
     onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useUpdateTenantMember(tenantId: string) {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: ({
+      memberId,
+      payload,
+    }: {
+      memberId: string
+      payload: UpdateTenantMemberPayload
+    }) => tenantsApi.updateMember(tenantId, memberId, payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.memberUpdated'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useSetTenantMemberStatus(tenantId: string) {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: ({ memberId, isActive }: { memberId: string; isActive: boolean }) =>
+      isActive
+        ? tenantsApi.activateMember(tenantId, memberId)
+        : tenantsApi.deactivateMember(tenantId, memberId),
+    onSuccess: (_, variables) => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
       toast.add({
-        title: t('tenantsTable.toasts.updateError'),
-        description:
-          error.response?.data?.errors?.[0] ??
-          error.response?.data?.message ??
-          undefined,
-        type: 'error',
+        title: variables.isActive
+          ? t('toasts.memberActivated')
+          : t('toasts.memberDeactivated'),
+        type: 'success',
       })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useRemoveTenantMember(tenantId: string) {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: (memberId: string) => tenantsApi.removeMember(tenantId, memberId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ['users'] })
+      toast.add({ title: t('toasts.memberRemoved'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useTransferTenantOwnership(tenantId: string) {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: (payload: TransferTenantOwnershipPayload) =>
+      tenantsApi.transferOwnership(tenantId, payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.ownershipTransferred'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useAssignTenantSubscription(tenantId: string) {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: (payload: AssignTenantSubscriptionPayload) =>
+      tenantsApi.assignSubscription(tenantId, payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.subscriptionAssigned'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useChangeTenantPlan(tenantId: string) {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: (payload: ChangeTenantPlanPayload) =>
+      tenantsApi.changePlan(tenantId, payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.planChanged'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useRenewTenantSubscription(tenantId: string) {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: (payload: RenewTenantSubscriptionPayload) =>
+      tenantsApi.renewSubscription(tenantId, payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.renewed'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
+    },
+  })
+}
+
+export function useCancelTenantSubscription(tenantId: string) {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation('tenants')
+
+  return useMutation({
+    mutationFn: (payload: CancelTenantSubscriptionPayload) =>
+      tenantsApi.cancelSubscription(tenantId, payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      toast.add({ title: t('toasts.cancelled'), type: 'success' })
+    },
+    onError: (error) => {
+      toast.add({ title: extractTenantErrorMessage(error), type: 'error' })
     },
   })
 }
