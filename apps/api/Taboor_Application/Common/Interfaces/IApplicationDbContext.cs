@@ -33,6 +33,12 @@ public interface IApplicationDbContext
     DbSet<Branch> Branches { get; set; }
     DbSet<Service> Services { get; set; }
     DbSet<BranchService> BranchServices { get; set; }
+    DbSet<GlobalFeatureFlag> GlobalFeatureFlags { get; set; }
+    DbSet<PlanFeatureEntitlement> PlanFeatureEntitlements { get; set; }
+    DbSet<TenantSubscriptionFeatureEntitlement> TenantSubscriptionFeatureEntitlements { get; set; }
+    DbSet<TenantSubscriptionTermFeatureEntitlement> TenantSubscriptionTermFeatureEntitlements { get; set; }
+    DbSet<FeatureOverride> FeatureOverrides { get; set; }
+    DbSet<FeatureConfigVersion> FeatureConfigVersions { get; set; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task<IDbContextTransaction> BeginTransactionAsync(

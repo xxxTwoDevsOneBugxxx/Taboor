@@ -37,6 +37,12 @@ namespace Taboor_Infrastructure.DB
         public DbSet<Branch> Branches { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<BranchService> BranchServices { get; set; }
+        public DbSet<GlobalFeatureFlag> GlobalFeatureFlags { get; set; }
+        public DbSet<PlanFeatureEntitlement> PlanFeatureEntitlements { get; set; }
+        public DbSet<TenantSubscriptionFeatureEntitlement> TenantSubscriptionFeatureEntitlements { get; set; }
+        public DbSet<TenantSubscriptionTermFeatureEntitlement> TenantSubscriptionTermFeatureEntitlements { get; set; }
+        public DbSet<FeatureOverride> FeatureOverrides { get; set; }
+        public DbSet<FeatureConfigVersion> FeatureConfigVersions { get; set; }
 
         public Task<IDbContextTransaction> BeginTransactionAsync(
             IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
