@@ -49,6 +49,7 @@ const sampleTenant: TenantListItem = {
   subscriptionEndDate: '2026-12-31T00:00:00Z',
   autoRenew: true,
   concurrencyStamp: 'stamp-1',
+  subscriptionConcurrencyStamp: 'sub-stamp-1',
 }
 
 describe('Tenants Dialogs', () => {
@@ -242,7 +243,26 @@ describe('Tenants Dialogs', () => {
     )
     expect(await screen.findByText('Manage Subscription')).toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: 'Renew' }))
-    await user.click(screen.getByRole('tab', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await waitFor(() => {
+      expect(subClosed).toBe(true)
+    })
+
+    subClosed = false
+    renderWithProviders(
+      <TenantSubscriptionDialog
+        tenant={sampleTenant}
+        open
+        onOpenChange={(next) => {
+          if (!next) subClosed = true
+        }}
+        canCreate
+        canChangePlan
+        canRenew
+        canCancel
+      />,
+    )
+    await user.click(await screen.findByRole('tab', { name: 'Cancel' }))
     const cancelReasonInput = screen.getByLabelText(/Cancellation Reason/i)
     await user.type(cancelReasonInput, 'Customer requested')
     await user.click(screen.getByRole('button', { name: 'Confirm' }))
