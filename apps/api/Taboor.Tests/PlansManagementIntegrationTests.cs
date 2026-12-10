@@ -337,7 +337,11 @@ public class PlansManagementIntegrationTests : IClassFixture<TaboorApiFactory>
         // 5. Renew with KeepExistingTerms -> keeps 300 EGP / MaxBranches = 1
         var renewKeep = await admin.PostAsJsonAsync(
             $"/api/Tenants/{tenant.Id}/subscription/renew",
-            new { renewalMode = RenewalMode.KeepExistingTerms });
+            new
+            {
+                renewalMode = RenewalMode.KeepExistingTerms,
+                expectedConcurrencyStamp = tenantBeforeRenew.CurrentSubscription.ConcurrencyStamp
+            });
         Assert.Equal(HttpStatusCode.OK, renewKeep.StatusCode);
 
         var tenantAfterKeep = (await (await admin.GetAsync($"/api/Tenants/{tenant.Id}"))
@@ -348,7 +352,11 @@ public class PlansManagementIntegrationTests : IClassFixture<TaboorApiFactory>
         // 6. Renew with ApplyCurrentPlanTerms -> adopts 600 EGP / MaxBranches = 4
         var renewApply = await admin.PostAsJsonAsync(
             $"/api/Tenants/{tenant.Id}/subscription/renew",
-            new { renewalMode = RenewalMode.ApplyCurrentPlanTerms });
+            new
+            {
+                renewalMode = RenewalMode.ApplyCurrentPlanTerms,
+                expectedConcurrencyStamp = tenantAfterKeep.CurrentSubscription.ConcurrencyStamp
+            });
         Assert.Equal(HttpStatusCode.OK, renewApply.StatusCode);
 
         var tenantAfterApply = (await (await admin.GetAsync($"/api/Tenants/{tenant.Id}"))
