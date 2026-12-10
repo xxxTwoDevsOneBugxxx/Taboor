@@ -1,17 +1,21 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.Services.DTOs;
 
 namespace Taboor_Application.Features.Services.Queries.GetServices;
 
 public class GetServicesQueryHandler(
     ITenantContext tenantContext,
-    IApplicationDbContext context) : IRequestHandler<GetServicesQuery, IReadOnlyList<ServiceDto>>
+    IApplicationDbContext context,
+    IFeatureResolutionService featureResolution) : IRequestHandler<GetServicesQuery, IReadOnlyList<ServiceDto>>
 {
     public async Task<IReadOnlyList<ServiceDto>> Handle(GetServicesQuery request, CancellationToken ct)
     {
         var tenantCtx = await tenantContext.GetRequiredTenantForReadAsync(ct);
+        await featureResolution.EnsureFeatureAccessAsync(FeatureKeys.ServiceManagement, tenantCtx.TenantId, FeatureOperationType.Read, branchId: request.BranchId, ct: ct);
 
         var query = context.Services
             .AsNoTracking()

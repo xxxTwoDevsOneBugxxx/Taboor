@@ -4,19 +4,23 @@ using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Branches.DTOs;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Branches.Commands.CreateBranch;
 
 public class CreateBranchCommandHandler(
     ITenantContext tenantContext,
-    IApplicationDbContext context) : IRequestHandler<CreateBranchCommand, BranchDto>
+    IApplicationDbContext context,
+    IFeatureResolutionService featureResolution) : IRequestHandler<CreateBranchCommand, BranchDto>
 {
     public async Task<BranchDto> Handle(CreateBranchCommand request, CancellationToken ct)
     {
         var ctx = await tenantContext.GetRequiredActiveTenantAsync(
             BranchWorkingHoursHelper.BranchManagerRoles,
             ct);
+        await featureResolution.EnsureFeatureAccessAsync(FeatureKeys.BranchManagement, ctx.TenantId, FeatureOperationType.NewUsage, ct: ct);
 
         await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         await context.Tenants

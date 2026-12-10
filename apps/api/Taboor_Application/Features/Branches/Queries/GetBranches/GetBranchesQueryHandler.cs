@@ -3,16 +3,20 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Branches.DTOs;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 
 namespace Taboor_Application.Features.Branches.Queries.GetBranches;
 
 public class GetBranchesQueryHandler(
     ITenantContext tenantContext,
-    IApplicationDbContext context) : IRequestHandler<GetBranchesQuery, IReadOnlyList<BranchDto>>
+    IApplicationDbContext context,
+    IFeatureResolutionService featureResolution) : IRequestHandler<GetBranchesQuery, IReadOnlyList<BranchDto>>
 {
     public async Task<IReadOnlyList<BranchDto>> Handle(GetBranchesQuery request, CancellationToken ct)
     {
         var tenantCtx = await tenantContext.GetRequiredTenantForReadAsync(ct);
+        await featureResolution.EnsureFeatureAccessAsync(FeatureKeys.BranchManagement, tenantCtx.TenantId, FeatureOperationType.Read, ct: ct);
 
         var query = context.Branches
             .AsNoTracking()

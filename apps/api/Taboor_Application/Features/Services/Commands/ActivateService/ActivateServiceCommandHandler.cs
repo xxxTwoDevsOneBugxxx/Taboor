@@ -3,19 +3,23 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.Services.DTOs;
 
 namespace Taboor_Application.Features.Services.Commands.ActivateService;
 
 public class ActivateServiceCommandHandler(
     ITenantContext tenantContext,
-    IApplicationDbContext context) : IRequestHandler<ActivateServiceCommand, ServiceDto>
+    IApplicationDbContext context,
+    IFeatureResolutionService featureResolution) : IRequestHandler<ActivateServiceCommand, ServiceDto>
 {
     public async Task<ServiceDto> Handle(ActivateServiceCommand request, CancellationToken ct)
     {
         var ctx = await tenantContext.GetRequiredActiveTenantAsync(
             ServiceSliceHelper.ServiceManagerRoles,
             ct);
+        await featureResolution.EnsureFeatureAccessAsync(FeatureKeys.ServiceManagement, ctx.TenantId, FeatureOperationType.NewUsage, ct: ct);
 
         var service = await context.Services
             .Include(s => s.BranchServices)

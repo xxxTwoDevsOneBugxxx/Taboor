@@ -3,18 +3,22 @@ using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Branches.DTOs;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 
 namespace Taboor_Application.Features.Branches.Commands.UpdateBranch;
 
 public class UpdateBranchCommandHandler(
     ITenantContext tenantContext,
-    IApplicationDbContext context) : IRequestHandler<UpdateBranchCommand, BranchDto>
+    IApplicationDbContext context,
+    IFeatureResolutionService featureResolution) : IRequestHandler<UpdateBranchCommand, BranchDto>
 {
     public async Task<BranchDto> Handle(UpdateBranchCommand request, CancellationToken ct)
     {
         var ctx = await tenantContext.GetRequiredActiveTenantAsync(
             BranchWorkingHoursHelper.BranchManagerRoles,
             ct);
+        await featureResolution.EnsureFeatureAccessAsync(FeatureKeys.BranchManagement, ctx.TenantId, FeatureOperationType.ManageExisting, ct: ct);
 
         var branch = await context.Branches
             .Include(b => b.WorkingHours)
