@@ -4,6 +4,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Plans.Common;
 using Taboor_Application.Features.Tenants.Common;
@@ -39,7 +41,9 @@ public class AssignTenantSubscriptionValidator : AbstractValidator<AssignTenantS
 public class AssignTenantSubscriptionCommandHandler(
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
-    IAuditLogService auditLogService)
+    IAuditLogService auditLogService,
+    IFeatureRegistry featureRegistry,
+    IFeatureCacheService featureCache)
     : IRequestHandler<AssignTenantSubscriptionCommand, Guid>
 {
     public async Task<Guid> Handle(AssignTenantSubscriptionCommand request, CancellationToken ct)
@@ -136,6 +140,9 @@ public class AssignTenantSubscriptionCommandHandler(
             }
 
             context.TenantSubscriptions.Add(subscription);
+            await SubscriptionEntitlementSnapshotHelper.CaptureFromPlanAsync(
+                context, featureRegistry, subscription.Id, tenant.Id, plan.Id, now, ct);
+            await featureCache.BumpTenantVersionAsync(tenant.Id, ct);
 
             // If company was Pending solely awaiting subscription and already has an eligible active owner, activate it
             if (tenant.Status == TenantStatus.Pending)

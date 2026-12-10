@@ -10,6 +10,8 @@ using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Options;
 using Taboor_Application.Common.Security;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Plans.Common;
 using Taboor_Application.Features.Tenants.Common;
@@ -34,6 +36,8 @@ public class CreateTenantCommandHandler(
     IEmailTemplateService emailTemplateService,
     IConfiguration configuration,
     IAuditLogService auditLogService,
+    IFeatureRegistry featureRegistry,
+    IFeatureCacheService featureCache,
     ILogger<CreateTenantCommandHandler> logger)
     : IRequestHandler<CreateTenantCommand, Guid>
 {
@@ -263,11 +267,14 @@ public class CreateTenantCommandHandler(
                     }
 
                     context.TenantSubscriptions.Add(subscription);
+                    await SubscriptionEntitlementSnapshotHelper.CaptureFromPlanAsync(
+                        context, featureRegistry, subscription.Id, tenant.Id, assignedPlan!.Id, DateTime.UtcNow, ct);
                 }
 
                 try
                 {
                     await context.SaveChangesAsync(ct);
+                    await featureCache.BumpTenantVersionAsync(tenant.Id, ct);
                 }
                 catch (DbUpdateException)
                 {

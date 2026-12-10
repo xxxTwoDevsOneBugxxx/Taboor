@@ -55,7 +55,11 @@ public class GetSubscriptionTermHistoryQueryHandler(IApplicationDbContext contex
                 h.SupersededAt,
                 h.ChangeType,
                 h.ActorUserId,
-                h.Reason))
+                h.Reason,
+                context.TenantSubscriptionTermFeatureEntitlements
+                    .Where(e => e.TenantSubscriptionTermHistoryId == h.Id)
+                    .Select(e => e.FeatureKey)
+                    .ToList()))
             .ToListAsync(ct);
     }
 }

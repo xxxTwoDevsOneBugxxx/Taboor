@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.Plans.Common;
 using Taboor_Application.Features.Plans.DTOs;
 using Taboor_Application.ServiceInterfaces;
@@ -15,7 +16,8 @@ public class CreatePlanCommandHandler(
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
     IPlatformPermissionService permissionService,
-    IAuditLogService auditLogService)
+    IAuditLogService auditLogService,
+    IFeatureRegistry featureRegistry)
     : IRequestHandler<CreatePlanCommand, PlanDto>
 {
     public async Task<PlanDto> Handle(CreatePlanCommand request, CancellationToken ct)
@@ -38,6 +40,34 @@ public class CreatePlanCommandHandler(
         if (request.IsActive && !effectivePermissions.Contains(Permissions.Plans.Activate))
         {
             throw AppException.Forbidden("You do not have permission to activate a plan upon creation.");
+        }
+
+        IReadOnlyList<string> featureKeysToAssign;
+        if (request.FeatureKeys is not null)
+        {
+            if (!effectivePermissions.Contains(Permissions.Features.ManagePlanEntitlements))
+            {
+                throw AppException.Forbidden("You do not have permission to configure plan feature entitlements.");
+            }
+
+            var normalized = request.FeatureKeys
+                .Where(k => !string.IsNullOrWhiteSpace(k))
+                .Select(k => featureRegistry.FindByKey(k)?.Key ?? k.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(k => k, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var errors = featureRegistry.ValidatePlanEntitlements(normalized);
+            if (errors.Count > 0)
+            {
+                throw AppException.Conflict(string.Join(" ", errors));
+            }
+
+            featureKeysToAssign = normalized;
+        }
+        else
+        {
+            featureKeysToAssign = FeatureKeys.MigrationAvailableDefaults;
         }
 
         var normalizedName = request.Name.Trim().ToLower();
@@ -72,6 +102,17 @@ public class CreatePlanCommandHandler(
 
             context.Plans.Add(plan);
             await context.SaveChangesAsync(ct);
+
+            foreach (var fKey in featureKeysToAssign)
+            {
+                context.PlanFeatureEntitlements.Add(
+                    PlanFeatureEntitlement.Create(plan.Id, fKey, userId));
+            }
+
+            if (featureKeysToAssign.Count > 0)
+            {
+                await context.SaveChangesAsync(ct);
+            }
 
             await auditLogService.WriteAsync(new AuditLogEntry(
                 Action: "Plan.Created",

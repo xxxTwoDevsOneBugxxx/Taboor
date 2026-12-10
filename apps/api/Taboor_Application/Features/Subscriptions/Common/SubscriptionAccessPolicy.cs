@@ -11,9 +11,16 @@ public static class SubscriptionAccessPolicy
     public static SubscriptionAccessMode Evaluate(
         Tenant tenant,
         TenantSubscription? subscription,
+        DateTime? utcNow = null) =>
+        Evaluate(tenant.IsDeleted, tenant.Status, subscription, utcNow);
+
+    public static SubscriptionAccessMode Evaluate(
+        bool isDeleted,
+        TenantStatus status,
+        TenantSubscription? subscription,
         DateTime? utcNow = null)
     {
-        if (tenant.IsDeleted || tenant.Status != TenantStatus.Active)
+        if (isDeleted || status != TenantStatus.Active)
         {
             return SubscriptionAccessMode.Denied;
         }

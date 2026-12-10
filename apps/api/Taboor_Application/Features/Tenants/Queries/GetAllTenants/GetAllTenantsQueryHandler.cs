@@ -29,6 +29,11 @@ public class GetAllTenantsQueryHandler(
             .AsNoTracking()
             .Where(t => t.IsDeleted == request.DeletedOnly);
 
+        if (request.HasBranchesOnly)
+        {
+            query = query.Where(t => !t.IsDeleted && context.Branches.Any(b => b.TenantId == t.Id));
+        }
+
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
             var term = request.Search.Trim().ToLower();

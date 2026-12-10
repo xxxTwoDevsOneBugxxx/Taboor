@@ -1,6 +1,8 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.Tenants.DTOs;
 using Taboor_Domain.Entities;
 
@@ -11,11 +13,26 @@ namespace Taboor_Application.Features.Tenants.Commands.UpdateMyTenant;
 /// </summary>
 public class UpdateMyTenantCommandHandler(
     ITenantContext tenantContext,
-    IApplicationDbContext context) : IRequestHandler<UpdateMyTenantCommand, MyTenantDto>
+    IApplicationDbContext context,
+    IFeatureResolutionService featureResolution) : IRequestHandler<UpdateMyTenantCommand, MyTenantDto>
 {
     public async Task<MyTenantDto> Handle(UpdateMyTenantCommand request, CancellationToken ct)
     {
         var ctx = await tenantContext.GetRequiredActiveTenantAsync(TenantRole.Owner, ct);
+
+        var normalizedNewLogo = string.IsNullOrWhiteSpace(request.LogoUrl) ? null : request.LogoUrl.Trim();
+        var normalizedCurrentLogo = string.IsNullOrWhiteSpace(ctx.Tenant.LogoUrl) ? null : ctx.Tenant.LogoUrl.Trim();
+        if (!string.Equals(normalizedNewLogo, normalizedCurrentLogo, StringComparison.Ordinal))
+        {
+            var operation = normalizedNewLogo is not null
+                ? FeatureOperationType.NewUsage
+                : FeatureOperationType.ManageExisting;
+            await featureResolution.EnsureFeatureAccessAsync(
+                FeatureKeys.CustomBranding,
+                ctx.TenantId,
+                operation,
+                ct: ct);
+        }
 
         ctx.Tenant.UpdateProfile(
             request.Name,

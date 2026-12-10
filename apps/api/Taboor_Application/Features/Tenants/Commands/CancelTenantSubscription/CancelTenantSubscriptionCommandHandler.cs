@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.ServiceInterfaces;
@@ -18,7 +19,8 @@ namespace Taboor_Application.Features.Tenants.Commands.CancelTenantSubscription;
 public class CancelTenantSubscriptionCommandHandler(
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
-    IAuditLogService auditLogService)
+    IAuditLogService auditLogService,
+    IFeatureCacheService featureCache)
     : IRequestHandler<CancelTenantSubscriptionCommand>
 {
     public async Task Handle(CancelTenantSubscriptionCommand request, CancellationToken ct)
@@ -105,6 +107,7 @@ public class CancelTenantSubscriptionCommandHandler(
                 Reason: request.Reason), saveChanges: false, ct: ct);
 
             await context.SaveChangesAsync(ct);
+            await featureCache.BumpTenantVersionAsync(request.TenantId, ct);
             await transaction.CommitAsync(ct);
         }
         catch

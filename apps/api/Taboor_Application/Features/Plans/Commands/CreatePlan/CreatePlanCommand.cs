@@ -8,5 +8,6 @@ public record CreatePlanCommand(
     string? Description,
     bool IsActive,
     IReadOnlyList<PlanPriceInput> Prices,
-    PlanLimitsInput Limits
+    PlanLimitsInput Limits,
+    IReadOnlyList<string>? FeatureKeys = null
 ) : IRequest<PlanDto>;

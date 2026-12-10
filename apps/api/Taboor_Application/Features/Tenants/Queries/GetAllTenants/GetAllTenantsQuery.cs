@@ -20,5 +20,6 @@ public record GetAllTenantsQuery(
     TenantCreationSource? CreationSource = null,
     bool DeletedOnly = false,
     string? SortBy = null,
-    bool SortDescending = true
+    bool SortDescending = true,
+    bool HasBranchesOnly = false
 ) : IRequest<PagedResult<TenantListItemDto>>;
