@@ -92,6 +92,7 @@ export interface RenewTenantSubscriptionPayload {
   externalPaymentId?: string
   renewalMode?: RenewalMode
   planPriceId?: string
+  expectedConcurrencyStamp: string
 }
 
 export interface CancelTenantSubscriptionPayload {

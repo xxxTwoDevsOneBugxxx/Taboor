@@ -343,9 +343,20 @@ export function TenantDetailDialog({
                     <div className="text-base font-bold text-foreground">
                       {detail.currentSubscription.planName}
                     </div>
-                    <SubscriptionStatusBadge
-                      status={detail.currentSubscription.status}
-                    />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <SubscriptionStatusBadge
+                        status={detail.currentSubscription.status}
+                      />
+                      {detail.currentSubscription.cancelAtPeriodEnd && (
+                        <Badge variant="warning">
+                          {formatLocalDate(
+                            detail.currentSubscription.scheduledCancellationEffectiveAt ??
+                              detail.currentSubscription.endDate,
+                            i18n.language,
+                          )}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
                     <div>

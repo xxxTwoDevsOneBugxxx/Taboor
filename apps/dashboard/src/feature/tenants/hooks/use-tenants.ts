@@ -366,6 +366,9 @@ export function useAssignTenantSubscription(tenantId: string) {
       tenantsApi.assignSubscription(tenantId, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ['subscriptions'] })
+      void queryClient.invalidateQueries({ queryKey: ['plans'] })
+      void queryClient.invalidateQueries({ queryKey: ['history'] })
       toast.add({ title: t('toasts.subscriptionAssigned'), type: 'success' })
     },
     onError: (error) => {
@@ -383,6 +386,9 @@ export function useChangeTenantPlan(tenantId: string) {
       tenantsApi.changePlan(tenantId, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ['subscriptions'] })
+      void queryClient.invalidateQueries({ queryKey: ['plans'] })
+      void queryClient.invalidateQueries({ queryKey: ['history'] })
       toast.add({ title: t('toasts.planChanged'), type: 'success' })
     },
     onError: (error) => {
@@ -400,6 +406,9 @@ export function useRenewTenantSubscription(tenantId: string) {
       tenantsApi.renewSubscription(tenantId, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ['subscriptions'] })
+      void queryClient.invalidateQueries({ queryKey: ['plans'] })
+      void queryClient.invalidateQueries({ queryKey: ['history'] })
       toast.add({ title: t('toasts.renewed'), type: 'success' })
     },
     onError: (error) => {
@@ -417,6 +426,9 @@ export function useCancelTenantSubscription(tenantId: string) {
       tenantsApi.cancelSubscription(tenantId, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ['subscriptions'] })
+      void queryClient.invalidateQueries({ queryKey: ['plans'] })
+      void queryClient.invalidateQueries({ queryKey: ['history'] })
       toast.add({ title: t('toasts.cancelled'), type: 'success' })
     },
     onError: (error) => {

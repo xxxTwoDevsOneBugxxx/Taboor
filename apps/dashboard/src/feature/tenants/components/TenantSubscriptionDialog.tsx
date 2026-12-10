@@ -162,6 +162,7 @@ export function TenantSubscriptionDialog({
           planPriceId: selectedPrice?.id,
         })
       } else if (tab === 'renew') {
+        if (!activeTenant?.subscriptionConcurrencyStamp) return
         await renewMutation.mutateAsync({
           billingCycle,
           renewalMode,
@@ -169,6 +170,7 @@ export function TenantSubscriptionDialog({
             renewalMode === 'ApplyCurrentPlanTerms'
               ? selectedPrice?.id
               : undefined,
+          expectedConcurrencyStamp: activeTenant.subscriptionConcurrencyStamp,
         })
       } else {
         await cancelMutation.mutateAsync({ reason: cancelReason.trim() })
