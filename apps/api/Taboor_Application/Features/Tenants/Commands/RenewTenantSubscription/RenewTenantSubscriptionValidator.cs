@@ -19,5 +19,8 @@ public class RenewTenantSubscriptionValidator : AbstractValidator<RenewTenantSub
         RuleFor(x => x.BillingCycle)
             .IsInEnum().WithMessage("Invalid billing cycle.")
             .When(x => x.BillingCycle.HasValue);
+
+        RuleFor(x => x.ExpectedConcurrencyStamp)
+            .NotEmpty().WithMessage("Concurrency stamp is required.");
     }
 }

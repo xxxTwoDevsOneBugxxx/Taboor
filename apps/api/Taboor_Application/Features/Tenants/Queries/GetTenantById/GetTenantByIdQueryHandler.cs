@@ -95,7 +95,12 @@ public class GetTenantByIdQueryHandler(
             MaxCounters: s.MaxCounters,
             MaxCountersPerBranch: s.MaxCountersPerBranch,
             MaxMonthlyTickets: s.MaxMonthlyTickets,
-            MaxMonthlyAppointments: s.MaxMonthlyAppointments)).ToList();
+            MaxMonthlyAppointments: s.MaxMonthlyAppointments,
+            CancelAtPeriodEnd: s.CancelAtPeriodEnd,
+            ScheduledCancellationEffectiveAt: s.ScheduledCancellationEffectiveAt,
+            ScheduledCancellationReason: s.ScheduledCancellationReason,
+            WasTrial: s.WasTrial,
+            ConcurrencyStamp: s.ConcurrencyStamp)).ToList();
 
         var now = DateTime.UtcNow;
         IReadOnlyList<TenantMemberDto> members = [];

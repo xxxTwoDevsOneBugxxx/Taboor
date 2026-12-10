@@ -240,14 +240,14 @@ public class CreateTenantCommandHandler(
                             assignedPrice.Currency,
                             assignedPrice.BillingCycle,
                             assignedPlan.GetLimits(),
-                            trialDays);
+                            trialDays,
+                            planNameSnapshot: assignedPlan.Name,
+                            actorUserId: actorUserId);
                     }
                     else
                     {
                         var now = DateTime.UtcNow;
-                        var endDate = assignedPrice!.BillingCycle == BillingCycle.Yearly
-                            ? now.AddYears(1)
-                            : now.AddMonths(1);
+                        var endDate = TenantSubscription.AddBillingCycle(now, assignedPrice!.BillingCycle);
                         subscription = TenantSubscription.CreateActive(
                             tenant.Id,
                             assignedPlan!.Id,
@@ -257,7 +257,9 @@ public class CreateTenantCommandHandler(
                             assignedPrice.BillingCycle,
                             assignedPlan.GetLimits(),
                             now,
-                            endDate);
+                            endDate,
+                            planNameSnapshot: assignedPlan.Name,
+                            actorUserId: actorUserId);
                     }
 
                     context.TenantSubscriptions.Add(subscription);

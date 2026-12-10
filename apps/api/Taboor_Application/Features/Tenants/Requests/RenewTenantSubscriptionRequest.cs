@@ -10,5 +10,6 @@ public record RenewTenantSubscriptionRequest(
     int? CustomDays = null,
     string? ExternalPaymentId = null,
     RenewalMode RenewalMode = RenewalMode.KeepExistingTerms,
-    Guid? PlanPriceId = null
+    Guid? PlanPriceId = null,
+    string? ExpectedConcurrencyStamp = null
 );
