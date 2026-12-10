@@ -561,7 +561,8 @@ public class SqlServerPlansIntegrationTests : IAsyncLifetime
             .AsNoTracking()
             .Where(h => h.TenantId == tenantId)
             .ToListAsync();
-        Assert.Empty(histories);
+        Assert.Contains(histories, h => h.ChangeType == SubscriptionTermChangeTypes.SubscriptionCreated);
+        Assert.Contains(histories, h => h.ChangeType == SubscriptionTermChangeTypes.RenewedKeepingTerms);
     }
 
     [Fact]
@@ -618,7 +619,7 @@ public class SqlServerPlansIntegrationTests : IAsyncLifetime
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var history = await db.TenantSubscriptionTermHistories
             .AsNoTracking()
-            .SingleOrDefaultAsync(h => h.TenantId == tenantId);
+            .SingleOrDefaultAsync(h => h.TenantId == tenantId && h.ChangeType == SubscriptionTermChangeTypes.RenewedWithCurrentTerms);
         Assert.NotNull(history);
         Assert.Equal(300m, history.AgreedPrice);
         Assert.Equal(1, history.MaxBranches);

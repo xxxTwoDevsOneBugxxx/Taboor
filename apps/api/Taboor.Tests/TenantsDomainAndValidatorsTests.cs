@@ -254,7 +254,13 @@ public class TenantsDomainAndValidatorsTests
                 Guid.NewGuid(), 1, BillingCycle.Monthly, CustomDays: 30)).IsValid);
         Assert.True(new Taboor_Application.Features.Tenants.Commands.RenewTenantSubscription.RenewTenantSubscriptionValidator()
             .Validate(new Taboor_Application.Features.Tenants.Commands.RenewTenantSubscription.RenewTenantSubscriptionCommand(
-                Guid.NewGuid(), BillingCycle.Yearly, CustomDays: 365)).IsValid);
+                Guid.NewGuid(), BillingCycle.Yearly, CustomDays: 365, ExpectedConcurrencyStamp: "stamp-1")).IsValid);
+        Assert.False(new Taboor_Application.Features.Tenants.Commands.RenewTenantSubscription.RenewTenantSubscriptionValidator()
+            .Validate(new Taboor_Application.Features.Tenants.Commands.RenewTenantSubscription.RenewTenantSubscriptionCommand(
+                Guid.NewGuid(), BillingCycle.Yearly, CustomDays: 365, ExpectedConcurrencyStamp: null)).IsValid);
+        Assert.False(new Taboor_Application.Features.Tenants.Commands.RenewTenantSubscription.RenewTenantSubscriptionValidator()
+            .Validate(new Taboor_Application.Features.Tenants.Commands.RenewTenantSubscription.RenewTenantSubscriptionCommand(
+                Guid.NewGuid(), BillingCycle.Yearly, CustomDays: 365, ExpectedConcurrencyStamp: "   ")).IsValid);
         Assert.True(new Taboor_Application.Features.Tenants.Queries.GetAllTenants.GetAllTenantsValidator()
             .Validate(new Taboor_Application.Features.Tenants.Queries.GetAllTenants.GetAllTenantsQuery(
                 PageNumber: 1, PageSize: 10)).IsValid);

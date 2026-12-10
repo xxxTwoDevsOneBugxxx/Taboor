@@ -161,10 +161,11 @@ public class PlansDomainAndValidatorsTests
 
         Assert.Equal(500m, sub.AgreedPrice);
         Assert.Equal(2, sub.MaxBranches);
+        Assert.Single(sub.TermHistory);
 
         sub.RenewKeepingTerms(start.AddMonths(2), "ext-1");
         Assert.Equal(500m, sub.AgreedPrice);
-        Assert.Empty(sub.TermHistory);
+        Assert.Equal(2, sub.TermHistory.Count);
 
         var limitsV2 = new PlanResourceLimits(5, 25, 10, 30, 15, 10, 5, 2000, 500);
         var history = sub.RenewApplyingCurrentTerms(
@@ -179,7 +180,7 @@ public class PlansDomainAndValidatorsTests
 
         Assert.Equal(700m, sub.AgreedPrice);
         Assert.Equal(5, sub.MaxBranches);
-        Assert.Single(sub.TermHistory);
+        Assert.Equal(3, sub.TermHistory.Count);
         Assert.Equal(500m, history.AgreedPrice);
         Assert.Equal(2, history.MaxBranches);
         Assert.Equal("RenewedWithCurrentTerms", history.ChangeType);
