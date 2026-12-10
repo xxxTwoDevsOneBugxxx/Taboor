@@ -255,4 +255,23 @@
   <data name="Fields.autoRenew" xml:space="preserve"><value>التجديد التلقائي</value></data>
   <data name="Fields.scheduledCancellationEffectiveAt" xml:space="preserve"><value>تاريخ سريان الإلغاء المجدول</value></data>
   <data name="Fields.additionalDays" xml:space="preserve"><value>أيام التمديد</value></data>
+  <data name="Modules.features" xml:space="preserve"><value>الميزات والاستحقاقات</value></data>
+  <data name="SystemResources.PlatformFeatures" xml:space="preserve"><value>الميزات والاستحقاقات</value></data>
+  <data name="Events.features.global_updated" xml:space="preserve"><value>تحديث إتاحة الميزة على مستوى المنصة</value></data>
+  <data name="Events.features.global_restricted" xml:space="preserve"><value>تقييد الميزة على مستوى المنصة</value></data>
+  <data name="Events.features.global_restored" xml:space="preserve"><value>استعادة الإتاحة العامة للميزة</value></data>
+  <data name="Events.features.global_expired" xml:space="preserve"><value>انتهاء صلاحية القيد العام للميزة</value></data>
+  <data name="Events.features.plan_entitlements_updated" xml:space="preserve"><value>تحديث ميزات الباقة</value></data>
+  <data name="Events.features.tenant_override_created" xml:space="preserve"><value>إنشاء استثناء ميزة للشركة</value></data>
+  <data name="Events.features.tenant_override_updated" xml:space="preserve"><value>تحديث استثناء ميزة للشركة</value></data>
+  <data name="Events.features.tenant_override_revoked" xml:space="preserve"><value>إلغاء استثناء ميزة للشركة</value></data>
+  <data name="Events.features.branch_override_created" xml:space="preserve"><value>إنشاء استثناء ميزة للفرع</value></data>
+  <data name="Events.features.branch_override_updated" xml:space="preserve"><value>تحديث استثناء ميزة للفرع</value></data>
+  <data name="Events.features.branch_override_revoked" xml:space="preserve"><value>إلغاء استثناء ميزة للفرع</value></data>
+  <data name="Events.features.override_expired" xml:space="preserve"><value>انتهاء صلاحية استثناء الميزة تلقائياً</value></data>
+  <data name="Events.features.viewed" xml:space="preserve"><value>عرض تفاصيل الميزة</value></data>
+  <data name="Fields.featureKey" xml:space="preserve"><value>الميزة</value></data>
+  <data name="Fields.restrictionMode" xml:space="preserve"><value>وضع التقييد</value></data>
+  <data name="Fields.overrideState" xml:space="preserve"><value>حالة الاستثناء</value></data>
+  <data name="Fields.entitlements" xml:space="preserve"><value>ميزات الباقة</value></data>
 </root>

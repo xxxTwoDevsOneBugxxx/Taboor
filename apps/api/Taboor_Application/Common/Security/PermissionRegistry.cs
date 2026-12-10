@@ -353,7 +353,16 @@ public sealed class PermissionRegistry
 
         // History & Audit Logs
         new(Permissions.History.View, Permissions.History.Group, "Permissions.History.View.Name", "Groups.History", "Permissions.History.View.Description"),
-        new(Permissions.History.ViewSensitiveData, Permissions.History.Group, "Permissions.History.ViewSensitiveData.Name", "Groups.History", "Permissions.History.ViewSensitiveData.Description")
+        new(Permissions.History.ViewSensitiveData, Permissions.History.Group, "Permissions.History.ViewSensitiveData.Name", "Groups.History", "Permissions.History.ViewSensitiveData.Description"),
+
+        // Feature Flags & Entitlements
+        new(Permissions.Features.View, Permissions.Features.Group, "Permissions.Features.View.Name", "Groups.Features", "Permissions.Features.View.Description"),
+        new(Permissions.Features.ManageGlobalFlags, Permissions.Features.Group, "Permissions.Features.ManageGlobalFlags.Name", "Groups.Features", "Permissions.Features.ManageGlobalFlags.Description"),
+        new(Permissions.Features.ManagePlanEntitlements, Permissions.Features.Group, "Permissions.Features.ManagePlanEntitlements.Name", "Groups.Features", "Permissions.Features.ManagePlanEntitlements.Description"),
+        new(Permissions.Features.ManageTenantOverrides, Permissions.Features.Group, "Permissions.Features.ManageTenantOverrides.Name", "Groups.Features", "Permissions.Features.ManageTenantOverrides.Description"),
+        new(Permissions.Features.ManageBranchOverrides, Permissions.Features.Group, "Permissions.Features.ManageBranchOverrides.Name", "Groups.Features", "Permissions.Features.ManageBranchOverrides.Description"),
+        new(Permissions.Features.ViewAffectedTenants, Permissions.Features.Group, "Permissions.Features.ViewAffectedTenants.Name", "Groups.Features", "Permissions.Features.ViewAffectedTenants.Description"),
+        new(Permissions.Features.ViewActivity, Permissions.Features.Group, "Permissions.Features.ViewActivity.Name", "Groups.Features", "Permissions.Features.ViewActivity.Description")
     ]);
 
     public static PermissionRegistry Create(IEnumerable<PermissionDefinition> definitions) =>

@@ -153,6 +153,21 @@ public sealed class HistoryEventRegistry : IHistoryEventRegistry
         new(HistoryEventKeys.SubscriptionAutoRenewUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
         new(HistoryEventKeys.SubscriptionViewed, HistoryActionKeys.View, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, true, ["Subscription.Viewed"]),
 
+        // ── Features & Entitlements ───────────────────────────────────────────
+        new(HistoryEventKeys.FeatureGlobalUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Features, HistoryScope.Platform, "GlobalFeatureFlag", Permissions.Features.View, false),
+        new(HistoryEventKeys.FeatureGlobalRestricted, HistoryActionKeys.Deactivate, HistoryModuleKeys.Features, HistoryScope.Platform, "GlobalFeatureFlag", Permissions.Features.View, false),
+        new(HistoryEventKeys.FeatureGlobalRestored, HistoryActionKeys.Activate, HistoryModuleKeys.Features, HistoryScope.Platform, "GlobalFeatureFlag", Permissions.Features.View, false),
+        new(HistoryEventKeys.FeatureGlobalExpired, HistoryActionKeys.Update, HistoryModuleKeys.Features, HistoryScope.Platform, "GlobalFeatureFlag", Permissions.Features.View, false),
+        new(HistoryEventKeys.PlanEntitlementsUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Features, HistoryScope.Platform, "Plan", Permissions.Features.View, false),
+        new(HistoryEventKeys.TenantFeatureOverrideCreated, HistoryActionKeys.Create, HistoryModuleKeys.Features, HistoryScope.Platform, "FeatureOverride", Permissions.Features.View, false),
+        new(HistoryEventKeys.TenantFeatureOverrideUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Features, HistoryScope.Platform, "FeatureOverride", Permissions.Features.View, false),
+        new(HistoryEventKeys.TenantFeatureOverrideRevoked, HistoryActionKeys.Delete, HistoryModuleKeys.Features, HistoryScope.Platform, "FeatureOverride", Permissions.Features.View, false),
+        new(HistoryEventKeys.BranchFeatureOverrideCreated, HistoryActionKeys.Create, HistoryModuleKeys.Features, HistoryScope.Platform, "FeatureOverride", Permissions.Features.View, false),
+        new(HistoryEventKeys.BranchFeatureOverrideUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Features, HistoryScope.Platform, "FeatureOverride", Permissions.Features.View, false),
+        new(HistoryEventKeys.BranchFeatureOverrideRevoked, HistoryActionKeys.Delete, HistoryModuleKeys.Features, HistoryScope.Platform, "FeatureOverride", Permissions.Features.View, false),
+        new(HistoryEventKeys.FeatureOverrideExpired, HistoryActionKeys.Update, HistoryModuleKeys.Features, HistoryScope.Platform, "FeatureOverride", Permissions.Features.View, false),
+        new(HistoryEventKeys.FeatureViewed, HistoryActionKeys.View, HistoryModuleKeys.Features, HistoryScope.Platform, "Feature", Permissions.Features.View, true),
+
         // ── History ───────────────────────────────────────────────────────────
         new(HistoryEventKeys.HistoryViewed, HistoryActionKeys.View, HistoryModuleKeys.History, HistoryScope.Platform, "History", Permissions.History.View, true, ["History.Viewed"])
     ];
