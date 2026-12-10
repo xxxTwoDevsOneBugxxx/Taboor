@@ -29,6 +29,11 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
             .HasMaxLength(3)
             .HasDefaultValue("EGP");
 
+        builder.Property(s => s.PlanNameSnapshot)
+            .IsRequired()
+            .HasMaxLength(100)
+            .HasDefaultValue("");
+
         builder.Property(s => s.BillingCycle)
             .IsRequired();
 
@@ -58,6 +63,18 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
 
         builder.Property(s => s.AutoRenew)
             .HasDefaultValue(true);
+
+        builder.Property(s => s.WasTrial)
+            .HasDefaultValue(false);
+
+        builder.Property(s => s.CancelAtPeriodEnd)
+            .HasDefaultValue(false);
+
+        builder.Property(s => s.ScheduledCancellationRequestedByUserId)
+            .HasMaxLength(450);
+
+        builder.Property(s => s.ScheduledCancellationReason)
+            .HasMaxLength(500);
 
         builder.Property(s => s.ExternalSubscriptionId)
             .HasMaxLength(255);
@@ -95,6 +112,9 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
         // Performance Indexes
         builder.HasIndex(s => s.TenantId);
         builder.HasIndex(s => new { s.TenantId, s.Status });
+        builder.HasIndex(s => new { s.Status, s.EndDate });
+        builder.HasIndex(s => new { s.Status, s.TrialEndsAt });
+        builder.HasIndex(s => new { s.CancelAtPeriodEnd, s.ScheduledCancellationEffectiveAt });
         builder.HasIndex(s => s.PlanPriceId);
         builder.HasIndex(s => s.TenantId)
             .IsUnique()

@@ -145,11 +145,22 @@
   <data name="Events.tenants.viewed" xml:space="preserve"><value>تم عرض تفاصيل المنشأة</value></data>
 
   <data name="Events.subscriptions.created" xml:space="preserve"><value>تم تعيين اشتراك</value></data>
-
+  <data name="Events.subscriptions.trial_created" xml:space="preserve"><value>تم بدء اشتراك فترة تجريبية</value></data>
+  <data name="Events.subscriptions.trial_extended" xml:space="preserve"><value>تم تمديد الفترة التجريبية للاشتراك</value></data>
+  <data name="Events.subscriptions.trial_converted" xml:space="preserve"><value>تم تحويل الفترة التجريبية إلى اشتراك نشط</value></data>
+  <data name="Events.subscriptions.plan_upgraded" xml:space="preserve"><value>تمت ترقية باقة الاشتراك</value></data>
+  <data name="Events.subscriptions.plan_downgraded" xml:space="preserve"><value>تم تخفيض باقة الاشتراك</value></data>
   <data name="Events.subscriptions.plan_changed" xml:space="preserve"><value>تم تغيير باقة الاشتراك</value></data>
   <data name="Events.subscriptions.renewed_keeping_terms" xml:space="preserve"><value>تم تجديد الاشتراك (بنفس الشروط)</value></data>
   <data name="Events.subscriptions.renewed_current_terms" xml:space="preserve"><value>تم تجديد الاشتراك (بالشروط الحالية)</value></data>
+  <data name="Events.subscriptions.cancellation_scheduled" xml:space="preserve"><value>تمت جدولة إلغاء الاشتراك</value></data>
+  <data name="Events.subscriptions.cancellation_undone" xml:space="preserve"><value>تم التراجع عن الإلغاء المجدول للاشتراك</value></data>
+  <data name="Events.subscriptions.cancellation_executed" xml:space="preserve"><value>تم تنفيذ الإلغاء المجدول للاشتراك</value></data>
   <data name="Events.subscriptions.cancelled" xml:space="preserve"><value>تم إلغاء الاشتراك</value></data>
+  <data name="Events.subscriptions.expired" xml:space="preserve"><value>انتهت صلاحية الاشتراك</value></data>
+  <data name="Events.subscriptions.trial_expired" xml:space="preserve"><value>انتهت صلاحية الفترة التجريبية للاشتراك</value></data>
+  <data name="Events.subscriptions.auto_renew_updated" xml:space="preserve"><value>تم تحديث تفضيل التجديد التلقائي</value></data>
+  <data name="Events.subscriptions.viewed" xml:space="preserve"><value>تم عرض سجلات الاشتراكات</value></data>
 
   <data name="Events.history.viewed" xml:space="preserve"><value>تم عرض سجل النشاط</value></data>
 
@@ -169,6 +180,7 @@
   <data name="Values.Empty" xml:space="preserve"><value>—</value></data>
   <data name="Actor.System" xml:space="preserve"><value>النظام</value></data>
   <data name="SystemResources.history.platform" xml:space="preserve"><value>السجل والتدقيق</value></data>
+  <data name="SystemResources.subscriptions.platform" xml:space="preserve"><value>إدارة الاشتراكات</value></data>
 
   <!-- Fields -->
   <data name="Fields.name" xml:space="preserve"><value>الاسم</value></data>
@@ -236,4 +248,11 @@
   <data name="Fields.jobTitle" xml:space="preserve"><value>المسمى الوظيفي</value></data>
   <data name="Fields.creationSource" xml:space="preserve"><value>مصدر الإنشاء</value></data>
   <data name="Fields.previousStatus" xml:space="preserve"><value>الحالة السابقة</value></data>
+  <data name="Fields.agreedPrice" xml:space="preserve"><value>السعر المتفق عليه</value></data>
+  <data name="Fields.planPriceId" xml:space="preserve"><value>معرف تسعير الباقة</value></data>
+  <data name="Fields.trialEndsAt" xml:space="preserve"><value>تاريخ انتهاء الفترة التجريبية</value></data>
+  <data name="Fields.cancelAtPeriodEnd" xml:space="preserve"><value>إلغاء في نهاية الفترة</value></data>
+  <data name="Fields.autoRenew" xml:space="preserve"><value>التجديد التلقائي</value></data>
+  <data name="Fields.scheduledCancellationEffectiveAt" xml:space="preserve"><value>تاريخ سريان الإلغاء المجدول</value></data>
+  <data name="Fields.additionalDays" xml:space="preserve"><value>أيام التمديد</value></data>
 </root>

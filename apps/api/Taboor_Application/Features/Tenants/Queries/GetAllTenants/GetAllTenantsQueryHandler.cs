@@ -154,7 +154,8 @@ public class GetAllTenantsQueryHandler(
                 s.StartDate,
                 s.EndDate,
                 s.AutoRenew,
-                s.CreatedAt
+                s.CreatedAt,
+                s.ConcurrencyStamp
             })
             .ToListAsync(ct);
 
@@ -237,7 +238,8 @@ public class GetAllTenantsQueryHandler(
                 SubscriptionStartDate: sub?.StartDate,
                 SubscriptionEndDate: sub?.EndDate,
                 AutoRenew: sub?.AutoRenew ?? false,
-                ConcurrencyStamp: t.ConcurrencyStamp);
+                ConcurrencyStamp: t.ConcurrencyStamp,
+                SubscriptionConcurrencyStamp: sub?.ConcurrencyStamp);
         }).ToList();
 
         return new PagedResult<TenantListItemDto>(items, request.PageNumber, request.PageSize, totalCount);

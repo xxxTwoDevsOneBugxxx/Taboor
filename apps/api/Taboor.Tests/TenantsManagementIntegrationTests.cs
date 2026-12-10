@@ -509,13 +509,19 @@ public class TenantsManagementIntegrationTests : IClassFixture<TaboorApiFactory>
             $"/api/Tenants/{tenantId}/subscription/plan",
             new ChangeTenantPlanRequest(plan2.Id, BillingCycle.Monthly))).StatusCode);
 
-        Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync(
-            $"/api/Tenants/{tenantId}/subscription/renew",
-            new RenewTenantSubscriptionRequest(BillingCycle.Monthly, RenewalMode: RenewalMode.KeepExistingTerms))).StatusCode);
+        var renewStamp1 = (await (await admin.GetAsync($"/api/Tenants/{tenantId}"))
+            .Content.ReadFromJsonAsync<ApiResponse<TenantDetailDto>>(JsonOptions))!.Data!.CurrentSubscription!.ConcurrencyStamp!;
 
         Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync(
             $"/api/Tenants/{tenantId}/subscription/renew",
-            new RenewTenantSubscriptionRequest(BillingCycle.Monthly, RenewalMode: RenewalMode.ApplyCurrentPlanTerms))).StatusCode);
+            new RenewTenantSubscriptionRequest(BillingCycle.Monthly, RenewalMode: RenewalMode.KeepExistingTerms, ExpectedConcurrencyStamp: renewStamp1))).StatusCode);
+
+        var renewStamp2 = (await (await admin.GetAsync($"/api/Tenants/{tenantId}"))
+            .Content.ReadFromJsonAsync<ApiResponse<TenantDetailDto>>(JsonOptions))!.Data!.CurrentSubscription!.ConcurrencyStamp!;
+
+        Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync(
+            $"/api/Tenants/{tenantId}/subscription/renew",
+            new RenewTenantSubscriptionRequest(BillingCycle.Monthly, RenewalMode: RenewalMode.ApplyCurrentPlanTerms, ExpectedConcurrencyStamp: renewStamp2))).StatusCode);
 
         var badCancel = await admin.PostAsJsonAsync(
             $"/api/Tenants/{tenantId}/subscription/cancel",
@@ -618,9 +624,11 @@ public class TenantsManagementIntegrationTests : IClassFixture<TaboorApiFactory>
         Assert.False(eligActive.CanPermanentlyDelete);
 
         // CustomDays renewal branch
+        var customRenewStamp = (await (await admin.GetAsync($"/api/Tenants/{tenantId}"))
+            .Content.ReadFromJsonAsync<ApiResponse<TenantDetailDto>>(JsonOptions))!.Data!.CurrentSubscription!.ConcurrencyStamp!;
         Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync(
             $"/api/Tenants/{tenantId}/subscription/renew",
-            new RenewTenantSubscriptionRequest(CustomDays: 45, RenewalMode: RenewalMode.KeepExistingTerms))).StatusCode);
+            new RenewTenantSubscriptionRequest(CustomDays: 45, RenewalMode: RenewalMode.KeepExistingTerms, ExpectedConcurrencyStamp: customRenewStamp))).StatusCode);
 
         // Unlimited MaxStaff plan allows adding members without hitting a cap
         var unlimResp = await admin.PostAsJsonAsync("/api/Plans", new CreatePlanCommand(
@@ -717,7 +725,7 @@ public class TenantsManagementIntegrationTests : IClassFixture<TaboorApiFactory>
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PutAsJsonAsync($"/api/Tenants/{missingId}/subscription/plan",
             new ChangeTenantPlanRequest(1))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsJsonAsync($"/api/Tenants/{missingId}/subscription/renew",
-            new RenewTenantSubscriptionRequest())).StatusCode);
+            new RenewTenantSubscriptionRequest(ExpectedConcurrencyStamp: "any-stamp"))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsJsonAsync($"/api/Tenants/{missingId}/subscription/cancel",
             new CancelTenantSubscriptionRequest("Valid reason"))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsJsonAsync($"/api/Tenants/{missingId}/ownership/transfer",
@@ -931,7 +939,7 @@ public class TenantsManagementIntegrationTests : IClassFixture<TaboorApiFactory>
 
         // Subscription operations when no subscription exists: Renew/Cancel fail, ChangePlan creates initial subscription
         var noSubRenew = await admin.PostAsJsonAsync($"/api/Tenants/{tId}/subscription/renew",
-            new RenewTenantSubscriptionRequest());
+            new RenewTenantSubscriptionRequest(ExpectedConcurrencyStamp: "any-stamp"));
         Assert.True(noSubRenew.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict);
 
         var noSubCancel = await admin.PostAsJsonAsync($"/api/Tenants/{tId}/subscription/cancel",

@@ -383,7 +383,8 @@ public class TenantsController(
             request?.CustomDays,
             request?.ExternalPaymentId,
             request?.RenewalMode ?? RenewalMode.KeepExistingTerms,
-            request?.PlanPriceId);
+            request?.PlanPriceId,
+            request?.ExpectedConcurrencyStamp);
 
         await sender.Send(command, ct);
 

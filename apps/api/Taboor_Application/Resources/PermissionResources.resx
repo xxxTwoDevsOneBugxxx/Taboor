@@ -271,6 +271,12 @@
   <data name="Permissions.Tenants.ViewActivity.Description" xml:space="preserve">
     <value>View platform-side administrative audit history for a company.</value>
   </data>
+  <data name="Permissions.Subscriptions.View.Name" xml:space="preserve">
+    <value>View Subscriptions</value>
+  </data>
+  <data name="Permissions.Subscriptions.View.Description" xml:space="preserve">
+    <value>View the subscriptions list, summary statistics, and subscription details.</value>
+  </data>
   <data name="Permissions.Subscriptions.Create.Name" xml:space="preserve">
     <value>Assign Subscriptions</value>
   </data>
@@ -281,7 +287,7 @@
     <value>Change Subscription Plan</value>
   </data>
   <data name="Permissions.Subscriptions.ChangePlan.Description" xml:space="preserve">
-    <value>Switch a tenant subscription to another plan.</value>
+    <value>Upgrade or downgrade a tenant subscription to another plan.</value>
   </data>
   <data name="Permissions.Subscriptions.Renew.Name" xml:space="preserve">
     <value>Renew Subscriptions</value>
@@ -290,10 +296,46 @@
     <value>Renew tenant subscriptions for a new billing cycle.</value>
   </data>
   <data name="Permissions.Subscriptions.Cancel.Name" xml:space="preserve">
-    <value>Cancel Subscriptions</value>
+    <value>Schedule Subscription Cancellation</value>
   </data>
   <data name="Permissions.Subscriptions.Cancel.Description" xml:space="preserve">
-    <value>Cancel active tenant subscriptions.</value>
+    <value>Schedule cancellation of active or trialing subscriptions at period end.</value>
+  </data>
+  <data name="Permissions.Subscriptions.UndoCancellation.Name" xml:space="preserve">
+    <value>Undo Scheduled Cancellation</value>
+  </data>
+  <data name="Permissions.Subscriptions.UndoCancellation.Description" xml:space="preserve">
+    <value>Reverse a pending end-of-period cancellation before it takes effect.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ExtendTrial.Name" xml:space="preserve">
+    <value>Extend Free Trials</value>
+  </data>
+  <data name="Permissions.Subscriptions.ExtendTrial.Description" xml:space="preserve">
+    <value>Extend the duration of an active free trial subscription.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ConvertTrial.Name" xml:space="preserve">
+    <value>Convert Trials to Active</value>
+  </data>
+  <data name="Permissions.Subscriptions.ConvertTrial.Description" xml:space="preserve">
+    <value>Convert an active free trial into a standard active subscription.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewHistory.Name" xml:space="preserve">
+    <value>View Subscription Terms History</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewHistory.Description" xml:space="preserve">
+    <value>View immutable historical subscription periods and commercial term snapshots.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewActivity.Name" xml:space="preserve">
+    <value>View Subscription Activity</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewActivity.Description" xml:space="preserve">
+    <value>View platform-side audit activity logs for subscriptions.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewUsage.Name" xml:space="preserve">
+    <value>View Subscription Usage &amp; Limits</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewUsage.Description" xml:space="preserve">
+    <value>View agreed quota limits and aggregate resource usage on subscriptions.</value>
   </data>
   <data name="Errors.RoleNotFound" xml:space="preserve">
     <value>Role was not found.</value>

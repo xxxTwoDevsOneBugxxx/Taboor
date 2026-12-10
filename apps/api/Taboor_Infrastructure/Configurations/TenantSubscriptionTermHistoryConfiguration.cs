@@ -21,6 +21,9 @@ public class TenantSubscriptionTermHistoryConfiguration : IEntityTypeConfigurati
         builder.Property(h => h.PlanId)
             .IsRequired();
 
+        builder.Property(h => h.PlanNameSnapshot)
+            .HasMaxLength(100);
+
         builder.Property(h => h.AgreedPrice)
             .HasPrecision(18, 2)
             .IsRequired();
@@ -40,13 +43,18 @@ public class TenantSubscriptionTermHistoryConfiguration : IEntityTypeConfigurati
         builder.Property(h => h.ActorUserId)
             .HasMaxLength(450);
 
+        builder.Property(h => h.Reason)
+            .HasMaxLength(500);
+
         builder.HasOne(h => h.TenantSubscription)
             .WithMany(s => s.TermHistory)
             .HasForeignKey(h => h.TenantSubscriptionId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(h => h.TenantSubscriptionId);
+        builder.HasIndex(h => new { h.TenantSubscriptionId, h.SupersededAt });
         builder.HasIndex(h => h.PlanId);
         builder.HasIndex(h => h.TenantId);
+        builder.HasIndex(h => new { h.TenantId, h.SupersededAt });
     }
 }

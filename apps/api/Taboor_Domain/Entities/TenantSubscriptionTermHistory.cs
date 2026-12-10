@@ -1,8 +1,26 @@
 namespace Taboor_Domain.Entities;
 
+public static class SubscriptionTermChangeTypes
+{
+    public const string SubscriptionCreated = "SubscriptionCreated";
+    public const string TrialCreated = "TrialCreated";
+    public const string TrialExtended = "TrialExtended";
+    public const string TrialConverted = "TrialConverted";
+    public const string RenewedKeepingTerms = "RenewedKeepingTerms";
+    public const string RenewedWithCurrentTerms = "RenewedWithCurrentTerms";
+    public const string PlanUpgraded = "PlanUpgraded";
+    public const string PlanDowngraded = "PlanDowngraded";
+    public const string PlanChanged = "PlanChanged";
+    public const string CancellationScheduled = "CancellationScheduled";
+    public const string CancellationUndone = "CancellationUndone";
+    public const string CancellationExecuted = "CancellationExecuted";
+    public const string Expired = "Expired";
+    public const string TrialExpired = "TrialExpired";
+}
+
 /// <summary>
-/// Preserves superseded commercial terms for a TenantSubscription whenever
-/// a plan change or ApplyCurrentPlanTerms renewal replaces the previous contract snapshot.
+/// Preserves immutable historical subscription periods and commercial terms transitions
+/// for a TenantSubscription.
 /// </summary>
 public class TenantSubscriptionTermHistory
 {
@@ -15,6 +33,8 @@ public class TenantSubscriptionTermHistory
     public Guid TenantId { get; private set; }
 
     public int PlanId { get; private set; }
+
+    public string? PlanNameSnapshot { get; private set; }
 
     public Guid? PlanPriceId { get; private set; }
 
@@ -54,12 +74,16 @@ public class TenantSubscriptionTermHistory
 
     public string? ActorUserId { get; private set; }
 
+    public string? Reason { get; private set; }
+
     private TenantSubscriptionTermHistory() { }
 
     public static TenantSubscriptionTermHistory FromSubscription(
         TenantSubscription subscription,
         string changeType,
-        string? actorUserId)
+        string? actorUserId,
+        DateTime? periodEndOverride = null,
+        string? reason = null)
     {
         return new TenantSubscriptionTermHistory
         {
@@ -67,6 +91,9 @@ public class TenantSubscriptionTermHistory
             TenantSubscriptionId = subscription.Id,
             TenantId = subscription.TenantId,
             PlanId = subscription.PlanId,
+            PlanNameSnapshot = string.IsNullOrWhiteSpace(subscription.PlanNameSnapshot)
+                ? null
+                : subscription.PlanNameSnapshot,
             PlanPriceId = subscription.PlanPriceId,
             AgreedPrice = subscription.AgreedPrice,
             Currency = subscription.Currency,
@@ -81,11 +108,12 @@ public class TenantSubscriptionTermHistory
             MaxMonthlyTickets = subscription.MaxMonthlyTickets,
             MaxMonthlyAppointments = subscription.MaxMonthlyAppointments,
             PeriodStartDate = subscription.StartDate,
-            PeriodEndDate = subscription.EndDate,
+            PeriodEndDate = periodEndOverride ?? subscription.EndDate,
             TermsCapturedAt = subscription.TermsCapturedAt,
             SupersededAt = DateTime.UtcNow,
             ChangeType = changeType,
-            ActorUserId = actorUserId
+            ActorUserId = actorUserId,
+            Reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim()
         };
     }
 }

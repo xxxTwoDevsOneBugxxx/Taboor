@@ -60,6 +60,7 @@ export interface TenantListItem {
   subscriptionEndDate?: string | null
   autoRenew: boolean
   concurrencyStamp: string
+  subscriptionConcurrencyStamp?: string | null
 }
 
 export interface TenantSummary {
@@ -95,6 +96,11 @@ export interface TenantSubscription {
   maxCountersPerBranch?: number | null
   maxMonthlyTickets?: number | null
   maxMonthlyAppointments?: number | null
+  cancelAtPeriodEnd?: boolean
+  scheduledCancellationEffectiveAt?: string | null
+  scheduledCancellationReason?: string | null
+  wasTrial?: boolean
+  concurrencyStamp?: string | null
 }
 
 export interface TenantMember {

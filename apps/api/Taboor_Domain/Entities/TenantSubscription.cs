@@ -26,6 +26,8 @@ public class TenantSubscription
 
     public string Currency { get; private set; } = "EGP";
 
+    public string PlanNameSnapshot { get; private set; } = string.Empty;
+
     public BillingCycle BillingCycle { get; private set; }
 
     public int? MaxBranches { get; private set; }
@@ -56,9 +58,21 @@ public class TenantSubscription
 
     public DateTime? TrialEndsAt { get; private set; }
 
+    public bool WasTrial { get; private set; }
+
     public bool AutoRenew { get; private set; } = true;
 
     public string? ExternalSubscriptionId { get; private set; }
+
+    public bool CancelAtPeriodEnd { get; private set; }
+
+    public DateTime? ScheduledCancellationRequestedAt { get; private set; }
+
+    public string? ScheduledCancellationRequestedByUserId { get; private set; }
+
+    public string? ScheduledCancellationReason { get; private set; }
+
+    public DateTime? ScheduledCancellationEffectiveAt { get; private set; }
 
     public DateTime? CanceledAt { get; private set; }
 
@@ -83,16 +97,19 @@ public class TenantSubscription
         BillingCycle billingCycle,
         PlanResourceLimits limits,
         int trialDays = 14,
-        string? externalSubscriptionId = null)
+        string? externalSubscriptionId = null,
+        string? planNameSnapshot = null,
+        string? actorUserId = null)
     {
         var now = DateTime.UtcNow;
         var trialEnd = now.AddDays(trialDays);
 
-        return new TenantSubscription
+        var subscription = new TenantSubscription
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,
             PlanId = planId,
+            PlanNameSnapshot = planNameSnapshot?.Trim() ?? string.Empty,
             PlanPriceId = planPriceId,
             AgreedPrice = decimal.Round(agreedPrice, 2, MidpointRounding.AwayFromZero),
             Currency = PlanPrice.NormalizeCurrency(currency),
@@ -111,11 +128,21 @@ public class TenantSubscription
             StartDate = now,
             EndDate = trialEnd,
             TrialEndsAt = trialEnd,
+            WasTrial = true,
             AutoRenew = false,
+            CancelAtPeriodEnd = false,
             ExternalSubscriptionId = externalSubscriptionId?.Trim(),
             CreatedAt = now,
             ConcurrencyStamp = Guid.NewGuid().ToString("N")
         };
+
+        subscription._termHistory.Add(
+            TenantSubscriptionTermHistory.FromSubscription(
+                subscription,
+                SubscriptionTermChangeTypes.TrialCreated,
+                actorUserId));
+
+        return subscription;
     }
 
     public static TenantSubscription CreateActive(
@@ -129,15 +156,18 @@ public class TenantSubscription
         DateTime startDate,
         DateTime endDate,
         string? externalSubscriptionId = null,
-        bool autoRenew = true)
+        bool autoRenew = true,
+        string? planNameSnapshot = null,
+        string? actorUserId = null)
     {
         var now = DateTime.UtcNow;
 
-        return new TenantSubscription
+        var subscription = new TenantSubscription
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,
             PlanId = planId,
+            PlanNameSnapshot = planNameSnapshot?.Trim() ?? string.Empty,
             PlanPriceId = planPriceId,
             AgreedPrice = decimal.Round(agreedPrice, 2, MidpointRounding.AwayFromZero),
             Currency = PlanPrice.NormalizeCurrency(currency),
@@ -156,11 +186,21 @@ public class TenantSubscription
             StartDate = startDate,
             EndDate = endDate,
             TrialEndsAt = null,
+            WasTrial = false,
             AutoRenew = autoRenew,
+            CancelAtPeriodEnd = false,
             ExternalSubscriptionId = externalSubscriptionId?.Trim(),
             CreatedAt = now,
             ConcurrencyStamp = Guid.NewGuid().ToString("N")
         };
+
+        subscription._termHistory.Add(
+            TenantSubscriptionTermHistory.FromSubscription(
+                subscription,
+                SubscriptionTermChangeTypes.SubscriptionCreated,
+                actorUserId));
+
+        return subscription;
     }
 
     public PlanResourceLimits GetEffectiveLimits() => new(
@@ -181,13 +221,29 @@ public class TenantSubscription
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
     }
 
-    public void RenewKeepingTerms(DateTime newEndDate, string? externalSubscriptionId = null)
+    public static DateTime AddBillingCycle(DateTime baseDate, BillingCycle cycle) =>
+        cycle == BillingCycle.Yearly
+            ? baseDate.AddYears(1)
+            : baseDate.AddMonths(1);
+
+    public TenantSubscriptionTermHistory RenewKeepingTerms(
+        DateTime newEndDate,
+        string? externalSubscriptionId = null,
+        string? actorUserId = null)
     {
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            SubscriptionTermChangeTypes.RenewedKeepingTerms,
+            actorUserId);
+        _termHistory.Add(history);
+
         var now = DateTime.UtcNow;
         Status = SubscriptionStatus.Active;
         StartDate = EndDate > now ? EndDate : now;
         EndDate = newEndDate;
         TrialEndsAt = null;
+        AutoRenew = true;
+        ClearScheduledCancellationFields();
         CanceledAt = null;
         CancellationReason = null;
         if (!string.IsNullOrWhiteSpace(externalSubscriptionId))
@@ -196,6 +252,7 @@ public class TenantSubscription
         }
         UpdatedAt = now;
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
+        return history;
     }
 
     public TenantSubscriptionTermHistory RenewApplyingCurrentTerms(
@@ -206,31 +263,33 @@ public class TenantSubscription
         BillingCycle newBillingCycle,
         PlanResourceLimits newLimits,
         string? externalSubscriptionId = null,
-        string? actorUserId = null)
+        string? actorUserId = null,
+        string? newPlanNameSnapshot = null)
     {
-        var history = TenantSubscriptionTermHistory.FromSubscription(this, "RenewedWithCurrentTerms", actorUserId);
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            SubscriptionTermChangeTypes.RenewedWithCurrentTerms,
+            actorUserId);
         _termHistory.Add(history);
 
         var now = DateTime.UtcNow;
+        if (!string.IsNullOrWhiteSpace(newPlanNameSnapshot))
+        {
+            PlanNameSnapshot = newPlanNameSnapshot.Trim();
+        }
         PlanPriceId = newPlanPriceId;
         AgreedPrice = decimal.Round(newAgreedPrice, 2, MidpointRounding.AwayFromZero);
         Currency = PlanPrice.NormalizeCurrency(newCurrency);
         BillingCycle = newBillingCycle;
-        MaxBranches = newLimits.MaxBranches;
-        MaxStaff = newLimits.MaxStaff;
-        MaxStaffPerBranch = newLimits.MaxStaffPerBranch;
-        MaxServices = newLimits.MaxServices;
-        MaxServicesPerBranch = newLimits.MaxServicesPerBranch;
-        MaxCounters = newLimits.MaxCounters;
-        MaxCountersPerBranch = newLimits.MaxCountersPerBranch;
-        MaxMonthlyTickets = newLimits.MaxMonthlyTickets;
-        MaxMonthlyAppointments = newLimits.MaxMonthlyAppointments;
+        ApplyLimits(newLimits);
         TermsCapturedAt = now;
 
         Status = SubscriptionStatus.Active;
         StartDate = EndDate > now ? EndDate : now;
         EndDate = newEndDate;
         TrialEndsAt = null;
+        AutoRenew = true;
+        ClearScheduledCancellationFields();
         CanceledAt = null;
         CancellationReason = null;
         if (!string.IsNullOrWhiteSpace(externalSubscriptionId))
@@ -249,36 +308,183 @@ public class TenantSubscription
         string newCurrency,
         BillingCycle newBillingCycle,
         PlanResourceLimits newLimits,
-        DateTime newEndDate,
-        string? actorUserId = null)
+        DateTime? newEndDate = null,
+        string? actorUserId = null,
+        string? newPlanNameSnapshot = null,
+        string changeType = SubscriptionTermChangeTypes.PlanChanged,
+        string? reason = null)
     {
-        var history = TenantSubscriptionTermHistory.FromSubscription(this, "PlanChanged", actorUserId);
+        var now = DateTime.UtcNow;
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            changeType,
+            actorUserId,
+            periodEndOverride: EndDate > now ? now : EndDate,
+            reason: reason);
         _termHistory.Add(history);
 
-        var now = DateTime.UtcNow;
         PlanId = newPlanId;
+        if (!string.IsNullOrWhiteSpace(newPlanNameSnapshot))
+        {
+            PlanNameSnapshot = newPlanNameSnapshot.Trim();
+        }
         PlanPriceId = newPlanPriceId;
         AgreedPrice = decimal.Round(newAgreedPrice, 2, MidpointRounding.AwayFromZero);
         Currency = PlanPrice.NormalizeCurrency(newCurrency);
         BillingCycle = newBillingCycle;
-        MaxBranches = newLimits.MaxBranches;
-        MaxStaff = newLimits.MaxStaff;
-        MaxStaffPerBranch = newLimits.MaxStaffPerBranch;
-        MaxServices = newLimits.MaxServices;
-        MaxServicesPerBranch = newLimits.MaxServicesPerBranch;
-        MaxCounters = newLimits.MaxCounters;
-        MaxCountersPerBranch = newLimits.MaxCountersPerBranch;
-        MaxMonthlyTickets = newLimits.MaxMonthlyTickets;
-        MaxMonthlyAppointments = newLimits.MaxMonthlyAppointments;
+        ApplyLimits(newLimits);
         TermsCapturedAt = now;
 
         Status = SubscriptionStatus.Active;
-        EndDate = newEndDate;
+        if (newEndDate.HasValue)
+        {
+            EndDate = newEndDate.Value;
+        }
         TrialEndsAt = null;
-        CanceledAt = null;
-        CancellationReason = null;
         UpdatedAt = now;
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
+        return history;
+    }
+
+    public TenantSubscriptionTermHistory ExtendTrial(
+        int additionalDays,
+        string reason,
+        string? actorUserId = null)
+    {
+        var now = DateTime.UtcNow;
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            SubscriptionTermChangeTypes.TrialExtended,
+            actorUserId,
+            reason: reason);
+        _termHistory.Add(history);
+
+        var currentTrialEnd = TrialEndsAt ?? EndDate;
+        var baseDate = currentTrialEnd > now ? currentTrialEnd : now;
+        var newTrialEnd = baseDate.AddDays(additionalDays);
+
+        TrialEndsAt = newTrialEnd;
+        EndDate = newTrialEnd;
+        if (CancelAtPeriodEnd)
+        {
+            ScheduledCancellationEffectiveAt = newTrialEnd;
+        }
+        UpdatedAt = now;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+        return history;
+    }
+
+    public TenantSubscriptionTermHistory ConvertTrialToActive(
+        Guid? newPlanPriceId,
+        decimal newAgreedPrice,
+        string newCurrency,
+        BillingCycle newBillingCycle,
+        PlanResourceLimits newLimits,
+        DateTime newStartDate,
+        DateTime newEndDate,
+        string? newPlanNameSnapshot = null,
+        string? actorUserId = null,
+        bool autoRenew = true,
+        string? externalSubscriptionId = null,
+        int? newPlanId = null)
+    {
+        var now = DateTime.UtcNow;
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            SubscriptionTermChangeTypes.TrialConverted,
+            actorUserId,
+            periodEndOverride: now);
+        _termHistory.Add(history);
+
+        if (newPlanId.HasValue)
+        {
+            PlanId = newPlanId.Value;
+        }
+        if (!string.IsNullOrWhiteSpace(newPlanNameSnapshot))
+        {
+            PlanNameSnapshot = newPlanNameSnapshot.Trim();
+        }
+        PlanPriceId = newPlanPriceId;
+        AgreedPrice = decimal.Round(newAgreedPrice, 2, MidpointRounding.AwayFromZero);
+        Currency = PlanPrice.NormalizeCurrency(newCurrency);
+        BillingCycle = newBillingCycle;
+        ApplyLimits(newLimits);
+        TermsCapturedAt = now;
+
+        Status = SubscriptionStatus.Active;
+        StartDate = newStartDate;
+        EndDate = newEndDate;
+        TrialEndsAt = null;
+        WasTrial = true;
+        AutoRenew = autoRenew;
+        ClearScheduledCancellationFields();
+        CanceledAt = null;
+        CancellationReason = null;
+        if (!string.IsNullOrWhiteSpace(externalSubscriptionId))
+        {
+            ExternalSubscriptionId = externalSubscriptionId.Trim();
+        }
+        UpdatedAt = now;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+        return history;
+    }
+
+    public TenantSubscriptionTermHistory ScheduleCancellation(string reason, string? actorUserId = null)
+    {
+        var now = DateTime.UtcNow;
+        var effectiveAt = GetEffectiveExpirationUtc();
+
+        CancelAtPeriodEnd = true;
+        AutoRenew = false;
+        ScheduledCancellationRequestedAt = now;
+        ScheduledCancellationRequestedByUserId = actorUserId;
+        ScheduledCancellationReason = reason.Trim();
+        ScheduledCancellationEffectiveAt = effectiveAt;
+        UpdatedAt = now;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            SubscriptionTermChangeTypes.CancellationScheduled,
+            actorUserId,
+            reason: reason);
+        _termHistory.Add(history);
+        return history;
+    }
+
+    public TenantSubscriptionTermHistory UndoScheduledCancellation(bool restoreAutoRenew, string? actorUserId = null)
+    {
+        var now = DateTime.UtcNow;
+        ClearScheduledCancellationFields();
+        AutoRenew = Status == SubscriptionStatus.Active && restoreAutoRenew;
+        UpdatedAt = now;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            SubscriptionTermChangeTypes.CancellationUndone,
+            actorUserId);
+        _termHistory.Add(history);
+        return history;
+    }
+
+    public TenantSubscriptionTermHistory ExecuteScheduledCancellation(string? actorUserId = null)
+    {
+        var now = DateTime.UtcNow;
+        Status = SubscriptionStatus.Canceled;
+        AutoRenew = false;
+        CancelAtPeriodEnd = false;
+        CanceledAt = ScheduledCancellationEffectiveAt ?? now;
+        CancellationReason = ScheduledCancellationReason;
+        UpdatedAt = now;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            SubscriptionTermChangeTypes.CancellationExecuted,
+            actorUserId ?? ScheduledCancellationRequestedByUserId,
+            reason: CancellationReason);
+        _termHistory.Add(history);
         return history;
     }
 
@@ -286,8 +492,16 @@ public class TenantSubscription
     {
         Status = SubscriptionStatus.Canceled;
         AutoRenew = false;
+        CancelAtPeriodEnd = false;
         CanceledAt = DateTime.UtcNow;
         CancellationReason = reason?.Trim();
+        UpdatedAt = DateTime.UtcNow;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+    }
+
+    public void SetAutoRenew(bool autoRenew)
+    {
+        AutoRenew = autoRenew;
         UpdatedAt = DateTime.UtcNow;
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
     }
@@ -299,17 +513,34 @@ public class TenantSubscription
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
     }
 
-    public void Expire()
+    public TenantSubscriptionTermHistory Expire(string? actorUserId = null)
     {
+        var changeType = Status == SubscriptionStatus.Trialing
+            ? SubscriptionTermChangeTypes.TrialExpired
+            : SubscriptionTermChangeTypes.Expired;
+
         Status = SubscriptionStatus.Expired;
         AutoRenew = false;
+        CancelAtPeriodEnd = false;
         UpdatedAt = DateTime.UtcNow;
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
+
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            changeType,
+            actorUserId);
+        _termHistory.Add(history);
+        return history;
     }
 
-    public bool IsActiveOrInTrial()
+    public DateTime GetEffectiveExpirationUtc() =>
+        Status == SubscriptionStatus.Trialing && TrialEndsAt.HasValue
+            ? TrialEndsAt.Value
+            : EndDate;
+
+    public bool IsActiveOrInTrial(DateTime? utcNow = null)
     {
-        var now = DateTime.UtcNow;
+        var now = utcNow ?? DateTime.UtcNow;
         if (Status == SubscriptionStatus.Active && EndDate >= now)
             return true;
 
@@ -317,5 +548,29 @@ public class TenantSubscription
             return true;
 
         return false;
+    }
+
+    public bool IsEffectivelyExpired(DateTime? utcNow = null) => !IsActiveOrInTrial(utcNow);
+
+    private void ApplyLimits(PlanResourceLimits newLimits)
+    {
+        MaxBranches = newLimits.MaxBranches;
+        MaxStaff = newLimits.MaxStaff;
+        MaxStaffPerBranch = newLimits.MaxStaffPerBranch;
+        MaxServices = newLimits.MaxServices;
+        MaxServicesPerBranch = newLimits.MaxServicesPerBranch;
+        MaxCounters = newLimits.MaxCounters;
+        MaxCountersPerBranch = newLimits.MaxCountersPerBranch;
+        MaxMonthlyTickets = newLimits.MaxMonthlyTickets;
+        MaxMonthlyAppointments = newLimits.MaxMonthlyAppointments;
+    }
+
+    private void ClearScheduledCancellationFields()
+    {
+        CancelAtPeriodEnd = false;
+        ScheduledCancellationRequestedAt = null;
+        ScheduledCancellationRequestedByUserId = null;
+        ScheduledCancellationReason = null;
+        ScheduledCancellationEffectiveAt = null;
     }
 }

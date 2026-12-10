@@ -27,6 +27,7 @@ public sealed class RecordIntentionalViewValidator : AbstractValidator<RecordInt
         HistoryModuleKeys.Users,
         HistoryModuleKeys.Plans,
         HistoryModuleKeys.Tenants,
+        HistoryModuleKeys.Subscriptions,
         HistoryModuleKeys.History
     };
 
@@ -75,6 +76,7 @@ public sealed class RecordIntentionalViewCommandHandler(
             HistoryModuleKeys.Users => (HistoryEventKeys.UserViewed, "User.Viewed"),
             HistoryModuleKeys.Plans => (HistoryEventKeys.PlanViewed, "Plan.Viewed"),
             HistoryModuleKeys.Tenants => (HistoryEventKeys.TenantViewed, "Tenant.Viewed"),
+            HistoryModuleKeys.Subscriptions => (HistoryEventKeys.SubscriptionViewed, "Subscription.Viewed"),
             _ => (HistoryEventKeys.HistoryViewed, "History.Viewed")
         };
 

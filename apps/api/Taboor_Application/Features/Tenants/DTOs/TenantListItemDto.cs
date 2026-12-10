@@ -34,7 +34,8 @@ public record TenantListItemDto(
     DateTime? SubscriptionStartDate,
     DateTime? SubscriptionEndDate,
     bool AutoRenew,
-    string ConcurrencyStamp
+    string ConcurrencyStamp,
+    string? SubscriptionConcurrencyStamp = null
 );
 
 /// <summary>

@@ -38,6 +38,7 @@ public class AssignTenantSubscriptionValidator : AbstractValidator<AssignTenantS
 
 public class AssignTenantSubscriptionCommandHandler(
     IApplicationDbContext context,
+    ICurrentUserService currentUserService,
     IAuditLogService auditLogService)
     : IRequestHandler<AssignTenantSubscriptionCommand, Guid>
 {
@@ -59,12 +60,33 @@ public class AssignTenantSubscriptionCommandHandler(
                 throw AppException.Conflict("Cannot assign a subscription to a deleted company.");
             }
 
-            var hasValid = await context.TenantSubscriptions.AnyAsync(
-                s => s.TenantId == tenant.Id && (s.Status == SubscriptionStatus.Active || s.Status == SubscriptionStatus.Trialing),
-                ct);
-            if (hasValid)
+            var now = DateTime.UtcNow;
+
+            var existingActiveOrTrial = await context.TenantSubscriptions
+                .Where(s => s.TenantId == tenant.Id && (s.Status == SubscriptionStatus.Active || s.Status == SubscriptionStatus.Trialing))
+                .ToListAsync(ct);
+
+            foreach (var existing in existingActiveOrTrial)
             {
-                throw AppException.Conflict("This company already has an active or trialing subscription. Use Change Plan instead.");
+                if (!existing.IsEffectivelyExpired(now))
+                {
+                    throw AppException.Conflict("This company already has an active or trialing subscription. Use Change Plan instead.");
+                }
+
+                // Reconcile stale expired subscription before creating a new one
+                var expireHistory = existing.Expire(currentUserService.UserId);
+                context.TenantSubscriptionTermHistories.Add(expireHistory);
+            }
+
+            if (request.IsTrial)
+            {
+                var hasUsedTrial = await context.TenantSubscriptions.AnyAsync(
+                    s => s.TenantId == tenant.Id && (s.WasTrial || s.TrialEndsAt != null || s.Status == SubscriptionStatus.Trialing),
+                    ct);
+                if (hasUsedTrial)
+                {
+                    throw AppException.Conflict("This company has already used its initial free trial.");
+                }
             }
 
             await context.Plans
@@ -92,14 +114,13 @@ public class AssignTenantSubscriptionCommandHandler(
                     selectedPrice.Currency,
                     selectedPrice.BillingCycle,
                     plan.GetLimits(),
-                    request.TrialDays ?? 14);
+                    request.TrialDays ?? 14,
+                    planNameSnapshot: plan.Name,
+                    actorUserId: currentUserService.UserId);
             }
             else
             {
-                var now = DateTime.UtcNow;
-                var endDate = selectedPrice.BillingCycle == BillingCycle.Yearly
-                    ? now.AddYears(1)
-                    : now.AddMonths(1);
+                var endDate = TenantSubscription.AddBillingCycle(now, selectedPrice.BillingCycle);
                 subscription = TenantSubscription.CreateActive(
                     tenant.Id,
                     plan.Id,
@@ -109,7 +130,9 @@ public class AssignTenantSubscriptionCommandHandler(
                     selectedPrice.BillingCycle,
                     plan.GetLimits(),
                     now,
-                    endDate);
+                    endDate,
+                    planNameSnapshot: plan.Name,
+                    actorUserId: currentUserService.UserId);
             }
 
             context.TenantSubscriptions.Add(subscription);
@@ -117,7 +140,6 @@ public class AssignTenantSubscriptionCommandHandler(
             // If company was Pending solely awaiting subscription and already has an eligible active owner, activate it
             if (tenant.Status == TenantStatus.Pending)
             {
-                var now = DateTime.UtcNow;
                 var hasActiveOwner = await context.TenantMembers.AnyAsync(
                     m => m.TenantId == tenant.Id
                          && m.IsActive
@@ -142,19 +164,23 @@ public class AssignTenantSubscriptionCommandHandler(
             }
 
             await auditLogService.WriteAsync(new AuditLogEntry(
-                Action: "Subscription.Created",
+                Action: request.IsTrial ? "Subscription.TrialCreated" : "Subscription.Created",
                 EntityType: "TenantSubscription",
                 EntityId: subscription.Id.ToString(),
                 NewValues: new Dictionary<string, object?>
                 {
                     ["planId"] = plan.Id,
                     ["planName"] = plan.Name,
+                    ["planPriceId"] = selectedPrice.Id,
                     ["agreedPrice"] = subscription.AgreedPrice,
                     ["currency"] = subscription.Currency,
                     ["billingCycle"] = subscription.BillingCycle.ToString(),
-                    ["status"] = subscription.Status.ToString()
+                    ["status"] = subscription.Status.ToString(),
+                    ["startDate"] = subscription.StartDate,
+                    ["endDate"] = subscription.EndDate,
+                    ["trialEndsAt"] = subscription.TrialEndsAt
                 },
-                EventKey: HistoryEventKeys.SubscriptionCreated,
+                EventKey: request.IsTrial ? HistoryEventKeys.TrialCreated : HistoryEventKeys.SubscriptionCreated,
                 ActionKey: HistoryActionKeys.Create,
                 ModuleKey: HistoryModuleKeys.Subscriptions,
                 ResourceNameSnapshot: $"{tenant.Name} — {plan.Name}",

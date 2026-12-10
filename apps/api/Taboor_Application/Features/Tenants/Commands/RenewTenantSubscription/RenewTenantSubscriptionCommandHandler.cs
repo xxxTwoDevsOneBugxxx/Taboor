@@ -3,7 +3,10 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Plans.Common;
+using Taboor_Application.Features.Subscriptions.Common;
+using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 
@@ -25,12 +28,21 @@ public class RenewTenantSubscriptionCommandHandler(
         await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         try
         {
-            var tenantExists = await context.Tenants
-                .AnyAsync(t => t.Id == request.TenantId, ct);
+            await TenantMembershipRules.LockTenantAsync(context, request.TenantId, ct);
 
-            if (!tenantExists)
+            var tenant = await context.Tenants
+                .Where(t => t.Id == request.TenantId)
+                .Select(t => new { t.Id, t.Name, t.IsDeleted })
+                .FirstOrDefaultAsync(ct);
+
+            if (tenant is null)
             {
                 throw AppException.NotFound($"Tenant with ID ({request.TenantId}) was not found.");
+            }
+
+            if (tenant.IsDeleted)
+            {
+                throw AppException.Conflict("Cannot renew a subscription for a deleted company.");
             }
 
             var currentSub = await context.TenantSubscriptions
@@ -46,15 +58,28 @@ public class RenewTenantSubscriptionCommandHandler(
                 throw AppException.Conflict("Tenant does not have an existing subscription to renew. Please assign a plan first.");
             }
 
+            if (string.IsNullOrWhiteSpace(request.ExpectedConcurrencyStamp))
+            {
+                throw AppException.Conflict("A valid concurrency stamp is required to renew this subscription.");
+            }
+
+            if (!string.Equals(currentSub.ConcurrencyStamp, request.ExpectedConcurrencyStamp.Trim(), StringComparison.Ordinal))
+            {
+                throw AppException.Conflict("This subscription was updated by another operation. Please refresh and try again.");
+            }
+
             var now = DateTime.UtcNow;
+
+            if (currentSub.Status == SubscriptionStatus.Trialing && !currentSub.IsEffectivelyExpired(now))
+            {
+                throw AppException.Conflict("Active trials must be converted to an active subscription rather than renewed.");
+            }
+
             var baseDate = currentSub.EndDate > now ? currentSub.EndDate : now;
 
             if (request.RenewalMode == RenewalMode.ApplyCurrentPlanTerms)
             {
-                // Lock plan row to ensure atomic snapshot capture against concurrent Plan/PlanPrice edits
-                await context.Plans
-                    .Where(p => p.Id == currentSub.PlanId)
-                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.ConcurrencyStamp, p => p.ConcurrencyStamp), ct);
+                await SubscriptionLockHelper.LockPlanAsync(context, currentSub.PlanId, ct);
 
                 var freshPlan = await context.Plans
                     .Include(p => p.Prices)
@@ -77,15 +102,16 @@ public class RenewTenantSubscriptionCommandHandler(
                     selectedPrice.BillingCycle,
                     freshPlan.GetLimits(),
                     request.ExternalPaymentId,
-                    currentUserService.UserId);
+                    currentUserService.UserId,
+                    freshPlan.Name);
 
                 context.TenantSubscriptionTermHistories.Add(history);
                 await context.SaveChangesAsync(ct);
 
                 await auditLogService.WriteAsync(new AuditLogEntry(
                     Action: "Subscription.RenewedWithCurrentTerms",
-                    EntityType: "Plan",
-                    EntityId: freshPlan.Id.ToString(),
+                    EntityType: "TenantSubscription",
+                    EntityId: currentSub.Id.ToString(),
                     PreviousValues: new Dictionary<string, object?>
                     {
                         ["tenantId"] = request.TenantId,
@@ -95,43 +121,60 @@ public class RenewTenantSubscriptionCommandHandler(
                     NewValues: new Dictionary<string, object?>
                     {
                         ["tenantId"] = request.TenantId,
+                        ["planId"] = freshPlan.Id,
+                        ["planName"] = freshPlan.Name,
                         ["planPriceId"] = selectedPrice.Id,
                         ["agreedPrice"] = selectedPrice.Amount,
                         ["currency"] = selectedPrice.Currency,
                         ["billingCycle"] = selectedPrice.BillingCycle.ToString(),
                         ["endDate"] = newEndDate
                     },
-                    EventKey: "subscriptions.renewed_current_terms",
-                    ActionKey: "renew",
-                    ModuleKey: "subscriptions",
-                    ResourceNameSnapshot: freshPlan.Name,
+                    EventKey: HistoryEventKeys.SubscriptionRenewedCurrentTerms,
+                    ActionKey: HistoryActionKeys.Renew,
+                    ModuleKey: HistoryModuleKeys.Subscriptions,
+                    ResourceNameSnapshot: $"{tenant.Name} — {freshPlan.Name}",
                     Scope: HistoryScope.Platform,
                     TenantId: request.TenantId), saveChanges: true, ct: ct);
             }
             else
             {
-                // KeepExistingTerms: preserves original agreed price, currency, cycle, and limits even on inactive plans
-                var effectiveCycle = request.BillingCycle ?? currentSub.BillingCycle;
-                var newEndDate = CalculateEndDate(baseDate, effectiveCycle, request.CustomDays);
+                if (request.BillingCycle.HasValue && request.BillingCycle.Value != currentSub.BillingCycle)
+                {
+                    throw AppException.Conflict("Cannot change the billing cycle while keeping existing terms. Use 'Apply Current Plan Terms' instead.");
+                }
 
-                currentSub.RenewKeepingTerms(newEndDate, request.ExternalPaymentId);
+                var newEndDate = CalculateEndDate(baseDate, currentSub.BillingCycle, request.CustomDays);
+
+                var history = currentSub.RenewKeepingTerms(
+                    newEndDate,
+                    request.ExternalPaymentId,
+                    currentUserService.UserId);
+
+                context.TenantSubscriptionTermHistories.Add(history);
                 await context.SaveChangesAsync(ct);
+
+                var planName = !string.IsNullOrWhiteSpace(currentSub.PlanNameSnapshot)
+                    ? currentSub.PlanNameSnapshot
+                    : currentSub.Plan.Name;
 
                 await auditLogService.WriteAsync(new AuditLogEntry(
                     Action: "Subscription.RenewedKeepingTerms",
-                    EntityType: "Plan",
-                    EntityId: currentSub.PlanId.ToString(),
+                    EntityType: "TenantSubscription",
+                    EntityId: currentSub.Id.ToString(),
                     NewValues: new Dictionary<string, object?>
                     {
                         ["tenantId"] = request.TenantId,
+                        ["planId"] = currentSub.PlanId,
+                        ["planName"] = planName,
                         ["agreedPrice"] = currentSub.AgreedPrice,
                         ["currency"] = currentSub.Currency,
                         ["billingCycle"] = currentSub.BillingCycle.ToString(),
                         ["endDate"] = newEndDate
                     },
-                    EventKey: "subscriptions.renewed_keeping_terms",
-                    ActionKey: "renew",
-                    ModuleKey: "subscriptions",
+                    EventKey: HistoryEventKeys.SubscriptionRenewedKeepingTerms,
+                    ActionKey: HistoryActionKeys.Renew,
+                    ModuleKey: HistoryModuleKeys.Subscriptions,
+                    ResourceNameSnapshot: $"{tenant.Name} — {planName}",
                     Scope: HistoryScope.Platform,
                     TenantId: request.TenantId), saveChanges: true, ct: ct);
             }
@@ -152,8 +195,6 @@ public class RenewTenantSubscriptionCommandHandler(
             return baseDate.AddDays(customDays.Value);
         }
 
-        return cycle == BillingCycle.Yearly
-            ? baseDate.AddYears(1)
-            : baseDate.AddMonths(1);
+        return TenantSubscription.AddBillingCycle(baseDate, cycle);
     }
 }

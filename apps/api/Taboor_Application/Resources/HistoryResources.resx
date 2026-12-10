@@ -145,11 +145,22 @@
   <data name="Events.tenants.viewed" xml:space="preserve"><value>Viewed tenant details</value></data>
 
   <data name="Events.subscriptions.created" xml:space="preserve"><value>Assigned subscription</value></data>
-
+  <data name="Events.subscriptions.trial_created" xml:space="preserve"><value>Started free trial subscription</value></data>
+  <data name="Events.subscriptions.trial_extended" xml:space="preserve"><value>Extended free trial subscription</value></data>
+  <data name="Events.subscriptions.trial_converted" xml:space="preserve"><value>Converted trial to active subscription</value></data>
+  <data name="Events.subscriptions.plan_upgraded" xml:space="preserve"><value>Upgraded subscription plan</value></data>
+  <data name="Events.subscriptions.plan_downgraded" xml:space="preserve"><value>Downgraded subscription plan</value></data>
   <data name="Events.subscriptions.plan_changed" xml:space="preserve"><value>Changed subscription plan</value></data>
   <data name="Events.subscriptions.renewed_keeping_terms" xml:space="preserve"><value>Renewed subscription (kept terms)</value></data>
   <data name="Events.subscriptions.renewed_current_terms" xml:space="preserve"><value>Renewed subscription (current terms)</value></data>
+  <data name="Events.subscriptions.cancellation_scheduled" xml:space="preserve"><value>Scheduled subscription cancellation</value></data>
+  <data name="Events.subscriptions.cancellation_undone" xml:space="preserve"><value>Reversed scheduled subscription cancellation</value></data>
+  <data name="Events.subscriptions.cancellation_executed" xml:space="preserve"><value>Executed scheduled subscription cancellation</value></data>
   <data name="Events.subscriptions.cancelled" xml:space="preserve"><value>Cancelled subscription</value></data>
+  <data name="Events.subscriptions.expired" xml:space="preserve"><value>Subscription expired</value></data>
+  <data name="Events.subscriptions.trial_expired" xml:space="preserve"><value>Trial subscription expired</value></data>
+  <data name="Events.subscriptions.auto_renew_updated" xml:space="preserve"><value>Updated automatic renewal preference</value></data>
+  <data name="Events.subscriptions.viewed" xml:space="preserve"><value>Viewed subscription records</value></data>
 
   <data name="Events.history.viewed" xml:space="preserve"><value>Viewed history records</value></data>
 
@@ -169,6 +180,7 @@
   <data name="Values.Empty" xml:space="preserve"><value>—</value></data>
   <data name="Actor.System" xml:space="preserve"><value>System</value></data>
   <data name="SystemResources.history.platform" xml:space="preserve"><value>History &amp; Audit Logs</value></data>
+  <data name="SystemResources.subscriptions.platform" xml:space="preserve"><value>Subscriptions Management</value></data>
 
   <!-- Fields -->
   <data name="Fields.name" xml:space="preserve"><value>Name</value></data>
@@ -236,4 +248,11 @@
   <data name="Fields.jobTitle" xml:space="preserve"><value>Job Title</value></data>
   <data name="Fields.creationSource" xml:space="preserve"><value>Creation Source</value></data>
   <data name="Fields.previousStatus" xml:space="preserve"><value>Previous Status</value></data>
+  <data name="Fields.agreedPrice" xml:space="preserve"><value>Agreed Price</value></data>
+  <data name="Fields.planPriceId" xml:space="preserve"><value>Plan Price ID</value></data>
+  <data name="Fields.trialEndsAt" xml:space="preserve"><value>Trial Ends At</value></data>
+  <data name="Fields.cancelAtPeriodEnd" xml:space="preserve"><value>Cancel At Period End</value></data>
+  <data name="Fields.autoRenew" xml:space="preserve"><value>Auto-Renew</value></data>
+  <data name="Fields.scheduledCancellationEffectiveAt" xml:space="preserve"><value>Scheduled Cancellation Effective At</value></data>
+  <data name="Fields.additionalDays" xml:space="preserve"><value>Additional Days</value></data>
 </root>

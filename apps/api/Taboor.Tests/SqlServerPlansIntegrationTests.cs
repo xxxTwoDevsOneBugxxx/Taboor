@@ -534,6 +534,8 @@ public class SqlServerPlansIntegrationTests : IAsyncLifetime
             IsTrial: false,
             BillingCycle: BillingCycle.Monthly));
         var tenantId = (await tenantResp.Content.ReadFromJsonAsync<ApiResponse<JsonElement>>(JsonOptions))!.Data.GetProperty("id").GetGuid();
+        var tenantDetailBefore = (await (await c1.GetAsync($"/api/Tenants/{tenantId}"))
+            .Content.ReadFromJsonAsync<ApiResponse<TenantDetailDto>>(JsonOptions))!.Data!;
 
         var raiseReq = new UpdatePlanRequest(
             plan.Name,
@@ -544,7 +546,7 @@ public class SqlServerPlansIntegrationTests : IAsyncLifetime
 
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var tUpd = Task.Run(async () => { await gate.Task; return await c1.PutAsJsonAsync($"/api/Plans/{plan.Id}", raiseReq); });
-        var tRen = Task.Run(async () => { await gate.Task; return await c2.PostAsJsonAsync($"/api/Tenants/{tenantId}/subscription/renew", new { renewalMode = RenewalMode.KeepExistingTerms }); });
+        var tRen = Task.Run(async () => { await gate.Task; return await c2.PostAsJsonAsync($"/api/Tenants/{tenantId}/subscription/renew", new { renewalMode = RenewalMode.KeepExistingTerms, expectedConcurrencyStamp = tenantDetailBefore.CurrentSubscription!.ConcurrencyStamp }); });
         gate.SetResult();
 
         Assert.Equal(HttpStatusCode.OK, (await tUpd).StatusCode);
@@ -561,7 +563,8 @@ public class SqlServerPlansIntegrationTests : IAsyncLifetime
             .AsNoTracking()
             .Where(h => h.TenantId == tenantId)
             .ToListAsync();
-        Assert.Empty(histories);
+        Assert.Contains(histories, h => h.ChangeType == SubscriptionTermChangeTypes.SubscriptionCreated);
+        Assert.Contains(histories, h => h.ChangeType == SubscriptionTermChangeTypes.RenewedKeepingTerms);
     }
 
     [Fact]
@@ -593,6 +596,8 @@ public class SqlServerPlansIntegrationTests : IAsyncLifetime
             IsTrial: false,
             BillingCycle: BillingCycle.Monthly));
         var tenantId = (await tenantResp.Content.ReadFromJsonAsync<ApiResponse<JsonElement>>(JsonOptions))!.Data.GetProperty("id").GetGuid();
+        var tenantDetailBefore = (await (await c1.GetAsync($"/api/Tenants/{tenantId}"))
+            .Content.ReadFromJsonAsync<ApiResponse<TenantDetailDto>>(JsonOptions))!.Data!;
 
         var raiseReq = new UpdatePlanRequest(
             plan.Name,
@@ -603,7 +608,7 @@ public class SqlServerPlansIntegrationTests : IAsyncLifetime
 
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var tUpd = Task.Run(async () => { await gate.Task; return await c1.PutAsJsonAsync($"/api/Plans/{plan.Id}", raiseReq); });
-        var tRen = Task.Run(async () => { await gate.Task; return await c2.PostAsJsonAsync($"/api/Tenants/{tenantId}/subscription/renew", new { renewalMode = RenewalMode.ApplyCurrentPlanTerms }); });
+        var tRen = Task.Run(async () => { await gate.Task; return await c2.PostAsJsonAsync($"/api/Tenants/{tenantId}/subscription/renew", new { renewalMode = RenewalMode.ApplyCurrentPlanTerms, expectedConcurrencyStamp = tenantDetailBefore.CurrentSubscription!.ConcurrencyStamp }); });
         gate.SetResult();
 
         Assert.Equal(HttpStatusCode.OK, (await tUpd).StatusCode);
@@ -618,7 +623,7 @@ public class SqlServerPlansIntegrationTests : IAsyncLifetime
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var history = await db.TenantSubscriptionTermHistories
             .AsNoTracking()
-            .SingleOrDefaultAsync(h => h.TenantId == tenantId);
+            .SingleOrDefaultAsync(h => h.TenantId == tenantId && h.ChangeType == SubscriptionTermChangeTypes.RenewedWithCurrentTerms);
         Assert.NotNull(history);
         Assert.Equal(300m, history.AgreedPrice);
         Assert.Equal(1, history.MaxBranches);

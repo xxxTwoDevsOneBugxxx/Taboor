@@ -271,6 +271,12 @@
   <data name="Permissions.Tenants.ViewActivity.Description" xml:space="preserve">
     <value>عرض سجل التدقيق الإداري على مستوى المنصة للشركة.</value>
   </data>
+  <data name="Permissions.Subscriptions.View.Name" xml:space="preserve">
+    <value>عرض الاشتراكات</value>
+  </data>
+  <data name="Permissions.Subscriptions.View.Description" xml:space="preserve">
+    <value>عرض قائمة الاشتراكات وإحصائيات الملخص وتفاصيل الاشتراك.</value>
+  </data>
   <data name="Permissions.Subscriptions.Create.Name" xml:space="preserve">
     <value>تعيين الاشتراكات</value>
   </data>
@@ -281,19 +287,55 @@
     <value>تغيير خطة الاشتراك</value>
   </data>
   <data name="Permissions.Subscriptions.ChangePlan.Description" xml:space="preserve">
-    <value>ترقية أو تغيير خطة اشتراك المستأجر.</value>
+    <value>ترقية أو تخفيض خطة اشتراك الشركة إلى باقة أخرى.</value>
   </data>
   <data name="Permissions.Subscriptions.Renew.Name" xml:space="preserve">
     <value>تجديد الاشتراكات</value>
   </data>
   <data name="Permissions.Subscriptions.Renew.Description" xml:space="preserve">
-    <value>تجديد اشتراكات المستأجرين لدورة فوترة جديدة.</value>
+    <value>تجديد اشتراكات الشركات لدورة فوترة جديدة.</value>
   </data>
   <data name="Permissions.Subscriptions.Cancel.Name" xml:space="preserve">
-    <value>إلغاء الاشتراكات</value>
+    <value>جدولة إلغاء الاشتراكات</value>
   </data>
   <data name="Permissions.Subscriptions.Cancel.Description" xml:space="preserve">
-    <value>إلغاء اشتراكات المستأجرين النشطة.</value>
+    <value>جدولة إلغاء الاشتراكات النشطة أو التجريبية في نهاية الفترة الحالية.</value>
+  </data>
+  <data name="Permissions.Subscriptions.UndoCancellation.Name" xml:space="preserve">
+    <value>التراجع عن إلغاء الاشتراك</value>
+  </data>
+  <data name="Permissions.Subscriptions.UndoCancellation.Description" xml:space="preserve">
+    <value>إلغاء الإلغاء المجدول قبل دخول الإلغاء حيز التنفيذ.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ExtendTrial.Name" xml:space="preserve">
+    <value>تمديد الفترات التجريبية</value>
+  </data>
+  <data name="Permissions.Subscriptions.ExtendTrial.Description" xml:space="preserve">
+    <value>تمديد مدة اشتراك فترة تجريبية نشطة.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ConvertTrial.Name" xml:space="preserve">
+    <value>تحويل الفترة التجريبية إلى اشتراك نشط</value>
+  </data>
+  <data name="Permissions.Subscriptions.ConvertTrial.Description" xml:space="preserve">
+    <value>تحويل فترة تجريبية نشطة إلى اشتراك عادي نشط.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewHistory.Name" xml:space="preserve">
+    <value>عرض سجل شروط الاشتراك</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewHistory.Description" xml:space="preserve">
+    <value>عرض فترات الاشتراك التاريخية ولقطات الشروط التجارية الثابتة.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewActivity.Name" xml:space="preserve">
+    <value>عرض نشاط الاشتراكات</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewActivity.Description" xml:space="preserve">
+    <value>عرض سجلات التدقيق الإدارية على مستوى المنصة للاشتراكات.</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewUsage.Name" xml:space="preserve">
+    <value>عرض استهلاك وحدود الاشتراك</value>
+  </data>
+  <data name="Permissions.Subscriptions.ViewUsage.Description" xml:space="preserve">
+    <value>عرض حدود الحصص المتفق عليها واستهلاك الموارد الإجمالي للاشتراكات.</value>
   </data>
   <data name="Errors.RoleNotFound" xml:space="preserve">
     <value>الدور غير موجود.</value>

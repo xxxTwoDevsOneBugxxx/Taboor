@@ -135,11 +135,23 @@ public sealed class HistoryEventRegistry : IHistoryEventRegistry
         new(HistoryEventKeys.TenantViewed, HistoryActionKeys.View, HistoryModuleKeys.Tenants, HistoryScope.Platform, "Tenant", Permissions.Tenants.View, true, ["Tenant.Viewed"]),
 
         // ── Subscriptions ─────────────────────────────────────────────────────
-        new(HistoryEventKeys.SubscriptionCreated, HistoryActionKeys.Create, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Tenants.View, false, ["Subscription.Created"]),
-        new(HistoryEventKeys.SubscriptionPlanChanged, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Tenants.View, false, ["Subscription.PlanChanged"]),
-        new(HistoryEventKeys.SubscriptionRenewedKeepingTerms, HistoryActionKeys.Renew, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Tenants.View, false, ["Subscription.RenewedKeepingTerms"]),
-        new(HistoryEventKeys.SubscriptionRenewedCurrentTerms, HistoryActionKeys.Renew, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Tenants.View, false, ["Subscription.RenewedWithCurrentTerms"]),
-        new(HistoryEventKeys.SubscriptionCancelled, HistoryActionKeys.Cancel, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Tenants.View, false, ["Subscription.Cancelled"]),
+        new(HistoryEventKeys.SubscriptionCreated, HistoryActionKeys.Create, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false, ["Subscription.Created"]),
+        new(HistoryEventKeys.TrialCreated, HistoryActionKeys.Create, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
+        new(HistoryEventKeys.TrialExtended, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
+        new(HistoryEventKeys.TrialConverted, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
+        new(HistoryEventKeys.SubscriptionPlanUpgraded, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
+        new(HistoryEventKeys.SubscriptionPlanDowngraded, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
+        new(HistoryEventKeys.SubscriptionPlanChanged, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false, ["Subscription.PlanChanged"]),
+        new(HistoryEventKeys.SubscriptionRenewedKeepingTerms, HistoryActionKeys.Renew, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false, ["Subscription.RenewedKeepingTerms"]),
+        new(HistoryEventKeys.SubscriptionRenewedCurrentTerms, HistoryActionKeys.Renew, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false, ["Subscription.RenewedWithCurrentTerms"]),
+        new(HistoryEventKeys.SubscriptionCancellationScheduled, HistoryActionKeys.Cancel, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
+        new(HistoryEventKeys.SubscriptionCancellationUndone, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
+        new(HistoryEventKeys.SubscriptionCancellationExecuted, HistoryActionKeys.Cancel, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
+        new(HistoryEventKeys.SubscriptionCancelled, HistoryActionKeys.Cancel, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false, ["Subscription.Cancelled"]),
+        new(HistoryEventKeys.SubscriptionExpired, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
+        new(HistoryEventKeys.TrialExpired, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
+        new(HistoryEventKeys.SubscriptionAutoRenewUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, false),
+        new(HistoryEventKeys.SubscriptionViewed, HistoryActionKeys.View, HistoryModuleKeys.Subscriptions, HistoryScope.Platform, "TenantSubscription", Permissions.Subscriptions.View, true, ["Subscription.Viewed"]),
 
         // ── History ───────────────────────────────────────────────────────────
         new(HistoryEventKeys.HistoryViewed, HistoryActionKeys.View, HistoryModuleKeys.History, HistoryScope.Platform, "History", Permissions.History.View, true, ["History.Viewed"])

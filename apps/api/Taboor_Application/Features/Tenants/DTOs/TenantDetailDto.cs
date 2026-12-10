@@ -64,7 +64,12 @@ public record TenantSubscriptionDto(
     int? MaxCounters = null,
     int? MaxCountersPerBranch = null,
     int? MaxMonthlyTickets = null,
-    int? MaxMonthlyAppointments = null
+    int? MaxMonthlyAppointments = null,
+    bool CancelAtPeriodEnd = false,
+    DateTime? ScheduledCancellationEffectiveAt = null,
+    string? ScheduledCancellationReason = null,
+    bool WasTrial = false,
+    string? ConcurrencyStamp = null
 );
 
 /// <summary>
