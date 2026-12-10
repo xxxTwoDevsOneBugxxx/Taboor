@@ -1,0 +1,305 @@
+{
+  "title": "إدارة الاشتراكات",
+  "description": "إدارة اشتراكات الشركات والفترات التجريبية وتغيير الباقات والتجديد وجدولة الإلغاء.",
+  "summary": {
+    "total": "إجمالي الاشتراكات",
+    "active": "نشط",
+    "trialing": "فترة تجريبية",
+    "expiringSoon": "ينتهي قريباً (7 أيام)",
+    "expired": "منتهي الصلاحية",
+    "canceled": "ملغي"
+  },
+  "statuses": {
+    "Trialing": "فترة تجريبية",
+    "Active": "نشط",
+    "PastDue": "متأخر السداد",
+    "Canceled": "ملغي",
+    "Expired": "منتهي الصلاحية"
+  },
+  "accessModes": {
+    "Normal": "وصول كامل",
+    "Restricted": "الوضع المقيد",
+    "Denied": "ممنوع الوصول"
+  },
+  "cycles": {
+    "Monthly": "شهري",
+    "Yearly": "سنوي"
+  },
+  "badges": {
+    "scheduledCancellation": "يُلغى في {{date}}",
+    "autoRenewOn": "التجديد التلقائي مفعل",
+    "autoRenewOff": "التجديد التلقائي معطل",
+    "autoRenewCollectionNote": "تفضيل فقط — تحصيل المدفوعات التلقائي غير مفعل بعد.",
+    "trial": "تجريبي",
+    "inactivePlan": "باقة معطلة"
+  },
+  "toolbar": {
+    "searchPlaceholder": "ابحث باسم الشركة أو معرف الاشتراك...",
+    "clearSearch": "مسح البحث",
+    "filters": "الفلاتر",
+    "resetFilters": "إعادة ضبط",
+    "statusLabel": "الحالة",
+    "allStatuses": "كل الحالات",
+    "planLabel": "الباقة",
+    "allPlans": "كل الباقات",
+    "cycleLabel": "دورة الفوترة",
+    "allCycles": "كل الدورات",
+    "autoRenewLabel": "التجديد التلقائي",
+    "allAutoRenew": "الكل",
+    "autoRenewEnabled": "مفعل",
+    "autoRenewDisabled": "معطل",
+    "scheduledCancelLabel": "جدولة الإلغاء",
+    "allScheduledCancel": "الكل",
+    "scheduledCancelOnly": "مجدول للإلغاء فقط",
+    "notScheduledOnly": "غير مجدول",
+    "expirationLabel": "تاريخ الانتهاء",
+    "allExpirations": "أي وقت",
+    "presets": {
+      "today": "ينتهي اليوم",
+      "within7days": "خلال 7 أيام",
+      "within14days": "خلال 14 يوماً",
+      "within30days": "خلال 30 يوماً",
+      "custom": "نطاق مخصص"
+    },
+    "fromDate": "من",
+    "toDate": "إلى",
+    "sortBy": "ترتيب حسب",
+    "sortOptions": {
+      "createdAt_desc": "الأحدث أولاً",
+      "endDate_asc": "الأقرب للانتهاء",
+      "endDate_desc": "الأبعد للانتهاء",
+      "startDate_desc": "بداية الفترة (الأحدث)",
+      "agreedPrice_desc": "الأعلى سعراً",
+      "agreedPrice_asc": "الأقل سعراً",
+      "companyName_asc": "الشركة (أ–ي)",
+      "companyName_desc": "الشركة (ي–أ)"
+    }
+  },
+  "table": {
+    "company": "الشركة",
+    "plan": "الباقة",
+    "agreedPrice": "السعر المتفق عليه",
+    "billingCycle": "دورة الفوترة",
+    "status": "الحالة",
+    "startDate": "بداية الفترة",
+    "endDate": "نهاية الفترة",
+    "autoRenew": "التجديد التلقائي",
+    "actions": "الإجراءات",
+    "noResults": "لا توجد اشتراكات تطابق الفلاتر الحالية.",
+    "emptyTitle": "لا توجد اشتراكات",
+    "emptyDescription": "قم بتعيين اشتراك لإحدى الشركات المؤهلة للبدء."
+  },
+  "actions": {
+    "createSubscription": "اشتراك جديد",
+    "viewDetails": "عرض التفاصيل",
+    "renew": "تجديد",
+    "changePlan": "تغيير الباقة",
+    "extendTrial": "تمديد التجربة",
+    "convertTrial": "تحويل إلى نشط",
+    "scheduleCancellation": "جدولة الإلغاء",
+    "undoCancellation": "التراجع عن الإلغاء"
+  },
+  "details": {
+    "tabs": {
+      "overview": "نظرة عامة",
+      "limits": "الحدود والاستهلاك",
+      "history": "سجل الشروط",
+      "activity": "سجل النشاط"
+    },
+    "overview": {
+      "subscriptionId": "معرف الاشتراك",
+      "company": "الشركة",
+      "plan": "الباقة",
+      "agreedPrice": "السعر المتفق عليه",
+      "priceNote": "يمثل الشروط التعاقدية المتفق عليها. تحصيل المدفوعات التلقائي غير مفعل في هذه المرحلة.",
+      "billingCycle": "دورة الفوترة",
+      "periodStart": "بداية الفترة الحالية",
+      "periodEnd": "نهاية الفترة الحالية",
+      "periodProgress": "تقدم الفترة الحالية",
+      "daysRemaining": "متبقي {{count}} يوم",
+      "expiredLabel": "انتهت الفترة",
+      "trialEndsAt": "تاريخ انتهاء الفترة التجريبية",
+      "wasTrial": "بدأ كفترة تجريبية مجانية",
+      "autoRenew": "تفضيل التجديد التلقائي",
+      "nextRenewalEligibleAt": "موعد التجديد القادم",
+      "accessMode": "سياسة الوصول الفعلية",
+      "scheduledCancellationTitle": "إلغاء مجدول في نهاية الفترة",
+      "scheduledCancellationDesc": "يستمر الوصول الفعال حتى {{date}}. تم تعطيل التجديد التلقائي المستقبلي.",
+      "cancellationReason": "السبب",
+      "createdAt": "تاريخ الإنشاء",
+      "updatedAt": "آخر تحديث",
+      "yes": "نعم",
+      "no": "لا",
+      "notApplicable": "غير منطبق"
+    },
+    "limits": {
+      "title": "لقطة الحصص المتفق عليها والاستهلاك الحالي",
+      "unlimited": "غير محدود",
+      "unavailable": "غير متاح (الوحدة غير مفعلة بعد)",
+      "usedOfLimit": "مستخدم {{used}} من {{limit}}",
+      "overLimitWarning": "الاستهلاك يتجاوز الحد المتعاقد عليه. يتم حظر الإضافات الجديدة حتى تقليل الاستهلاك.",
+      "keys": {
+        "MaxBranches": "أقصى عدد للفروع",
+        "MaxStaff": "أقصى عدد للموظفين (بما في ذلك الملاك والمديرين)",
+        "MaxStaffPerBranch": "أقصى عدد للموظفين / فرع",
+        "MaxServices": "أقصى عدد للخدمات",
+        "MaxServicesPerBranch": "أقصى عدد للخدمات / فرع",
+        "MaxCounters": "أقصى عدد للشبابيك",
+        "MaxCountersPerBranch": "أقصى عدد للشبابيك / فرع",
+        "MaxMonthlyTickets": "أقصى عدد للتذاكر الشهرية",
+        "MaxMonthlyAppointments": "أقصى عدد للمواعيد الشهرية"
+      }
+    },
+    "history": {
+      "empty": "لم يتم تسجيل أي انتقالات تاريخية للفترات بعد.",
+      "current": "الحالي",
+      "period": "الفترة",
+      "captured": "تم الحفظ",
+      "superseded": "تاريخ الانتقال",
+      "reason": "السبب",
+      "limitsSummary": "حدود اللقطة",
+      "changeTypes": {
+        "SubscriptionCreated": "إنشاء اشتراك",
+        "TrialCreated": "بدء فترة تجريبية",
+        "TrialExtended": "تمديد فترة تجريبية",
+        "TrialConverted": "تحويل الفترة التجريبية لاشتراك نشط",
+        "RenewedKeepingTerms": "تجديد (بنفس الشروط)",
+        "RenewedWithCurrentTerms": "تجديد (بشروط الباقة الحالية)",
+        "PlanUpgraded": "ترقية الباقة",
+        "PlanDowngraded": "تخفيض الباقة",
+        "PlanChanged": "تغيير الباقة",
+        "CancellationScheduled": "جدولة الإلغاء",
+        "CancellationUndone": "التراجع عن الإلغاء",
+        "CancellationExecuted": "تنفيذ الإلغاء المجدول",
+        "Expired": "انتهاء صلاحية الاشتراك",
+        "TrialExpired": "انتهاء الفترة التجريبية"
+      }
+    },
+    "activity": {
+      "empty": "لا يوجد نشاط إداري مسجل لهذا الاشتراك.",
+      "systemActor": "النظام",
+      "reason": "السبب"
+    }
+  },
+  "dialogs": {
+    "cancelButton": "إلغاء",
+    "create": {
+      "title": "تعيين اشتراك",
+      "description": "تعيين اشتراك نشط أو فترة تجريبية مبدئية لشركة مؤهلة.",
+      "companyLabel": "الشركة",
+      "companyPlaceholder": "اختر شركة...",
+      "planLabel": "الباقة",
+      "planPlaceholder": "اختر باقة نشطة...",
+      "typeLabel": "نوع الاشتراك",
+      "typeActive": "اشتراك عادي نشط",
+      "typeTrial": "فترة تجريبية مجانية",
+      "cycleLabel": "دورة الفوترة",
+      "trialPresetLabel": "مدة الفترة التجريبية",
+      "trialDays7": "7 أيام",
+      "trialDays14": "14 يوماً (الافتراضي)",
+      "trialDays30": "30 يوماً",
+      "trialDaysCustom": "مخصص",
+      "customDaysLabel": "أيام تجريبية مخصصة (1–365)",
+      "agreedPricePreview": "السعر المتفق عليه",
+      "noPaymentNotice": "لا يتم تحصيل أي مدفوعات تلقائياً في هذه المرحلة.",
+      "submit": "إنشاء الاشتراك"
+    },
+    "renew": {
+      "title": "تجديد الاشتراك",
+      "description": "تجديد اشتراك {{company}} يدوياً لفترة فوترة إضافية.",
+      "modeLabel": "شروط التجديد",
+      "keepTerms": "الاحتفاظ بالشروط الحالية",
+      "keepTermsDesc": "الاحتفاظ بالسعر المتفق عليه والعملة ودورة الفوترة والحدود حتى لو تغيرت الباقة.",
+      "applyCurrentTerms": "تطبيق شروط الباقة الحالية",
+      "applyCurrentTermsDesc": "اعتماد أحدث تسعير وحدود للباقة (مع حفظ الشروط السابقة في السجل).",
+      "cycleLabel": "دورة الفوترة",
+      "cycleLockedNote": "لا يمكن تغيير دورة الفوترة أثناء الاحتفاظ بالشروط الحالية.",
+      "comparisonTitle": "مقارنة الشروط",
+      "currentTerms": "الشروط الحالية",
+      "proposedTerms": "الشروط المقترحة",
+      "externalRefLabel": "مرجع الدفع الخارجي (اختياري)",
+      "externalRefPlaceholder": "مثال: INV-2026-001 أو رقم التحويل البنكي",
+      "noAutoChargeNotice": "تجديد إداري يدوي — تحصيل المدفوعات التلقائي غير مفعل.",
+      "submit": "تأكيد التجديد"
+    },
+    "changePlan": {
+      "title": "تغيير باقة الاشتراك",
+      "description": "ترقية أو تخفيض باقة {{company}} فوراً مع الحفاظ على تاريخ انتهاء الفترة الحالية.",
+      "targetPlanLabel": "الباقة المستهدفة",
+      "cycleLabel": "دورة الفوترة",
+      "checkingEligibility": "جاري تقييم الاستهلاك وأهلية الحدود...",
+      "direction": {
+        "Upgrade": "ترقية",
+        "Downgrade": "تخفيض",
+        "Lateral": "تغيير مكافئ"
+      },
+      "comparisonTitle": "مقارنة الشروط",
+      "current": "الحالي",
+      "target": "المستهدف",
+      "effectivePeriodNote": "يسري فوراً. تنتهي الفترة الحالية في {{date}} (بدون احتساب نسبي).",
+      "blockedTitle": "تم حظر التخفيض — الاستهلاك يتجاوز حدود الباقة المستهدفة",
+      "violationLine": "{{resource}}: المستخدم {{used}} / الحد {{limit}} (يجب تقليل {{excess}})",
+      "violationBranchLine": "{{resource}} ({{branch}}): المستخدم {{used}} / الحد {{limit}} (يجب تقليل {{excess}})",
+      "unavailableNote": "لا يمكن التحقق من حدود الوحدات التشغيلية غير المفعلة بعد أثناء التشغيل.",
+      "submit": "تأكيد تغيير الباقة"
+    },
+    "extendTrial": {
+      "title": "تمديد الفترة التجريبية",
+      "description": "تمديد الفترة التجريبية النشطة لشركة {{company}}.",
+      "currentEnd": "نهاية الفترة الحالية",
+      "projectedEnd": "تاريخ الانتهاء الجديد",
+      "presetLabel": "مدة التمديد",
+      "days7": "+7 أيام",
+      "days14": "+14 يوماً",
+      "days30": "+30 يوماً",
+      "custom": "مخصص",
+      "customDaysLabel": "أيام إضافية (1–90)",
+      "reasonLabel": "السبب (إلزامي)",
+      "reasonPlaceholder": "اشرح سبب تمديد الفترة التجريبية...",
+      "submit": "تمديد الفترة التجريبية"
+    },
+    "convertTrial": {
+      "title": "تحويل الفترة التجريبية إلى اشتراك نشط",
+      "description": "تحويل الفترة التجريبية لشركة {{company}} إلى اشتراك عادي نشط.",
+      "planLabel": "الباقة",
+      "cycleLabel": "دورة الفوترة",
+      "autoRenewLabel": "تفعيل تفضيل التجديد التلقائي",
+      "autoRenewHint": "الوضع الافتراضي للاشتراكات النشطة. الفوترة التلقائية غير مدمجة بعد.",
+      "periodNote": "يبدأ فوراً عند التأكيد ويحفظ سجل الفترة التجريبية السابقة.",
+      "submit": "تحويل إلى نشط"
+    },
+    "cancel": {
+      "title": "جدولة إلغاء الاشتراك",
+      "description": "جدولة إلغاء اشتراك {{company}} في نهاية الفترة الحالية.",
+      "consequencesTitle": "ماذا يحدث عند جدولة الإلغاء:",
+      "consequence1": "يظل الاشتراك نشطاً حتى {{date}}.",
+      "consequence2": "سيتم تعطيل التجديد التلقائي المستقبلي.",
+      "consequence3": "يتم الحفاظ على جميع بيانات الشركة والفروع والسجلات.",
+      "consequence4": "يُطبّق الوضع المقيد بعد {{date}} (لا حجوزات جديدة أو إنشاء موارد).",
+      "consequence5": "لا يتم إجراء أي استرداد مالي تلقائي.",
+      "reasonLabel": "سبب الإلغاء (إلزامي)",
+      "reasonPlaceholder": "اكتب سبباً واضحاً لجدولة الإلغاء...",
+      "submit": "جدولة الإلغاء"
+    },
+    "undoCancel": {
+      "title": "التراجع عن الإلغاء المجدول",
+      "description": "إلغاء الإلغاء المجدول في نهاية الفترة لشركة {{company}}.",
+      "notice": "سيؤدي هذا إلى إزالة الإلغاء المجدول الساري في {{date}} دون إنشاء فترة جديدة أو تحصيل أي مدفوعات.",
+      "restoreAutoRenewLabel": "استعادة تفضيل التجديد التلقائي",
+      "submit": "التراجع عن الإلغاء"
+    }
+  },
+  "toasts": {
+    "created": "تم إنشاء الاشتراك بنجاح.",
+    "renewed": "تم تجديد الاشتراك بنجاح.",
+    "planChanged": "تم تحديث باقة الاشتراك بنجاح.",
+    "trialExtended": "تم تمديد الفترة التجريبية بنجاح.",
+    "trialConverted": "تم تحويل الفترة التجريبية إلى اشتراك نشط.",
+    "cancellationScheduled": "تمت جدولة إلغاء الاشتراك لنهاية الفترة.",
+    "cancellationUndone": "تم التراجع عن الإلغاء المجدول بنجاح."
+  },
+  "states": {
+    "loadError": "تعذر تحميل الاشتراكات.",
+    "unauthorized": "ليس لديك صلاحية لعرض الاشتراكات."
+  }
+}

@@ -105,7 +105,7 @@ export interface HistoryQueryParams {
 }
 
 export interface RecordHistoryViewPayload {
-  moduleKey: 'roles' | 'users' | 'plans' | 'tenants' | 'history'
+  moduleKey: 'roles' | 'users' | 'plans' | 'tenants' | 'subscriptions' | 'history'
   entityType: string
   entityId: string
   resourceName?: string | null

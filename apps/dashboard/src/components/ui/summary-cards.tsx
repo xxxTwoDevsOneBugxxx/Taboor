@@ -21,6 +21,8 @@ interface SummaryCardsProps<TKey extends string = string> {
   isLoading: boolean
   isError: boolean
   errorText: string
+  containerClassName?: string
+  gridClassName?: string
 }
 
 const TONE_STYLES: Record<
@@ -56,13 +58,20 @@ export function SummaryCards<TKey extends string = string>({
   isLoading,
   isError,
   errorText,
+  containerClassName,
+  gridClassName,
 }: SummaryCardsProps<TKey>) {
   const { i18n } = useTranslation()
   const locale = i18n.language.startsWith('ar') ? 'ar-EG' : 'en-US'
 
   return (
-    <div className="space-y-2">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className={cn('space-y-2', containerClassName)}>
+      <div
+        className={cn(
+          'grid gap-3',
+          gridClassName ?? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4',
+        )}
+      >
         {items.map((item) => {
           const Icon = item.icon
           const isSelected = selectedKey === item.key
@@ -74,7 +83,7 @@ export function SummaryCards<TKey extends string = string>({
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelect(item.key)}
-              className="group w-full rounded-xl text-start focus-visible:ring-3 focus-visible:ring-ring/45 focus-visible:outline-none"
+              className="group h-full w-full rounded-xl text-start focus-visible:ring-3 focus-visible:ring-ring/45 focus-visible:outline-none"
             >
               <Card
                 className={cn(
