@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Categories.Operations" xml:space="preserve"><value>العمليات</value></data>
+  <data name="Categories.Scheduling" xml:space="preserve"><value>المواعيد والحجوزات</value></data>
+  <data name="Categories.Communications" xml:space="preserve"><value>التواصل والإشعارات</value></data>
+  <data name="Categories.Branding" xml:space="preserve"><value>الهوية التجارية</value></data>
+  <data name="Categories.Analytics" xml:space="preserve"><value>التقارير والتحليلات</value></data>
+  <data name="Categories.Integrations" xml:space="preserve"><value>التكاملات</value></data>
+  <data name="Features.BranchManagement.Name" xml:space="preserve"><value>إدارة الفروع</value></data>
+  <data name="Features.BranchManagement.Description" xml:space="preserve"><value>إنشاء وتعديل وإدارة فروع الشركة وساعات العمل.</value></data>
+  <data name="Features.ServiceManagement.Name" xml:space="preserve"><value>إدارة الخدمات</value></data>
+  <data name="Features.ServiceManagement.Description" xml:space="preserve"><value>إدارة كتالوج الخدمات والمدد الزمنية ورموز التذاكر وربطها بالفروع.</value></data>
+  <data name="Features.StaffManagement.Name" xml:space="preserve"><value>إدارة الموظفين</value></data>
+  <data name="Features.StaffManagement.Description" xml:space="preserve"><value>إدارة أعضاء الشركة والدعوات وتعيين الأدوار.</value></data>
+  <data name="Features.CustomBranding.Name" xml:space="preserve"><value>الهوية المخصصة</value></data>
+  <data name="Features.CustomBranding.Description" xml:space="preserve"><value>تخصيص شعار الشركة والوصف العام والهوية البصرية.</value></data>
+  <data name="Features.QueueManagement.Name" xml:space="preserve"><value>إدارة الطوابير</value></data>
+  <data name="Features.QueueManagement.Description" xml:space="preserve"><value>إصدار واستدعاء وخدمة وإدارة تذاكر الطوابير عبر الشبابيك.</value></data>
+  <data name="Features.AppointmentManagement.Name" xml:space="preserve"><value>إدارة المواعيد</value></data>
+  <data name="Features.AppointmentManagement.Description" xml:space="preserve"><value>جدولة وتأكيد وإعادة جدولة وإتمام مواعيد العملاء.</value></data>
+  <data name="Features.OnlineBooking.Name" xml:space="preserve"><value>الحجز الإلكتروني</value></data>
+  <data name="Features.OnlineBooking.Description" xml:space="preserve"><value>السماح للعملاء بحجز المواعيد والانضمام للطوابير عن بُعد.</value></data>
+  <data name="Features.PushNotifications.Name" xml:space="preserve"><value>الإشعارات الفورية</value></data>
+  <data name="Features.PushNotifications.Description" xml:space="preserve"><value>إرسال إشعارات فورية على الجوال والويب لتحديثات الطوابير والحجوزات.</value></data>
+  <data name="Features.SmsNotifications.Name" xml:space="preserve"><value>رسائل SMS</value></data>
+  <data name="Features.SmsNotifications.Description" xml:space="preserve"><value>إرسال تذكيرات SMS وتنبيهات الدور للعملاء تلقائياً.</value></data>
+  <data name="Features.AdvancedReports.Name" xml:space="preserve"><value>التقارير المتقدمة</value></data>
+  <data name="Features.AdvancedReports.Description" xml:space="preserve"><value>عرض تحليلات أداء الفروع وأوقات الانتظار ومعدلات الاستخدام.</value></data>
+  <data name="Features.AiAssistant.Name" xml:space="preserve"><value>المساعد الذكي</value></data>
+  <data name="Features.AiAssistant.Description" xml:space="preserve"><value>تحليلات ذكية للجدولة وتوقع الطلب وسير عمل المساعد الذكي.</value></data>
+  <data name="Features.DesktopApplication.Name" xml:space="preserve"><value>تطبيق سطح المكتب</value></data>
+  <data name="Features.DesktopApplication.Description" xml:space="preserve"><value>ربط تطبيقات سطح المكتب الخاصة بمنافذ الاستقبال والخدمة.</value></data>
+  <data name="Reasons.Available" xml:space="preserve"><value>الميزة متاحة.</value></data>
+  <data name="Reasons.UnknownFeature" xml:space="preserve"><value>الميزة المطلوبة غير معروفة.</value></data>
+  <data name="Reasons.PlannedFeature" xml:space="preserve"><value>هذه الميزة مخططة مستقبلاً وليست متاحة بعد.</value></data>
+  <data name="Reasons.RetiredFeature" xml:space="preserve"><value>تم إيقاف هذه الميزة نهائياً ولم تعد متاحة.</value></data>
+  <data name="Reasons.GloballyFullDisabled" xml:space="preserve"><value>هذه الميزة غير متاحة مؤقتاً على مستوى المنصة.</value></data>
+  <data name="Reasons.GloballyRestricted" xml:space="preserve"><value>هذه الميزة في وضع التقييد حالياً على مستوى المنصة.</value></data>
+  <data name="Reasons.TenantFullDisabled" xml:space="preserve"><value>هذه الميزة معطلة لشركتك.</value></data>
+  <data name="Reasons.TenantRestricted" xml:space="preserve"><value>هذه الميزة مقيدة حالياً لشركتك.</value></data>
+  <data name="Reasons.BranchFullDisabled" xml:space="preserve"><value>هذه الميزة معطلة لهذا الفرع.</value></data>
+  <data name="Reasons.BranchRestricted" xml:space="preserve"><value>هذه الميزة مقيدة حالياً لهذا الفرع.</value></data>
+  <data name="Reasons.NotInSubscription" xml:space="preserve"><value>هذه الميزة غير مشمولة في باقة اشتراكك الحالية.</value></data>
+  <data name="Reasons.SubscriptionRestricted" xml:space="preserve"><value>اشتراكك في وضع التقييد. يمكنك عرض البيانات الحالية ولكن لا يمكن إنشاء استخدام جديد.</value></data>
+  <data name="Reasons.TenantDenied" xml:space="preserve"><value>الوصول للشركة مرفوض حالياً.</value></data>
+  <data name="Reasons.DependencyUnavailable" xml:space="preserve"><value>ميزة أساسية مطلوبة غير متاحة حالياً.</value></data>
+</root>
