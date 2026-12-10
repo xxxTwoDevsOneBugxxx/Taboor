@@ -58,6 +58,7 @@ namespace Taboor_Infrastructure.Config
       services.AddScoped<IPlatformPermissionService, PlatformPermissionService>();
       services.AddScoped<ISessionValidationService, SessionValidationService>();
       services.AddScoped<IAuditLogService, AuditLogService>();
+      services.AddScoped<Taboor_Application.Features.Features.Common.IFeatureCacheService, FeatureCacheService>();
 
       services.AddOptions<Taboor_Application.Common.Options.TenantDefaultsOptions>()
           .Bind(configuration.GetSection(Taboor_Application.Common.Options.TenantDefaultsOptions.SectionName))
@@ -71,6 +72,7 @@ namespace Taboor_Infrastructure.Config
       services.Configure<Taboor_Application.Features.Subscriptions.Options.SubscriptionLifecycleOptions>(
           configuration.GetSection(Taboor_Application.Features.Subscriptions.Options.SubscriptionLifecycleOptions.SectionName));
       services.AddHostedService<SubscriptionLifecycleBackgroundService>();
+      services.AddHostedService<FeatureExpirationBackgroundService>();
 
       return services;
     }
