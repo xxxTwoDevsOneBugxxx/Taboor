@@ -382,4 +382,70 @@ public class SqlServerFeaturesIntegrationTests : IAsyncLifetime
             .FirstOrDefaultAsync(f => f.FeatureKey == FeatureKeys.CustomBranding);
         Assert.Null(flagAfterRollback);
     }
+
+    [Fact]
+    public async Task GetAllTenants_HasBranchesOnly_FiltersBeforePagination_InSqlServer()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var tokenService = scope.ServiceProvider.GetRequiredService<ITokenService>();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var adminUser = await userManager.FindByEmailAsync("admin@taboor.com");
+        Assert.NotNull(adminUser);
+        var jwt = await tokenService.GenerateAccessToken(adminUser!);
+
+        using var admin = _factory.CreateClient();
+        admin.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", jwt);
+
+        var prefix = $"BranchFilter-{Guid.NewGuid():N}"[..20];
+        var tenantA = Tenant.Create($"{prefix}-A-NoBranch", $"{prefix.ToLower()}-a", $"{prefix.ToLower()}-a@co.eg", "01010000001");
+        var tenantB = Tenant.Create($"{prefix}-B-InactiveBranch", $"{prefix.ToLower()}-b", $"{prefix.ToLower()}-b@co.eg", "01010000002");
+        var tenantC = Tenant.Create($"{prefix}-C-ActiveBranch", $"{prefix.ToLower()}-c", $"{prefix.ToLower()}-c@co.eg", "01010000003");
+        var tenantDDeleted = Tenant.Create($"{prefix}-D-DeletedTenant", $"{prefix.ToLower()}-d", $"{prefix.ToLower()}-d@co.eg", "01010000004");
+        tenantDDeleted.SoftDelete("Deleted for test", adminUser!.Id);
+
+        db.Tenants.AddRange(tenantA, tenantB, tenantC, tenantDDeleted);
+        await db.SaveChangesAsync();
+
+        var inactiveBranchB = Branch.Create(tenantB.Id, "Inactive Branch B", "Cairo", null, "01010000002");
+        inactiveBranchB.Deactivate();
+        var activeBranchC = Branch.Create(tenantC.Id, "Active Branch C", "Cairo", null, "01010000003");
+        var activeBranchD = Branch.Create(tenantDDeleted.Id, "Active Branch D", "Cairo", null, "01010000004");
+        db.Branches.AddRange(inactiveBranchB, activeBranchC, activeBranchD);
+        await db.SaveChangesAsync();
+
+        // 1. Branch Override selector (hasBranchesOnly=true, pageNumber=1, pageSize=2, deterministic Name ASC)
+        var filteredResp = await admin.GetAsync(
+            $"/api/Tenants?pageNumber=1&pageSize=2&sortBy=name&sortDescending=false&search={Uri.EscapeDataString(prefix)}&hasBranchesOnly=true");
+        Assert.Equal(HttpStatusCode.OK, filteredResp.StatusCode);
+
+        var filteredEnvelope = await filteredResp.Content.ReadFromJsonAsync<ApiResponse<List<Taboor_Application.Features.Tenants.DTOs.TenantListItemDto>>>(JsonOptions);
+        Assert.NotNull(filteredEnvelope);
+        Assert.NotNull(filteredEnvelope!.Pagination);
+        Assert.Equal(1, filteredEnvelope.Pagination!.TotalCount);
+        Assert.Equal(1, filteredEnvelope.Pagination.TotalPages);
+        var filteredItem = Assert.Single(filteredEnvelope.Data!);
+        Assert.Equal(tenantC.Id, filteredItem.Id);
+
+        // 2. Search on filtered dataset excludes A & B
+        var searchAResp = await admin.GetAsync(
+            $"/api/Tenants?pageNumber=1&pageSize=2&sortBy=name&sortDescending=false&search={Uri.EscapeDataString($"{prefix}-A")}&hasBranchesOnly=true");
+        var searchAEnvelope = await searchAResp.Content.ReadFromJsonAsync<ApiResponse<List<Taboor_Application.Features.Tenants.DTOs.TenantListItemDto>>>(JsonOptions);
+        Assert.Equal(0, searchAEnvelope!.Pagination!.TotalCount);
+        Assert.Empty(searchAEnvelope.Data!);
+
+        // 3. Tenant Overrides selector (hasBranchesOnly=false) retains all non-deleted tenants
+        var unfilteredResp = await admin.GetAsync(
+            $"/api/Tenants?pageNumber=1&pageSize=2&sortBy=name&sortDescending=false&search={Uri.EscapeDataString(prefix)}");
+        Assert.Equal(HttpStatusCode.OK, unfilteredResp.StatusCode);
+
+        var unfilteredEnvelope = await unfilteredResp.Content.ReadFromJsonAsync<ApiResponse<List<Taboor_Application.Features.Tenants.DTOs.TenantListItemDto>>>(JsonOptions);
+        Assert.NotNull(unfilteredEnvelope);
+        Assert.Equal(3, unfilteredEnvelope!.Pagination!.TotalCount);
+        Assert.Equal(2, unfilteredEnvelope.Pagination.TotalPages);
+        Assert.Equal(2, unfilteredEnvelope.Data!.Count);
+        Assert.Equal(tenantA.Id, unfilteredEnvelope.Data[0].Id);
+        Assert.Equal(tenantB.Id, unfilteredEnvelope.Data[1].Id);
+    }
 }

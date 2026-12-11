@@ -31,7 +31,7 @@ public class GetAllTenantsQueryHandler(
 
         if (request.HasBranchesOnly)
         {
-            query = query.Where(t => !t.IsDeleted && context.Branches.Any(b => b.TenantId == t.Id));
+            query = query.Where(t => !t.IsDeleted && context.Branches.Any(b => b.TenantId == t.Id && b.IsActive));
         }
 
         if (!string.IsNullOrWhiteSpace(request.Search))

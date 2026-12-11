@@ -921,6 +921,108 @@ public class FeatureFlagsAndEntitlementsTests : IClassFixture<TaboorApiFactory>
         Assert.Equal($"ActiveBr {marker}", branches[0].GetProperty("name").GetString());
     }
 
+    [Fact]
+    public async Task GetFeaturesRegistry_FiltersByCategoryLifecycleGlobalStatusAndSearch()
+    {
+        var admin = await CreateClientForEmailAsync("admin@taboor.com");
+
+        var byCatResp = await admin.GetAsync("/api/platform/features?category=Operations");
+        Assert.Equal(HttpStatusCode.OK, byCatResp.StatusCode);
+        var byCat = (await byCatResp.Content.ReadFromJsonAsync<ApiResponse<List<FeatureRegistryItemDto>>>(JsonOptions))!.Data!;
+        Assert.NotEmpty(byCat);
+        Assert.All(byCat, f => Assert.Equal("Operations", f.Category));
+
+        var byLifecycleResp = await admin.GetAsync("/api/platform/features?lifecycleStatus=Planned");
+        Assert.Equal(HttpStatusCode.OK, byLifecycleResp.StatusCode);
+        var byLifecycle = (await byLifecycleResp.Content.ReadFromJsonAsync<ApiResponse<List<FeatureRegistryItemDto>>>(JsonOptions))!.Data!;
+        Assert.NotEmpty(byLifecycle);
+        Assert.All(byLifecycle, f => Assert.Equal(FeatureLifecycleStatus.Planned, f.LifecycleStatus));
+
+        var byGlobalEnabledResp = await admin.GetAsync("/api/platform/features?globalStatus=enabled");
+        Assert.Equal(HttpStatusCode.OK, byGlobalEnabledResp.StatusCode);
+        var byGlobalPlannedResp = await admin.GetAsync("/api/platform/features?globalStatus=planned");
+        Assert.Equal(HttpStatusCode.OK, byGlobalPlannedResp.StatusCode);
+        var byGlobalRestrictedResp = await admin.GetAsync("/api/platform/features?globalStatus=restricted");
+        Assert.Equal(HttpStatusCode.OK, byGlobalRestrictedResp.StatusCode);
+        var byGlobalDisabledResp = await admin.GetAsync("/api/platform/features?globalStatus=disabled");
+        Assert.Equal(HttpStatusCode.OK, byGlobalDisabledResp.StatusCode);
+
+        var bySearchResp = await admin.GetAsync("/api/platform/features?search=Branch");
+        Assert.Equal(HttpStatusCode.OK, bySearchResp.StatusCode);
+        var bySearch = (await bySearchResp.Content.ReadFromJsonAsync<ApiResponse<List<FeatureRegistryItemDto>>>(JsonOptions))!.Data!;
+        Assert.Contains(bySearch, f => f.Key == FeatureKeys.BranchManagement);
+    }
+
+    [Fact]
+    public async Task FeatureOverrides_And_Registry_Respect_AcceptLanguage_Header_And_Preserve_User_Strings()
+    {
+        var admin = await CreateClientForEmailAsync("admin@taboor.com");
+        var marker = Guid.NewGuid().ToString("N")[..8];
+
+        Guid tenantId;
+        Guid branchId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var tenant = Tenant.Create($"LocCo {marker}", $"loc-{marker}", "Other", $"loc-{marker}@t.test", "+201000001119");
+            db.Tenants.Add(tenant);
+            await db.SaveChangesAsync();
+
+            var branch = Branch.Create(tenant.Id, $"Branch {marker}", "Cairo", null, "01012345678");
+            db.Branches.Add(branch);
+            await db.SaveChangesAsync();
+            tenantId = tenant.Id;
+            branchId = branch.Id;
+        }
+
+        // Release ServiceManagement globally so branch override can disable/enable cleanly
+        var releaseResp = await admin.PutAsJsonAsync(
+            $"/api/platform/features/{FeatureKeys.ServiceManagement}/global",
+            new UpdateGlobalFeatureFlagRequest(true, FeatureRestrictionMode.None, "Release for localization test"));
+        Assert.Equal(HttpStatusCode.OK, releaseResp.StatusCode);
+
+        var customReason = $"سبب مخصص {marker}";
+        var upsertResp = await admin.PostAsJsonAsync("/api/platform/features/overrides", new UpsertFeatureOverrideRequest(
+            FeatureKeys.ServiceManagement,
+            FeatureOverrideScope.Branch,
+            tenantId,
+            branchId,
+            FeatureOverrideState.Disabled,
+            FeatureRestrictionMode.Restricted,
+            customReason));
+        Assert.Equal(HttpStatusCode.OK, upsertResp.StatusCode);
+
+        // Request in Arabic
+        admin.DefaultRequestHeaders.AcceptLanguage.Clear();
+        admin.DefaultRequestHeaders.AcceptLanguage.ParseAdd("ar");
+        var arResp = await admin.GetAsync($"/api/platform/features/overrides?scope=Branch&tenantId={tenantId}");
+        Assert.Equal(HttpStatusCode.OK, arResp.StatusCode);
+        var arData = (await arResp.Content.ReadFromJsonAsync<ApiResponse<PagedResult<FeatureOverrideDto>>>(JsonOptions))!.Data!;
+        var arItem = Assert.Single(arData.Items);
+        Assert.Equal(FeatureKeys.ServiceManagement, arItem.FeatureKey);
+        Assert.Equal("إدارة الخدمات", arItem.FeatureName);
+        Assert.Equal(FeatureReasonCodes.BranchRestricted, arItem.EffectiveReasonCode);
+        Assert.Equal("هذه الميزة مقيدة حالياً لهذا الفرع.", arItem.EffectiveReasonMessage);
+        Assert.Equal($"LocCo {marker}", arItem.TenantName);
+        Assert.Equal($"Branch {marker}", arItem.BranchName);
+        Assert.Equal(customReason, arItem.Reason);
+
+        // Request in English
+        admin.DefaultRequestHeaders.AcceptLanguage.Clear();
+        admin.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en");
+        var enResp = await admin.GetAsync($"/api/platform/features/overrides?scope=Branch&tenantId={tenantId}");
+        Assert.Equal(HttpStatusCode.OK, enResp.StatusCode);
+        var enData = (await enResp.Content.ReadFromJsonAsync<ApiResponse<PagedResult<FeatureOverrideDto>>>(JsonOptions))!.Data!;
+        var enItem = Assert.Single(enData.Items);
+        Assert.Equal(FeatureKeys.ServiceManagement, enItem.FeatureKey);
+        Assert.Equal("Service Management", enItem.FeatureName);
+        Assert.Equal(FeatureReasonCodes.BranchRestricted, enItem.EffectiveReasonCode);
+        Assert.Equal("This feature is currently restricted for this branch.", enItem.EffectiveReasonMessage);
+        Assert.Equal($"LocCo {marker}", enItem.TenantName);
+        Assert.Equal($"Branch {marker}", enItem.BranchName);
+        Assert.Equal(customReason, enItem.Reason);
+    }
+
     private async Task<HttpClient> CreateClientForEmailAsync(string email)
     {
         using var scope = _factory.Services.CreateScope();
