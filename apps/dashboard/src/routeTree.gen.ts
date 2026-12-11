@@ -19,6 +19,7 @@ import { Route as VerifyEmailChangeRouteImport } from './routes/verify-email-cha
 import { Route as AuthenticatedPlatformAdminRouteRouteImport } from './routes/_authenticated/_platformAdmin/route'
 import { Route as AuthenticatedPlatformAdminActivityRouteImport } from './routes/_authenticated/_platformAdmin/activity'
 import { Route as AuthenticatedPlatformAdminAuditLogsRouteImport } from './routes/_authenticated/_platformAdmin/audit-logs'
+import { Route as AuthenticatedPlatformAdminFeaturesRouteImport } from './routes/_authenticated/_platformAdmin/features'
 import { Route as AuthenticatedPlatformAdminHistoryRouteImport } from './routes/_authenticated/_platformAdmin/history'
 import { Route as AuthenticatedPlatformAdminPlansRouteImport } from './routes/_authenticated/_platformAdmin/plans'
 import { Route as AuthenticatedPlatformAdminPlatformReportsRouteImport } from './routes/_authenticated/_platformAdmin/platform-reports'
@@ -90,6 +91,12 @@ const AuthenticatedPlatformAdminAuditLogsRoute =
   AuthenticatedPlatformAdminAuditLogsRouteImport.update({
     id: '/audit-logs',
     path: '/audit-logs',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminFeaturesRoute =
+  AuthenticatedPlatformAdminFeaturesRouteImport.update({
+    id: '/features',
+    path: '/features',
     getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
   } as any)
 const AuthenticatedPlatformAdminHistoryRoute =
@@ -228,6 +235,7 @@ export interface FileRoutesByFullPath {
   '/verify-email-change': typeof VerifyEmailChangeRoute
   '/activity': typeof AuthenticatedPlatformAdminActivityRoute
   '/audit-logs': typeof AuthenticatedPlatformAdminAuditLogsRoute
+  '/features': typeof AuthenticatedPlatformAdminFeaturesRoute
   '/history': typeof AuthenticatedPlatformAdminHistoryRoute
   '/plans': typeof AuthenticatedPlatformAdminPlansRoute
   '/platform-reports': typeof AuthenticatedPlatformAdminPlatformReportsRoute
@@ -259,6 +267,7 @@ export interface FileRoutesByTo {
   '/verify-email-change': typeof VerifyEmailChangeRoute
   '/activity': typeof AuthenticatedPlatformAdminActivityRoute
   '/audit-logs': typeof AuthenticatedPlatformAdminAuditLogsRoute
+  '/features': typeof AuthenticatedPlatformAdminFeaturesRoute
   '/history': typeof AuthenticatedPlatformAdminHistoryRoute
   '/plans': typeof AuthenticatedPlatformAdminPlansRoute
   '/platform-reports': typeof AuthenticatedPlatformAdminPlatformReportsRoute
@@ -293,6 +302,7 @@ export interface FileRoutesById {
   '/_authenticated/_platformAdmin': typeof AuthenticatedPlatformAdminRouteRouteWithChildren
   '/_authenticated/_platformAdmin/activity': typeof AuthenticatedPlatformAdminActivityRoute
   '/_authenticated/_platformAdmin/audit-logs': typeof AuthenticatedPlatformAdminAuditLogsRoute
+  '/_authenticated/_platformAdmin/features': typeof AuthenticatedPlatformAdminFeaturesRoute
   '/_authenticated/_platformAdmin/history': typeof AuthenticatedPlatformAdminHistoryRoute
   '/_authenticated/_platformAdmin/plans': typeof AuthenticatedPlatformAdminPlansRoute
   '/_authenticated/_platformAdmin/platform-reports': typeof AuthenticatedPlatformAdminPlatformReportsRoute
@@ -326,6 +336,7 @@ export interface FileRouteTypes {
     | '/verify-email-change'
     | '/activity'
     | '/audit-logs'
+    | '/features'
     | '/history'
     | '/plans'
     | '/platform-reports'
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/verify-email-change'
     | '/activity'
     | '/audit-logs'
+    | '/features'
     | '/history'
     | '/plans'
     | '/platform-reports'
@@ -390,6 +402,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_platformAdmin'
     | '/_authenticated/_platformAdmin/activity'
     | '/_authenticated/_platformAdmin/audit-logs'
+    | '/_authenticated/_platformAdmin/features'
     | '/_authenticated/_platformAdmin/history'
     | '/_authenticated/_platformAdmin/plans'
     | '/_authenticated/_platformAdmin/platform-reports'
@@ -493,6 +506,13 @@ declare module '@tanstack/react-router' {
       path: '/audit-logs'
       fullPath: '/audit-logs'
       preLoaderRoute: typeof AuthenticatedPlatformAdminAuditLogsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/features': {
+      id: '/_authenticated/_platformAdmin/features'
+      path: '/features'
+      fullPath: '/features'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminFeaturesRouteImport
       parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
     }
     '/_authenticated/_platformAdmin/history': {
@@ -648,6 +668,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedPlatformAdminRouteRouteChildren {
   AuthenticatedPlatformAdminActivityRoute: typeof AuthenticatedPlatformAdminActivityRoute
   AuthenticatedPlatformAdminAuditLogsRoute: typeof AuthenticatedPlatformAdminAuditLogsRoute
+  AuthenticatedPlatformAdminFeaturesRoute: typeof AuthenticatedPlatformAdminFeaturesRoute
   AuthenticatedPlatformAdminHistoryRoute: typeof AuthenticatedPlatformAdminHistoryRoute
   AuthenticatedPlatformAdminPlansRoute: typeof AuthenticatedPlatformAdminPlansRoute
   AuthenticatedPlatformAdminPlatformReportsRoute: typeof AuthenticatedPlatformAdminPlatformReportsRoute
@@ -665,6 +686,8 @@ const AuthenticatedPlatformAdminRouteRouteChildren: AuthenticatedPlatformAdminRo
       AuthenticatedPlatformAdminActivityRoute,
     AuthenticatedPlatformAdminAuditLogsRoute:
       AuthenticatedPlatformAdminAuditLogsRoute,
+    AuthenticatedPlatformAdminFeaturesRoute:
+      AuthenticatedPlatformAdminFeaturesRoute,
     AuthenticatedPlatformAdminHistoryRoute:
       AuthenticatedPlatformAdminHistoryRoute,
     AuthenticatedPlatformAdminPlansRoute: AuthenticatedPlatformAdminPlansRoute,
