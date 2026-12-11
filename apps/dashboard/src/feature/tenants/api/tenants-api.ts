@@ -114,6 +114,7 @@ export const tenantsApi = {
     if (params.category) query.category = params.category
     if (params.creationSource) query.creationSource = params.creationSource
     if (params.deletedOnly) query.deletedOnly = true
+    if (params.hasBranchesOnly) query.hasBranchesOnly = true
     if (params.sortBy) query.sortBy = params.sortBy
 
     const response = await apiClient.get<ApiResponse<TenantListItem[]>>('/Tenants', {

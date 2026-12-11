@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Categories.Operations" xml:space="preserve"><value>Operations</value></data>
+  <data name="Categories.Scheduling" xml:space="preserve"><value>Scheduling</value></data>
+  <data name="Categories.Communications" xml:space="preserve"><value>Communications</value></data>
+  <data name="Categories.Branding" xml:space="preserve"><value>Branding</value></data>
+  <data name="Categories.Analytics" xml:space="preserve"><value>Analytics</value></data>
+  <data name="Categories.Integrations" xml:space="preserve"><value>Integrations</value></data>
+  <data name="Features.BranchManagement.Name" xml:space="preserve"><value>Branch Management</value></data>
+  <data name="Features.BranchManagement.Description" xml:space="preserve"><value>Create, configure, and manage company branches and operating hours.</value></data>
+  <data name="Features.ServiceManagement.Name" xml:space="preserve"><value>Service Management</value></data>
+  <data name="Features.ServiceManagement.Description" xml:space="preserve"><value>Create service catalogs, durations, ticket prefixes, and branch assignments.</value></data>
+  <data name="Features.StaffManagement.Name" xml:space="preserve"><value>Staff Management</value></data>
+  <data name="Features.StaffManagement.Description" xml:space="preserve"><value>Manage company staff memberships, invitations, and role assignments.</value></data>
+  <data name="Features.CustomBranding.Name" xml:space="preserve"><value>Custom Branding</value></data>
+  <data name="Features.CustomBranding.Description" xml:space="preserve"><value>Customize company logo, public description, and brand identity.</value></data>
+  <data name="Features.QueueManagement.Name" xml:space="preserve"><value>Queue Management</value></data>
+  <data name="Features.QueueManagement.Description" xml:space="preserve"><value>Issue, call, serve, and manage live queue tickets across counters.</value></data>
+  <data name="Features.AppointmentManagement.Name" xml:space="preserve"><value>Appointment Management</value></data>
+  <data name="Features.AppointmentManagement.Description" xml:space="preserve"><value>Schedule, confirm, reschedule, and complete customer appointments.</value></data>
+  <data name="Features.OnlineBooking.Name" xml:space="preserve"><value>Online Booking</value></data>
+  <data name="Features.OnlineBooking.Description" xml:space="preserve"><value>Allow customers to book appointments and join queues remotely.</value></data>
+  <data name="Features.PushNotifications.Name" xml:space="preserve"><value>Push Notifications</value></data>
+  <data name="Features.PushNotifications.Description" xml:space="preserve"><value>Send real-time mobile and web push notifications for queue and booking updates.</value></data>
+  <data name="Features.SmsNotifications.Name" xml:space="preserve"><value>SMS Notifications</value></data>
+  <data name="Features.SmsNotifications.Description" xml:space="preserve"><value>Send automated SMS reminders and queue turn alerts to customers.</value></data>
+  <data name="Features.AdvancedReports.Name" xml:space="preserve"><value>Advanced Reports</value></data>
+  <data name="Features.AdvancedReports.Description" xml:space="preserve"><value>Access detailed branch performance, wait-time, and utilization analytics.</value></data>
+  <data name="Features.AiAssistant.Name" xml:space="preserve"><value>AI Assistant</value></data>
+  <data name="Features.AiAssistant.Description" xml:space="preserve"><value>AI-powered scheduling insights, demand forecasting, and assistant workflows.</value></data>
+  <data name="Features.DesktopApplication.Name" xml:space="preserve"><value>Desktop Application</value></data>
+  <data name="Features.DesktopApplication.Description" xml:space="preserve"><value>Connect native desktop counter and reception terminal applications.</value></data>
+  <data name="Reasons.Available" xml:space="preserve"><value>Feature is available.</value></data>
+  <data name="Reasons.UnknownFeature" xml:space="preserve"><value>The requested feature is not recognized.</value></data>
+  <data name="Reasons.PlannedFeature" xml:space="preserve"><value>This feature is planned and not yet available.</value></data>
+  <data name="Reasons.RetiredFeature" xml:space="preserve"><value>This feature has been retired and is no longer available.</value></data>
+  <data name="Reasons.GloballyFullDisabled" xml:space="preserve"><value>This feature is temporarily unavailable platform-wide.</value></data>
+  <data name="Reasons.GloballyRestricted" xml:space="preserve"><value>This feature is currently in restricted mode platform-wide.</value></data>
+  <data name="Reasons.TenantFullDisabled" xml:space="preserve"><value>This feature is disabled for your organization.</value></data>
+  <data name="Reasons.TenantRestricted" xml:space="preserve"><value>This feature is currently restricted for your organization.</value></data>
+  <data name="Reasons.BranchFullDisabled" xml:space="preserve"><value>This feature is disabled for this branch.</value></data>
+  <data name="Reasons.BranchRestricted" xml:space="preserve"><value>This feature is currently restricted for this branch.</value></data>
+  <data name="Reasons.NotInSubscription" xml:space="preserve"><value>This feature is not included in your current subscription plan.</value></data>
+  <data name="Reasons.SubscriptionRestricted" xml:space="preserve"><value>Your subscription is in restricted mode. Existing data remains accessible, but new usage is blocked.</value></data>
+  <data name="Reasons.TenantDenied" xml:space="preserve"><value>Company access is currently denied.</value></data>
+  <data name="Reasons.DependencyUnavailable" xml:space="preserve"><value>A required prerequisite feature is currently unavailable.</value></data>
+</root>

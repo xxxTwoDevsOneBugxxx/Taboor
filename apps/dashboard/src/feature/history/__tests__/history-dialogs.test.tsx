@@ -209,4 +209,79 @@ describe('HistoryDetailDialog, HistoryChangeList, and RoleDetailDialog Activity'
     expect(screen.getByText('Taboor Admin')).toBeInTheDocument()
     expect(screen.getAllByText('Support Lead').length).toBeGreaterThanOrEqual(1)
   })
+
+  it('expands HistoryDetailDialog width for large payloads and formats JSON changes', async () => {
+    await i18n.changeLanguage('en')
+    setMockHistorySensitive(true)
+    rolesServer.use(
+      http.get('*/api/platform/history/:id', () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            id: 'hist-large',
+            createdAt: new Date().toISOString(),
+            actorUserId: 'u-1',
+            actorDisplayName: 'Admin',
+            actorEmail: 'admin@taboor.sa',
+            eventKey: 'plans.entitlements.updated',
+            actionKey: 'update',
+            moduleKey: 'features',
+            actionLabel: 'Update',
+            eventTitle: 'Updated plan entitlements',
+            moduleLabel: 'Features & Entitlements',
+            entityType: 'Plan',
+            entityId: '1',
+            resourceName: 'Pro Plan',
+            targetUserId: null,
+            tenantId: null,
+            branchId: null,
+            scope: 'Platform',
+            scopeLabel: 'Platform',
+            outcome: 'Success',
+            outcomeLabel: 'Success',
+            reason: null,
+            canNavigateToResource: false,
+            resourceRoute: null,
+            hasChanges: true,
+            changeCount: 1,
+            canViewSensitiveData: true,
+            ipAddress: '127.0.0.1',
+            userAgent: 'Vitest',
+            correlationId: 'corr-large',
+            retentionExpiresAt: null,
+            retentionPolicyVersion: 1,
+            changes: [
+              {
+                fieldKey: 'entitlements',
+                fieldLabel: 'Entitlements',
+                previousValue: '{"Features.BranchManagement":true}',
+                newValue:
+                  '{"Features.BranchManagement":true,"Features.ServiceManagement":true,"Features.StaffManagement":true}',
+                valueType: 'json',
+                isSensitive: false,
+              },
+            ],
+            metadata: null,
+          },
+        }),
+      ),
+    )
+
+    renderWithProviders(
+      <HistoryDetailDialog
+        historyId="hist-large"
+        open={true}
+        onOpenChange={() => {}}
+      />,
+    )
+
+    expect(
+      await screen.findByText('Updated plan entitlements'),
+    ).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.className).toContain('980px')
+    expect(
+      screen.getByText(/"Features\.ServiceManagement": true/),
+    ).toBeInTheDocument()
+  })
 })

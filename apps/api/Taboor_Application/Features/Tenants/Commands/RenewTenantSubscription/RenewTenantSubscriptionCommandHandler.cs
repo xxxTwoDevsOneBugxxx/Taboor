@@ -3,6 +3,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Plans.Common;
 using Taboor_Application.Features.Subscriptions.Common;
@@ -20,7 +22,9 @@ namespace Taboor_Application.Features.Tenants.Commands.RenewTenantSubscription;
 public class RenewTenantSubscriptionCommandHandler(
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
-    IAuditLogService auditLogService)
+    IAuditLogService auditLogService,
+    IFeatureRegistry featureRegistry,
+    IFeatureCacheService featureCache)
     : IRequestHandler<RenewTenantSubscriptionCommand>
 {
     public async Task Handle(RenewTenantSubscriptionCommand request, CancellationToken ct)
@@ -106,7 +110,12 @@ public class RenewTenantSubscriptionCommandHandler(
                     freshPlan.Name);
 
                 context.TenantSubscriptionTermHistories.Add(history);
+                await SubscriptionEntitlementSnapshotHelper.ArchiveToTermHistoryAsync(
+                    context, currentSub.Id, history.Id, request.TenantId, now, ct);
+                await SubscriptionEntitlementSnapshotHelper.ReplaceFromPlanAsync(
+                    context, featureRegistry, currentSub.Id, request.TenantId, freshPlan.Id, now, ct);
                 await context.SaveChangesAsync(ct);
+                await featureCache.BumpTenantVersionAsync(request.TenantId, ct);
 
                 await auditLogService.WriteAsync(new AuditLogEntry(
                     Action: "Subscription.RenewedWithCurrentTerms",
@@ -151,7 +160,10 @@ public class RenewTenantSubscriptionCommandHandler(
                     currentUserService.UserId);
 
                 context.TenantSubscriptionTermHistories.Add(history);
+                await SubscriptionEntitlementSnapshotHelper.ArchiveToTermHistoryAsync(
+                    context, currentSub.Id, history.Id, request.TenantId, now, ct);
                 await context.SaveChangesAsync(ct);
+                await featureCache.BumpTenantVersionAsync(request.TenantId, ct);
 
                 var planName = !string.IsNullOrWhiteSpace(currentSub.PlanNameSnapshot)
                     ? currentSub.PlanNameSnapshot

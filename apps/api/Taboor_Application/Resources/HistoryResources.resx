@@ -255,4 +255,23 @@
   <data name="Fields.autoRenew" xml:space="preserve"><value>Auto-Renew</value></data>
   <data name="Fields.scheduledCancellationEffectiveAt" xml:space="preserve"><value>Scheduled Cancellation Effective At</value></data>
   <data name="Fields.additionalDays" xml:space="preserve"><value>Additional Days</value></data>
+  <data name="Modules.features" xml:space="preserve"><value>Features &amp; Entitlements</value></data>
+  <data name="SystemResources.PlatformFeatures" xml:space="preserve"><value>Features &amp; Entitlements</value></data>
+  <data name="Events.features.global_updated" xml:space="preserve"><value>Updated global feature availability</value></data>
+  <data name="Events.features.global_restricted" xml:space="preserve"><value>Restricted feature platform-wide</value></data>
+  <data name="Events.features.global_restored" xml:space="preserve"><value>Restored global feature availability</value></data>
+  <data name="Events.features.global_expired" xml:space="preserve"><value>Global feature restriction expired</value></data>
+  <data name="Events.features.plan_entitlements_updated" xml:space="preserve"><value>Updated plan feature entitlements</value></data>
+  <data name="Events.features.tenant_override_created" xml:space="preserve"><value>Created tenant feature override</value></data>
+  <data name="Events.features.tenant_override_updated" xml:space="preserve"><value>Updated tenant feature override</value></data>
+  <data name="Events.features.tenant_override_revoked" xml:space="preserve"><value>Revoked tenant feature override</value></data>
+  <data name="Events.features.branch_override_created" xml:space="preserve"><value>Created branch feature override</value></data>
+  <data name="Events.features.branch_override_updated" xml:space="preserve"><value>Updated branch feature override</value></data>
+  <data name="Events.features.branch_override_revoked" xml:space="preserve"><value>Revoked branch feature override</value></data>
+  <data name="Events.features.override_expired" xml:space="preserve"><value>Feature override expired automatically</value></data>
+  <data name="Events.features.viewed" xml:space="preserve"><value>Viewed feature details</value></data>
+  <data name="Fields.featureKey" xml:space="preserve"><value>Feature</value></data>
+  <data name="Fields.restrictionMode" xml:space="preserve"><value>Restriction Mode</value></data>
+  <data name="Fields.overrideState" xml:space="preserve"><value>Override State</value></data>
+  <data name="Fields.entitlements" xml:space="preserve"><value>Feature Entitlements</value></data>
 </root>

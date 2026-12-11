@@ -14,6 +14,8 @@ import {
 import { SegmentedControl } from '#/components/ui/segmented-control'
 import { Skeleton } from '#/components/ui/skeleton'
 import { useIntentionalViewTracking } from '#/feature/history/hooks/use-intentional-view-tracking'
+import { useFeaturesRegistry } from '#/feature/features/hooks/use-features'
+import { useHasPlatformPermission } from '#/feature/roles/hooks/use-roles'
 import {
   QuotaStatusBadge,
   SubscriptionStatusBadge,
@@ -45,6 +47,12 @@ export function SubscriptionDetailDialog({
   canViewActivity,
 }: SubscriptionDetailDialogProps) {
   const { t, i18n } = useTranslation('subscriptions')
+  const canViewFeatures = useHasPlatformPermission('Platform.Features.View')
+  const { data: registryFeatures = [] } = useFeaturesRegistry({}, open && canViewFeatures)
+  const featureNameByKey = React.useMemo(
+    () => new Map(registryFeatures.map((f) => [f.key, f.name])),
+    [registryFeatures],
+  )
   const [lastId, setLastId] = React.useState<string | null>(null)
   React.useEffect(() => {
     if (subscriptionId) setLastId(subscriptionId)
@@ -331,6 +339,21 @@ export function SubscriptionDetailDialog({
                       }
                     />
                   </div>
+
+                  {detail.entitledFeatureKeys && detail.entitledFeatureKeys.length > 0 && (
+                    <div className="rounded-lg border border-border/70 p-4">
+                      <div className="mb-2 text-xs font-medium text-muted-foreground">
+                        Contracted Feature Entitlements
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {detail.entitledFeatureKeys.map((fk) => (
+                          <Badge key={fk} variant="outline" className="text-xs">
+                            {featureNameByKey.get(fk) ?? fk}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="rounded-lg border border-border/70 p-4">
                     <div className="flex items-center justify-between text-xs font-medium">

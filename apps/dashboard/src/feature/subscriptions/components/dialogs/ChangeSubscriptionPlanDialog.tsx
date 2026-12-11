@@ -22,6 +22,8 @@ import {
 import { Spinner } from '#/components/ui/spinner'
 import { toast } from '#/components/ui/toast'
 import { usePlans } from '#/feature/plans/hooks/use-plans'
+import { useFeaturesRegistry } from '#/feature/features/hooks/use-features'
+import { useHasPlatformPermission } from '#/feature/roles/hooks/use-roles'
 import { extractTenantErrorMessage } from '#/feature/tenants/hooks/use-tenants'
 import type { BillingCycle } from '#/feature/tenants/types/tenant-types'
 import { normalizeBillingCycle } from '#/feature/tenants/types/tenant-types'
@@ -44,6 +46,12 @@ export function ChangeSubscriptionPlanDialog({
   onOpenChange,
 }: ChangeSubscriptionPlanDialogProps) {
   const { t, i18n } = useTranslation('subscriptions')
+  const canViewFeatures = useHasPlatformPermission('Platform.Features.View')
+  const { data: registryFeatures = [] } = useFeaturesRegistry({}, open && canViewFeatures)
+  const featureNameByKey = React.useMemo(
+    () => new Map(registryFeatures.map((f) => [f.key, f.name])),
+    [registryFeatures],
+  )
   const [lastSub, setLastSub] = React.useState<SubscriptionActionTarget | null>(null)
   React.useEffect(() => {
     if (subscription) setLastSub(subscription)
@@ -253,6 +261,21 @@ export function ChangeSubscriptionPlanDialog({
                       date: formatLocalDate(eligibility.currentEndDate, i18n.language),
                     })}
                   </p>
+                  {((eligibility.addedFeatureKeys?.length ?? 0) > 0 ||
+                    (eligibility.removedFeatureKeys?.length ?? 0) > 0) && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {eligibility.addedFeatureKeys?.map((fk) => (
+                        <Badge key={`add-${fk}`} variant="success" className="text-[11px]">
+                          +{featureNameByKey.get(fk) ?? fk}
+                        </Badge>
+                      ))}
+                      {eligibility.removedFeatureKeys?.map((fk) => (
+                        <Badge key={`rem-${fk}`} variant="warning" className="text-[11px]">
+                          -{featureNameByKey.get(fk) ?? fk}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {!eligibility.isEligible ? (

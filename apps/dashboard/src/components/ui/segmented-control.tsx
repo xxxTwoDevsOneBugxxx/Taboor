@@ -51,12 +51,30 @@ export function SegmentedControl<T extends string>({
 
   React.useEffect(() => {
     const container = containerRef.current
-    if (!container || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => {
-      updateIndicator()
+    if (!container) return
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            updateIndicator()
+          })
+        : null
+    observer?.observe(container)
+
+    const dirObserver =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => {
+            requestAnimationFrame(updateIndicator)
+          })
+        : null
+    dirObserver?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['dir'],
     })
-    observer.observe(container)
-    return () => observer.disconnect()
+
+    return () => {
+      observer?.disconnect()
+      dirObserver?.disconnect()
+    }
   }, [updateIndicator])
 
   return (

@@ -14,6 +14,9 @@ import {
 import { SegmentedControl } from '#/components/ui/segmented-control'
 import { Skeleton } from '#/components/ui/skeleton'
 import { useIntentionalViewTracking } from '#/feature/history/hooks/use-intentional-view-tracking'
+import { FeatureAccessModeBadge } from '#/feature/features/components/FeatureStatusBadges'
+import { useTenantEffectiveFeatures } from '#/feature/features/hooks/use-features'
+import { useHasPlatformPermission } from '#/feature/roles/hooks/use-roles'
 import { formatLocalDate, formatLocalDateTime } from '#/lib/date-format'
 import { useTenant, useTenantActivity } from '../hooks/use-tenants'
 import {
@@ -22,7 +25,7 @@ import {
   TenantStatusBadge,
 } from './TenantStatusBadges'
 
-type DetailTab = 'overview' | 'members' | 'subscription' | 'usage' | 'activity'
+type DetailTab = 'overview' | 'members' | 'subscription' | 'usage' | 'features' | 'activity'
 
 interface TenantDetailDialogProps {
   tenantId: string | null
@@ -49,6 +52,7 @@ export function TenantDetailDialog({
   canViewActivity,
 }: TenantDetailDialogProps) {
   const { t, i18n } = useTranslation('tenants')
+  const canViewFeatures = useHasPlatformPermission('Platform.Features.View')
   const [tab, setTab] = React.useState<DetailTab>('overview')
   const [activityPage, setActivityPage] = React.useState(1)
   const [lastTenantId, setLastTenantId] = React.useState<string | null>(tenantId)
@@ -75,6 +79,13 @@ export function TenantDetailDialog({
     }
   }, [open, tenantId])
 
+  const { data: featuresOverview, isLoading: isFeaturesLoading } =
+    useTenantEffectiveFeatures(
+      activeId,
+      null,
+      open && tab === 'features' && canViewFeatures && Boolean(activeId),
+    )
+
   useIntentionalViewTracking(
     open && Boolean(detail),
     detail
@@ -96,6 +107,7 @@ export function TenantDetailDialog({
       : []),
     { value: 'subscription', label: t('details.tabs.subscription') },
     ...(canViewUsage ? [{ value: 'usage', label: t('details.tabs.usage') }] : []),
+    ...(canViewFeatures ? [{ value: 'features', label: 'Features' }] : []),
     ...(canViewActivity
       ? [{ value: 'activity', label: t('details.tabs.activity') }]
       : []),
@@ -495,6 +507,41 @@ export function TenantDetailDialog({
                   </div>
                 )
               })}
+            </div>
+          )}
+
+          {detail && tab === 'features' && canViewFeatures && (
+            <div className="space-y-3">
+              {isFeaturesLoading ? (
+                <Skeleton className="h-32 w-full" />
+              ) : (
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {(featuresOverview?.features ?? []).map((f) => (
+                    <div
+                      key={f.featureKey}
+                      className="rounded-xl border border-border bg-surface-subtle/20 p-3 text-sm"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-foreground">
+                          {f.featureName}
+                        </span>
+                        <FeatureAccessModeBadge mode={f.effectiveAccessMode} />
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {f.reasonMessage}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {f.hasContractualEntitlement && (
+                          <Badge variant="outline">Contractual</Badge>
+                        )}
+                        {f.isEnabledByOverride && (
+                          <Badge variant="info">Override</Badge>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

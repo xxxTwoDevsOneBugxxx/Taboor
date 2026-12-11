@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.ServiceInterfaces;
@@ -27,7 +28,8 @@ public class UndoScheduledCancellationValidator : AbstractValidator<UndoSchedule
 public class UndoScheduledCancellationCommandHandler(
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
-    IAuditLogService auditLogService)
+    IAuditLogService auditLogService,
+    IFeatureCacheService featureCache)
     : IRequestHandler<UndoScheduledCancellationCommand>
 {
     public async Task Handle(UndoScheduledCancellationCommand request, CancellationToken ct)
@@ -107,6 +109,7 @@ public class UndoScheduledCancellationCommandHandler(
                 TenantId: sub.TenantId), saveChanges: false, ct: ct);
 
             await context.SaveChangesAsync(ct);
+            await featureCache.BumpTenantVersionAsync(sub.TenantId, ct);
             await transaction.CommitAsync(ct);
         }
         catch

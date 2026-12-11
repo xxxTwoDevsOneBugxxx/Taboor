@@ -10,6 +10,7 @@ public static class HistoryModuleKeys
     public const string Plans = "plans";
     public const string Tenants = "tenants";
     public const string Subscriptions = "subscriptions";
+    public const string Features = "features";
     public const string History = "history";
     public const string System = "system";
 
@@ -20,6 +21,7 @@ public static class HistoryModuleKeys
         Plans,
         Tenants,
         Subscriptions,
+        Features,
         History
     ];
 }
@@ -129,6 +131,21 @@ public static class HistoryEventKeys
     public const string TrialExpired = "subscriptions.trial_expired";
     public const string SubscriptionAutoRenewUpdated = "subscriptions.auto_renew_updated";
     public const string SubscriptionViewed = "subscriptions.viewed";
+
+    // Features & Entitlements
+    public const string FeatureGlobalUpdated = "features.global_updated";
+    public const string FeatureGlobalRestricted = "features.global_restricted";
+    public const string FeatureGlobalRestored = "features.global_restored";
+    public const string FeatureGlobalExpired = "features.global_expired";
+    public const string PlanEntitlementsUpdated = "features.plan_entitlements_updated";
+    public const string TenantFeatureOverrideCreated = "features.tenant_override_created";
+    public const string TenantFeatureOverrideUpdated = "features.tenant_override_updated";
+    public const string TenantFeatureOverrideRevoked = "features.tenant_override_revoked";
+    public const string BranchFeatureOverrideCreated = "features.branch_override_created";
+    public const string BranchFeatureOverrideUpdated = "features.branch_override_updated";
+    public const string BranchFeatureOverrideRevoked = "features.branch_override_revoked";
+    public const string FeatureOverrideExpired = "features.override_expired";
+    public const string FeatureViewed = "features.viewed";
 
     // History
     public const string HistoryViewed = "history.viewed";

@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
@@ -13,7 +14,8 @@ namespace Taboor_Application.Features.Tenants.Commands.ActivateTenant;
 /// </summary>
 public class ActivateTenantCommandHandler(
     IApplicationDbContext context,
-    IAuditLogService auditLogService)
+    IAuditLogService auditLogService,
+    IFeatureCacheService featureCache)
     : IRequestHandler<ActivateTenantCommand>
 {
     public async Task Handle(ActivateTenantCommand request, CancellationToken cancellationToken)
@@ -87,6 +89,7 @@ public class ActivateTenantCommandHandler(
         try
         {
             await context.SaveChangesAsync(cancellationToken);
+            await featureCache.BumpTenantVersionAsync(tenant.Id, cancellationToken);
         }
         catch (DbUpdateConcurrencyException)
         {

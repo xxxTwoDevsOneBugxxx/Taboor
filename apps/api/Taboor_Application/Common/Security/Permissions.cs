@@ -108,4 +108,16 @@ public static class Permissions
         public const string View = "Platform.History.View";
         public const string ViewSensitiveData = "Platform.History.ViewSensitiveData";
     }
+
+    public static class Features
+    {
+        public const string Group = "Features";
+        public const string View = "Platform.Features.View";
+        public const string ManageGlobalFlags = "Platform.Features.ManageGlobalFlags";
+        public const string ManagePlanEntitlements = "Platform.Features.ManagePlanEntitlements";
+        public const string ManageTenantOverrides = "Platform.Features.ManageTenantOverrides";
+        public const string ManageBranchOverrides = "Platform.Features.ManageBranchOverrides";
+        public const string ViewAffectedTenants = "Platform.Features.ViewAffectedTenants";
+        public const string ViewActivity = "Platform.Features.ViewActivity";
+    }
 }

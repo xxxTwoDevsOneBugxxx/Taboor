@@ -4,6 +4,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Plans.Common;
 using Taboor_Application.Features.Subscriptions.Common;
@@ -34,7 +36,9 @@ public class ConvertTrialValidator : AbstractValidator<ConvertTrialCommand>
 public class ConvertTrialCommandHandler(
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
-    IAuditLogService auditLogService)
+    IAuditLogService auditLogService,
+    IFeatureRegistry featureRegistry,
+    IFeatureCacheService featureCache)
     : IRequestHandler<ConvertTrialCommand>
 {
     public async Task Handle(ConvertTrialCommand request, CancellationToken ct)
@@ -129,6 +133,11 @@ public class ConvertTrialCommandHandler(
                 newPlanId: targetPlan.Id);
 
             context.TenantSubscriptionTermHistories.Add(history);
+            await SubscriptionEntitlementSnapshotHelper.ArchiveToTermHistoryAsync(
+                context, sub.Id, history.Id, sub.TenantId, now, ct);
+            await SubscriptionEntitlementSnapshotHelper.ReplaceFromPlanAsync(
+                context, featureRegistry, sub.Id, sub.TenantId, targetPlan.Id, now, ct);
+            await featureCache.BumpTenantVersionAsync(sub.TenantId, ct);
 
             if (sub.Tenant.Status == TenantStatus.Pending)
             {

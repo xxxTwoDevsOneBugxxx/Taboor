@@ -17,7 +17,7 @@ namespace Taboor_Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -606,6 +606,185 @@ namespace Taboor_Infrastructure.Migrations
                     b.ToTable("BranchWorkingHours", (string)null);
                 });
 
+            modelBuilder.Entity("Taboor_Domain.Entities.FeatureConfigVersion", b =>
+                {
+                    b.Property<string>("ScopeKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ScopeKey");
+
+                    b.ToTable("FeatureConfigVersions", (string)null);
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.FeatureOverride", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("EffectiveFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ExpiredProcessedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FeatureKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("RestrictionMode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("RevocationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RevokedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId", "IsActive")
+                        .HasDatabaseName("IX_FeatureOverrides_Branch_Active")
+                        .HasFilter("[BranchId] IS NOT NULL");
+
+                    b.HasIndex("BranchId", "TenantId");
+
+                    b.HasIndex("TenantId", "IsActive", "ExpiresAt")
+                        .HasDatabaseName("IX_FeatureOverrides_Tenant_Active_ExpiresAt");
+
+                    b.HasIndex("FeatureKey", "Scope", "TenantId", "BranchId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_FeatureOverrides_Active_Scope")
+                        .HasFilter("[IsActive] = 1");
+
+                    b.ToTable("FeatureOverrides", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_FeatureOverrides_Scope_BranchId", "([Scope] = 'Tenant' AND [BranchId] IS NULL) OR ([Scope] = 'Branch' AND [BranchId] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.GlobalFeatureFlag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EffectiveFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ExpiredProcessedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FeatureKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("RestrictionMode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("IX_GlobalFeatureFlags_ExpiresAt");
+
+                    b.HasIndex("FeatureKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GlobalFeatureFlags_FeatureKey");
+
+                    b.ToTable("GlobalFeatureFlags", (string)null);
+                });
+
             modelBuilder.Entity("Taboor_Domain.Entities.OtpCode", b =>
                 {
                     b.Property<int>("Id")
@@ -766,6 +945,39 @@ namespace Taboor_Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Plans", (string)null);
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.PlanFeatureEntitlement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("FeatureKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("PlanId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FeatureKey")
+                        .HasDatabaseName("IX_PlanFeatureEntitlements_FeatureKey");
+
+                    b.HasIndex("PlanId", "FeatureKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PlanFeatureEntitlements_PlanId_FeatureKey");
+
+                    b.ToTable("PlanFeatureEntitlements", (string)null);
                 });
 
             modelBuilder.Entity("Taboor_Domain.Entities.PlanPrice", b =>
@@ -1293,6 +1505,73 @@ namespace Taboor_Infrastructure.Migrations
                     b.ToTable("TenantSubscriptions", (string)null);
                 });
 
+            modelBuilder.Entity("Taboor_Domain.Entities.TenantSubscriptionFeatureEntitlement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CapturedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FeatureKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsMigrationInitialized")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TenantSubscriptionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "FeatureKey")
+                        .HasDatabaseName("IX_TenantSubFeatureEntitlements_TenantId_FeatureKey");
+
+                    b.HasIndex("TenantSubscriptionId", "FeatureKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_TenantSubFeatureEntitlements_SubId_FeatureKey");
+
+                    b.ToTable("TenantSubscriptionFeatureEntitlements", (string)null);
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.TenantSubscriptionTermFeatureEntitlement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CapturedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FeatureKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsMigrationInitialized")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TenantSubscriptionTermHistoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantSubscriptionTermHistoryId", "FeatureKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_TenantSubTermFeatureEntitlements_TermId_FeatureKey");
+
+                    b.ToTable("TenantSubscriptionTermFeatureEntitlements", (string)null);
+                });
+
             modelBuilder.Entity("Taboor_Domain.Entities.TenantSubscriptionTermHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1563,6 +1842,25 @@ namespace Taboor_Infrastructure.Migrations
                     b.Navigation("Branch");
                 });
 
+            modelBuilder.Entity("Taboor_Domain.Entities.FeatureOverride", b =>
+                {
+                    b.HasOne("Taboor_Domain.Entities.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Taboor_Domain.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId", "TenantId")
+                        .HasPrincipalKey("Id", "TenantId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Tenant");
+                });
+
             modelBuilder.Entity("Taboor_Domain.Entities.PendingEmailChange", b =>
                 {
                     b.HasOne("Taboor_Domain.Entities.ApplicationUser", "User")
@@ -1572,6 +1870,17 @@ namespace Taboor_Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.PlanFeatureEntitlement", b =>
+                {
+                    b.HasOne("Taboor_Domain.Entities.Plan", "Plan")
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Plan");
                 });
 
             modelBuilder.Entity("Taboor_Domain.Entities.PlanPrice", b =>
@@ -1650,6 +1959,28 @@ namespace Taboor_Infrastructure.Migrations
                     b.Navigation("PlanPrice");
 
                     b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.TenantSubscriptionFeatureEntitlement", b =>
+                {
+                    b.HasOne("Taboor_Domain.Entities.TenantSubscription", "TenantSubscription")
+                        .WithMany()
+                        .HasForeignKey("TenantSubscriptionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TenantSubscription");
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.TenantSubscriptionTermFeatureEntitlement", b =>
+                {
+                    b.HasOne("Taboor_Domain.Entities.TenantSubscriptionTermHistory", "TermHistory")
+                        .WithMany()
+                        .HasForeignKey("TenantSubscriptionTermHistoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TermHistory");
                 });
 
             modelBuilder.Entity("Taboor_Domain.Entities.TenantSubscriptionTermHistory", b =>

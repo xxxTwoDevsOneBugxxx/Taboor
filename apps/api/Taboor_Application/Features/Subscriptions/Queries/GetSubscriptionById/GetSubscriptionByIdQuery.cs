@@ -83,9 +83,20 @@ public class GetSubscriptionByIdQueryHandler(
                     h.SupersededAt,
                     h.ChangeType,
                     h.ActorUserId,
-                    h.Reason))
+                    h.Reason,
+                    context.TenantSubscriptionTermFeatureEntitlements
+                        .Where(e => e.TenantSubscriptionTermHistoryId == h.Id)
+                        .Select(e => e.FeatureKey)
+                        .ToList()))
                 .ToListAsync(ct);
         }
+
+        var entitledFeatureKeys = await context.TenantSubscriptionFeatureEntitlements
+            .AsNoTracking()
+            .Where(e => e.TenantSubscriptionId == sub.Id)
+            .OrderBy(e => e.FeatureKey)
+            .Select(e => e.FeatureKey)
+            .ToListAsync(ct);
 
         var isEffective = sub.IsActiveOrInTrial(now);
         var effectiveStatus = !isEffective && (sub.Status == SubscriptionStatus.Active || sub.Status == SubscriptionStatus.Trialing)
@@ -151,6 +162,7 @@ public class GetSubscriptionByIdQueryHandler(
             CanExtendTrial: tenantActive && isTrialActive,
             CanConvertTrial: tenantActive && isTrialActive,
             CanScheduleCancellation: tenantActive && isEffective && !sub.CancelAtPeriodEnd,
-            CanUndoCancellation: tenantActive && isEffective && sub.CancelAtPeriodEnd);
+            CanUndoCancellation: tenantActive && isEffective && sub.CancelAtPeriodEnd,
+            EntitledFeatureKeys: entitledFeatureKeys);
     }
 }

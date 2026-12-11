@@ -70,7 +70,8 @@ public record SubscriptionTermHistoryDto(
     DateTime SupersededAt,
     string ChangeType,
     string? ActorUserId,
-    string? Reason
+    string? Reason,
+    IReadOnlyList<string>? EntitledFeatureKeys = null
 );
 
 public record PlatformSubscriptionDetailDto(
@@ -117,7 +118,8 @@ public record PlatformSubscriptionDetailDto(
     bool CanExtendTrial,
     bool CanConvertTrial,
     bool CanScheduleCancellation,
-    bool CanUndoCancellation
+    bool CanUndoCancellation,
+    IReadOnlyList<string>? EntitledFeatureKeys = null
 );
 
 public record QuotaViolationDto(
@@ -143,7 +145,9 @@ public record PlanChangeEligibilityDto(
     DateTime EffectiveAt,
     DateTime CurrentEndDate,
     IReadOnlyList<QuotaViolationDto> Violations,
-    IReadOnlyList<string> UnavailableResources
+    IReadOnlyList<string> UnavailableResources,
+    IReadOnlyList<string>? AddedFeatureKeys = null,
+    IReadOnlyList<string>? RemovedFeatureKeys = null
 );
 
 public record SubscriptionPlanOptionDto(

@@ -4,16 +4,20 @@ using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Branches.DTOs;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 
 namespace Taboor_Application.Features.Branches.Queries.GetBranchById;
 
 public class GetBranchByIdQueryHandler(
     ITenantContext tenantContext,
-    IApplicationDbContext context) : IRequestHandler<GetBranchByIdQuery, BranchDto>
+    IApplicationDbContext context,
+    IFeatureResolutionService featureResolution) : IRequestHandler<GetBranchByIdQuery, BranchDto>
 {
     public async Task<BranchDto> Handle(GetBranchByIdQuery request, CancellationToken ct)
     {
         var tenantCtx = await tenantContext.GetRequiredTenantForReadAsync(ct);
+        await featureResolution.EnsureFeatureAccessAsync(FeatureKeys.BranchManagement, tenantCtx.TenantId, FeatureOperationType.Read, ct: ct);
 
         var branch = await context.Branches
             .AsNoTracking()

@@ -20,6 +20,7 @@ public static class HistoryAuthorizationHelper
         [HistoryModuleKeys.Plans] = Permissions.Plans.View,
         [HistoryModuleKeys.Tenants] = Permissions.Tenants.View,
         [HistoryModuleKeys.Subscriptions] = Permissions.Subscriptions.View,
+        [HistoryModuleKeys.Features] = Permissions.Features.View,
         [HistoryModuleKeys.History] = Permissions.History.View
     };
 

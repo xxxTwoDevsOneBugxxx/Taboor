@@ -30,6 +30,7 @@ interface DataTablePaginationProps<TData> {
   table: Table<TData>
   serverPagination?: ServerPaginationConfig
   pageSizeOptions?: number[]
+  showPageSizeSelector?: boolean
   className?: string
 }
 
@@ -37,6 +38,7 @@ export function DataTablePagination<TData>({
   table,
   serverPagination,
   pageSizeOptions = [10, 20, 30, 50],
+  showPageSizeSelector = true,
   className,
 }: DataTablePaginationProps<TData>) {
   const direction = useDirection()
@@ -168,7 +170,7 @@ export function DataTablePagination<TData>({
 
         {/* Mobile Compact Page Size Dropdown + Total Count */}
         <div className="flex sm:hidden items-center gap-1.5">
-          {renderPageSizeDropdown(true)}
+          {showPageSizeSelector && renderPageSizeDropdown(true)}
           <span className="text-[11px] text-muted-foreground/80 whitespace-nowrap">
             {isRtl ? `${totalCount} عنصر` : `${totalCount} items`}
           </span>
@@ -178,12 +180,14 @@ export function DataTablePagination<TData>({
       {/* End: Desktop (Page Size) + Page Info + Navigation Buttons */}
       <div className="flex items-center gap-2 sm:gap-6">
         {/* Desktop Page Size Selector */}
-        <div className="hidden sm:flex items-center gap-2">
-          <span className="whitespace-nowrap">
-            {isRtl ? 'الصفوف في الصفحة:' : 'Rows per page:'}
-          </span>
-          {renderPageSizeDropdown(false)}
-        </div>
+        {showPageSizeSelector && (
+          <div className="hidden sm:flex items-center gap-2">
+            <span className="whitespace-nowrap">
+              {isRtl ? 'الصفوف في الصفحة:' : 'Rows per page:'}
+            </span>
+            {renderPageSizeDropdown(false)}
+          </div>
+        )}
 
         {/* Current Page Display */}
         <div className="flex items-center justify-center font-medium text-foreground text-xs whitespace-nowrap">

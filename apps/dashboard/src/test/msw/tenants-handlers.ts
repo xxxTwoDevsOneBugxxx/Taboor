@@ -309,6 +309,7 @@ export const tenantsHandlers = [
   http.get('*/api/Tenants', ({ request }) => {
     const url = new URL(request.url)
     const deletedOnly = url.searchParams.get('deletedOnly') === 'true'
+    const hasBranchesOnly = url.searchParams.get('hasBranchesOnly') === 'true'
     const search = (url.searchParams.get('search') ?? '').trim().toLowerCase()
     const status = url.searchParams.get('status')
     const subStatus = url.searchParams.get('subStatus')
@@ -316,7 +317,7 @@ export const tenantsHandlers = [
     const category = url.searchParams.get('category')
 
     let rows = mockTenants
-      .filter((x) => x.detail.isDeleted === deletedOnly)
+      .filter((x) => x.detail.isDeleted === deletedOnly && (!hasBranchesOnly || (!x.detail.isDeleted && x.branchesCount > 0)))
       .map(toListItem)
 
     if (search) {

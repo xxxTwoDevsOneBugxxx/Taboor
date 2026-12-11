@@ -62,6 +62,7 @@ public class TenantsController(
         [FromQuery] bool deletedOnly = false,
         [FromQuery] string? sortBy = null,
         [FromQuery] bool sortDescending = true,
+        [FromQuery] bool hasBranchesOnly = false,
         CancellationToken ct = default)
     {
         var query = new GetAllTenantsQuery(
@@ -76,7 +77,8 @@ public class TenantsController(
             creationSource,
             deletedOnly,
             sortBy,
-            sortDescending);
+            sortDescending,
+            hasBranchesOnly);
 
         var result = await sender.Send(query, ct);
 

@@ -3,6 +3,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Plans.Common;
 using Taboor_Application.Features.Subscriptions.Common;
@@ -20,7 +22,9 @@ namespace Taboor_Application.Features.Tenants.Commands.ChangeTenantPlan;
 public class ChangeTenantPlanCommandHandler(
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
-    IAuditLogService auditLogService)
+    IAuditLogService auditLogService,
+    IFeatureRegistry featureRegistry,
+    IFeatureCacheService featureCache)
     : IRequestHandler<ChangeTenantPlanCommand>
 {
     public async Task Handle(ChangeTenantPlanCommand request, CancellationToken ct)
@@ -152,6 +156,10 @@ public class ChangeTenantPlanCommandHandler(
                     changeType: changeType);
 
                 context.TenantSubscriptionTermHistories.Add(history);
+                await SubscriptionEntitlementSnapshotHelper.ArchiveToTermHistoryAsync(
+                    context, currentSub.Id, history.Id, tenant.Id, now, ct);
+                await SubscriptionEntitlementSnapshotHelper.ReplaceFromPlanAsync(
+                    context, featureRegistry, currentSub.Id, tenant.Id, newPlan.Id, now, ct);
                 targetSubId = currentSub.Id;
             }
             else
@@ -184,10 +192,13 @@ public class ChangeTenantPlanCommandHandler(
                     actorUserId: currentUserService.UserId);
 
                 context.TenantSubscriptions.Add(activeSubscription);
+                await SubscriptionEntitlementSnapshotHelper.CaptureFromPlanAsync(
+                    context, featureRegistry, activeSubscription.Id, tenant.Id, newPlan.Id, now, ct);
                 targetSubId = activeSubscription.Id;
             }
 
             await context.SaveChangesAsync(ct);
+            await featureCache.BumpTenantVersionAsync(tenant.Id, ct);
 
             await auditLogService.WriteAsync(new AuditLogEntry(
                 Action: auditAction,

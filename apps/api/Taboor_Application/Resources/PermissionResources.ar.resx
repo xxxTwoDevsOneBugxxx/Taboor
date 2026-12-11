@@ -523,4 +523,49 @@
   <data name="Permissions.History.ViewSensitiveData.Description" xml:space="preserve">
     <value>عرض البيانات الحساسة مثل البريد الإلكتروني للمنفذ وعنوان IP ومتصفح الطلب.</value>
   </data>
+  <data name="Groups.Features" xml:space="preserve">
+    <value>الميزات والصلاحيات التجارية</value>
+  </data>
+  <data name="Permissions.Features.View.Name" xml:space="preserve">
+    <value>عرض الميزات والاستحقاقات</value>
+  </data>
+  <data name="Permissions.Features.View.Description" xml:space="preserve">
+    <value>عرض سجل الميزات والأعلام العامة واستحقاقات الباقات واستثناءات الشركات والفروع.</value>
+  </data>
+  <data name="Permissions.Features.ManageGlobalFlags.Name" xml:space="preserve">
+    <value>إدارة الأعلام العامة للميزات</value>
+  </data>
+  <data name="Permissions.Features.ManageGlobalFlags.Description" xml:space="preserve">
+    <value>تفعيل أو تقييد أو تعطيل الميزات على مستوى المنصة بالكامل.</value>
+  </data>
+  <data name="Permissions.Features.ManagePlanEntitlements.Name" xml:space="preserve">
+    <value>إدارة ميزات الباقات</value>
+  </data>
+  <data name="Permissions.Features.ManagePlanEntitlements.Description" xml:space="preserve">
+    <value>إضافة أو إزالة الميزات التجارية المضمنة في باقات الاشتراك.</value>
+  </data>
+  <data name="Permissions.Features.ManageTenantOverrides.Name" xml:space="preserve">
+    <value>إدارة استثناءات الشركات للميزات</value>
+  </data>
+  <data name="Permissions.Features.ManageTenantOverrides.Description" xml:space="preserve">
+    <value>إنشاء وتعديل وإلغاء استثناءات الميزات على مستوى الشركة.</value>
+  </data>
+  <data name="Permissions.Features.ManageBranchOverrides.Name" xml:space="preserve">
+    <value>إدارة استثناءات الفروع للميزات</value>
+  </data>
+  <data name="Permissions.Features.ManageBranchOverrides.Description" xml:space="preserve">
+    <value>إنشاء وتعديل وإلغاء استثناءات الميزات على مستوى الفرع.</value>
+  </data>
+  <data name="Permissions.Features.ViewAffectedTenants.Name" xml:space="preserve">
+    <value>عرض الشركات المتأثرة</value>
+  </data>
+  <data name="Permissions.Features.ViewAffectedTenants.Description" xml:space="preserve">
+    <value>عرض أعداد الشركات والاشتراكات المتأثرة بالقيود العامة للميزات.</value>
+  </data>
+  <data name="Permissions.Features.ViewActivity.Name" xml:space="preserve">
+    <value>عرض نشاط الميزات</value>
+  </data>
+  <data name="Permissions.Features.ViewActivity.Description" xml:space="preserve">
+    <value>عرض سجل التدقيق لتغييرات الأعلام العامة واستحقاقات الباقات والاستثناءات.</value>
+  </data>
 </root>

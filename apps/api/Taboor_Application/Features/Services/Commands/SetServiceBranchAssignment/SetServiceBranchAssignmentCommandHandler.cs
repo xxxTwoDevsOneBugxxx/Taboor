@@ -3,6 +3,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.Services.DTOs;
 using Taboor_Application.Features.Tenants.Common;
 
@@ -10,13 +12,20 @@ namespace Taboor_Application.Features.Services.Commands.SetServiceBranchAssignme
 
 public class SetServiceBranchAssignmentCommandHandler(
     ITenantContext tenantContext,
-    IApplicationDbContext context) : IRequestHandler<SetServiceBranchAssignmentCommand, ServiceDto>
+    IApplicationDbContext context,
+    IFeatureResolutionService featureResolution) : IRequestHandler<SetServiceBranchAssignmentCommand, ServiceDto>
 {
     public async Task<ServiceDto> Handle(SetServiceBranchAssignmentCommand request, CancellationToken ct)
     {
         var ctx = await tenantContext.GetRequiredActiveTenantAsync(
             ServiceSliceHelper.ServiceManagerRoles,
             ct);
+        await featureResolution.EnsureFeatureAccessAsync(
+            FeatureKeys.ServiceManagement,
+            ctx.TenantId,
+            request.IsActive ? FeatureOperationType.NewUsage : FeatureOperationType.ManageExisting,
+            branchId: request.BranchId,
+            ct: ct);
 
         await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         await TenantMembershipRules.LockTenantAsync(context, ctx.TenantId, ct);

@@ -2,6 +2,8 @@ using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Taboor_Application.Common.Behaviors;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Services;
 
@@ -34,6 +36,11 @@ namespace Taboor_Application.Config
             // History registry & localization
             services.AddSingleton<IHistoryEventRegistry>(HistoryEventRegistry.Default);
             services.AddScoped<IHistoryLocalizer, HistoryLocalizer>();
+
+            // Feature registry, localization & resolution
+            services.AddSingleton<IFeatureRegistry>(FeatureRegistry.Default);
+            services.AddScoped<IFeatureLocalizer, FeatureLocalizer>();
+            services.AddScoped<IFeatureResolutionService, FeatureResolutionService>();
 
             return services;
         }

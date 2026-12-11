@@ -54,11 +54,34 @@ public class GetPlanChangeEligibilityQueryHandler(IApplicationDbContext context)
             request.TargetPlanPriceId,
             request.TargetBillingCycle);
 
-        return await SubscriptionPlanChangeEvaluator.EvaluateAsync(
+        var result = await SubscriptionPlanChangeEvaluator.EvaluateAsync(
             context,
             currentSub,
             targetPlan,
             selectedPrice,
             ct);
+
+        var currentFeatures = (await context.TenantSubscriptionFeatureEntitlements
+            .AsNoTracking()
+            .Where(e => e.TenantSubscriptionId == currentSub.Id)
+            .Select(e => e.FeatureKey)
+            .ToListAsync(ct))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var targetFeatures = (await context.PlanFeatureEntitlements
+            .AsNoTracking()
+            .Where(e => e.PlanId == targetPlan.Id)
+            .Select(e => e.FeatureKey)
+            .ToListAsync(ct))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var added = targetFeatures.Except(currentFeatures, StringComparer.OrdinalIgnoreCase).OrderBy(x => x).ToList();
+        var removed = currentFeatures.Except(targetFeatures, StringComparer.OrdinalIgnoreCase).OrderBy(x => x).ToList();
+
+        return result with
+        {
+            AddedFeatureKeys = added,
+            RemovedFeatureKeys = removed
+        };
     }
 }
