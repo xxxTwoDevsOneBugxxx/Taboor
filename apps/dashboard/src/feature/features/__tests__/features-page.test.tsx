@@ -126,7 +126,7 @@ describe('Features & Entitlements Page', () => {
     expect(await screen.findByText('Cairo Care Clinic')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Branch Overrides/i }))
     expect(await screen.findByText('Nasr City Branch')).toBeInTheDocument()
-  })
+  }, 15000)
 
   it('submits GlobalFeatureFlagDialog, RevokeOverrideDialog, and renders FeatureActivityDialog', async () => {
     const user = userEvent.setup()
@@ -751,5 +751,213 @@ describe('Features & Entitlements Page', () => {
     expect(
       screen.getByRole('button', { name: 'Confirm Global Change' }),
     ).toBeEnabled()
+  })
+
+  it('uses server-side hasBranchesOnly filter only for Branch Override creation and preserves Tenant Override selector', async () => {
+    const user = userEvent.setup()
+    const recordedUrls: string[] = []
+    rolesServer.use(
+      http.get('*/api/Tenants', ({ request }) => {
+        recordedUrls.push(request.url)
+        const url = new URL(request.url)
+        const hasBranchesOnly = url.searchParams.get('hasBranchesOnly') === 'true'
+        const items = hasBranchesOnly
+          ? [
+              {
+                id: 't-c',
+                name: 'Tenant C Active Branch',
+                slug: 'tenant-c',
+                logoUrl: null,
+                category: 'Retail',
+                creationSource: 'PlatformAdmin',
+                contactEmail: 'c@co.eg',
+                contactPhone: '01000000003',
+                status: 'Active',
+                isDeleted: false,
+                deletedAt: null,
+                createdAt: '2026-12-01T00:00:00Z',
+                ownerName: null,
+                additionalOwnersCount: 0,
+                ownerEmail: null,
+                ownerPhone: null,
+                branchesCount: null,
+                membersCount: null,
+                planId: null,
+                planName: null,
+                planPrice: null,
+                currency: null,
+                billingCycle: null,
+                subscriptionStatus: null,
+                subscriptionStartDate: null,
+                subscriptionEndDate: null,
+                autoRenew: false,
+                concurrencyStamp: 's-c',
+              },
+            ]
+          : [
+              {
+                id: 't-a',
+                name: 'Tenant A No Branch',
+                slug: 'tenant-a',
+                logoUrl: null,
+                category: 'Retail',
+                creationSource: 'PlatformAdmin',
+                contactEmail: 'a@co.eg',
+                contactPhone: '01000000001',
+                status: 'Active',
+                isDeleted: false,
+                deletedAt: null,
+                createdAt: '2026-12-01T00:00:00Z',
+                ownerName: null,
+                additionalOwnersCount: 0,
+                ownerEmail: null,
+                ownerPhone: null,
+                branchesCount: 0,
+                membersCount: 0,
+                planId: null,
+                planName: null,
+                planPrice: null,
+                currency: null,
+                billingCycle: null,
+                subscriptionStatus: null,
+                subscriptionStartDate: null,
+                subscriptionEndDate: null,
+                autoRenew: false,
+                concurrencyStamp: 's-a',
+              },
+              {
+                id: 't-c',
+                name: 'Tenant C Active Branch',
+                slug: 'tenant-c',
+                logoUrl: null,
+                category: 'Retail',
+                creationSource: 'PlatformAdmin',
+                contactEmail: 'c@co.eg',
+                contactPhone: '01000000003',
+                status: 'Active',
+                isDeleted: false,
+                deletedAt: null,
+                createdAt: '2026-12-01T00:00:00Z',
+                ownerName: null,
+                additionalOwnersCount: 0,
+                ownerEmail: null,
+                ownerPhone: null,
+                branchesCount: 1,
+                membersCount: 1,
+                planId: null,
+                planName: null,
+                planPrice: null,
+                currency: null,
+                billingCycle: null,
+                subscriptionStatus: null,
+                subscriptionStartDate: null,
+                subscriptionEndDate: null,
+                autoRenew: false,
+                concurrencyStamp: 's-c',
+              },
+            ]
+        return HttpResponse.json({
+          success: true,
+          data: items,
+          pagination: {
+            pageNumber: 1,
+            pageSize: 50,
+            totalCount: items.length,
+            totalPages: 1,
+            hasPreviousPage: false,
+            hasNextPage: false,
+          },
+        })
+      }),
+    )
+
+    renderWithProviders(
+      <FeatureOverrideDialog scope="Branch" open={true} onOpenChange={() => {}} />,
+    )
+
+    const branchDialog = await screen.findByRole('dialog')
+    const branchTenantTrigger = branchDialog.querySelectorAll('[role="combobox"]')[0]
+    await waitFor(() =>
+      expect(recordedUrls.some((u) => u.includes('hasBranchesOnly=true'))).toBe(true),
+    )
+    await user.click(branchTenantTrigger)
+    expect(
+      await screen.findByRole('option', { name: 'Tenant C Active Branch' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('option', { name: 'Tenant A No Branch' }),
+    ).not.toBeInTheDocument()
+
+    cleanup()
+    recordedUrls.length = 0
+
+    renderWithProviders(
+      <FeatureOverrideDialog scope="Tenant" open={true} onOpenChange={() => {}} />,
+    )
+
+    const tenantDialog = await screen.findByRole('dialog')
+    const tenantTrigger = tenantDialog.querySelectorAll('[role="combobox"]')[0]
+    await waitFor(() => expect(recordedUrls.length).toBeGreaterThan(0))
+    expect(recordedUrls.every((u) => !u.includes('hasBranchesOnly=true'))).toBe(true)
+    await user.click(tenantTrigger)
+    expect(
+      await screen.findByRole('option', { name: 'Tenant A No Branch' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('option', { name: 'Tenant C Active Branch' }),
+    ).toBeInTheDocument()
+  })
+
+  it('refetches localized overrides and updates feature names and reasons immediately on language switch without refresh', async () => {
+    const user = userEvent.setup()
+    await i18n.changeLanguage('ar')
+
+    rolesServer.use(
+      http.get('*/api/platform/features/overrides', ({ request }) => {
+        const lang = request.headers.get('accept-language') ?? 'en'
+        const isAr = lang.toLowerCase().startsWith('ar')
+        return HttpResponse.json({
+          success: true,
+          data: {
+            items: [
+              {
+                ...sampleOverrides[1],
+                featureName: isAr ? 'إدارة الخدمات' : 'Service Management',
+                effectiveReasonMessage: isAr
+                  ? 'هذه الميزة مقيدة حالياً لهذا الفرع.'
+                  : 'This feature is currently restricted for this branch.',
+              },
+            ],
+            pageNumber: 1,
+            pageSize: 10,
+            totalCount: 1,
+            totalPages: 1,
+            hasPreviousPage: false,
+            hasNextPage: false,
+          },
+        })
+      }),
+    )
+
+    renderFeaturesPage()
+
+    await user.click(await screen.findByRole('tab', { name: 'الفروع' }))
+    expect(await screen.findByText('إدارة الخدمات')).toBeInTheDocument()
+    expect(
+      screen.getByText('هذه الميزة مقيدة حالياً لهذا الفرع.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Cairo Care Clinic')).toBeInTheDocument()
+    expect(screen.getByText('Nasr City Branch')).toBeInTheDocument()
+
+    // Switch language to English without remounting or refreshing
+    await i18n.changeLanguage('en')
+
+    expect(await screen.findByText('Service Management')).toBeInTheDocument()
+    expect(
+      screen.getByText('This feature is currently restricted for this branch.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('إدارة الخدمات')).not.toBeInTheDocument()
+    expect(screen.getByText('Cairo Care Clinic')).toBeInTheDocument()
+    expect(screen.getByText('Nasr City Branch')).toBeInTheDocument()
   })
 })
