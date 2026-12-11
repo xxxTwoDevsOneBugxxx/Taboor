@@ -395,7 +395,7 @@ export function PlanEntitlementsMatrix({
                 setSearch('')
                 setPageNumber(1)
               }}
-              aria-label="Clear search"
+              aria-label={t('filters.clearSearch')}
               className="absolute top-1/2 end-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               <XIcon className="size-4" />

@@ -52,7 +52,8 @@
     "allGlobalStatuses": "كل الحالات",
     "allStates": "كل حالات الاستثناء",
     "activeOnly": "النشطة فقط",
-    "includeExpiredRevoked": "تضمين المنتهية والملغاة"
+    "includeExpiredRevoked": "تضمين المنتهية والملغاة",
+    "clearSearch": "مسح البحث"
   },
   "table": {
     "feature": "الميزة",

@@ -52,7 +52,8 @@
     "allGlobalStatuses": "All statuses",
     "allStates": "All states",
     "activeOnly": "Active only",
-    "includeExpiredRevoked": "Include expired/revoked"
+    "includeExpiredRevoked": "Include expired/revoked",
+    "clearSearch": "Clear search"
   },
   "table": {
     "feature": "Feature",

@@ -68,18 +68,7 @@ export function FeatureOverrideDialog({
     pageSize: 50,
     hasBranchesOnly: isBranchCreate ? true : undefined,
   })
-  const tenants = React.useMemo(() => {
-    const all = tenantsData?.items ?? []
-    if (isBranchCreate) {
-      return all.filter(
-        (ten) =>
-          ten.branchesCount === null ||
-          ten.branchesCount === undefined ||
-          ten.branchesCount > 0,
-      )
-    }
-    return all
-  }, [tenantsData?.items, isBranchCreate])
+  const tenants = tenantsData?.items ?? []
 
   const {
     data: registry = [],
