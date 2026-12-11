@@ -22,6 +22,7 @@ import { HistoryChangeList } from '#/feature/history/components/HistoryChangeLis
 import { useIntentionalViewTracking } from '#/feature/history/hooks/use-intentional-view-tracking'
 import { formatLocalDate, formatLocalDateTime } from '#/lib/date-format'
 import { useHasPlatformPermission } from '#/feature/roles/hooks/use-roles'
+import { PlanEntitlementsTab } from '#/feature/features/components/PlanEntitlementsTab'
 import {
   usePlan,
   usePlanActivity,
@@ -35,7 +36,7 @@ interface PlanDetailDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-type DetailTab = 'overview' | 'limits' | 'subscribers' | 'activity'
+type DetailTab = 'overview' | 'limits' | 'features' | 'subscribers' | 'activity'
 
 const ALL_LIMIT_LABELS: Array<{ key: keyof PlanLimits; labelKey: string }> = [
   { key: 'maxBranches', labelKey: 'form.maxBranches' },
@@ -60,6 +61,7 @@ export function PlanDetailDialog({
     'Platform.Plans.ViewSubscribers',
   )
   const canViewActivity = useHasPlatformPermission('Platform.Plans.ViewActivity')
+  const canViewFeatures = useHasPlatformPermission('Platform.Features.View')
 
   const [activeTab, setActiveTab] = React.useState<DetailTab>('overview')
   const [subSearch, setSubSearch] = React.useState('')
@@ -120,6 +122,9 @@ export function PlanDetailDialog({
     { value: 'overview', label: t('tabs.overview') },
     { value: 'limits', label: t('tabs.limits') },
   ]
+  if (canViewFeatures) {
+    tabOptions.push({ value: 'features', label: 'Features' })
+  }
   if (canViewSubscribers) {
     tabOptions.push({ value: 'subscribers', label: t('tabs.subscribers') })
   }
@@ -418,6 +423,10 @@ export function PlanDetailDialog({
                 </div>
               )}
             </div>
+          )}
+
+          {activeTab === 'features' && canViewFeatures && (
+            <PlanEntitlementsTab fixedPlanId={current.id} />
           )}
 
           {activeTab === 'activity' && canViewActivity && (

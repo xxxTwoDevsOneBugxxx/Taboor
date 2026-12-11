@@ -1,6 +1,28 @@
-import { ArrowLeftIcon, ArrowRightIcon, LockIcon } from 'lucide-react'
+import {
+  ArrowDownIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  LockIcon,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { HistoryChangeItem } from '../history-types'
+
+function formatChangeValue(value: string | null): string {
+  if (value === null) return '—'
+  const trimmed = value.trim()
+  if (
+    (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+    (trimmed.startsWith('[') && trimmed.endsWith(']'))
+  ) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed)
+      return JSON.stringify(parsed, null, 2)
+    } catch {
+      return value
+    }
+  }
+  return value
+}
 
 interface HistoryChangeListProps {
   changes: HistoryChangeItem[]
@@ -31,6 +53,13 @@ export function HistoryChangeList({
       {changes.map((change) => {
         const hasPrevious = change.previousValue !== null
         const hasNew = change.newValue !== null
+        const formattedPrev = formatChangeValue(change.previousValue)
+        const formattedNew = formatChangeValue(change.newValue)
+        const isLongOrMultiline =
+          formattedPrev.length >= 90 ||
+          formattedNew.length >= 90 ||
+          formattedPrev.includes('\n') ||
+          formattedNew.includes('\n')
 
         return (
           <div
@@ -51,29 +80,45 @@ export function HistoryChangeList({
                 <div className="mb-0.5 text-[10px] font-medium uppercase tracking-wide text-success-foreground/80">
                   {t('detail.newValue')}
                 </div>
-                <div className="break-words font-mono text-[11px]">
-                  {change.newValue}
+                <div className="max-h-56 overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px]">
+                  {formattedNew}
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
+              <div
+                className={
+                  isLongOrMultiline
+                    ? 'grid grid-cols-1 gap-2'
+                    : 'grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center'
+                }
+              >
                 <div className="min-w-0 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-muted-foreground">
                   <div className="mb-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground/80">
                     {t('detail.previousValue')}
                   </div>
-                  <div className="break-words font-mono text-[11px]">
-                    {change.previousValue ?? '—'}
+                  <div className="max-h-56 overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px]">
+                    {formattedPrev}
                   </div>
                 </div>
-                <div className="hidden justify-center sm:flex">
-                  <ArrowIcon className="size-3.5 text-muted-foreground" />
+                <div
+                  className={
+                    isLongOrMultiline
+                      ? 'flex justify-center'
+                      : 'hidden justify-center sm:flex'
+                  }
+                >
+                  {isLongOrMultiline ? (
+                    <ArrowDownIcon className="size-3.5 text-muted-foreground" />
+                  ) : (
+                    <ArrowIcon className="size-3.5 text-muted-foreground" />
+                  )}
                 </div>
                 <div className="min-w-0 rounded-lg border border-success/25 bg-success/5 px-3 py-2 text-foreground">
                   <div className="mb-0.5 text-[10px] font-medium uppercase tracking-wide text-success-foreground/80">
                     {t('detail.newValue')}
                   </div>
-                  <div className="break-words font-mono text-[11px]">
-                    {change.newValue ?? '—'}
+                  <div className="max-h-56 overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px]">
+                    {formattedNew}
                   </div>
                 </div>
               </div>

@@ -85,6 +85,36 @@ export function HistoryDetailDialog({
     activeHistoryId,
   )
 
+  const hasLargeDetails = React.useMemo(() => {
+    if (!detail) return false
+    if (detail.changes.length >= 3) return true
+    if (
+      detail.changes.some(
+        (c) =>
+          (c.previousValue?.length ?? 0) >= 60 ||
+          (c.newValue?.length ?? 0) >= 60 ||
+          (c.previousValue?.includes('\n') ?? false) ||
+          (c.newValue?.includes('\n') ?? false),
+      )
+    ) {
+      return true
+    }
+    if ((detail.reason?.length ?? 0) >= 120) return true
+    if (
+      detail.metadata &&
+      Object.entries(detail.metadata).some(
+        ([k, v]) => k.length + (v?.length ?? 0) >= 60,
+      )
+    ) {
+      return true
+    }
+    return false
+  }, [detail])
+
+  const dialogWidthClass = hasLargeDetails
+    ? 'w-[min(95vw,980px)] max-w-[min(95vw,980px)] sm:max-w-[min(95vw,980px)]'
+    : 'w-[min(95vw,760px)] max-w-[min(95vw,760px)] sm:max-w-[min(95vw,760px)]'
+
   const formatDateTime = (iso: string) =>
     formatLocalDateTime(iso, i18n.language, true)
 
@@ -98,7 +128,9 @@ export function HistoryDetailDialog({
         }
       }}
     >
-      <DialogContent className="flex max-h-[88dvh] w-[min(95vw,740px)] max-w-[min(95vw,740px)] flex-col gap-0 overflow-hidden border-border p-0 shadow-lg sm:max-w-[min(95vw,740px)]">
+      <DialogContent
+        className={`flex max-h-[90dvh] flex-col gap-0 overflow-hidden border-border p-0 shadow-lg transition-[width,max-width] duration-200 ${dialogWidthClass}`}
+      >
         <DialogHeader className="shrink-0 border-b border-border bg-surface-subtle/40 px-6 py-4 pe-12 text-start">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-primary shadow-2xs">
@@ -343,19 +375,22 @@ export function HistoryDetailDialog({
                       {t('detail.additionalMetadata')}
                     </div>
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      {Object.entries(detail.metadata).map(([k, v]) => (
-                        <div
-                          key={k}
-                          className="min-w-0 rounded-md border border-border/70 bg-background px-2.5 py-1.5"
-                        >
-                          <div className="text-[11px] text-muted-foreground">
-                            {k}
+                      {Object.entries(detail.metadata).map(([k, v]) => {
+                        const isWide = (v?.length ?? 0) >= 50 || (v?.includes('\n') ?? false)
+                        return (
+                          <div
+                            key={k}
+                            className={`min-w-0 rounded-md border border-border/70 bg-background px-2.5 py-1.5 ${isWide ? 'sm:col-span-2' : ''}`}
+                          >
+                            <div className="text-[11px] text-muted-foreground">
+                              {k}
+                            </div>
+                            <div className="mt-0.5 max-h-48 overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px] text-foreground">
+                              {v ?? '—'}
+                            </div>
                           </div>
-                          <div className="mt-0.5 break-words font-mono text-[11px] text-foreground">
-                            {v ?? '—'}
-                          </div>
-                        </div>
-                      ))}
+                        )
+                      })}
                     </div>
                   </div>
                 )}

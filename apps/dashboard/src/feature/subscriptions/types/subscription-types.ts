@@ -89,6 +89,7 @@ export interface SubscriptionTermHistory {
   changeType: string
   actorUserId: string | null
   reason: string | null
+  entitledFeatureKeys?: string[] | null
 }
 
 export interface PlatformSubscriptionDetail extends PlatformSubscriptionListItem {
@@ -108,6 +109,7 @@ export interface PlatformSubscriptionDetail extends PlatformSubscriptionListItem
   canConvertTrial: boolean
   canScheduleCancellation: boolean
   canUndoCancellation: boolean
+  entitledFeatureKeys?: string[] | null
 }
 
 export interface QuotaViolation {
@@ -134,6 +136,8 @@ export interface PlanChangeEligibility {
   currentEndDate: string
   violations: QuotaViolation[]
   unavailableResources: string[]
+  addedFeatureKeys?: string[] | null
+  removedFeatureKeys?: string[] | null
 }
 
 export interface SubscriptionPlanOption {

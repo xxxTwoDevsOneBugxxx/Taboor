@@ -222,6 +222,7 @@ export interface TenantsQueryParams {
   category?: BusinessCategory
   creationSource?: TenantCreationSource
   deletedOnly?: boolean
+  hasBranchesOnly?: boolean
   sortBy?: 'createdAt' | 'name' | 'status' | 'planName'
   sortDescending?: boolean
 }
