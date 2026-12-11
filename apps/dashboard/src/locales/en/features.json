@@ -1,0 +1,197 @@
+{
+  "title": "Features & Entitlements",
+  "subtitle": "Manage platform-wide feature flags, plan commercial entitlements, and tenant or branch overrides.",
+  "tabs": {
+    "globalFlags": "Global Flags",
+    "plans": "Plans",
+    "tenants": "Tenants",
+    "branches": "Branches"
+  },
+  "summary": {
+    "total": "Total Features",
+    "available": "Available",
+    "planned": "Planned",
+    "globallyRestricted": "Global Restrictions",
+    "tenantOverrides": "Tenant Overrides",
+    "branchOverrides": "Branch Overrides"
+  },
+  "lifecycle": {
+    "Planned": "Planned",
+    "Available": "Available",
+    "Deprecated": "Deprecated",
+    "Retired": "Retired"
+  },
+  "lifecycleTooltip": "Feature development status is controlled by the developer through FeatureRegistry.cs.",
+  "globalStatus": {
+    "enabled": "Available",
+    "restricted": "Restricted",
+    "fullDisable": "Fully Disabled",
+    "planned": "Planned"
+  },
+  "restrictionMode": {
+    "None": "None",
+    "Restricted": "Restricted Access",
+    "FullDisable": "Full Disable"
+  },
+  "overrideState": {
+    "Inherit": "Inherit",
+    "Enabled": "Enabled",
+    "Disabled": "Disabled"
+  },
+  "accessMode": {
+    "Normal": "Normal Access",
+    "Restricted": "Restricted Mode",
+    "FullDisable": "Fully Disabled",
+    "Unavailable": "Unavailable"
+  },
+  "filters": {
+    "searchFeatures": "Search features by name or key...",
+    "searchOverrides": "Search by company, branch, feature, or reason...",
+    "allCategories": "All categories",
+    "allLifecycles": "All lifecycles",
+    "allGlobalStatuses": "All statuses",
+    "allStates": "All states",
+    "activeOnly": "Active only",
+    "includeExpiredRevoked": "Include expired/revoked"
+  },
+  "table": {
+    "feature": "Feature",
+    "category": "Category",
+    "lifecycle": "Lifecycle",
+    "globalStatus": "Global Status",
+    "restrictionMode": "Restriction Mode",
+    "expiration": "Expiration",
+    "affectedTenants": "Affected Tenants",
+    "actions": "Actions",
+    "tenant": "Company",
+    "branch": "Branch",
+    "overrideState": "Override",
+    "effectiveAccess": "Effective Access",
+    "reason": "Reason",
+    "noExpiration": "No expiration",
+    "none": "—"
+  },
+  "actions": {
+    "configureGlobal": "Configure Global Flag",
+    "restoreGlobal": "Restore Availability",
+    "viewActivity": "View Activity",
+    "addTenantOverride": "Add Tenant Override",
+    "addBranchOverride": "Add Branch Override",
+    "editOverride": "Edit Override",
+    "revokeOverride": "Revoke Override"
+  },
+  "globalDialog": {
+    "title": "Configure Global Feature Flag",
+    "subtitle": "Platform-wide restrictions take absolute precedence over all plans, tenants, and branches.",
+    "actionLabel": "Availability Action",
+    "restore": "Restore Inherited Availability",
+    "restrict": "Temporarily Restrict Access",
+    "fullDisable": "Fully Disable Platform-Wide",
+    "duration": "Duration",
+    "duration7": "7 days",
+    "duration14": "14 days",
+    "duration30": "30 days",
+    "durationCustom": "Custom",
+    "durationNone": "No expiration",
+    "expiresAt": "Expiration Date & Time",
+    "reason": "Mandatory Reason",
+    "reasonPlaceholder": "Explain why this platform-wide restriction is being applied...",
+    "impactTitle": "Estimated Impact Preview",
+    "contractualSubs": "Contractual subscriptions",
+    "affectedTenants": "Active affected companies",
+    "affectedBranches": "Active branch overrides",
+    "dependentFeatures": "Dependent features affected",
+    "confirm": "Confirm Global Change",
+    "cancel": "Cancel"
+  },
+  "planEntitlements": {
+    "selectPlan": "Select Plan",
+    "snapshotNotice": "Changes affect future subscription terms only. Existing subscription snapshots remain unchanged.",
+    "globalRestrictionNotice": "Global restrictions do not alter contractual plan entitlements.",
+    "included": "Included",
+    "dependencies": "Requires",
+    "plannedBadge": "Planned — cannot be sold yet",
+    "lockedPlannedTooltip": "This feature is not yet developed and cannot be included in plans (controlled by the developer via FeatureRegistry.cs).",
+    "lockedRetiredTooltip": "This feature is retired and can no longer be modified (controlled by the developer via FeatureRegistry.cs).",
+    "deprecatedLockedTooltip": "Deprecated feature: existing entitlements are preserved, but new plan grants are disabled.",
+    "permissionReadOnlyTooltip": "Read-only: you need the Platform.Features.ManagePlanEntitlements permission to modify plan entitlements.",
+    "deprecatedCannotAdd": "Deprecated — existing entitlements preserved; new grants disabled",
+    "retiredBadge": "Retired — historical reference only",
+    "addedCount": "{{count}} added",
+    "removedCount": "{{count}} removed",
+    "modifiedPlansCount": "{{count}} plan(s) modified",
+    "save": "Save Entitlements",
+    "saveChanges": "Save Changes",
+    "discard": "Discard Changes",
+    "noChanges": "No changes to save",
+    "noPlans": "No plans found.",
+    "inactivePlan": "Inactive",
+    "missingDepWarning": "Requires prerequisite: {{deps}}",
+    "partialSaveError": "Saved {{saved}} plan(s), but {{failed}} failed ({{details}}). Unsaved edits for failed plans were preserved.",
+    "saveFailed": "Could not save changes ({{details}}). Your unsaved edits were preserved.",
+    "unsavedDialog": {
+      "title": "Unsaved Entitlement Changes",
+      "description": "You have unsaved plan entitlement changes. Leaving this view will discard them.",
+      "stay": "Stay & Keep Editing",
+      "leave": "Discard & Leave"
+    }
+  },
+  "overrideDialog": {
+    "createTenantTitle": "Create Tenant Feature Override",
+    "createBranchTitle": "Create Branch Feature Override",
+    "editTitle": "Edit Feature Override",
+    "subtitle": "Overrides apply exceptionally without altering the underlying subscription contract.",
+    "tenant": "Company",
+    "selectTenant": "Select a company",
+    "loadingTenants": "Loading companies...",
+    "errorTenants": "Failed to load companies.",
+    "emptyTenantsWithBranches": "No companies with branches found.",
+    "branch": "Branch",
+    "selectBranch": "Select a branch",
+    "loadingBranches": "Loading branches...",
+    "errorBranches": "Failed to load branches.",
+    "emptyBranches": "No branches found for this company.",
+    "feature": "Feature",
+    "selectFeature": "Select a feature",
+    "loadingFeatures": "Loading features...",
+    "errorFeatures": "Failed to load features.",
+    "emptyFeatures": "No eligible features available for this selection.",
+    "state": "Override State",
+    "restrictionMode": "Restriction Mode",
+    "duration": "Duration",
+    "customDateAfterToday": "Expiration date must be after today.",
+    "reason": "Mandatory Reason",
+    "reasonPlaceholder": "Explain why this override is needed...",
+    "save": "Save Override",
+    "cancel": "Cancel"
+  },
+  "revokeDialog": {
+    "title": "Revoke Feature Override",
+    "description": "Revoking this override will immediately restore inherited subscription/global behavior.",
+    "reason": "Revocation Reason",
+    "reasonPlaceholder": "Explain why this override is being revoked...",
+    "confirm": "Revoke Override",
+    "cancel": "Cancel"
+  },
+  "activityDialog": {
+    "title": "Feature Configuration Activity",
+    "empty": "No feature configuration events recorded yet."
+  },
+  "empty": {
+    "features": "No features match the current filters.",
+    "overrides": "No feature overrides found."
+  },
+  "pagination": {
+    "showing": "Showing {{from}}–{{to}} of {{total}}",
+    "page": "Page {{page}} of {{totalPages}}",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "toasts": {
+    "globalUpdated": "Global feature configuration updated.",
+    "planEntitlementsUpdated": "Plan feature entitlements updated.",
+    "overrideSaved": "Feature override saved.",
+    "overrideRevoked": "Feature override revoked.",
+    "error": "Operation failed. Please review your input and try again."
+  }
+}
