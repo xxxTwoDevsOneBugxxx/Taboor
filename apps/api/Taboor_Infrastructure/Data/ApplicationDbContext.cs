@@ -43,6 +43,9 @@ namespace Taboor_Infrastructure.DB
         public DbSet<TenantSubscriptionTermFeatureEntitlement> TenantSubscriptionTermFeatureEntitlements { get; set; }
         public DbSet<FeatureOverride> FeatureOverrides { get; set; }
         public DbSet<FeatureConfigVersion> FeatureConfigVersions { get; set; }
+        public DbSet<UserDailyActivity> UserDailyActivities { get; set; }
+        public DbSet<FeatureDailyUsage> FeatureDailyUsages { get; set; }
+        public DbSet<AnalyticsCoverageState> AnalyticsCoverageStates { get; set; }
 
         public Task<IDbContextTransaction> BeginTransactionAsync(
             IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,

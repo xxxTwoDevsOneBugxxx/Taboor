@@ -128,6 +128,24 @@ namespace Taboor_Infrastructure.Migrations
                     b.ToTable("UserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Taboor_Domain.Entities.AnalyticsCoverageState", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("AnalyticsCoverageStates", (string)null);
+                });
+
             modelBuilder.Entity("Taboor_Domain.Entities.ApplicationRole", b =>
                 {
                     b.Property<string>("Id")
@@ -621,6 +639,45 @@ namespace Taboor_Infrastructure.Migrations
                     b.HasKey("ScopeKey");
 
                     b.ToTable("FeatureConfigVersions", (string)null);
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.FeatureDailyUsage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("EventCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FeatureKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("FirstUsedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("LastBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("LastUsedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("UsageDateCairo")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsageDateCairo", "FeatureKey");
+
+                    b.HasIndex("FeatureKey", "TenantId", "UsageDateCairo")
+                        .IsUnique();
+
+                    b.ToTable("FeatureDailyUsages", (string)null);
                 });
 
             modelBuilder.Entity("Taboor_Domain.Entities.FeatureOverride", b =>
@@ -1673,6 +1730,39 @@ namespace Taboor_Infrastructure.Migrations
                     b.HasIndex("TenantSubscriptionId", "SupersededAt");
 
                     b.ToTable("TenantSubscriptionTermHistories", (string)null);
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.UserDailyActivity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("ActivityDateCairo")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("FirstSeenAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("LastSeenAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TouchCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityDateCairo");
+
+                    b.HasIndex("UserId", "ActivityDateCairo")
+                        .IsUnique();
+
+                    b.ToTable("UserDailyActivities", (string)null);
                 });
 
             modelBuilder.Entity("Taboor_Domain.Entities.UserInvitation", b =>
