@@ -568,4 +568,35 @@
   <data name="Permissions.Features.ViewActivity.Description" xml:space="preserve">
     <value>View audit history for feature flags, plan entitlements, and overrides.</value>
   </data>
+  <data name="Groups.Reports" xml:space="preserve"><value>Reports &amp; Exports</value></data>
+  <data name="Permissions.Roles.Export.Name" xml:space="preserve"><value>Export Roles</value></data>
+  <data name="Permissions.Roles.Export.Description" xml:space="preserve"><value>Export platform roles data in supported file formats.</value></data>
+  <data name="Permissions.Users.Export.Name" xml:space="preserve"><value>Export Users</value></data>
+  <data name="Permissions.Users.Export.Description" xml:space="preserve"><value>Export platform users data in supported file formats.</value></data>
+  <data name="Permissions.Plans.Export.Name" xml:space="preserve"><value>Export Plans</value></data>
+  <data name="Permissions.Plans.Export.Description" xml:space="preserve"><value>Export subscription plans data in supported file formats.</value></data>
+  <data name="Permissions.Tenants.Export.Name" xml:space="preserve"><value>Export Tenants</value></data>
+  <data name="Permissions.Tenants.Export.Description" xml:space="preserve"><value>Export companies data in supported file formats.</value></data>
+  <data name="Permissions.Subscriptions.Export.Name" xml:space="preserve"><value>Export Subscriptions</value></data>
+  <data name="Permissions.Subscriptions.Export.Description" xml:space="preserve"><value>Export subscriptions data in supported file formats.</value></data>
+  <data name="Permissions.History.Export.Name" xml:space="preserve"><value>Export Audit History</value></data>
+  <data name="Permissions.History.Export.Description" xml:space="preserve"><value>Export authorized audit history logs in supported file formats.</value></data>
+  <data name="Permissions.Features.Export.Name" xml:space="preserve"><value>Export Features &amp; Entitlements</value></data>
+  <data name="Permissions.Features.Export.Description" xml:space="preserve"><value>Export feature flags, plan entitlements, and overrides data.</value></data>
+  <data name="Permissions.Reports.View.Name" xml:space="preserve"><value>View Platform Reports</value></data>
+  <data name="Permissions.Reports.View.Description" xml:space="preserve"><value>Access the Platform Reports landing page.</value></data>
+  <data name="Permissions.Reports.ViewTenants.Name" xml:space="preserve"><value>View Tenants Reports</value></data>
+  <data name="Permissions.Reports.ViewTenants.Description" xml:space="preserve"><value>View tenant growth, category, and size analytics.</value></data>
+  <data name="Permissions.Reports.ViewSubscriptions.Name" xml:space="preserve"><value>View Subscriptions Reports</value></data>
+  <data name="Permissions.Reports.ViewSubscriptions.Description" xml:space="preserve"><value>View subscription lifecycle, renewal, and trial conversion analytics.</value></data>
+  <data name="Permissions.Reports.ViewPlans.Name" xml:space="preserve"><value>View Plans Reports</value></data>
+  <data name="Permissions.Reports.ViewPlans.Description" xml:space="preserve"><value>View plan popularity, migration, and contracted quota utilization.</value></data>
+  <data name="Permissions.Reports.ViewUsers.Name" xml:space="preserve"><value>View Users Reports</value></data>
+  <data name="Permissions.Reports.ViewUsers.Description" xml:space="preserve"><value>View user growth, invitations, and engagement analytics.</value></data>
+  <data name="Permissions.Reports.ViewFeatures.Name" xml:space="preserve"><value>View Features Reports</value></data>
+  <data name="Permissions.Reports.ViewFeatures.Description" xml:space="preserve"><value>View feature availability, entitlements, and adoption analytics.</value></data>
+  <data name="Permissions.Reports.ViewCommercial.Name" xml:space="preserve"><value>View Commercial Reports</value></data>
+  <data name="Permissions.Reports.ViewCommercial.Description" xml:space="preserve"><value>View recurring contracted subscription value and expansion analytics.</value></data>
+  <data name="Permissions.Reports.Export.Name" xml:space="preserve"><value>Export Reports</value></data>
+  <data name="Permissions.Reports.Export.Description" xml:space="preserve"><value>Export authorized platform reports in Excel, PDF, Word, and CSV formats.</value></data>
 </root>

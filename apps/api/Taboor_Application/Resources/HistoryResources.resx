@@ -274,4 +274,10 @@
   <data name="Fields.restrictionMode" xml:space="preserve"><value>Restriction Mode</value></data>
   <data name="Fields.overrideState" xml:space="preserve"><value>Override State</value></data>
   <data name="Fields.entitlements" xml:space="preserve"><value>Feature Entitlements</value></data>
+  <data name="Modules.reports" xml:space="preserve"><value>Reports &amp; Exports</value></data>
+  <data name="SystemResources.PlatformReports" xml:space="preserve"><value>Platform Reports</value></data>
+  <data name="Events.reports.landing_viewed" xml:space="preserve"><value>Opened Platform Reports</value></data>
+  <data name="Events.reports.report_viewed" xml:space="preserve"><value>Viewed platform report</value></data>
+  <data name="Events.reports.exported" xml:space="preserve"><value>Exported platform report</value></data>
+  <data name="Events.exports.module_exported" xml:space="preserve"><value>Exported module data</value></data>
 </root>

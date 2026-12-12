@@ -274,4 +274,10 @@
   <data name="Fields.restrictionMode" xml:space="preserve"><value>وضع التقييد</value></data>
   <data name="Fields.overrideState" xml:space="preserve"><value>حالة الاستثناء</value></data>
   <data name="Fields.entitlements" xml:space="preserve"><value>ميزات الباقة</value></data>
+  <data name="Modules.reports" xml:space="preserve"><value>التقارير والتصدير</value></data>
+  <data name="SystemResources.PlatformReports" xml:space="preserve"><value>تقارير المنصة</value></data>
+  <data name="Events.reports.landing_viewed" xml:space="preserve"><value>فتح صفحة تقارير المنصة</value></data>
+  <data name="Events.reports.report_viewed" xml:space="preserve"><value>عرض تقرير منصة</value></data>
+  <data name="Events.reports.exported" xml:space="preserve"><value>تصدير تقرير منصة</value></data>
+  <data name="Events.exports.module_exported" xml:space="preserve"><value>تصدير بيانات وحدة إدارية</value></data>
 </root>

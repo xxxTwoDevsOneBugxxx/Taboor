@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BrandName" xml:space="preserve"><value>منصة طابور</value></data>
+  <data name="GeneratedBy" xml:space="preserve"><value>تم الإنشاء بواسطة</value></data>
+  <data name="GeneratedAt" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
+  <data name="DateRange" xml:space="preserve"><value>النطاق الزمني</value></data>
+  <data name="PageOf" xml:space="preserve"><value>صفحة {0} من {1}</value></data>
+  <data name="SummarySheet" xml:space="preserve"><value>الملخص</value></data>
+  <data name="DetailsSheet" xml:space="preserve"><value>البيانات التفصيلية</value></data>
+  <data name="ChartsSheet" xml:space="preserve"><value>الرسوم البيانية</value></data>
+  <data name="AllTime" xml:space="preserve"><value>كل الأوقات</value></data>
+  <data name="None" xml:space="preserve"><value>لا يوجد</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>غير محدود</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="No" xml:space="preserve"><value>لا</value></data>
+
+  <!-- Landing Cards -->
+  <data name="Reports.Tenants.Title" xml:space="preserve"><value>تقارير الشركات</value></data>
+  <data name="Reports.Tenants.Description" xml:space="preserve"><value>نمو الشركات وتصنيفات النشاط والحالات الإدارية وتوزيع الأحجام حسب الفروع والأعضاء.</value></data>
+  <data name="Reports.Subscriptions.Title" xml:space="preserve"><value>تقارير الاشتراكات</value></data>
+  <data name="Reports.Subscriptions.Description" xml:space="preserve"><value>دورة حياة الاشتراكات والتجديدات وتحويل التجارب والإلغاءات المجدولة ودورات الفوترة.</value></data>
+  <data name="Reports.Plans.Title" xml:space="preserve"><value>تقارير الباقات</value></data>
+  <data name="Reports.Plans.Description" xml:space="preserve"><value>شعبية الباقات والترقيات والتخفيضات ومسارات الانتقال واستهلاك الحدود التعاقدية.</value></data>
+  <data name="Reports.Users.Title" xml:space="preserve"><value>تقارير المستخدمين</value></data>
+  <data name="Reports.Users.Description" xml:space="preserve"><value>نمو المستخدمين والدعوات وتوزيع الأدوار وحالات الحسابات ومؤشرات التفاعل الموثق.</value></data>
+  <data name="Reports.Features.Title" xml:space="preserve"><value>تقارير الميزات</value></data>
+  <data name="Reports.Features.Description" xml:space="preserve"><value>إتاحة الميزات واستحقاقات الباقات والاستثناءات ومعدلات الاستخدام الفعلي للشركات.</value></data>
+  <data name="Reports.Commercial.Title" xml:space="preserve"><value>التقارير التجارية</value></data>
+  <data name="Reports.Commercial.Description" xml:space="preserve"><value>القيمة التعاقدية المتكررة للاشتراكات والتوسع والانكماش والقيمة المفقودة بالجنيه المصري.</value></data>
+
+  <!-- Tenants KPIs & Charts -->
+  <data name="Kpi.TotalCompanies" xml:space="preserve"><value>إجمالي الشركات</value></data>
+  <data name="Kpi.ActiveCompanies" xml:space="preserve"><value>الشركات النشطة</value></data>
+  <data name="Kpi.PendingCompanies" xml:space="preserve"><value>الشركات قيد الانتظار</value></data>
+  <data name="Kpi.SuspendedCompanies" xml:space="preserve"><value>الشركات الموقوفة</value></data>
+  <data name="Kpi.NewCompanies" xml:space="preserve"><value>الشركات الجديدة</value></data>
+  <data name="Kpi.CompanyGrowthRate" xml:space="preserve"><value>معدل نمو الشركات</value></data>
+  <data name="Chart.TenantsGrowth" xml:space="preserve"><value>نمو الشركات عبر الزمن</value></data>
+  <data name="Chart.TenantsByCategory" xml:space="preserve"><value>التوزيع حسب تصنيف النشاط</value></data>
+  <data name="Chart.TenantsByStatus" xml:space="preserve"><value>التوزيع حسب الحالة الإدارية</value></data>
+  <data name="Chart.TenantsByPlan" xml:space="preserve"><value>التوزيع حسب باقة الاشتراك</value></data>
+  <data name="Chart.TenantsByBranchSize" xml:space="preserve"><value>حجم الشركات حسب عدد الفروع</value></data>
+  <data name="Chart.TenantsByMemberSize" xml:space="preserve"><value>حجم الشركات حسب عدد الأعضاء</value></data>
+
+  <!-- Subscriptions KPIs & Charts -->
+  <data name="Kpi.TotalSubscriptions" xml:space="preserve"><value>إجمالي الاشتراكات</value></data>
+  <data name="Kpi.ActiveSubscriptions" xml:space="preserve"><value>الاشتراكات النشطة</value></data>
+  <data name="Kpi.TrialingSubscriptions" xml:space="preserve"><value>الاشتراكات التجريبية</value></data>
+  <data name="Kpi.ExpiredSubscriptions" xml:space="preserve"><value>الاشتراكات المنتهية</value></data>
+  <data name="Kpi.CanceledSubscriptions" xml:space="preserve"><value>الاشتراكات الملغاة</value></data>
+  <data name="Kpi.ExpiringSoon" xml:space="preserve"><value>تنتهي قريباً (7 أيام)</value></data>
+  <data name="Kpi.RenewalRate" xml:space="preserve"><value>معدل التجديد</value></data>
+  <data name="Kpi.TrialConversionRate" xml:space="preserve"><value>معدل تحويل التجارب</value></data>
+  <data name="Kpi.ScheduledCancellations" xml:space="preserve"><value>الإلغاءات المجدولة</value></data>
+  <data name="Chart.NewSubscriptions" xml:space="preserve"><value>الاشتراكات الجديدة عبر الزمن</value></data>
+  <data name="Chart.RenewalsOverTime" xml:space="preserve"><value>التجديدات عبر الزمن</value></data>
+  <data name="Chart.CancellationsOverTime" xml:space="preserve"><value>الإلغاءات الفعلية عبر الزمن</value></data>
+  <data name="Chart.BillingCycles" xml:space="preserve"><value>الاشتراكات الشهرية مقابل السنوية</value></data>
+  <data name="Chart.SubscriptionsByPlanStatus" xml:space="preserve"><value>التوزيع حسب الباقة</value></data>
+  <data name="Chart.CancellationReasons" xml:space="preserve"><value>أسباب الإلغاء المسجلة</value></data>
+
+  <!-- Plans KPIs & Charts -->
+  <data name="Kpi.TotalPlans" xml:space="preserve"><value>إجمالي الباقات</value></data>
+  <data name="Kpi.ActivePlans" xml:space="preserve"><value>الباقات النشطة</value></data>
+  <data name="Kpi.MostPopularPlan" xml:space="preserve"><value>الباقة الأكثر شعبية</value></data>
+  <data name="Kpi.LeastPopularPlan" xml:space="preserve"><value>الباقة الأقل شعبية</value></data>
+  <data name="Kpi.Upgrades" xml:space="preserve"><value>الترقيات</value></data>
+  <data name="Kpi.Downgrades" xml:space="preserve"><value>التخفيضات</value></data>
+  <data name="Chart.ActiveSubscribersPerPlan" xml:space="preserve"><value>المشتركون النشطون لكل باقة</value></data>
+  <data name="Chart.UpgradesDowngradesOverTime" xml:space="preserve"><value>الترقيات والتخفيضات عبر الزمن</value></data>
+  <data name="Chart.PlanMigrations" xml:space="preserve"><value>أنماط الانتقال بين الباقات</value></data>
+  <data name="Chart.QuotaUtilizationSummary" xml:space="preserve"><value>استهلاك الحدود التعاقدية</value></data>
+
+  <!-- Users KPIs & Charts -->
+  <data name="Kpi.TotalUsers" xml:space="preserve"><value>إجمالي المستخدمين</value></data>
+  <data name="Kpi.ActiveAccounts" xml:space="preserve"><value>الحسابات النشطة</value></data>
+  <data name="Kpi.PendingInvitations" xml:space="preserve"><value>الدعوات المعلقة</value></data>
+  <data name="Kpi.BlockedUsers" xml:space="preserve"><value>المستخدمون المحظورون</value></data>
+  <data name="Kpi.NewUsers" xml:space="preserve"><value>المستخدمون الجدد</value></data>
+  <data name="Kpi.DeletedAccounts" xml:space="preserve"><value>الحسابات المحذوفة</value></data>
+  <data name="Kpi.Dau" xml:space="preserve"><value>المستخدمون النشطون يومياً (DAU)</value></data>
+  <data name="Kpi.Wau" xml:space="preserve"><value>المستخدمون النشطون أسبوعياً (WAU)</value></data>
+  <data name="Kpi.Mau" xml:space="preserve"><value>المستخدمون النشطون شهرياً (MAU)</value></data>
+  <data name="Kpi.ReturningUsers" xml:space="preserve"><value>المستخدمون العائدون</value></data>
+  <data name="Kpi.ReturnRate" xml:space="preserve"><value>معدل عودة المستخدمين</value></data>
+  <data name="Chart.UsersGrowth" xml:space="preserve"><value>نمو المستخدمين عبر الزمن</value></data>
+  <data name="Chart.RegistrationSources" xml:space="preserve"><value>مصادر التسجيل المسجلة</value></data>
+  <data name="Chart.AccountStatusDistribution" xml:space="preserve"><value>توزيع حالات الحسابات</value></data>
+  <data name="Chart.RoleDistribution" xml:space="preserve"><value>توزيع الأدوار (مع تعدد الأدوار)</value></data>
+  <data name="Chart.InvitationOutcomes" xml:space="preserve"><value>دورة حياة الدعوات</value></data>
+  <data name="Chart.EngagementTrend" xml:space="preserve"><value>اتجاه المستخدمين النشطين يومياً</value></data>
+
+  <!-- Features KPIs & Charts -->
+  <data name="Kpi.TotalFeatures" xml:space="preserve"><value>إجمالي الميزات</value></data>
+  <data name="Kpi.AvailableFeatures" xml:space="preserve"><value>الميزات المتاحة</value></data>
+  <data name="Kpi.PlannedFeatures" xml:space="preserve"><value>الميزات المخططة</value></data>
+  <data name="Kpi.RestrictedFeatures" xml:space="preserve"><value>الميزات المقيدة</value></data>
+  <data name="Kpi.TenantOverrides" xml:space="preserve"><value>استثناءات الشركات</value></data>
+  <data name="Kpi.BranchOverrides" xml:space="preserve"><value>استثناءات الفروع</value></data>
+  <data name="Chart.FeaturesByLifecycle" xml:space="preserve"><value>توافر الميزات حسب دورة الحياة</value></data>
+  <data name="Chart.FeaturesEntitlementCoverage" xml:space="preserve"><value>نسبة الشركات المؤهلة لكل ميزة (%)</value></data>
+  <data name="Chart.FeatureAdoptionFunnel" xml:space="preserve"><value>الشركات المستحقة مقابل المسموح لها مقابل المستخدمة</value></data>
+  <data name="Chart.OverridesOverTime" xml:space="preserve"><value>الاستثناءات المنشأة عبر الزمن</value></data>
+
+  <!-- Commercial KPIs & Charts -->
+  <data name="Kpi.Mrcv" xml:space="preserve"><value>القيمة التعاقدية الشهرية المتكررة</value></data>
+  <data name="Kpi.Arcv" xml:space="preserve"><value>القيمة التعاقدية السنوية المتكررة</value></data>
+  <data name="Kpi.AcvPerTenant" xml:space="preserve"><value>متوسط القيمة التعاقدية لكل شركة</value></data>
+  <data name="Kpi.NewContractedValue" xml:space="preserve"><value>القيمة التعاقدية الجديدة</value></data>
+  <data name="Kpi.ExpansionValue" xml:space="preserve"><value>قيمة التوسع</value></data>
+  <data name="Kpi.LostContractedValue" xml:space="preserve"><value>القيمة التعاقدية المفقودة</value></data>
+  <data name="Chart.MrcvOverTime" xml:space="preserve"><value>القيمة التعاقدية الشهرية عبر الزمن (EGP)</value></data>
+  <data name="Chart.ArcvOverTime" xml:space="preserve"><value>القيمة التعاقدية السنوية عبر الزمن (EGP)</value></data>
+  <data name="Chart.ContractedValueByPlan" xml:space="preserve"><value>القيمة التعاقدية حسب الباقة (EGP)</value></data>
+  <data name="Chart.CommercialMovements" xml:space="preserve"><value>الجديد والتوسع والانكماش والمفقود</value></data>
+  <data name="Chart.BillingCycleValueSplit" xml:space="preserve"><value>القيمة التعاقدية الشهرية مقابل السنوية</value></data>
+
+  <!-- Categories, Statuses, Cycles -->
+  <data name="Category.Healthcare" xml:space="preserve"><value>الرعاية الصحية والعيادات</value></data>
+  <data name="Category.Banking" xml:space="preserve"><value>البنوك والمصارف</value></data>
+  <data name="Category.Telecom" xml:space="preserve"><value>الاتصالات</value></data>
+  <data name="Category.Government" xml:space="preserve"><value>الخدمات الحكومية</value></data>
+  <data name="Category.Retail" xml:space="preserve"><value>التجزئة</value></data>
+  <data name="Category.Restaurants" xml:space="preserve"><value>المطاعم</value></data>
+  <data name="Category.Other" xml:space="preserve"><value>أخرى</value></data>
+  <data name="Status.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Status.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Status.Suspended" xml:space="preserve"><value>موقوف</value></data>
+  <data name="Status.Trialing" xml:space="preserve"><value>تجريبي</value></data>
+  <data name="Status.PastDue" xml:space="preserve"><value>متأخر</value></data>
+  <data name="Status.Expired" xml:space="preserve"><value>منتهي</value></data>
+  <data name="Status.Canceled" xml:space="preserve"><value>ملغي</value></data>
+  <data name="Status.Blocked" xml:space="preserve"><value>محظور</value></data>
+  <data name="Status.Deleted" xml:space="preserve"><value>محذوف</value></data>
+  <data name="Status.Inactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="Cycle.Monthly" xml:space="preserve"><value>شهري</value></data>
+  <data name="Cycle.Yearly" xml:space="preserve"><value>سنوي</value></data>
+  <data name="Lifecycle.Available" xml:space="preserve"><value>متاحة</value></data>
+  <data name="Lifecycle.Planned" xml:space="preserve"><value>لم تُطوّر بعد</value></data>
+  <data name="Lifecycle.Deprecated" xml:space="preserve"><value>متوقفة تدريجياً</value></data>
+  <data name="Lifecycle.Retired" xml:space="preserve"><value>متقاعدة</value></data>
+  <data name="Source.Invitation" xml:space="preserve"><value>دعوة</value></data>
+  <data name="Source.DirectOrSelfRegistered" xml:space="preserve"><value>مباشر / تسجيل ذاتي</value></data>
+  <data name="Invitation.Accepted" xml:space="preserve"><value>مقبولة</value></data>
+  <data name="Invitation.Pending" xml:space="preserve"><value>معلقة</value></data>
+  <data name="Invitation.Expired" xml:space="preserve"><value>منتهية</value></data>
+  <data name="Invitation.Cancelled" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="Bucket.Zero" xml:space="preserve"><value>0</value></data>
+  <data name="Bucket.One" xml:space="preserve"><value>1</value></data>
+  <data name="Bucket.TwoToFive" xml:space="preserve"><value>2–5</value></data>
+  <data name="Bucket.SixPlus" xml:space="preserve"><value>6+</value></data>
+  <data name="Bucket.OneToFive" xml:space="preserve"><value>1–5</value></data>
+  <data name="Bucket.SixToTwenty" xml:space="preserve"><value>6–20</value></data>
+  <data name="Bucket.TwentyOnePlus" xml:space="preserve"><value>21+</value></data>
+
+  <!-- Quota Limit Labels -->
+  <data name="Limit.MaxBranches" xml:space="preserve"><value>الفروع</value></data>
+  <data name="Limit.MaxStaff" xml:space="preserve"><value>الموظفون</value></data>
+  <data name="Limit.MaxStaffPerBranch" xml:space="preserve"><value>الموظفون / فرع</value></data>
+  <data name="Limit.MaxServices" xml:space="preserve"><value>الخدمات</value></data>
+  <data name="Limit.MaxServicesPerBranch" xml:space="preserve"><value>الخدمات / فرع</value></data>
+  <data name="Limit.MaxCounters" xml:space="preserve"><value>الشبابيك</value></data>
+  <data name="Limit.MaxCountersPerBranch" xml:space="preserve"><value>الشبابيك / فرع</value></data>
+  <data name="Limit.MaxMonthlyTickets" xml:space="preserve"><value>التذاكر الشهرية</value></data>
+  <data name="Limit.MaxMonthlyAppointments" xml:space="preserve"><value>المواعيد الشهرية</value></data>
+
+  <!-- Export Column Labels -->
+  <data name="Col.Id" xml:space="preserve"><value>المعرف</value></data>
+  <data name="Col.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Col.CompanyName" xml:space="preserve"><value>الشركة</value></data>
+  <data name="Col.BranchName" xml:space="preserve"><value>الفرع</value></data>
+  <data name="Col.Category" xml:space="preserve"><value>تصنيف النشاط</value></data>
+  <data name="Col.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Col.Plan" xml:space="preserve"><value>الباقة</value></data>
+  <data name="Col.BillingCycle" xml:space="preserve"><value>دورة الفوترة</value></data>
+  <data name="Col.BranchesCount" xml:space="preserve"><value>الفروع</value></data>
+  <data name="Col.MembersCount" xml:space="preserve"><value>الأعضاء</value></data>
+  <data name="Col.CreatedAt" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
+  <data name="Col.StartDate" xml:space="preserve"><value>تاريخ البدء</value></data>
+  <data name="Col.EndDate" xml:space="preserve"><value>تاريخ الانتهاء</value></data>
+  <data name="Col.AgreedPrice" xml:space="preserve"><value>السعر المتفق عليه (EGP)</value></data>
+  <data name="Col.MonthlyEquivalent" xml:space="preserve"><value>المكافئ الشهري (EGP)</value></data>
+  <data name="Col.AnnualizedValue" xml:space="preserve"><value>القيمة السنوية (EGP)</value></data>
+  <data name="Col.CancelAtPeriodEnd" xml:space="preserve"><value>إلغاء مجدول</value></data>
+  <data name="Col.Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="Col.Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Col.Phone" xml:space="preserve"><value>الهاتف</value></data>
+  <data name="Col.Roles" xml:space="preserve"><value>الأدوار</value></data>
+  <data name="Col.TenantsCount" xml:space="preserve"><value>الشركات</value></data>
+  <data name="Col.LastLoginAt" xml:space="preserve"><value>آخر تسجيل دخول</value></data>
+  <data name="Col.FeatureKey" xml:space="preserve"><value>مفتاح الميزة</value></data>
+  <data name="Col.FeatureName" xml:space="preserve"><value>الميزة</value></data>
+  <data name="Col.Lifecycle" xml:space="preserve"><value>دورة الحياة</value></data>
+  <data name="Col.GlobalStatus" xml:space="preserve"><value>الحالة العامة</value></data>
+  <data name="Col.EntitledCompanies" xml:space="preserve"><value>الشركات المستحقة</value></data>
+  <data name="Col.PermittedCompanies" xml:space="preserve"><value>الشركات المسموح لها</value></data>
+  <data name="Col.UsingCompanies" xml:space="preserve"><value>الشركات المستخدمة</value></data>
+  <data name="Col.EntitledPercent" xml:space="preserve"><value>نسبة الاستحقاق (%)</value></data>
+  <data name="Col.TenantOverrides" xml:space="preserve"><value>استثناءات الشركات</value></data>
+  <data name="Col.BranchOverrides" xml:space="preserve"><value>استثناءات الفروع</value></data>
+  <data name="Col.ApproachingCount" xml:space="preserve"><value>اقتربت من الحد</value></data>
+  <data name="Col.ExceededCount" xml:space="preserve"><value>تجاوزت الحد</value></data>
+  <data name="Col.Description" xml:space="preserve"><value>الوصف</value></data>
+  <data name="Col.PermissionsCount" xml:space="preserve"><value>الصلاحيات</value></data>
+  <data name="Col.AssignedUsersCount" xml:space="preserve"><value>المستخدمون المعينون</value></data>
+  <data name="Col.IsSystemRole" xml:space="preserve"><value>دور نظام</value></data>
+  <data name="Col.MonthlyPrice" xml:space="preserve"><value>السعر الشهري (EGP)</value></data>
+  <data name="Col.YearlyPrice" xml:space="preserve"><value>السعر السنوي (EGP)</value></data>
+  <data name="Col.SubscribersCount" xml:space="preserve"><value>المشتركون</value></data>
+  <data name="Col.EventTitle" xml:space="preserve"><value>الحدث</value></data>
+  <data name="Col.Module" xml:space="preserve"><value>الوحدة</value></data>
+  <data name="Col.Action" xml:space="preserve"><value>الإجراء</value></data>
+  <data name="Col.Actor" xml:space="preserve"><value>المنفذ</value></data>
+  <data name="Col.Resource" xml:space="preserve"><value>المورد</value></data>
+  <data name="Col.EffectiveAccess" xml:space="preserve"><value>الوصول الفعلي</value></data>
+  <data name="Col.ExpiresAt" xml:space="preserve"><value>تاريخ الانتهاء</value></data>
+  <data name="Col.Scope" xml:space="preserve"><value>النطاق</value></data>
+  <data name="Col.OverrideState" xml:space="preserve"><value>حالة الاستثناء</value></data>
+  <data name="ExportRowLimitExceeded" xml:space="preserve"><value>يحتوي تصدير {0} على {1} صفًا، وهو ما يتجاوز الحد الأقصى للتنزيل المباشر ({2} صفًا). يرجى تضييق الفلاتر أو اختيار الصفحة الحالية.</value></data>
+  <data name="ExportInvalidScopeForModule" xml:space="preserve"><value>التقرير الكامل غير مدعوم لهذه الوحدة. يرجى اختيار الجدول المصفّى أو الصفحة الحالية.</value></data>
+  <data name="ExportGenerationFailed" xml:space="preserve"><value>تعذر إنشاء ملف التصدير. يرجى المحاولة مرة أخرى.</value></data>
+</root>

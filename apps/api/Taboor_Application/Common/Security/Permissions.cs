@@ -27,6 +27,7 @@ public static class Permissions
         public const string Deactivate = "Platform.Roles.Deactivate";
         public const string ManagePermissions = "Platform.Roles.ManagePermissions";
         public const string ViewAssignedUsers = "Platform.Roles.ViewAssignedUsers";
+        public const string Export = "Platform.Roles.Export";
     }
 
     public static class Plans
@@ -42,6 +43,7 @@ public static class Permissions
         public const string ViewActivity = "Platform.Plans.ViewActivity";
         public const string ManagePricing = "Platform.Plans.ManagePricing";
         public const string ManageLimits = "Platform.Plans.ManageLimits";
+        public const string Export = "Platform.Plans.Export";
     }
 
     public static class Tenants
@@ -61,6 +63,7 @@ public static class Permissions
         public const string ViewSensitiveData = "Platform.Tenants.ViewSensitiveData";
         public const string ViewUsage = "Platform.Tenants.ViewUsage";
         public const string ViewActivity = "Platform.Tenants.ViewActivity";
+        public const string Export = "Platform.Tenants.Export";
     }
 
     public static class Subscriptions
@@ -77,6 +80,7 @@ public static class Permissions
         public const string ViewHistory = "Platform.Subscriptions.ViewHistory";
         public const string ViewActivity = "Platform.Subscriptions.ViewActivity";
         public const string ViewUsage = "Platform.Subscriptions.ViewUsage";
+        public const string Export = "Platform.Subscriptions.Export";
     }
 
     public static class Users
@@ -100,6 +104,7 @@ public static class Permissions
         public const string Restore = "Platform.Users.Restore";
         public const string PermanentDelete = "Platform.Users.PermanentDelete";
         public const string ViewActivity = "Platform.Users.ViewActivity";
+        public const string Export = "Platform.Users.Export";
     }
 
     public static class History
@@ -107,6 +112,7 @@ public static class Permissions
         public const string Group = "History";
         public const string View = "Platform.History.View";
         public const string ViewSensitiveData = "Platform.History.ViewSensitiveData";
+        public const string Export = "Platform.History.Export";
     }
 
     public static class Features
@@ -119,5 +125,19 @@ public static class Permissions
         public const string ManageBranchOverrides = "Platform.Features.ManageBranchOverrides";
         public const string ViewAffectedTenants = "Platform.Features.ViewAffectedTenants";
         public const string ViewActivity = "Platform.Features.ViewActivity";
+        public const string Export = "Platform.Features.Export";
+    }
+
+    public static class Reports
+    {
+        public const string Group = "Reports";
+        public const string View = "Platform.Reports.View";
+        public const string ViewTenants = "Platform.Reports.ViewTenants";
+        public const string ViewSubscriptions = "Platform.Reports.ViewSubscriptions";
+        public const string ViewPlans = "Platform.Reports.ViewPlans";
+        public const string ViewUsers = "Platform.Reports.ViewUsers";
+        public const string ViewFeatures = "Platform.Reports.ViewFeatures";
+        public const string ViewCommercial = "Platform.Reports.ViewCommercial";
+        public const string Export = "Platform.Reports.Export";
     }
 }

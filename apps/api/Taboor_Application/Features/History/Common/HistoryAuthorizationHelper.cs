@@ -21,8 +21,22 @@ public static class HistoryAuthorizationHelper
         [HistoryModuleKeys.Tenants] = Permissions.Tenants.View,
         [HistoryModuleKeys.Subscriptions] = Permissions.Subscriptions.View,
         [HistoryModuleKeys.Features] = Permissions.Features.View,
-        [HistoryModuleKeys.History] = Permissions.History.View
+        [HistoryModuleKeys.History] = Permissions.History.View,
+        [HistoryModuleKeys.Reports] = Permissions.Reports.View
     };
+
+    public static IReadOnlySet<string> GetAllowedModules(IReadOnlySet<string> effectivePermissions)
+    {
+        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (moduleKey, requiredPermission) in ModuleViewPermissions)
+        {
+            if (effectivePermissions.Contains(requiredPermission))
+            {
+                allowed.Add(moduleKey);
+            }
+        }
+        return allowed;
+    }
 
     public static async Task<HistoryAccessContext> ResolvePlatformAccessAsync(
         ICurrentUserService currentUserService,

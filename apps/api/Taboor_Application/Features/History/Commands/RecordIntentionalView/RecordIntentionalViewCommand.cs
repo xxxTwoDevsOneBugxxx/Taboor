@@ -29,7 +29,8 @@ public sealed class RecordIntentionalViewValidator : AbstractValidator<RecordInt
         HistoryModuleKeys.Tenants,
         HistoryModuleKeys.Subscriptions,
         HistoryModuleKeys.Features,
-        HistoryModuleKeys.History
+        HistoryModuleKeys.History,
+        HistoryModuleKeys.Reports
     };
 
     public RecordIntentionalViewValidator()
@@ -79,6 +80,9 @@ public sealed class RecordIntentionalViewCommandHandler(
             HistoryModuleKeys.Tenants => (HistoryEventKeys.TenantViewed, "Tenant.Viewed"),
             HistoryModuleKeys.Subscriptions => (HistoryEventKeys.SubscriptionViewed, "Subscription.Viewed"),
             HistoryModuleKeys.Features => (HistoryEventKeys.FeatureViewed, "Feature.Viewed"),
+            HistoryModuleKeys.Reports => request.EntityId.Equals("landing", StringComparison.OrdinalIgnoreCase)
+                ? (HistoryEventKeys.ReportsLandingViewed, "Reports.LandingViewed")
+                : (HistoryEventKeys.ReportViewed, "Reports.Viewed"),
             _ => (HistoryEventKeys.HistoryViewed, "History.Viewed")
         };
 

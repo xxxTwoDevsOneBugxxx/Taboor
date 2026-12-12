@@ -12,6 +12,7 @@ public static class HistoryModuleKeys
     public const string Subscriptions = "subscriptions";
     public const string Features = "features";
     public const string History = "history";
+    public const string Reports = "reports";
     public const string System = "system";
 
     public static readonly IReadOnlyList<string> PlatformModules =
@@ -22,7 +23,8 @@ public static class HistoryModuleKeys
         Tenants,
         Subscriptions,
         Features,
-        History
+        History,
+        Reports
     ];
 }
 
@@ -149,4 +151,10 @@ public static class HistoryEventKeys
 
     // History
     public const string HistoryViewed = "history.viewed";
+
+    // Reports & Exports
+    public const string ReportsLandingViewed = "reports.landing_viewed";
+    public const string ReportViewed = "reports.report_viewed";
+    public const string ReportExported = "reports.exported";
+    public const string ModuleExported = "exports.module_exported";
 }
