@@ -13,7 +13,8 @@ namespace Taboor_Application.Features.Branches.Commands.CreateBranch;
 public class CreateBranchCommandHandler(
     ITenantContext tenantContext,
     IApplicationDbContext context,
-    IFeatureResolutionService featureResolution) : IRequestHandler<CreateBranchCommand, BranchDto>
+    IFeatureResolutionService featureResolution,
+    IAnalyticsInstrumentationService? analytics = null) : IRequestHandler<CreateBranchCommand, BranchDto>
 {
     public async Task<BranchDto> Handle(CreateBranchCommand request, CancellationToken ct)
     {
@@ -65,6 +66,11 @@ public class CreateBranchCommandHandler(
         context.Branches.Add(branch);
         await context.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
+
+        if (analytics is not null)
+        {
+            await analytics.RecordFeatureUsageAsync(FeatureKeys.BranchManagement, ctx.TenantId, branch.Id, ct);
+        }
 
         return BranchWorkingHoursHelper.ToDto(branch);
     }

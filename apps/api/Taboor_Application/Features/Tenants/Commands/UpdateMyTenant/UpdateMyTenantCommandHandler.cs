@@ -14,7 +14,8 @@ namespace Taboor_Application.Features.Tenants.Commands.UpdateMyTenant;
 public class UpdateMyTenantCommandHandler(
     ITenantContext tenantContext,
     IApplicationDbContext context,
-    IFeatureResolutionService featureResolution) : IRequestHandler<UpdateMyTenantCommand, MyTenantDto>
+    IFeatureResolutionService featureResolution,
+    IAnalyticsInstrumentationService? analytics = null) : IRequestHandler<UpdateMyTenantCommand, MyTenantDto>
 {
     public async Task<MyTenantDto> Handle(UpdateMyTenantCommand request, CancellationToken ct)
     {
@@ -41,6 +42,11 @@ public class UpdateMyTenantCommandHandler(
             request.LogoUrl);
 
         await context.SaveChangesAsync(ct);
+
+        if (analytics is not null && !string.Equals(normalizedNewLogo, normalizedCurrentLogo, StringComparison.Ordinal) && normalizedNewLogo is not null)
+        {
+            await analytics.RecordFeatureUsageAsync(FeatureKeys.CustomBranding, ctx.TenantId, null, ct);
+        }
 
         var membersCount = await context.TenantMembers
             .AsNoTracking()

@@ -13,7 +13,8 @@ namespace Taboor_Application.Features.Services.Commands.CreateService;
 public class CreateServiceCommandHandler(
     ITenantContext tenantContext,
     IApplicationDbContext context,
-    IFeatureResolutionService featureResolution) : IRequestHandler<CreateServiceCommand, ServiceDto>
+    IFeatureResolutionService featureResolution,
+    IAnalyticsInstrumentationService? analytics = null) : IRequestHandler<CreateServiceCommand, ServiceDto>
 {
     public async Task<ServiceDto> Handle(CreateServiceCommand request, CancellationToken ct)
     {
@@ -115,6 +116,11 @@ public class CreateServiceCommandHandler(
         context.Services.Add(service);
         await context.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
+
+        if (analytics is not null)
+        {
+            await analytics.RecordFeatureUsageAsync(FeatureKeys.ServiceManagement, ctx.TenantId, branchIds.FirstOrDefault(), ct);
+        }
 
         return ServiceSliceHelper.ToDto(service, branchesById);
     }
