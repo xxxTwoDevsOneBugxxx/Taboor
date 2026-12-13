@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { PlusIcon, ShieldAlertIcon } from 'lucide-react'
+import { DownloadIcon, PlusIcon, ShieldAlertIcon } from 'lucide-react'
+import { ExportDialog } from '#/feature/exports/components/ExportDialog'
 import { useTranslation } from 'react-i18next'
 import PageHeader from '#/components/layout/PageHeader'
 import { Button } from '#/components/ui/button'
@@ -17,12 +18,14 @@ export const Route = createFileRoute('/_authenticated/_platformAdmin/users')({
 })
 
 function UsersPage() {
-  const { t } = useTranslation('users')
+  const { t } = useTranslation(['users', 'reports'])
   const [isCreateOpen, setIsCreateOpen] = React.useState(false)
+  const [isExportOpen, setIsExportOpen] = React.useState(false)
 
   const { isLoading: isPermissionsLoading } = useMyPlatformPermissions()
   const canView = useHasPlatformPermission('Platform.Users.View')
   const canCreate = useHasPlatformPermission('Platform.Users.Create')
+  const canExport = useHasPlatformPermission('Platform.Users.Export')
 
   return (
     <>
@@ -30,16 +33,32 @@ function UsersPage() {
         title={t('title')}
         description={t('description')}
         actions={
-          canView && canCreate ? (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setIsCreateOpen(true)}
-              className="gap-1.5"
-            >
-              <PlusIcon className="size-4" />
-              <span>{t('createUser')}</span>
-            </Button>
+          canView ? (
+            <div className="flex items-center gap-2">
+              {canExport && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsExportOpen(true)}
+                  className="gap-1.5"
+                >
+                  <DownloadIcon className="size-4" />
+                  <span className="hidden sm:inline">{t('reports:actions.export')}</span>
+                </Button>
+              )}
+              {canCreate && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setIsCreateOpen(true)}
+                  className="gap-1.5"
+                >
+                  <PlusIcon className="size-4" />
+                  <span>{t('createUser')}</span>
+                </Button>
+              )}
+            </div>
           ) : undefined
         }
       />
@@ -69,6 +88,12 @@ function UsersPage() {
         open={isCreateOpen}
         onOpenChange={setIsCreateOpen}
         user={null}
+      />
+
+      <ExportDialog
+        moduleKey="Users"
+        open={isExportOpen}
+        onOpenChange={setIsExportOpen}
       />
     </>
   )

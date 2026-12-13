@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { createFileRoute, useBlocker } from '@tanstack/react-router'
-import { ShieldAlertIcon } from 'lucide-react'
+import { DownloadIcon, ShieldAlertIcon } from 'lucide-react'
+import { ExportDialog } from '#/feature/exports/components/ExportDialog'
 import { useTranslation } from 'react-i18next'
 import PageHeader from '#/components/layout/PageHeader'
 import { Button } from '#/components/ui/button'
@@ -32,8 +33,10 @@ export const Route = createFileRoute('/_authenticated/_platformAdmin/features')(
 type FeaturesTab = 'globalFlags' | 'plans' | 'tenants' | 'branches'
 
 export function FeaturesPage() {
-  const { t } = useTranslation('features')
+  const { t } = useTranslation(['features', 'reports'])
   const canView = useHasPlatformPermission('Platform.Features.View')
+  const canExport = useHasPlatformPermission('Platform.Features.Export')
+  const [exportOpen, setExportOpen] = React.useState(false)
 
   const [tab, setTab] = React.useState<FeaturesTab>('globalFlags')
   const [hasUnsavedPlanChanges, setHasUnsavedPlanChanges] =
@@ -124,7 +127,24 @@ export function FeaturesPage() {
   if (!canView) {
     return (
       <div className="space-y-6">
-        <PageHeader title={t('title')} description={t('subtitle')} />
+        <PageHeader
+        title={t('title')}
+        description={t('subtitle')}
+        actions={
+          canExport ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setExportOpen(true)}
+              className="gap-1.5"
+            >
+              <DownloadIcon className="size-4" />
+              <span>{t('reports:actions.export')}</span>
+            </Button>
+          ) : undefined
+        }
+      />
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/70 bg-card/85 p-10 text-center">
           <ShieldAlertIcon className="size-8 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
@@ -137,7 +157,24 @@ export function FeaturesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('subtitle')} />
+      <PageHeader
+        title={t('title')}
+        description={t('subtitle')}
+        actions={
+          canExport ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setExportOpen(true)}
+              className="gap-1.5"
+            >
+              <DownloadIcon className="size-4" />
+              <span>{t('reports:actions.export')}</span>
+            </Button>
+          ) : undefined
+        }
+      />
 
       <FeaturesSummaryCards
         summary={summary}
@@ -237,6 +274,12 @@ export function FeaturesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <ExportDialog
+        moduleKey="Features"
+        subTab={tab}
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+      />
     </div>
   )
 }

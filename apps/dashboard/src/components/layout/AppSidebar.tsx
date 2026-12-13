@@ -1,11 +1,12 @@
 import * as React from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { Collapsible } from '@base-ui/react/collapsible'
-import { ChevronRightIcon } from 'lucide-react'
+import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Logo } from '#/components/brand/logo'
 import { useDirection } from '#/hooks/use-direction'
+import { useMyPlatformPermissions } from '#/feature/roles/hooks/use-roles'
 import {
   Sidebar,
   SidebarContent,
@@ -33,11 +34,47 @@ type AppSidebarProps = {
   isTenantLayout?: boolean
 }
 
+const SIDEBAR_GROUPS_STORAGE_KEY = 'taboor.sidebar.platformGroups'
+
+function readStoredGroupPrefs(): Record<string, boolean> {
+  if (typeof window === 'undefined') return {}
+  try {
+    const raw = window.localStorage.getItem(SIDEBAR_GROUPS_STORAGE_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw) as unknown
+    if (parsed && typeof parsed === 'object') {
+      return parsed as Record<string, boolean>
+    }
+    return {}
+  } catch {
+    return {}
+  }
+}
+
 export function AppSidebar({ config, isTenantLayout = false }: AppSidebarProps) {
   const { state, isMobile, setOpenMobile } = useSidebar()
   const { pathname } = useLocation()
   const direction = useDirection()
   const { t } = useTranslation('navbar')
+  const { data: myPermissions } = useMyPlatformPermissions()
+  const [groupPrefs, setGroupPrefs] = React.useState<Record<string, boolean>>(
+    readStoredGroupPrefs,
+  )
+
+  const permissionSet = React.useMemo(
+    () => new Set(myPermissions ?? []),
+    [myPermissions],
+  )
+
+  const isItemVisible = React.useCallback(
+    (item: { requiredPermission?: string; isFuture?: boolean }) => {
+      if (item.isFuture) return false
+      if (isTenantLayout || !item.requiredPermission) return true
+      if (!myPermissions) return true // Before permissions load, preserve layout; routes remain guarded
+      return permissionSet.has(item.requiredPermission)
+    },
+    [isTenantLayout, myPermissions, permissionSet],
+  )
 
   const handleNavClick = React.useCallback(() => {
     if (isMobile) {
@@ -52,10 +89,55 @@ export function AppSidebar({ config, isTenantLayout = false }: AppSidebarProps) 
     }
   }, [pathname, isMobile, setOpenMobile])
 
-  const isActive = (url: string) =>
-    pathname === url || pathname.startsWith(`${url}/`)
+  const isActive = React.useCallback(
+    (url: string) => pathname === url || pathname.startsWith(`${url}/`),
+    [pathname],
+  )
 
   const itemLabel = (key: string) => t(`items.${key}`)
+  const isIconCollapsed = state === 'collapsed' && !isMobile
+
+  // Auto-expand any collapsible group whose child route is active
+  React.useEffect(() => {
+    for (const section of config) {
+      if (section.type === 'flat' && section.collapsibleGroup) {
+        const groupId = section.id ?? section.labelKey
+        const hasActiveChild = section.items.some(
+          (item) => !item.isFuture && isActive(item.url),
+        )
+        if (hasActiveChild && groupPrefs[groupId] === false) {
+          setGroupPrefs((prev) => {
+            const next = { ...prev, [groupId]: true }
+            try {
+              window.localStorage.setItem(
+                SIDEBAR_GROUPS_STORAGE_KEY,
+                JSON.stringify(next),
+              )
+            } catch {
+              // ignore storage quota errors
+            }
+            return next
+          })
+        }
+      }
+    }
+  }, [config, groupPrefs, isActive])
+
+  const toggleGroup = (groupId: string) => {
+    setGroupPrefs((prev) => {
+      const current = prev[groupId] ?? true
+      const next = { ...prev, [groupId]: !current }
+      try {
+        window.localStorage.setItem(
+          SIDEBAR_GROUPS_STORAGE_KEY,
+          JSON.stringify(next),
+        )
+      } catch {
+        // ignore storage quota errors
+      }
+      return next
+    })
+  }
 
   return (
     <Sidebar collapsible="icon" side={direction === 'rtl' ? 'right' : 'left'}>
@@ -81,7 +163,12 @@ export function AppSidebar({ config, isTenantLayout = false }: AppSidebarProps) 
             </SidebarGroupContent>
           </SidebarGroup>
         )}
-        {config.map((section) => {
+        {config.map((section, sectionIdx) => {
+          const visibleItems = section.items.filter(isItemVisible)
+          if (visibleItems.length === 0) {
+            return null
+          }
+
           if (section.type === 'collapsible') {
             return (
               <SidebarGroup key={section.labelKey}>
@@ -99,11 +186,11 @@ export function AppSidebar({ config, isTenantLayout = false }: AppSidebarProps) 
                         >
                           <section.icon />
                           <span>{t(section.triggerKey)}</span>
-                          <ChevronRightIcon className="icon-flip ms-auto transition-transform duration-200 group-data-open/collapsible:rotate-90" />
+                          <ChevronRightIcon className="icon-flip ms-auto transition-transform duration-200 motion-reduce:transition-none group-data-open/collapsible:rotate-90" />
                         </Collapsible.Trigger>
                         <Collapsible.Panel>
                           <SidebarMenuSub>
-                            {section.items.map((item) => (
+                            {visibleItems.map((item) => (
                               <SidebarMenuSubItem key={item.key}>
                                 <SidebarMenuSubButton
                                   render={
@@ -129,31 +216,57 @@ export function AppSidebar({ config, isTenantLayout = false }: AppSidebarProps) 
             )
           }
 
+          const groupId = section.id ?? section.labelKey
+          const isGroupOpen = isIconCollapsed ? true : (groupPrefs[groupId] ?? true)
+
           return (
-            <SidebarGroup key={section.labelKey}>
-              <SidebarGroupLabel>{t(section.labelKey)}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu className="gap-1">
-                  {section.items.map((item) => (
-                    <SidebarMenuItem key={item.key}>
-                      <SidebarMenuButton
-                        render={
-                          <Link to={item.url} onClick={handleNavClick} />
-                        }
-                        isActive={isActive(item.url)}
-                        tooltip={itemLabel(item.key)}
-                      >
-                        <item.icon />
-                        <span>{itemLabel(item.key)}</span>
-                        {item.badge && (
-                          <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
-                        )}
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+            <React.Fragment key={section.labelKey}>
+              {isIconCollapsed && sectionIdx > 0 && (
+                <SidebarSeparator className="mx-2 my-1" />
+              )}
+              <SidebarGroup className="py-1.5">
+                {section.collapsibleGroup && !isIconCollapsed ? (
+                  <button
+                    type="button"
+                    aria-expanded={isGroupOpen}
+                    onClick={() => toggleGroup(groupId)}
+                    className="flex h-7 w-full items-center justify-between rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/50 hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                  >
+                    <span className="truncate">{t(section.labelKey)}</span>
+                    <ChevronDownIcon
+                      className={`size-3.5 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
+                        isGroupOpen ? 'rotate-0' : '-rotate-90 rtl:rotate-90'
+                      }`}
+                    />
+                  </button>
+                ) : (
+                  <SidebarGroupLabel>{t(section.labelKey)}</SidebarGroupLabel>
+                )}
+                {isGroupOpen && (
+                  <SidebarGroupContent>
+                    <SidebarMenu className="gap-1">
+                      {visibleItems.map((item) => (
+                        <SidebarMenuItem key={item.key}>
+                          <SidebarMenuButton
+                            render={
+                              <Link to={item.url} onClick={handleNavClick} />
+                            }
+                            isActive={isActive(item.url)}
+                            tooltip={itemLabel(item.key)}
+                          >
+                            <item.icon />
+                            <span>{itemLabel(item.key)}</span>
+                            {item.badge && (
+                              <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
+                            )}
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      ))}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                )}
+              </SidebarGroup>
+            </React.Fragment>
           )
         })}
       </SidebarContent>

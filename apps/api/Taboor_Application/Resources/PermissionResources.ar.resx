@@ -568,4 +568,35 @@
   <data name="Permissions.Features.ViewActivity.Description" xml:space="preserve">
     <value>عرض سجل التدقيق لتغييرات الأعلام العامة واستحقاقات الباقات والاستثناءات.</value>
   </data>
+  <data name="Groups.Reports" xml:space="preserve"><value>التقارير والتصدير</value></data>
+  <data name="Permissions.Roles.Export.Name" xml:space="preserve"><value>تصدير الأدوار</value></data>
+  <data name="Permissions.Roles.Export.Description" xml:space="preserve"><value>تصدير بيانات أدوار المنصة بالصيغ المدعومة.</value></data>
+  <data name="Permissions.Users.Export.Name" xml:space="preserve"><value>تصدير المستخدمين</value></data>
+  <data name="Permissions.Users.Export.Description" xml:space="preserve"><value>تصدير بيانات مستخدمي المنصة بالصيغ المدعومة.</value></data>
+  <data name="Permissions.Plans.Export.Name" xml:space="preserve"><value>تصدير الباقات</value></data>
+  <data name="Permissions.Plans.Export.Description" xml:space="preserve"><value>تصدير بيانات باقات الاشتراك بالصيغ المدعومة.</value></data>
+  <data name="Permissions.Tenants.Export.Name" xml:space="preserve"><value>تصدير الشركات</value></data>
+  <data name="Permissions.Tenants.Export.Description" xml:space="preserve"><value>تصدير بيانات الشركات بالصيغ المدعومة.</value></data>
+  <data name="Permissions.Subscriptions.Export.Name" xml:space="preserve"><value>تصدير الاشتراكات</value></data>
+  <data name="Permissions.Subscriptions.Export.Description" xml:space="preserve"><value>تصدير بيانات الاشتراكات بالصيغ المدعومة.</value></data>
+  <data name="Permissions.History.Export.Name" xml:space="preserve"><value>تصدير سجل التدقيق</value></data>
+  <data name="Permissions.History.Export.Description" xml:space="preserve"><value>تصدير سجلات التدقيق المصرح بها بالصيغ المدعومة.</value></data>
+  <data name="Permissions.Features.Export.Name" xml:space="preserve"><value>تصدير الميزات والاستحقاقات</value></data>
+  <data name="Permissions.Features.Export.Description" xml:space="preserve"><value>تصدير بيانات الأعلام العامة واستحقاقات الباقات والاستثناءات.</value></data>
+  <data name="Permissions.Reports.View.Name" xml:space="preserve"><value>عرض تقارير المنصة</value></data>
+  <data name="Permissions.Reports.View.Description" xml:space="preserve"><value>الوصول إلى الصفحة الرئيسية لتقارير المنصة.</value></data>
+  <data name="Permissions.Reports.ViewTenants.Name" xml:space="preserve"><value>عرض تقارير الشركات</value></data>
+  <data name="Permissions.Reports.ViewTenants.Description" xml:space="preserve"><value>عرض تحليلات نمو الشركات وتصنيفاتها وأحجامها.</value></data>
+  <data name="Permissions.Reports.ViewSubscriptions.Name" xml:space="preserve"><value>عرض تقارير الاشتراكات</value></data>
+  <data name="Permissions.Reports.ViewSubscriptions.Description" xml:space="preserve"><value>عرض تحليلات دورة حياة الاشتراكات والتجديد وتحويل التجارب.</value></data>
+  <data name="Permissions.Reports.ViewPlans.Name" xml:space="preserve"><value>عرض تقارير الباقات</value></data>
+  <data name="Permissions.Reports.ViewPlans.Description" xml:space="preserve"><value>عرض شعبية الباقات والترقيات واستهلاك الحدود التعاقدية.</value></data>
+  <data name="Permissions.Reports.ViewUsers.Name" xml:space="preserve"><value>عرض تقارير المستخدمين</value></data>
+  <data name="Permissions.Reports.ViewUsers.Description" xml:space="preserve"><value>عرض نمو المستخدمين والدعوات وتحليلات التفاعل.</value></data>
+  <data name="Permissions.Reports.ViewFeatures.Name" xml:space="preserve"><value>عرض تقارير الميزات</value></data>
+  <data name="Permissions.Reports.ViewFeatures.Description" xml:space="preserve"><value>عرض إتاحة الميزات والاستحقاقات وتبنيها.</value></data>
+  <data name="Permissions.Reports.ViewCommercial.Name" xml:space="preserve"><value>عرض التقارير التجارية</value></data>
+  <data name="Permissions.Reports.ViewCommercial.Description" xml:space="preserve"><value>عرض القيمة التعاقدية المتكررة للاشتراكات وتحليلات التوسع.</value></data>
+  <data name="Permissions.Reports.Export.Name" xml:space="preserve"><value>تصدير التقارير</value></data>
+  <data name="Permissions.Reports.Export.Description" xml:space="preserve"><value>تصدير تقارير المنصة المصرح بها بصيغ Excel و PDF و Word و CSV.</value></data>
 </root>

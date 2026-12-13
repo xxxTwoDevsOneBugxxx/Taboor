@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
+  DownloadIcon,
   LayersIcon,
   PlusIcon,
   SearchIcon,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import PageHeader from '#/components/layout/PageHeader'
+import { ExportDialog } from '#/feature/exports/components/ExportDialog'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import {
@@ -74,11 +76,13 @@ function getInitialViewMode(): ViewMode {
 }
 
 export function PlansPage() {
-  const { t } = useTranslation('plans')
+  const { t } = useTranslation(['plans', 'reports'])
 
   const { isLoading: isPermissionsLoading } = useMyPlatformPermissions()
   const canView = useHasPlatformPermission('Platform.Plans.View')
   const canCreate = useHasPlatformPermission('Platform.Plans.Create')
+  const canExport = useHasPlatformPermission('Platform.Plans.Export')
+  const [isExportOpen, setIsExportOpen] = React.useState(false)
   const canEdit = useHasPlatformPermission('Platform.Plans.Edit')
   const canActivate = useHasPlatformPermission('Platform.Plans.Activate')
   const canDeactivate = useHasPlatformPermission('Platform.Plans.Deactivate')
@@ -238,16 +242,32 @@ export function PlansPage() {
         title={t('title')}
         description={t('description')}
         actions={
-          canView && canCreate ? (
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleOpenCreate}
-              className="gap-1.5"
-            >
-              <PlusIcon className="size-4" />
-              <span>{t('createPlan')}</span>
-            </Button>
+          canView ? (
+            <div className="flex items-center gap-2">
+              {canExport && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsExportOpen(true)}
+                  className="gap-1.5"
+                >
+                  <DownloadIcon className="size-4" />
+                  <span className="hidden sm:inline">{t('reports:actions.export')}</span>
+                </Button>
+              )}
+              {canCreate && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleOpenCreate}
+                  className="gap-1.5"
+                >
+                  <PlusIcon className="size-4" />
+                  <span>{t('createPlan')}</span>
+                </Button>
+              )}
+            </div>
           ) : undefined
         }
       />
@@ -663,6 +683,18 @@ export function PlansPage() {
         plan={lifecycleState.plan}
         action={lifecycleState.action}
         onClose={() => setLifecycleState({ plan: null, action: null })}
+      />
+
+      <ExportDialog
+        moduleKey="Plans"
+        open={isExportOpen}
+        onOpenChange={setIsExportOpen}
+        parameters={{
+          search: debouncedSearch || undefined,
+          filters: {
+            status: statusFilter !== 'all' ? statusFilter : undefined,
+          },
+        }}
       />
     </>
   )

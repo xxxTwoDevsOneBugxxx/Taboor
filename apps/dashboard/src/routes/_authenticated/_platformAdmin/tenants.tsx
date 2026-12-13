@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { PlusIcon, ShieldAlertIcon } from 'lucide-react'
+import { DownloadIcon, PlusIcon, ShieldAlertIcon } from 'lucide-react'
+import { ExportDialog } from '#/feature/exports/components/ExportDialog'
 import { useTranslation } from 'react-i18next'
 import PageHeader from '#/components/layout/PageHeader'
 import { Button } from '#/components/ui/button'
@@ -49,7 +50,9 @@ export const Route = createFileRoute('/_authenticated/_platformAdmin/tenants')({
 })
 
 export function TenantsPage() {
-  const { t } = useTranslation('tenants')
+  const { t } = useTranslation(['tenants', 'reports'])
+  const [exportOpen, setExportOpen] = React.useState(false)
+  const canExport = useHasPlatformPermission('Platform.Tenants.Export')
   const { isLoading: isPermissionsLoading } = useMyPlatformPermissions()
 
   const canView = useHasPlatformPermission('Platform.Tenants.View')
@@ -214,12 +217,26 @@ export function TenantsPage() {
         title={t('title')}
         description={t('description')}
         actions={
-          canCreate ? (
-            <Button type="button" onClick={() => setCreateOpen(true)}>
-              <PlusIcon className="me-2 size-4" />
-              {t('actions.addTenant')}
-            </Button>
-          ) : undefined
+          <div className="flex items-center gap-2">
+            {canExport && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setExportOpen(true)}
+                className="gap-1.5"
+              >
+                <DownloadIcon className="size-4" />
+                <span className="hidden sm:inline">{t('reports:actions.export')}</span>
+              </Button>
+            )}
+            {canCreate && (
+              <Button type="button" onClick={() => setCreateOpen(true)}>
+                <PlusIcon className="me-2 size-4" />
+                {t('actions.addTenant')}
+              </Button>
+            )}
+          </div>
         }
       />
 
@@ -370,6 +387,20 @@ export function TenantsPage() {
         tenant={lifecycleState?.tenant ?? null}
         action={lifecycleState?.action ?? null}
         onClose={() => setLifecycleState(null)}
+      />
+
+      <ExportDialog
+        moduleKey="Tenants"
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        parameters={{
+          search: debouncedSearch || undefined,
+          filters: {
+            status: statusFilter !== 'all' ? statusFilter : undefined,
+            category: categoryFilter !== 'all' ? categoryFilter : undefined,
+            planId: planFilter !== 'all' ? planFilter : undefined,
+          },
+        }}
       />
     </div>
   )

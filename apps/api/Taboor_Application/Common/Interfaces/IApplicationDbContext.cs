@@ -39,6 +39,9 @@ public interface IApplicationDbContext
     DbSet<TenantSubscriptionTermFeatureEntitlement> TenantSubscriptionTermFeatureEntitlements { get; set; }
     DbSet<FeatureOverride> FeatureOverrides { get; set; }
     DbSet<FeatureConfigVersion> FeatureConfigVersions { get; set; }
+    DbSet<UserDailyActivity> UserDailyActivities { get; set; }
+    DbSet<FeatureDailyUsage> FeatureDailyUsages { get; set; }
+    DbSet<AnalyticsCoverageState> AnalyticsCoverageStates { get; set; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task<IDbContextTransaction> BeginTransactionAsync(

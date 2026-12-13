@@ -10,6 +10,7 @@ import historyEn from '../../locales/en/history.json'
 import tenantsEn from '../../locales/en/tenants.json'
 import subscriptionsEn from '../../locales/en/subscriptions.json'
 import featuresEn from '../../locales/en/features.json'
+import reportsEn from '../../locales/en/reports.json'
 import commonAr from '../../locales/ar/common.json'
 import authAr from '../../locales/ar/auth.json'
 import navbarAr from '../../locales/ar/navbar.json'
@@ -22,6 +23,7 @@ import historyAr from '../../locales/ar/history.json'
 import tenantsAr from '../../locales/ar/tenants.json'
 import subscriptionsAr from '../../locales/ar/subscriptions.json'
 import featuresAr from '../../locales/ar/features.json'
+import reportsAr from '../../locales/ar/reports.json'
 
 const resources = {
   en: {
@@ -37,6 +39,7 @@ const resources = {
     tenants: tenantsEn,
     subscriptions: subscriptionsEn,
     features: featuresEn,
+    reports: reportsEn,
   },
   ar: {
     common: commonAr,
@@ -51,6 +54,7 @@ const resources = {
     tenants: tenantsAr,
     subscriptions: subscriptionsAr,
     features: featuresAr,
+    reports: reportsAr,
   },
 } as const
 

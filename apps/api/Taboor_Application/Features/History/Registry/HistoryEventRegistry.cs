@@ -169,6 +169,12 @@ public sealed class HistoryEventRegistry : IHistoryEventRegistry
         new(HistoryEventKeys.FeatureViewed, HistoryActionKeys.View, HistoryModuleKeys.Features, HistoryScope.Platform, "Feature", Permissions.Features.View, true),
 
         // ── History ───────────────────────────────────────────────────────────
-        new(HistoryEventKeys.HistoryViewed, HistoryActionKeys.View, HistoryModuleKeys.History, HistoryScope.Platform, "History", Permissions.History.View, true, ["History.Viewed"])
+        new(HistoryEventKeys.HistoryViewed, HistoryActionKeys.View, HistoryModuleKeys.History, HistoryScope.Platform, "History", Permissions.History.View, true, ["History.Viewed"]),
+
+        // ── Reports & Exports ─────────────────────────────────────────────────
+        new(HistoryEventKeys.ReportsLandingViewed, HistoryActionKeys.View, HistoryModuleKeys.Reports, HistoryScope.Platform, "Reports", Permissions.Reports.View, true),
+        new(HistoryEventKeys.ReportViewed, HistoryActionKeys.View, HistoryModuleKeys.Reports, HistoryScope.Platform, "Report", Permissions.Reports.View, true),
+        new(HistoryEventKeys.ReportExported, HistoryActionKeys.Create, HistoryModuleKeys.Reports, HistoryScope.Platform, "ExportJob", Permissions.Reports.Export, false),
+        new(HistoryEventKeys.ModuleExported, HistoryActionKeys.Create, HistoryModuleKeys.Reports, HistoryScope.Platform, "ExportJob", Permissions.Reports.View, false)
     ];
 }

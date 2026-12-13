@@ -114,6 +114,12 @@ public sealed class PermissionRegistry
             "Permissions.Roles.ViewAssignedUsers.Name",
             "Groups.Roles",
             "Permissions.Roles.ViewAssignedUsers.Description"),
+        new(
+            Permissions.Roles.Export,
+            Permissions.Roles.Group,
+            "Permissions.Roles.Export.Name",
+            "Groups.Roles",
+            "Permissions.Roles.Export.Description"),
 
         // Plans Management
         new(
@@ -176,6 +182,12 @@ public sealed class PermissionRegistry
             "Permissions.Plans.ManageLimits.Name",
             "Groups.Plans",
             "Permissions.Plans.ManageLimits.Description"),
+        new(
+            Permissions.Plans.Export,
+            Permissions.Plans.Group,
+            "Permissions.Plans.Export.Name",
+            "Groups.Plans",
+            "Permissions.Plans.Export.Description"),
 
         // Tenants Management
         new(
@@ -262,6 +274,12 @@ public sealed class PermissionRegistry
             "Permissions.Tenants.ViewActivity.Name",
             "Groups.Tenants",
             "Permissions.Tenants.ViewActivity.Description"),
+        new(
+            Permissions.Tenants.Export,
+            Permissions.Tenants.Group,
+            "Permissions.Tenants.Export.Name",
+            "Groups.Tenants",
+            "Permissions.Tenants.Export.Description"),
 
         // Subscriptions Management
         new(
@@ -330,6 +348,12 @@ public sealed class PermissionRegistry
             "Permissions.Subscriptions.ViewUsage.Name",
             "Groups.Subscriptions",
             "Permissions.Subscriptions.ViewUsage.Description"),
+        new(
+            Permissions.Subscriptions.Export,
+            Permissions.Subscriptions.Group,
+            "Permissions.Subscriptions.Export.Name",
+            "Groups.Subscriptions",
+            "Permissions.Subscriptions.Export.Description"),
 
         // Users Management
         new(Permissions.Users.View, Permissions.Users.Group, "Permissions.Users.View.Name", "Groups.Users", "Permissions.Users.View.Description"),
@@ -350,10 +374,12 @@ public sealed class PermissionRegistry
         new(Permissions.Users.Restore, Permissions.Users.Group, "Permissions.Users.Restore.Name", "Groups.Users", "Permissions.Users.Restore.Description"),
         new(Permissions.Users.PermanentDelete, Permissions.Users.Group, "Permissions.Users.PermanentDelete.Name", "Groups.Users", "Permissions.Users.PermanentDelete.Description"),
         new(Permissions.Users.ViewActivity, Permissions.Users.Group, "Permissions.Users.ViewActivity.Name", "Groups.Users", "Permissions.Users.ViewActivity.Description"),
+        new(Permissions.Users.Export, Permissions.Users.Group, "Permissions.Users.Export.Name", "Groups.Users", "Permissions.Users.Export.Description"),
 
         // History & Audit Logs
         new(Permissions.History.View, Permissions.History.Group, "Permissions.History.View.Name", "Groups.History", "Permissions.History.View.Description"),
         new(Permissions.History.ViewSensitiveData, Permissions.History.Group, "Permissions.History.ViewSensitiveData.Name", "Groups.History", "Permissions.History.ViewSensitiveData.Description"),
+        new(Permissions.History.Export, Permissions.History.Group, "Permissions.History.Export.Name", "Groups.History", "Permissions.History.Export.Description"),
 
         // Feature Flags & Entitlements
         new(Permissions.Features.View, Permissions.Features.Group, "Permissions.Features.View.Name", "Groups.Features", "Permissions.Features.View.Description"),
@@ -362,7 +388,18 @@ public sealed class PermissionRegistry
         new(Permissions.Features.ManageTenantOverrides, Permissions.Features.Group, "Permissions.Features.ManageTenantOverrides.Name", "Groups.Features", "Permissions.Features.ManageTenantOverrides.Description"),
         new(Permissions.Features.ManageBranchOverrides, Permissions.Features.Group, "Permissions.Features.ManageBranchOverrides.Name", "Groups.Features", "Permissions.Features.ManageBranchOverrides.Description"),
         new(Permissions.Features.ViewAffectedTenants, Permissions.Features.Group, "Permissions.Features.ViewAffectedTenants.Name", "Groups.Features", "Permissions.Features.ViewAffectedTenants.Description"),
-        new(Permissions.Features.ViewActivity, Permissions.Features.Group, "Permissions.Features.ViewActivity.Name", "Groups.Features", "Permissions.Features.ViewActivity.Description")
+        new(Permissions.Features.ViewActivity, Permissions.Features.Group, "Permissions.Features.ViewActivity.Name", "Groups.Features", "Permissions.Features.ViewActivity.Description"),
+        new(Permissions.Features.Export, Permissions.Features.Group, "Permissions.Features.Export.Name", "Groups.Features", "Permissions.Features.Export.Description"),
+
+        // Reports & Exports
+        new(Permissions.Reports.View, Permissions.Reports.Group, "Permissions.Reports.View.Name", "Groups.Reports", "Permissions.Reports.View.Description"),
+        new(Permissions.Reports.ViewTenants, Permissions.Reports.Group, "Permissions.Reports.ViewTenants.Name", "Groups.Reports", "Permissions.Reports.ViewTenants.Description"),
+        new(Permissions.Reports.ViewSubscriptions, Permissions.Reports.Group, "Permissions.Reports.ViewSubscriptions.Name", "Groups.Reports", "Permissions.Reports.ViewSubscriptions.Description"),
+        new(Permissions.Reports.ViewPlans, Permissions.Reports.Group, "Permissions.Reports.ViewPlans.Name", "Groups.Reports", "Permissions.Reports.ViewPlans.Description"),
+        new(Permissions.Reports.ViewUsers, Permissions.Reports.Group, "Permissions.Reports.ViewUsers.Name", "Groups.Reports", "Permissions.Reports.ViewUsers.Description"),
+        new(Permissions.Reports.ViewFeatures, Permissions.Reports.Group, "Permissions.Reports.ViewFeatures.Name", "Groups.Reports", "Permissions.Reports.ViewFeatures.Description"),
+        new(Permissions.Reports.ViewCommercial, Permissions.Reports.Group, "Permissions.Reports.ViewCommercial.Name", "Groups.Reports", "Permissions.Reports.ViewCommercial.Description"),
+        new(Permissions.Reports.Export, Permissions.Reports.Group, "Permissions.Reports.Export.Name", "Groups.Reports", "Permissions.Reports.Export.Description")
     ]);
 
     public static PermissionRegistry Create(IEnumerable<PermissionDefinition> definitions) =>

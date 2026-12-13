@@ -1,0 +1,225 @@
+{
+  "page": {
+    "title": "Platform Reports & Analytics",
+    "description": "Comprehensive operational, subscription, engagement, and contracted commercial insights across Taboor.",
+    "backToReports": "All Reports",
+    "noAccess": "You do not have permission to view this report.",
+    "emptyLanding": "No reports are available for your current role permissions.",
+    "openReport": "Open Report",
+    "periodMetric": "Period",
+    "currentStateMetric": "Current State",
+    "unavailable": "Unavailable",
+    "coverageNotice": "Instrumentation started on {{date}}. Earlier historical engagement/adoption data is unavailable.",
+    "multiRoleNote": "Users may hold multiple roles; role counts can overlap.",
+    "commercialNote": "Contracted subscription value in EGP (not collected revenue, invoices, or cash flow). Trial subscriptions are excluded."
+  },
+  "periods": {
+    "Today": "Today",
+    "Last7Days": "Last 7 days",
+    "Last30Days": "Last 30 days",
+    "Last90Days": "Last 90 days",
+    "ThisMonth": "This month",
+    "LastMonth": "Last month",
+    "ThisYear": "This year",
+    "AllTime": "All time",
+    "Custom": "Custom range",
+    "7d": "7 Days",
+    "30d": "30 Days",
+    "90d": "90 Days",
+    "1y": "1 Year",
+    "all": "All Time",
+    "custom": "Custom",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "invalidRange": "End date must be on or after start date.",
+    "compare": "Compare to previous period",
+    "timezoneCairo": "Africa/Cairo",
+    "partialCoverageNote": "Instrumentation started on {{date}}. Earlier historical engagement/adoption data is unavailable.",
+    "vsPrevious": "vs previous",
+    "periodMetric": "Period",
+    "snapshotMetric": "Current state"
+  },
+  "landing": {
+    "title": "Platform Reports & Analytics",
+    "subtitle": "Comprehensive operational, subscription, engagement, and contracted commercial insights across Taboor.",
+    "openReport": "Open report",
+    "viewReport": "View Report"
+  },
+  "actions": {
+    "export": "Export",
+    "retry": "Retry",
+    "clearFilter": "Clear filter",
+    "backToReports": "All Reports"
+  },
+  "states": {
+    "loading": "Loading...",
+    "empty": "No matching records found.",
+    "unavailable": "Unavailable",
+    "noChartData": "No chart data for this period.",
+    "errorLoading": "Failed to load report data.",
+    "noAuthorizedReports": "No reports are available for your current permissions.",
+    "unauthorizedTitle": "You do not have permission to view reports",
+    "unauthorizedDescription": "Ask a platform administrator to grant the required reporting permissions."
+  },
+  "tenants": {
+    "title": "Tenants Reports",
+    "subtitle": "Company growth, category distribution, and administrative breakdown.",
+    "tableTitle": "Companies Breakdown",
+    "columns": {
+      "name": "Company",
+      "category": "Category",
+      "status": "Status",
+      "plan": "Plan",
+      "branches": "Branches",
+      "members": "Members",
+      "createdAt": "Created"
+    }
+  },
+  "subscriptions": {
+    "title": "Subscriptions Reports",
+    "subtitle": "Active, trialing, expiring, and scheduled cancellation analytics.",
+    "tableTitle": "Subscriptions Breakdown",
+    "scheduledCancel": "Scheduled Cancel",
+    "columns": {
+      "tenant": "Company",
+      "plan": "Plan",
+      "cycle": "Billing Cycle",
+      "status": "Status",
+      "agreedPrice": "Agreed Price",
+      "endDate": "End Date"
+    }
+  },
+  "plans": {
+    "title": "Plans & Quota Reports",
+    "subtitle": "Plan adoption, quota utilization, and approaching/exceeded limits.",
+    "tableTitle": "Quota Utilization by Company",
+    "columns": {
+      "tenant": "Company",
+      "plan": "Plan",
+      "status": "Status",
+      "approaching": "Approaching",
+      "exceeded": "Exceeded",
+      "topLimits": "Top Limits"
+    }
+  },
+  "users": {
+    "title": "Users Reports",
+    "subtitle": "Account lifecycle, role breakdown, and authenticated engagement.",
+    "engagementSection": "Authenticated User Engagement",
+    "tableTitle": "Users Breakdown",
+    "columns": {
+      "name": "User",
+      "email": "Email",
+      "status": "Status",
+      "roles": "Roles",
+      "tenants": "Companies",
+      "lastLogin": "Last Login"
+    }
+  },
+  "features": {
+    "title": "Features Reports",
+    "subtitle": "Contractual entitlement, effective availability, and active feature usage.",
+    "tableTitle": "Feature Adoption Breakdown",
+    "columns": {
+      "name": "Feature",
+      "category": "Category",
+      "lifecycle": "Lifecycle",
+      "globalStatus": "Global Status",
+      "entitled": "Entitled",
+      "permitted": "Permitted",
+      "using": "Using",
+      "overrides": "Overrides (T/B)"
+    }
+  },
+  "commercial": {
+    "title": "Commercial Reports",
+    "subtitle": "Contracted MRR/ARR equivalents in EGP (excludes trials and cash collection).",
+    "tableTitle": "Contracted Subscriptions",
+    "columns": {
+      "tenant": "Company",
+      "plan": "Plan",
+      "cycle": "Cycle",
+      "status": "Status",
+      "agreedPrice": "Agreed Price",
+      "monthlyEq": "Monthly Eq.",
+      "annualized": "Annualized"
+    }
+  },
+  "filters": {
+    "search": "Search...",
+    "all": "All",
+    "clearFilters": "Clear filters",
+    "activeDrilldown": "Active filter",
+    "clearDrilldown": "Remove filter"
+  },
+  "table": {
+    "searchPlaceholder": "Search...",
+    "totalRecords": "Total records",
+    "previous": "Previous",
+    "next": "Next",
+    "noData": "No matching records found for the selected filters.",
+    "company": "Company",
+    "category": "Category",
+    "status": "Status",
+    "plan": "Plan",
+    "branches": "Branches",
+    "members": "Members",
+    "createdAt": "Created",
+    "billingCycle": "Billing Cycle",
+    "agreedPrice": "Agreed Price",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "scheduledCancel": "Scheduled Cancel",
+    "reason": "Reason",
+    "user": "User",
+    "email": "Email",
+    "roles": "Roles",
+    "companies": "Companies",
+    "lastLogin": "Last Login",
+    "feature": "Feature",
+    "lifecycle": "Lifecycle",
+    "globalStatus": "Global Status",
+    "entitled": "Entitled",
+    "permitted": "Permitted",
+    "using": "Using",
+    "overrides": "Overrides",
+    "monthlyEq": "Monthly Eq.",
+    "annualized": "Annualized",
+    "limits": "Contracted Limits",
+    "approaching": "Approaching",
+    "exceeded": "Exceeded"
+  },
+  "sections": {
+    "accountAnalytics": "Account Analytics",
+    "engagementAnalytics": "Authenticated User Engagement",
+    "quotaUtilization": "Contracted Quota Utilization"
+  },
+  "exports": {
+    "button": "Export",
+    "dialogTitle": "Export Data",
+    "dialogSubtitle": "Choose format, scope, and authorized columns to generate your export.",
+    "format": "File Format",
+    "formats": {
+      "Excel": "Excel (.xlsx)",
+      "Pdf": "PDF (.pdf)",
+      "Word": "Word (.docx)",
+      "Csv": "CSV (.csv)"
+    },
+    "scope": "Export Scope",
+    "scopes": {
+      "CompleteReport": "Complete Report (KPIs, Charts & Table)",
+      "FilteredTable": "All Filtered Records",
+      "CurrentPage": "Current Table Page"
+    },
+    "includeCharts": "Include charts in document",
+    "columns": "Columns",
+    "selectAll": "Select all",
+    "deselectAll": "Deselect all",
+    "noColumnsError": "Select at least one column to export.",
+    "generating": "Generating...",
+    "cancel": "Cancel",
+    "syncReady": "Export completed and downloaded.",
+    "error": "Export request failed. Please try again.",
+    "download": "Download"
+  }
+}

@@ -12,7 +12,7 @@ function PageHeader({ title, description, actions }: PageHeaderProps) {
   const { container } = usePageHeaderSlot()
 
   const content = (
-    <div className="flex w-full min-w-0 items-center justify-between gap-3">
+    <div className="flex w-full min-w-0 items-center justify-between gap-1.5 sm:gap-3">
       <div className="min-w-0">
         <h1 className="truncate text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
           {title}
@@ -24,7 +24,7 @@ function PageHeader({ title, description, actions }: PageHeaderProps) {
         )}
       </div>
       {actions && (
-        <div className="flex shrink-0 items-center gap-2">{actions}</div>
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">{actions}</div>
       )}
     </div>
   )

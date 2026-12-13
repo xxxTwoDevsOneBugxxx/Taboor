@@ -42,6 +42,14 @@ namespace Taboor_Application.Config
             services.AddScoped<IFeatureLocalizer, FeatureLocalizer>();
             services.AddScoped<IFeatureResolutionService, FeatureResolutionService>();
 
+            // Reports & Exports
+            services.AddScoped<Taboor_Application.Features.Reports.Common.IReportLocalizer, Taboor_Application.Features.Reports.Common.ReportLocalizer>();
+            services.Scan(scan => scan
+                .FromAssemblies(applicationAssembly)
+                .AddClasses(classes => classes.AssignableTo<Taboor_Application.Features.Exports.Common.IExportDatasetProvider>())
+                .AsImplementedInterfaces()
+                .WithScopedLifetime());
+
             return services;
         }
     }

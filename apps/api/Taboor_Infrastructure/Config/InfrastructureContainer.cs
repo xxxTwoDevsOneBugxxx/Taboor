@@ -74,6 +74,13 @@ namespace Taboor_Infrastructure.Config
       services.AddHostedService<SubscriptionLifecycleBackgroundService>();
       services.AddHostedService<FeatureExpirationBackgroundService>();
 
+      // Analytics instrumentation & centralized export services
+      services.AddScoped<IAnalyticsInstrumentationService, Taboor_Infrastructure.Services.Analytics.AnalyticsInstrumentationService>();
+      services.AddScoped<Taboor_Application.Features.Exports.Common.IExportFileGenerator, Taboor_Infrastructure.Services.Exports.CsvExportFileGenerator>();
+      services.AddScoped<Taboor_Application.Features.Exports.Common.IExportFileGenerator, Taboor_Infrastructure.Services.Exports.ExcelExportFileGenerator>();
+      services.AddScoped<Taboor_Application.Features.Exports.Common.IExportFileGenerator, Taboor_Infrastructure.Services.Exports.PdfExportFileGenerator>();
+      services.AddScoped<Taboor_Application.Features.Exports.Common.IExportFileGenerator, Taboor_Infrastructure.Services.Exports.WordExportFileGenerator>();
+
       return services;
     }
   }
