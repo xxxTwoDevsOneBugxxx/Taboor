@@ -54,7 +54,11 @@ catch (Exception ex)
     Console.Error.WriteLine($"DataProtection key path unavailable, using default key storage: {ex.Message}");
 }
 
-builder.Services.AddControllers()
+builder.Services.AddScoped<Taboor_API.Filters.AnalyticsActivityFilter>();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.AddService<Taboor_API.Filters.AnalyticsActivityFilter>();
+})
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
@@ -74,7 +78,8 @@ builder.Services.AddCors(options =>
     policy.WithOrigins(origins)
           .AllowAnyHeader()
           .AllowAnyMethod()
-          .AllowCredentials();
+          .AllowCredentials()
+          .WithExposedHeaders("Content-Disposition");
   });
 });
 
