@@ -81,6 +81,11 @@ namespace Taboor_Infrastructure.Config
       services.AddScoped<Taboor_Application.Features.Exports.Common.IExportFileGenerator, Taboor_Infrastructure.Services.Exports.PdfExportFileGenerator>();
       services.AddScoped<Taboor_Application.Features.Exports.Common.IExportFileGenerator, Taboor_Infrastructure.Services.Exports.WordExportFileGenerator>();
 
+      // Support Tickets & Centralized Notifications
+      services.AddSingleton<Taboor_Application.Features.Support.Common.ISupportAttachmentStorage, Taboor_Infrastructure.Services.Support.SupportAttachmentStorage>();
+      services.AddScoped<Taboor_Application.Features.Support.Common.INotificationService, Taboor_Infrastructure.Services.Notifications.NotificationService>();
+      services.AddHostedService<Taboor_Infrastructure.Services.Support.SupportScheduledOperationsService>();
+
       return services;
     }
   }
