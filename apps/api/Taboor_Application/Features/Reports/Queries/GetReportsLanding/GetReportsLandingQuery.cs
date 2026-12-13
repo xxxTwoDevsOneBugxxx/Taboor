@@ -446,6 +446,53 @@ public sealed class GetReportsLandingQueryHandler(
                 "currency"));
         }
 
+        if (Has(Permissions.Support.ViewReports))
+        {
+            var tickets = await context.SupportTickets
+                .AsNoTracking()
+                .Where(t => !t.MergedIntoTicketId.HasValue)
+                .Select(t => new { t.Status, t.CreatedAtUtc, t.FirstResponseBreached, t.ResolutionBreached, t.IsArchived })
+                .ToListAsync(ct);
+
+            var periodTickets = tickets
+                .Where(t => (!period.StartUtc.HasValue || t.CreatedAtUtc >= period.StartUtc.Value) && t.CreatedAtUtc <= period.EndUtc)
+                .ToList();
+            var prevTickets = canCompare && period.PreviousStartUtc.HasValue && period.PreviousEndUtc.HasValue
+                ? tickets.Count(t => t.CreatedAtUtc >= period.PreviousStartUtc.Value && t.CreatedAtUtc <= period.PreviousEndUtc.Value)
+                : 0;
+
+            var openCount = tickets.Count(t => t.Status != Taboor_Domain.Entities.Support.TicketStatus.Closed &&
+                                               t.Status != Taboor_Domain.Entities.Support.TicketStatus.Resolved &&
+                                               !t.IsArchived);
+            var resolvedCount = periodTickets.Count(t => t.Status is Taboor_Domain.Entities.Support.TicketStatus.Resolved or Taboor_Domain.Entities.Support.TicketStatus.Closed);
+            var breachedCount = periodTickets.Count(t => t.FirstResponseBreached || t.ResolutionBreached);
+            var trend = canCompare && period.PreviousStartUtc.HasValue
+                ? ComputeDecimalTrend(periodTickets.Count, prevTickets)
+                : null;
+            var spark = BucketCounts(periodTickets.Select(t => t.CreatedAtUtc).ToList(), period, isArabic);
+
+            cards.Add(new ReportLandingCardDto(
+                "support",
+                "/support-tickets/reports",
+                localizer.Get("Reports.Support.Title"),
+                localizer.Get("Reports.Support.Description"),
+                localizer.Get("Kpi.TotalTickets"),
+                periodTickets.Count.ToString("N0"),
+                localizer.Get("Kpi.OpenTickets"),
+                openCount.ToString("N0"),
+                trend,
+                spark,
+                "area",
+                [
+                    new(localizer.Get("Kpi.OpenTickets"), openCount.ToString("N0"), openCount, "number"),
+                    new(localizer.Get("Kpi.ResolvedTickets"), resolvedCount.ToString("N0"), resolvedCount, "number"),
+                    new(localizer.Get("Kpi.SlaBreaches"), breachedCount.ToString("N0"), breachedCount, "number")
+                ],
+                canCompare,
+                periodTickets.Count,
+                "number"));
+        }
+
         return new ReportsLandingDto(cards, utcNow);
     }
 }
