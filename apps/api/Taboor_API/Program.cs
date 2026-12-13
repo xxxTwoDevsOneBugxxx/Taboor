@@ -139,6 +139,16 @@ var authenticationBuilder = builder.Services
       };
       options.Events = new JwtBearerEvents
       {
+        OnMessageReceived = context =>
+        {
+          var accessToken = context.Request.Query["access_token"];
+          var path = context.HttpContext.Request.Path;
+          if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+          {
+            context.Token = accessToken;
+          }
+          return Task.CompletedTask;
+        },
         OnTokenValidated = async context =>
         {
           var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -176,6 +186,10 @@ var authenticationBuilder = builder.Services
         }
       };
     });
+
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<Taboor_API.Hubs.SupportConnectionTracker>();
+builder.Services.AddScoped<Taboor_Application.Features.Support.Common.ISupportRealtimePublisher, Taboor_API.Hubs.SignalRSupportRealtimePublisher>();
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -295,6 +309,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<Taboor_API.Hubs.SupportHub>("/hubs/support");
 
 // Scalar endpoints
 app.MapOpenApi();
