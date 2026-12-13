@@ -140,4 +140,33 @@ public static class Permissions
         public const string ViewCommercial = "Platform.Reports.ViewCommercial";
         public const string Export = "Platform.Reports.Export";
     }
+
+    public static class Support
+    {
+        public const string Group = "Support";
+        public const string ViewAssigned = "Platform.Support.ViewAssigned";
+        public const string ViewAll = "Platform.Support.ViewAll";
+        public const string ViewUnassigned = "Platform.Support.ViewUnassigned";
+        public const string CreateOnBehalf = "Platform.Support.CreateOnBehalf";
+        public const string ReplyPublic = "Platform.Support.ReplyPublic";
+        public const string CreateInternalNote = "Platform.Support.CreateInternalNote";
+        public const string Assign = "Platform.Support.Assign";
+        public const string SelfAssign = "Platform.Support.SelfAssign";
+        public const string Unassign = "Platform.Support.Unassign";
+        public const string ChangeStatus = "Platform.Support.ChangeStatus";
+        public const string ChangePriority = "Platform.Support.ChangePriority";
+        public const string ChangeCategory = "Platform.Support.ChangeCategory";
+        public const string ManageCategories = "Platform.Support.ManageCategories";
+        public const string ManageTeams = "Platform.Support.ManageTeams";
+        public const string ManageAgents = "Platform.Support.ManageAgents";
+        public const string ManageSettings = "Platform.Support.ManageSettings";
+        public const string Escalate = "Platform.Support.Escalate";
+        public const string ViewReports = "Platform.Support.ViewReports";
+        public const string Export = "Platform.Support.Export";
+        public const string RequestTempAccess = "Platform.Support.RequestTempAccess";
+        public const string MergeTickets = "Platform.Support.MergeTickets";
+        public const string ManageRelatedTickets = "Platform.Support.ManageRelatedTickets";
+        public const string RedactContent = "Platform.Support.RedactContent";
+        public const string ManageCannedResponses = "Platform.Support.ManageCannedResponses";
+    }
 }

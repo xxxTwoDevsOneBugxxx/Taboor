@@ -22,7 +22,8 @@ public static class HistoryAuthorizationHelper
         [HistoryModuleKeys.Subscriptions] = Permissions.Subscriptions.View,
         [HistoryModuleKeys.Features] = Permissions.Features.View,
         [HistoryModuleKeys.History] = Permissions.History.View,
-        [HistoryModuleKeys.Reports] = Permissions.Reports.View
+        [HistoryModuleKeys.Reports] = Permissions.Reports.View,
+        [HistoryModuleKeys.Support] = Permissions.Support.ViewAssigned
     };
 
     public static IReadOnlySet<string> GetAllowedModules(IReadOnlySet<string> effectivePermissions)
@@ -34,6 +35,12 @@ public static class HistoryAuthorizationHelper
             {
                 allowed.Add(moduleKey);
             }
+        }
+        if (effectivePermissions.Contains(Permissions.Support.ViewAll) ||
+            effectivePermissions.Contains(Permissions.Support.ViewUnassigned) ||
+            effectivePermissions.Contains(Permissions.Support.ManageSettings))
+        {
+            allowed.Add(HistoryModuleKeys.Support);
         }
         return allowed;
     }

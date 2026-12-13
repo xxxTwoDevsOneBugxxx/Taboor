@@ -280,4 +280,26 @@
   <data name="Events.reports.report_viewed" xml:space="preserve"><value>عرض تقرير منصة</value></data>
   <data name="Events.reports.exported" xml:space="preserve"><value>تصدير تقرير منصة</value></data>
   <data name="Events.exports.module_exported" xml:space="preserve"><value>تصدير بيانات وحدة إدارية</value></data>
+  <data name="Modules.support" xml:space="preserve"><value>تذاكر الدعم الفني</value></data>
+  <data name="Events.support.ticket_created" xml:space="preserve"><value>إنشاء تذكرة دعم فني</value></data>
+  <data name="Events.support.ticket_status_changed" xml:space="preserve"><value>تغيير حالة تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_priority_changed" xml:space="preserve"><value>تغيير أولوية تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_category_changed" xml:space="preserve"><value>تغيير تصنيف تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_assigned" xml:space="preserve"><value>إسناد تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_unassigned" xml:space="preserve"><value>إلغاء إسناد تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_transferred" xml:space="preserve"><value>نقل تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_escalated" xml:space="preserve"><value>تصعيد تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_sla_breached" xml:space="preserve"><value>تجاوز اتفاقية مستوى الخدمة للتذكرة</value></data>
+  <data name="Events.support.ticket_resolved" xml:space="preserve"><value>حل تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_closed" xml:space="preserve"><value>إغلاق تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_reopened" xml:space="preserve"><value>إعادة فتح تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_merged" xml:space="preserve"><value>دمج تذاكر الدعم</value></data>
+  <data name="Events.support.ticket_archived" xml:space="preserve"><value>أرشفة تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_related_changed" xml:space="preserve"><value>تحديث التذاكر المرتبطة</value></data>
+  <data name="Events.support.ticket_content_redacted" xml:space="preserve"><value>حجب محتوى حساس في التذكرة</value></data>
+  <data name="Events.support.temp_access_requested" xml:space="preserve"><value>طلب وصول دعم مؤقت</value></data>
+  <data name="Events.support.temp_access_decided" xml:space="preserve"><value>البت في طلب وصول الدعم المؤقت</value></data>
+  <data name="Events.support.temp_access_revoked" xml:space="preserve"><value>إلغاء وصول الدعم المؤقت</value></data>
+  <data name="Events.support.temp_access_used" xml:space="preserve"><value>استخدام وصول الدعم المؤقت</value></data>
+  <data name="Events.support.config_updated" xml:space="preserve"><value>تحديث إعدادات الدعم الفني</value></data>
 </root>

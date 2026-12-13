@@ -399,7 +399,33 @@ public sealed class PermissionRegistry
         new(Permissions.Reports.ViewUsers, Permissions.Reports.Group, "Permissions.Reports.ViewUsers.Name", "Groups.Reports", "Permissions.Reports.ViewUsers.Description"),
         new(Permissions.Reports.ViewFeatures, Permissions.Reports.Group, "Permissions.Reports.ViewFeatures.Name", "Groups.Reports", "Permissions.Reports.ViewFeatures.Description"),
         new(Permissions.Reports.ViewCommercial, Permissions.Reports.Group, "Permissions.Reports.ViewCommercial.Name", "Groups.Reports", "Permissions.Reports.ViewCommercial.Description"),
-        new(Permissions.Reports.Export, Permissions.Reports.Group, "Permissions.Reports.Export.Name", "Groups.Reports", "Permissions.Reports.Export.Description")
+        new(Permissions.Reports.Export, Permissions.Reports.Group, "Permissions.Reports.Export.Name", "Groups.Reports", "Permissions.Reports.Export.Description"),
+
+        // Support Tickets & Real-Time Customer Support
+        new(Permissions.Support.ViewAssigned, Permissions.Support.Group, "Permissions.Support.ViewAssigned.Name", "Groups.Support", "Permissions.Support.ViewAssigned.Description"),
+        new(Permissions.Support.ViewAll, Permissions.Support.Group, "Permissions.Support.ViewAll.Name", "Groups.Support", "Permissions.Support.ViewAll.Description"),
+        new(Permissions.Support.ViewUnassigned, Permissions.Support.Group, "Permissions.Support.ViewUnassigned.Name", "Groups.Support", "Permissions.Support.ViewUnassigned.Description"),
+        new(Permissions.Support.CreateOnBehalf, Permissions.Support.Group, "Permissions.Support.CreateOnBehalf.Name", "Groups.Support", "Permissions.Support.CreateOnBehalf.Description"),
+        new(Permissions.Support.ReplyPublic, Permissions.Support.Group, "Permissions.Support.ReplyPublic.Name", "Groups.Support", "Permissions.Support.ReplyPublic.Description"),
+        new(Permissions.Support.CreateInternalNote, Permissions.Support.Group, "Permissions.Support.CreateInternalNote.Name", "Groups.Support", "Permissions.Support.CreateInternalNote.Description"),
+        new(Permissions.Support.Assign, Permissions.Support.Group, "Permissions.Support.Assign.Name", "Groups.Support", "Permissions.Support.Assign.Description"),
+        new(Permissions.Support.SelfAssign, Permissions.Support.Group, "Permissions.Support.SelfAssign.Name", "Groups.Support", "Permissions.Support.SelfAssign.Description"),
+        new(Permissions.Support.Unassign, Permissions.Support.Group, "Permissions.Support.Unassign.Name", "Groups.Support", "Permissions.Support.Unassign.Description"),
+        new(Permissions.Support.ChangeStatus, Permissions.Support.Group, "Permissions.Support.ChangeStatus.Name", "Groups.Support", "Permissions.Support.ChangeStatus.Description"),
+        new(Permissions.Support.ChangePriority, Permissions.Support.Group, "Permissions.Support.ChangePriority.Name", "Groups.Support", "Permissions.Support.ChangePriority.Description"),
+        new(Permissions.Support.ChangeCategory, Permissions.Support.Group, "Permissions.Support.ChangeCategory.Name", "Groups.Support", "Permissions.Support.ChangeCategory.Description"),
+        new(Permissions.Support.ManageCategories, Permissions.Support.Group, "Permissions.Support.ManageCategories.Name", "Groups.Support", "Permissions.Support.ManageCategories.Description"),
+        new(Permissions.Support.ManageTeams, Permissions.Support.Group, "Permissions.Support.ManageTeams.Name", "Groups.Support", "Permissions.Support.ManageTeams.Description"),
+        new(Permissions.Support.ManageAgents, Permissions.Support.Group, "Permissions.Support.ManageAgents.Name", "Groups.Support", "Permissions.Support.ManageAgents.Description"),
+        new(Permissions.Support.ManageSettings, Permissions.Support.Group, "Permissions.Support.ManageSettings.Name", "Groups.Support", "Permissions.Support.ManageSettings.Description"),
+        new(Permissions.Support.Escalate, Permissions.Support.Group, "Permissions.Support.Escalate.Name", "Groups.Support", "Permissions.Support.Escalate.Description"),
+        new(Permissions.Support.ViewReports, Permissions.Support.Group, "Permissions.Support.ViewReports.Name", "Groups.Support", "Permissions.Support.ViewReports.Description"),
+        new(Permissions.Support.Export, Permissions.Support.Group, "Permissions.Support.Export.Name", "Groups.Support", "Permissions.Support.Export.Description"),
+        new(Permissions.Support.RequestTempAccess, Permissions.Support.Group, "Permissions.Support.RequestTempAccess.Name", "Groups.Support", "Permissions.Support.RequestTempAccess.Description"),
+        new(Permissions.Support.MergeTickets, Permissions.Support.Group, "Permissions.Support.MergeTickets.Name", "Groups.Support", "Permissions.Support.MergeTickets.Description"),
+        new(Permissions.Support.ManageRelatedTickets, Permissions.Support.Group, "Permissions.Support.ManageRelatedTickets.Name", "Groups.Support", "Permissions.Support.ManageRelatedTickets.Description"),
+        new(Permissions.Support.RedactContent, Permissions.Support.Group, "Permissions.Support.RedactContent.Name", "Groups.Support", "Permissions.Support.RedactContent.Description"),
+        new(Permissions.Support.ManageCannedResponses, Permissions.Support.Group, "Permissions.Support.ManageCannedResponses.Name", "Groups.Support", "Permissions.Support.ManageCannedResponses.Description")
     ]);
 
     public static PermissionRegistry Create(IEnumerable<PermissionDefinition> definitions) =>

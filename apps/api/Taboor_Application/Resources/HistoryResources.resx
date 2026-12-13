@@ -280,4 +280,26 @@
   <data name="Events.reports.report_viewed" xml:space="preserve"><value>Viewed platform report</value></data>
   <data name="Events.reports.exported" xml:space="preserve"><value>Exported platform report</value></data>
   <data name="Events.exports.module_exported" xml:space="preserve"><value>Exported module data</value></data>
+  <data name="Modules.support" xml:space="preserve"><value>Support Tickets</value></data>
+  <data name="Events.support.ticket_created" xml:space="preserve"><value>Created support ticket</value></data>
+  <data name="Events.support.ticket_status_changed" xml:space="preserve"><value>Changed ticket status</value></data>
+  <data name="Events.support.ticket_priority_changed" xml:space="preserve"><value>Changed ticket priority</value></data>
+  <data name="Events.support.ticket_category_changed" xml:space="preserve"><value>Changed ticket category</value></data>
+  <data name="Events.support.ticket_assigned" xml:space="preserve"><value>Assigned support ticket</value></data>
+  <data name="Events.support.ticket_unassigned" xml:space="preserve"><value>Unassigned support ticket</value></data>
+  <data name="Events.support.ticket_transferred" xml:space="preserve"><value>Transferred support ticket</value></data>
+  <data name="Events.support.ticket_escalated" xml:space="preserve"><value>Escalated support ticket</value></data>
+  <data name="Events.support.ticket_sla_breached" xml:space="preserve"><value>Support ticket SLA breached</value></data>
+  <data name="Events.support.ticket_resolved" xml:space="preserve"><value>Resolved support ticket</value></data>
+  <data name="Events.support.ticket_closed" xml:space="preserve"><value>Closed support ticket</value></data>
+  <data name="Events.support.ticket_reopened" xml:space="preserve"><value>Reopened support ticket</value></data>
+  <data name="Events.support.ticket_merged" xml:space="preserve"><value>Merged support tickets</value></data>
+  <data name="Events.support.ticket_archived" xml:space="preserve"><value>Archived support ticket</value></data>
+  <data name="Events.support.ticket_related_changed" xml:space="preserve"><value>Updated related tickets</value></data>
+  <data name="Events.support.ticket_content_redacted" xml:space="preserve"><value>Redacted sensitive ticket content</value></data>
+  <data name="Events.support.temp_access_requested" xml:space="preserve"><value>Requested temporary support access</value></data>
+  <data name="Events.support.temp_access_decided" xml:space="preserve"><value>Decided temporary support access request</value></data>
+  <data name="Events.support.temp_access_revoked" xml:space="preserve"><value>Revoked temporary support access</value></data>
+  <data name="Events.support.temp_access_used" xml:space="preserve"><value>Used temporary support access</value></data>
+  <data name="Events.support.config_updated" xml:space="preserve"><value>Updated support configuration</value></data>
 </root>

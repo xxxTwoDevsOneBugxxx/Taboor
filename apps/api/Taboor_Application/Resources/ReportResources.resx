@@ -224,4 +224,10 @@
   <data name="ExportRowLimitExceeded" xml:space="preserve"><value>This {0} export contains {1} rows, which exceeds the maximum synchronous limit of {2} rows. Please narrow your filters or select Current Page.</value></data>
   <data name="ExportInvalidScopeForModule" xml:space="preserve"><value>Complete report export is not supported for this module. Please select Filtered Table or Current Page.</value></data>
   <data name="ExportGenerationFailed" xml:space="preserve"><value>Could not generate the export file. Please try again.</value></data>
+  <data name="Reports.Support.Title" xml:space="preserve"><value>Support Reports</value></data>
+  <data name="Reports.Support.Description" xml:space="preserve"><value>Ticket volume, SLA compliance, agent workload, and customer satisfaction.</value></data>
+  <data name="Kpi.TotalTickets" xml:space="preserve"><value>Total Tickets</value></data>
+  <data name="Kpi.OpenTickets" xml:space="preserve"><value>Open Tickets</value></data>
+  <data name="Kpi.ResolvedTickets" xml:space="preserve"><value>Resolved Tickets</value></data>
+  <data name="Kpi.SlaBreaches" xml:space="preserve"><value>SLA Breaches</value></data>
 </root>
