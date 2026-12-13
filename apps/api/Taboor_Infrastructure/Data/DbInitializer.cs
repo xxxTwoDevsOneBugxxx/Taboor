@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Security;
 using Taboor_Domain.Entities;
+using Taboor_Domain.Entities.Support;
 
 namespace Taboor_Infrastructure.DB
 {
@@ -35,6 +36,7 @@ namespace Taboor_Infrastructure.DB
 
       await SeedRolesAsync(roleManager);
       await SeedUsersAsync(userManager);
+      await SeedSupportDataAsync(db, roleManager);
     }
 
     private static async Task SeedRolesAsync(RoleManager<ApplicationRole> roleManager)
@@ -136,6 +138,138 @@ namespace Taboor_Infrastructure.DB
           await userManager.AddToRoleAsync(user, seed.Role);
         }
       }
+    }
+
+    private static async Task SeedSupportDataAsync(
+        ApplicationDbContext db,
+        RoleManager<ApplicationRole> roleManager)
+    {
+      // 1. Seed 3 customizable Support Roles (only if they don't already exist)
+      var supportRoleSpecs = new (string Name, string Description, string[] Permissions)[]
+      {
+        (
+          "Support Agent",
+          "Handles assigned and unassigned support tickets, replies, and escalations.",
+          [
+            Permissions.Support.ViewAssigned,
+            Permissions.Support.ViewUnassigned,
+            Permissions.Support.ReplyPublic,
+            Permissions.Support.CreateInternalNote,
+            Permissions.Support.SelfAssign,
+            Permissions.Support.Unassign,
+            Permissions.Support.ChangeStatus,
+            Permissions.Support.Escalate,
+            Permissions.Support.RequestTempAccess,
+            Permissions.Support.ManageRelatedTickets
+          ]
+        ),
+        (
+          "Support Supervisor",
+          "Supervises support teams, assigns tickets, prioritizes, merges, and views support reports.",
+          [
+            Permissions.Support.ViewAssigned,
+            Permissions.Support.ViewAll,
+            Permissions.Support.ViewUnassigned,
+            Permissions.Support.CreateOnBehalf,
+            Permissions.Support.ReplyPublic,
+            Permissions.Support.CreateInternalNote,
+            Permissions.Support.Assign,
+            Permissions.Support.SelfAssign,
+            Permissions.Support.Unassign,
+            Permissions.Support.ChangeStatus,
+            Permissions.Support.ChangePriority,
+            Permissions.Support.ChangeCategory,
+            Permissions.Support.Escalate,
+            Permissions.Support.ViewReports,
+            Permissions.Support.Export,
+            Permissions.Support.RequestTempAccess,
+            Permissions.Support.MergeTickets,
+            Permissions.Support.ManageRelatedTickets,
+            Permissions.Support.ManageCannedResponses
+          ]
+        ),
+        (
+          "Support Manager",
+          "Full management of support tickets, categories, teams, agents, SLA settings, and redaction.",
+          PermissionRegistry.Default.All
+            .Where(p => p.Group == Permissions.Support.Group)
+            .Select(p => p.Key)
+            .ToArray()
+        )
+      };
+
+      foreach (var (name, desc, permKeys) in supportRoleSpecs)
+      {
+        if (await roleManager.RoleExistsAsync(name))
+        {
+          continue;
+        }
+
+        var role = ApplicationRole.CreateCustom(name, desc);
+        var createRes = await roleManager.CreateAsync(role);
+        if (createRes.Succeeded)
+        {
+          foreach (var pk in permKeys)
+          {
+            await roleManager.AddClaimAsync(role, new Claim(Permissions.ClaimType, pk));
+          }
+        }
+      }
+
+      // 2. Default Support Settings singleton
+      if (!await db.SupportSettings.AnyAsync())
+      {
+        db.SupportSettings.Add(SupportSettings.CreateDefault());
+      }
+
+      // 3. Seed 10 Support Categories idempotently
+      var existingCatCodes = (await db.SupportCategories.AsNoTracking().Select(c => c.Code).ToListAsync())
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+      var seedCategories = new (string Code, string En, string Ar, int Order, bool Mobile, bool Business, bool Platform)[]
+      {
+        ("account_auth", "Account & Authentication", "الحساب والمصادقة", 1, true, true, true),
+        ("technical", "Technical Issues", "مشاكل تقنية", 2, true, true, true),
+        ("billing", "Billing & Payments", "الفواتير والمدفوعات", 3, false, true, true),
+        ("subscriptions", "Subscriptions & Plans", "الاشتراكات والباقات", 4, false, true, true),
+        ("queue_appointments", "Queue & Appointments", "الطوابير والمواعيد", 5, true, true, true),
+        ("business_management", "Business Management", "إدارة النشاط التجاري", 6, false, true, true),
+        ("feature_requests", "Feature Requests", "طلبات الميزات", 7, true, true, true),
+        ("complaints", "Complaints", "الشكاوى", 8, true, true, true),
+        ("general", "General Inquiry", "استفسار عام", 9, true, true, true),
+        ("other", "Other", "أخرى", 10, true, true, true)
+      };
+
+      foreach (var (code, en, ar, order, mob, biz, plat) in seedCategories)
+      {
+        if (!existingCatCodes.Contains(code))
+        {
+          db.SupportCategories.Add(SupportCategory.Create(code, en, ar, null, null, order, mob, biz, plat));
+        }
+      }
+
+      // 4. Seed 5 Support Teams idempotently
+      var existingTeamCodes = (await db.SupportTeams.AsNoTracking().Select(t => t.Code).ToListAsync())
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+      var seedTeams = new (string Code, string En, string Ar)[]
+      {
+        ("general", "General Support", "الدعم العام"),
+        ("technical", "Technical Support", "الدعم التقني"),
+        ("billing", "Billing Support", "دعم الفواتير"),
+        ("business", "Business Support", "دعم الشركات"),
+        ("management", "Management", "الإدارة")
+      };
+
+      foreach (var (code, en, ar) in seedTeams)
+      {
+        if (!existingTeamCodes.Contains(code))
+        {
+          db.SupportTeams.Add(SupportTeam.Create(code, en, ar, null, null));
+        }
+      }
+
+      await db.SaveChangesAsync();
     }
   }
 }
