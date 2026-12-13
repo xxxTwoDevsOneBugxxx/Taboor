@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { PlusIcon, ShieldAlertIcon } from 'lucide-react'
+import { DownloadIcon, PlusIcon, ShieldAlertIcon } from 'lucide-react'
+import { ExportDialog } from '#/feature/exports/components/ExportDialog'
 import { useTranslation } from 'react-i18next'
 import PageHeader from '#/components/layout/PageHeader'
 import { Button } from '#/components/ui/button'
@@ -56,7 +57,9 @@ function toActionTarget(item: PlatformSubscriptionListItem): SubscriptionActionT
 }
 
 export function SubscriptionsPage() {
-  const { t } = useTranslation('subscriptions')
+  const { t } = useTranslation(['subscriptions', 'reports'])
+  const [exportOpen, setExportOpen] = React.useState(false)
+  const canExport = useHasPlatformPermission('Platform.Subscriptions.Export')
 
   const canView = useHasPlatformPermission('Platform.Subscriptions.View')
   const canCreate = useHasPlatformPermission('Platform.Subscriptions.Create')
@@ -218,12 +221,26 @@ export function SubscriptionsPage() {
         title={t('title')}
         description={t('description')}
         actions={
-          canCreate ? (
-            <Button onClick={() => setCreateOpen(true)} size="sm" className="gap-1.5">
-              <PlusIcon className="size-4" />
-              <span>{t('actions.createSubscription')}</span>
-            </Button>
-          ) : null
+          <div className="flex items-center gap-2">
+            {canExport && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setExportOpen(true)}
+                className="gap-1.5"
+              >
+                <DownloadIcon className="size-4" />
+                <span className="hidden sm:inline">{t('reports:actions.export')}</span>
+              </Button>
+            )}
+            {canCreate && (
+              <Button onClick={() => setCreateOpen(true)} size="sm" className="gap-1.5">
+                <PlusIcon className="size-4" />
+                <span>{t('actions.createSubscription')}</span>
+              </Button>
+            )}
+          </div>
         }
       />
 
@@ -400,6 +417,19 @@ export function SubscriptionsPage() {
         open={activeDialog === 'undoCancel'}
         onOpenChange={(next) => {
           if (!next) setActiveDialog(null)
+        }}
+      />
+
+      <ExportDialog
+        moduleKey="Subscriptions"
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        parameters={{
+          search: debouncedSearch || undefined,
+          filters: {
+            status: status !== 'all' ? status : undefined,
+            billingCycle: billingCycle !== 'all' ? billingCycle : undefined,
+          },
         }}
       />
     </div>

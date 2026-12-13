@@ -1,6 +1,8 @@
 import * as React from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { SearchIcon, XIcon } from 'lucide-react'
+import { DownloadIcon, SearchIcon, XIcon } from 'lucide-react'
+import { ExportDialog } from '#/feature/exports/components/ExportDialog'
+import { useHasPlatformPermission } from '#/feature/roles/hooks/use-roles'
 import { useTranslation } from 'react-i18next'
 import PageHeader from '#/components/layout/PageHeader'
 import { Button } from '#/components/ui/button'
@@ -35,7 +37,9 @@ export const Route = createFileRoute('/_authenticated/_platformAdmin/history')({
 })
 
 export function HistoryPage() {
-  const { t } = useTranslation('history')
+  const { t } = useTranslation(['history', 'reports'])
+  const canExport = useHasPlatformPermission('Platform.History.Export')
+  const [exportOpen, setExportOpen] = React.useState(false)
 
   const [searchInput, setSearchInput] = React.useState('')
   const [debouncedSearch, setDebouncedSearch] = React.useState('')
@@ -172,7 +176,24 @@ export function HistoryPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          canExport ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setExportOpen(true)}
+              className="gap-1.5"
+            >
+              <DownloadIcon className="size-4" />
+              <span>{t('reports:actions.export')}</span>
+            </Button>
+          ) : undefined
+        }
+      />
 
       <HistorySummaryCards
         selectedCard={selectedSummaryCard}
@@ -452,6 +473,15 @@ export function HistoryPage() {
         open={Boolean(selectedHistoryId)}
         onOpenChange={(open) => {
           if (!open) setSelectedHistoryId(null)
+        }}
+      />
+
+      <ExportDialog
+        moduleKey="History"
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        parameters={{
+          search: debouncedSearch || undefined,
         }}
       />
     </div>
