@@ -3,6 +3,9 @@
   "toggleSidebar": "تبديل الشريط الجانبي",
   "groups": {
     "overview": "نظرة عامة",
+    "businessManagement": "إدارة الشركات",
+    "accessManagement": "إدارة الوصول",
+    "platformManagement": "إدارة المنصة",
     "queues": "الطوابير",
     "management": "الإدارة",
     "system": "النظام",
@@ -31,8 +34,9 @@
     "roles": "الأدوار والصلاحيات",
     "history": "السجل والتدقيق",
     "auditLogs": "سجلات التدقيق",
-    "platformReports": "التقارير",
-    "platformSettings": "الإعدادات",
+    "platformReports": "التقارير والتحليلات",
+    "billing": "الفوترة والمدفوعات",
+    "platformSettings": "إعدادات المنصة",
     "supportTickets": "تذاكر الدعم",
     "activity": "النشاط"
   },

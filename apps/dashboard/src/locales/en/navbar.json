@@ -3,6 +3,9 @@
   "toggleSidebar": "Toggle sidebar",
   "groups": {
     "overview": "Overview",
+    "businessManagement": "Business Management",
+    "accessManagement": "Access Management",
+    "platformManagement": "Platform Management",
     "queues": "Queues",
     "management": "Management",
     "system": "System",
@@ -31,8 +34,9 @@
     "roles": "Roles & Permissions",
     "history": "History & Audit Logs",
     "auditLogs": "Audit Logs",
-    "platformReports": "Reports",
-    "platformSettings": "Settings",
+    "platformReports": "Reports & Analytics",
+    "billing": "Billing & Payments",
+    "platformSettings": "Platform Settings",
     "supportTickets": "Support Tickets",
     "activity": "Activity"
   },
