@@ -26,6 +26,8 @@ export type NavItem = {
   url: string
   icon: LucideIcon
   badge?: string
+  requiredPermission?: string
+  isFuture?: boolean
 }
 
 // Keep legacy exports for backwards-compat (if any direct imports remain)
@@ -33,7 +35,9 @@ export type SidebarItem = NavItem
 
 export interface SidebarFlatGroup {
   type: 'flat'
+  id?: string
   labelKey: string
+  collapsibleGroup?: boolean
   items: SidebarItem[]
 }
 
@@ -118,22 +122,99 @@ export const tenantNavConfig: SidebarConfig = [
 export const platformNavConfig: SidebarConfig = [
   {
     type: 'flat',
-    labelKey: 'groups.platform',
+    id: 'overview',
+    labelKey: 'groups.overview',
+    collapsibleGroup: true,
     items: [
-      { key: 'plans', url: '/plans', icon: CrownIcon },
-      { key: 'tenants', url: '/tenants', icon: BuildingIcon },
-      { key: 'subscriptions', url: '/subscriptions', icon: CreditCardIcon },
-      { key: 'features', url: '/features', icon: SlidersHorizontalIcon },
-      { key: 'users', url: '/users', icon: UsersIcon },
-      { key: 'roles', url: '/roles', icon: KeyRoundIcon },
-      { key: 'history', url: '/history', icon: HistoryIcon },
+      {
+        key: 'dashboard',
+        url: '/platform-dashboard',
+        icon: LayoutDashboardIcon,
+        isFuture: true,
+      },
+      {
+        key: 'platformReports',
+        url: '/platform-reports',
+        icon: BarChart3Icon,
+        requiredPermission: 'Platform.Reports.View',
+      },
     ],
   },
   {
     type: 'flat',
-    labelKey: 'groups.analytics',
+    id: 'businessManagement',
+    labelKey: 'groups.businessManagement',
+    collapsibleGroup: true,
     items: [
-      { key: 'platformReports', url: '/platform-reports', icon: BarChart3Icon },
+      {
+        key: 'tenants',
+        url: '/tenants',
+        icon: BuildingIcon,
+        requiredPermission: 'Platform.Tenants.View',
+      },
+      {
+        key: 'plans',
+        url: '/plans',
+        icon: CrownIcon,
+        requiredPermission: 'Platform.Plans.View',
+      },
+      {
+        key: 'subscriptions',
+        url: '/subscriptions',
+        icon: CreditCardIcon,
+        requiredPermission: 'Platform.Subscriptions.View',
+      },
+      {
+        key: 'billing',
+        url: '/billing',
+        icon: CreditCardIcon,
+        isFuture: true,
+      },
+    ],
+  },
+  {
+    type: 'flat',
+    id: 'accessManagement',
+    labelKey: 'groups.accessManagement',
+    collapsibleGroup: true,
+    items: [
+      {
+        key: 'users',
+        url: '/users',
+        icon: UsersIcon,
+        requiredPermission: 'Platform.Users.View',
+      },
+      {
+        key: 'roles',
+        url: '/roles',
+        icon: KeyRoundIcon,
+        requiredPermission: 'Platform.Roles.View',
+      },
+    ],
+  },
+  {
+    type: 'flat',
+    id: 'platformManagement',
+    labelKey: 'groups.platformManagement',
+    collapsibleGroup: true,
+    items: [
+      {
+        key: 'features',
+        url: '/features',
+        icon: SlidersHorizontalIcon,
+        requiredPermission: 'Platform.Features.View',
+      },
+      {
+        key: 'history',
+        url: '/history',
+        icon: HistoryIcon,
+        requiredPermission: 'Platform.History.View',
+      },
+      {
+        key: 'supportTickets',
+        url: '/support-tickets',
+        icon: LifeBuoyIcon,
+      },
       {
         key: 'platformSettings',
         url: '/platform-settings',
@@ -141,17 +222,12 @@ export const platformNavConfig: SidebarConfig = [
       },
     ],
   },
-  {
-    type: 'flat',
-    labelKey: 'groups.ops',
-    items: [
-      { key: 'supportTickets', url: '/support-tickets', icon: LifeBuoyIcon },
-    ],
-  },
 ]
 
 export const PLATFORM_PATHS = [
-  ...platformNavConfig.flatMap((section) => section.items.map((item) => item.url)),
+  ...platformNavConfig.flatMap((section) =>
+    section.items.filter((item) => !item.isFuture).map((item) => item.url),
+  ),
   '/audit-logs',
   '/activity',
 ]
