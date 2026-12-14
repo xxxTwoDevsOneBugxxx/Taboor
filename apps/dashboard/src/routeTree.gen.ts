@@ -25,7 +25,6 @@ import { Route as AuthenticatedPlatformAdminPlansRouteImport } from './routes/_a
 import { Route as AuthenticatedPlatformAdminPlatformSettingsRouteImport } from './routes/_authenticated/_platformAdmin/platform-settings'
 import { Route as AuthenticatedPlatformAdminRolesRouteImport } from './routes/_authenticated/_platformAdmin/roles'
 import { Route as AuthenticatedPlatformAdminSubscriptionsRouteImport } from './routes/_authenticated/_platformAdmin/subscriptions'
-import { Route as AuthenticatedPlatformAdminSupportTicketsRouteImport } from './routes/_authenticated/_platformAdmin/support-tickets'
 import { Route as AuthenticatedPlatformAdminTenantsRouteImport } from './routes/_authenticated/_platformAdmin/tenants'
 import { Route as AuthenticatedPlatformAdminUsersRouteImport } from './routes/_authenticated/_platformAdmin/users'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
@@ -43,6 +42,9 @@ import { Route as AuthenticatedPlatformAdminPlatformReportsPlansRouteImport } fr
 import { Route as AuthenticatedPlatformAdminPlatformReportsSubscriptionsRouteImport } from './routes/_authenticated/_platformAdmin/platform-reports/subscriptions'
 import { Route as AuthenticatedPlatformAdminPlatformReportsTenantsRouteImport } from './routes/_authenticated/_platformAdmin/platform-reports/tenants'
 import { Route as AuthenticatedPlatformAdminPlatformReportsUsersRouteImport } from './routes/_authenticated/_platformAdmin/platform-reports/users'
+import { Route as AuthenticatedPlatformAdminSupportTicketsIndexRouteImport } from './routes/_authenticated/_platformAdmin/support-tickets/index'
+import { Route as AuthenticatedPlatformAdminSupportTicketsReportsRouteImport } from './routes/_authenticated/_platformAdmin/support-tickets/reports'
+import { Route as AuthenticatedPlatformAdminSupportTicketsSettingsRouteImport } from './routes/_authenticated/_platformAdmin/support-tickets/settings'
 import { Route as AuthenticatedDashboardQueuesActiveRouteImport } from './routes/_authenticated/dashboard/queues/active'
 import { Route as AuthenticatedDashboardQueuesCompletedRouteImport } from './routes/_authenticated/dashboard/queues/completed'
 import { Route as AuthenticatedDashboardQueuesNowServingRouteImport } from './routes/_authenticated/dashboard/queues/now-serving'
@@ -133,12 +135,6 @@ const AuthenticatedPlatformAdminSubscriptionsRoute =
   AuthenticatedPlatformAdminSubscriptionsRouteImport.update({
     id: '/subscriptions',
     path: '/subscriptions',
-    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
-  } as any)
-const AuthenticatedPlatformAdminSupportTicketsRoute =
-  AuthenticatedPlatformAdminSupportTicketsRouteImport.update({
-    id: '/support-tickets',
-    path: '/support-tickets',
     getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
   } as any)
 const AuthenticatedPlatformAdminTenantsRoute =
@@ -243,6 +239,24 @@ const AuthenticatedPlatformAdminPlatformReportsUsersRoute =
     path: '/platform-reports/users',
     getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
   } as any)
+const AuthenticatedPlatformAdminSupportTicketsIndexRoute =
+  AuthenticatedPlatformAdminSupportTicketsIndexRouteImport.update({
+    id: '/support-tickets/',
+    path: '/support-tickets/',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminSupportTicketsReportsRoute =
+  AuthenticatedPlatformAdminSupportTicketsReportsRouteImport.update({
+    id: '/support-tickets/reports',
+    path: '/support-tickets/reports',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminSupportTicketsSettingsRoute =
+  AuthenticatedPlatformAdminSupportTicketsSettingsRouteImport.update({
+    id: '/support-tickets/settings',
+    path: '/support-tickets/settings',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
 const AuthenticatedDashboardQueuesActiveRoute =
   AuthenticatedDashboardQueuesActiveRouteImport.update({
     id: '/dashboard/queues/active',
@@ -283,7 +297,6 @@ export interface FileRoutesByFullPath {
   '/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
   '/roles': typeof AuthenticatedPlatformAdminRolesRoute
   '/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
-  '/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
   '/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
   '/users': typeof AuthenticatedPlatformAdminUsersRoute
   '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
@@ -300,11 +313,14 @@ export interface FileRoutesByFullPath {
   '/platform-reports/subscriptions': typeof AuthenticatedPlatformAdminPlatformReportsSubscriptionsRoute
   '/platform-reports/tenants': typeof AuthenticatedPlatformAdminPlatformReportsTenantsRoute
   '/platform-reports/users': typeof AuthenticatedPlatformAdminPlatformReportsUsersRoute
+  '/support-tickets/reports': typeof AuthenticatedPlatformAdminSupportTicketsReportsRoute
+  '/support-tickets/settings': typeof AuthenticatedPlatformAdminSupportTicketsSettingsRoute
   '/dashboard/queues/active': typeof AuthenticatedDashboardQueuesActiveRoute
   '/dashboard/queues/completed': typeof AuthenticatedDashboardQueuesCompletedRoute
   '/dashboard/queues/now-serving': typeof AuthenticatedDashboardQueuesNowServingRoute
   '/dashboard/queues/scheduled': typeof AuthenticatedDashboardQueuesScheduledRoute
   '/platform-reports/': typeof AuthenticatedPlatformAdminPlatformReportsIndexRoute
+  '/support-tickets/': typeof AuthenticatedPlatformAdminSupportTicketsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -321,7 +337,6 @@ export interface FileRoutesByTo {
   '/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
   '/roles': typeof AuthenticatedPlatformAdminRolesRoute
   '/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
-  '/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
   '/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
   '/users': typeof AuthenticatedPlatformAdminUsersRoute
   '/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
@@ -338,11 +353,14 @@ export interface FileRoutesByTo {
   '/platform-reports/subscriptions': typeof AuthenticatedPlatformAdminPlatformReportsSubscriptionsRoute
   '/platform-reports/tenants': typeof AuthenticatedPlatformAdminPlatformReportsTenantsRoute
   '/platform-reports/users': typeof AuthenticatedPlatformAdminPlatformReportsUsersRoute
+  '/support-tickets/reports': typeof AuthenticatedPlatformAdminSupportTicketsReportsRoute
+  '/support-tickets/settings': typeof AuthenticatedPlatformAdminSupportTicketsSettingsRoute
   '/dashboard/queues/active': typeof AuthenticatedDashboardQueuesActiveRoute
   '/dashboard/queues/completed': typeof AuthenticatedDashboardQueuesCompletedRoute
   '/dashboard/queues/now-serving': typeof AuthenticatedDashboardQueuesNowServingRoute
   '/dashboard/queues/scheduled': typeof AuthenticatedDashboardQueuesScheduledRoute
   '/platform-reports': typeof AuthenticatedPlatformAdminPlatformReportsIndexRoute
+  '/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -362,7 +380,6 @@ export interface FileRoutesById {
   '/_authenticated/_platformAdmin/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
   '/_authenticated/_platformAdmin/roles': typeof AuthenticatedPlatformAdminRolesRoute
   '/_authenticated/_platformAdmin/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
-  '/_authenticated/_platformAdmin/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsRoute
   '/_authenticated/_platformAdmin/tenants': typeof AuthenticatedPlatformAdminTenantsRoute
   '/_authenticated/_platformAdmin/users': typeof AuthenticatedPlatformAdminUsersRoute
   '/_authenticated/dashboard/businesses': typeof AuthenticatedDashboardBusinessesRoute
@@ -379,11 +396,14 @@ export interface FileRoutesById {
   '/_authenticated/_platformAdmin/platform-reports/subscriptions': typeof AuthenticatedPlatformAdminPlatformReportsSubscriptionsRoute
   '/_authenticated/_platformAdmin/platform-reports/tenants': typeof AuthenticatedPlatformAdminPlatformReportsTenantsRoute
   '/_authenticated/_platformAdmin/platform-reports/users': typeof AuthenticatedPlatformAdminPlatformReportsUsersRoute
+  '/_authenticated/_platformAdmin/support-tickets/reports': typeof AuthenticatedPlatformAdminSupportTicketsReportsRoute
+  '/_authenticated/_platformAdmin/support-tickets/settings': typeof AuthenticatedPlatformAdminSupportTicketsSettingsRoute
   '/_authenticated/dashboard/queues/active': typeof AuthenticatedDashboardQueuesActiveRoute
   '/_authenticated/dashboard/queues/completed': typeof AuthenticatedDashboardQueuesCompletedRoute
   '/_authenticated/dashboard/queues/now-serving': typeof AuthenticatedDashboardQueuesNowServingRoute
   '/_authenticated/dashboard/queues/scheduled': typeof AuthenticatedDashboardQueuesScheduledRoute
   '/_authenticated/_platformAdmin/platform-reports/': typeof AuthenticatedPlatformAdminPlatformReportsIndexRoute
+  '/_authenticated/_platformAdmin/support-tickets/': typeof AuthenticatedPlatformAdminSupportTicketsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -402,7 +422,6 @@ export interface FileRouteTypes {
     | '/platform-settings'
     | '/roles'
     | '/subscriptions'
-    | '/support-tickets'
     | '/tenants'
     | '/users'
     | '/dashboard/businesses'
@@ -419,11 +438,14 @@ export interface FileRouteTypes {
     | '/platform-reports/subscriptions'
     | '/platform-reports/tenants'
     | '/platform-reports/users'
+    | '/support-tickets/reports'
+    | '/support-tickets/settings'
     | '/dashboard/queues/active'
     | '/dashboard/queues/completed'
     | '/dashboard/queues/now-serving'
     | '/dashboard/queues/scheduled'
     | '/platform-reports/'
+    | '/support-tickets/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -440,7 +462,6 @@ export interface FileRouteTypes {
     | '/platform-settings'
     | '/roles'
     | '/subscriptions'
-    | '/support-tickets'
     | '/tenants'
     | '/users'
     | '/dashboard/businesses'
@@ -457,11 +478,14 @@ export interface FileRouteTypes {
     | '/platform-reports/subscriptions'
     | '/platform-reports/tenants'
     | '/platform-reports/users'
+    | '/support-tickets/reports'
+    | '/support-tickets/settings'
     | '/dashboard/queues/active'
     | '/dashboard/queues/completed'
     | '/dashboard/queues/now-serving'
     | '/dashboard/queues/scheduled'
     | '/platform-reports'
+    | '/support-tickets'
   id:
     | '__root__'
     | '/'
@@ -480,7 +504,6 @@ export interface FileRouteTypes {
     | '/_authenticated/_platformAdmin/platform-settings'
     | '/_authenticated/_platformAdmin/roles'
     | '/_authenticated/_platformAdmin/subscriptions'
-    | '/_authenticated/_platformAdmin/support-tickets'
     | '/_authenticated/_platformAdmin/tenants'
     | '/_authenticated/_platformAdmin/users'
     | '/_authenticated/dashboard/businesses'
@@ -497,11 +520,14 @@ export interface FileRouteTypes {
     | '/_authenticated/_platformAdmin/platform-reports/subscriptions'
     | '/_authenticated/_platformAdmin/platform-reports/tenants'
     | '/_authenticated/_platformAdmin/platform-reports/users'
+    | '/_authenticated/_platformAdmin/support-tickets/reports'
+    | '/_authenticated/_platformAdmin/support-tickets/settings'
     | '/_authenticated/dashboard/queues/active'
     | '/_authenticated/dashboard/queues/completed'
     | '/_authenticated/dashboard/queues/now-serving'
     | '/_authenticated/dashboard/queues/scheduled'
     | '/_authenticated/_platformAdmin/platform-reports/'
+    | '/_authenticated/_platformAdmin/support-tickets/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -628,13 +654,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlatformAdminSubscriptionsRouteImport
       parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
     }
-    '/_authenticated/_platformAdmin/support-tickets': {
-      id: '/_authenticated/_platformAdmin/support-tickets'
-      path: '/support-tickets'
-      fullPath: '/support-tickets'
-      preLoaderRoute: typeof AuthenticatedPlatformAdminSupportTicketsRouteImport
-      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
-    }
     '/_authenticated/_platformAdmin/tenants': {
       id: '/_authenticated/_platformAdmin/tenants'
       path: '/tenants'
@@ -754,6 +773,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlatformAdminPlatformReportsUsersRouteImport
       parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
     }
+    '/_authenticated/_platformAdmin/support-tickets/': {
+      id: '/_authenticated/_platformAdmin/support-tickets/'
+      path: '/support-tickets'
+      fullPath: '/support-tickets/'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminSupportTicketsIndexRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/support-tickets/reports': {
+      id: '/_authenticated/_platformAdmin/support-tickets/reports'
+      path: '/support-tickets/reports'
+      fullPath: '/support-tickets/reports'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminSupportTicketsReportsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/support-tickets/settings': {
+      id: '/_authenticated/_platformAdmin/support-tickets/settings'
+      path: '/support-tickets/settings'
+      fullPath: '/support-tickets/settings'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminSupportTicketsSettingsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
     '/_authenticated/dashboard/queues/active': {
       id: '/_authenticated/dashboard/queues/active'
       path: '/dashboard/queues/active'
@@ -794,7 +834,6 @@ interface AuthenticatedPlatformAdminRouteRouteChildren {
   AuthenticatedPlatformAdminPlatformSettingsRoute: typeof AuthenticatedPlatformAdminPlatformSettingsRoute
   AuthenticatedPlatformAdminRolesRoute: typeof AuthenticatedPlatformAdminRolesRoute
   AuthenticatedPlatformAdminSubscriptionsRoute: typeof AuthenticatedPlatformAdminSubscriptionsRoute
-  AuthenticatedPlatformAdminSupportTicketsRoute: typeof AuthenticatedPlatformAdminSupportTicketsRoute
   AuthenticatedPlatformAdminTenantsRoute: typeof AuthenticatedPlatformAdminTenantsRoute
   AuthenticatedPlatformAdminUsersRoute: typeof AuthenticatedPlatformAdminUsersRoute
   AuthenticatedPlatformAdminPlatformReportsCommercialRoute: typeof AuthenticatedPlatformAdminPlatformReportsCommercialRoute
@@ -803,7 +842,10 @@ interface AuthenticatedPlatformAdminRouteRouteChildren {
   AuthenticatedPlatformAdminPlatformReportsSubscriptionsRoute: typeof AuthenticatedPlatformAdminPlatformReportsSubscriptionsRoute
   AuthenticatedPlatformAdminPlatformReportsTenantsRoute: typeof AuthenticatedPlatformAdminPlatformReportsTenantsRoute
   AuthenticatedPlatformAdminPlatformReportsUsersRoute: typeof AuthenticatedPlatformAdminPlatformReportsUsersRoute
+  AuthenticatedPlatformAdminSupportTicketsReportsRoute: typeof AuthenticatedPlatformAdminSupportTicketsReportsRoute
+  AuthenticatedPlatformAdminSupportTicketsSettingsRoute: typeof AuthenticatedPlatformAdminSupportTicketsSettingsRoute
   AuthenticatedPlatformAdminPlatformReportsIndexRoute: typeof AuthenticatedPlatformAdminPlatformReportsIndexRoute
+  AuthenticatedPlatformAdminSupportTicketsIndexRoute: typeof AuthenticatedPlatformAdminSupportTicketsIndexRoute
 }
 
 const AuthenticatedPlatformAdminRouteRouteChildren: AuthenticatedPlatformAdminRouteRouteChildren =
@@ -822,8 +864,6 @@ const AuthenticatedPlatformAdminRouteRouteChildren: AuthenticatedPlatformAdminRo
     AuthenticatedPlatformAdminRolesRoute: AuthenticatedPlatformAdminRolesRoute,
     AuthenticatedPlatformAdminSubscriptionsRoute:
       AuthenticatedPlatformAdminSubscriptionsRoute,
-    AuthenticatedPlatformAdminSupportTicketsRoute:
-      AuthenticatedPlatformAdminSupportTicketsRoute,
     AuthenticatedPlatformAdminTenantsRoute:
       AuthenticatedPlatformAdminTenantsRoute,
     AuthenticatedPlatformAdminUsersRoute: AuthenticatedPlatformAdminUsersRoute,
@@ -839,8 +879,14 @@ const AuthenticatedPlatformAdminRouteRouteChildren: AuthenticatedPlatformAdminRo
       AuthenticatedPlatformAdminPlatformReportsTenantsRoute,
     AuthenticatedPlatformAdminPlatformReportsUsersRoute:
       AuthenticatedPlatformAdminPlatformReportsUsersRoute,
+    AuthenticatedPlatformAdminSupportTicketsReportsRoute:
+      AuthenticatedPlatformAdminSupportTicketsReportsRoute,
+    AuthenticatedPlatformAdminSupportTicketsSettingsRoute:
+      AuthenticatedPlatformAdminSupportTicketsSettingsRoute,
     AuthenticatedPlatformAdminPlatformReportsIndexRoute:
       AuthenticatedPlatformAdminPlatformReportsIndexRoute,
+    AuthenticatedPlatformAdminSupportTicketsIndexRoute:
+      AuthenticatedPlatformAdminSupportTicketsIndexRoute,
   }
 
 const AuthenticatedPlatformAdminRouteRouteWithChildren =
