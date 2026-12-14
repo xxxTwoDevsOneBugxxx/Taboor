@@ -67,9 +67,18 @@ export function AppSidebar({ config, isTenantLayout = false }: AppSidebarProps) 
   )
 
   const isItemVisible = React.useCallback(
-    (item: { requiredPermission?: string; isFuture?: boolean }) => {
+    (item: {
+      requiredPermission?: string
+      requiredAnyPermissions?: string[]
+      isFuture?: boolean
+    }) => {
       if (item.isFuture) return false
-      if (isTenantLayout || !item.requiredPermission) return true
+      if (isTenantLayout) return true
+      if (item.requiredAnyPermissions?.length) {
+        if (!myPermissions) return true
+        return item.requiredAnyPermissions.some((p) => permissionSet.has(p))
+      }
+      if (!item.requiredPermission) return true
       if (!myPermissions) return true // Before permissions load, preserve layout; routes remain guarded
       return permissionSet.has(item.requiredPermission)
     },
@@ -89,9 +98,27 @@ export function AppSidebar({ config, isTenantLayout = false }: AppSidebarProps) 
     }
   }, [pathname, isMobile, setOpenMobile])
 
+  const allNavUrls = React.useMemo(
+    () =>
+      config.flatMap((section) =>
+        section.items.filter((i) => !i.isFuture).map((i) => i.url),
+      ),
+    [config],
+  )
+
   const isActive = React.useCallback(
-    (url: string) => pathname === url || pathname.startsWith(`${url}/`),
-    [pathname],
+    (url: string) => {
+      if (pathname === url) return true
+      if (!pathname.startsWith(`${url}/`)) return false
+      const hasMoreSpecificMatch = allNavUrls.some(
+        (other) =>
+          other !== url &&
+          other.startsWith(`${url}/`) &&
+          (pathname === other || pathname.startsWith(`${other}/`)),
+      )
+      return !hasMoreSpecificMatch
+    },
+    [pathname, allNavUrls],
   )
 
   const itemLabel = (key: string) => t(`items.${key}`)

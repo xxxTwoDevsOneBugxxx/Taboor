@@ -5,6 +5,7 @@
     "overview": "Overview",
     "businessManagement": "Business Management",
     "accessManagement": "Access Management",
+    "customerSupport": "Customer Support",
     "platformManagement": "Platform Management",
     "queues": "Queues",
     "management": "Management",
@@ -38,6 +39,8 @@
     "billing": "Billing & Payments",
     "platformSettings": "Platform Settings",
     "supportTickets": "Support Tickets",
+    "supportReports": "Support Analytics",
+    "supportSettings": "Support Settings",
     "activity": "Activity"
   },
   "account": {
