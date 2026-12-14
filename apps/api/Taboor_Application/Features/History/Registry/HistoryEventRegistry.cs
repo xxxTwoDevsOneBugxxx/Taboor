@@ -198,6 +198,10 @@ public sealed class HistoryEventRegistry : IHistoryEventRegistry
         new(HistoryEventKeys.SupportTempAccessDecided, HistoryActionKeys.Security, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTemporaryAccess", Permissions.Support.ViewAssigned, false),
         new(HistoryEventKeys.SupportTempAccessRevoked, HistoryActionKeys.Security, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTemporaryAccess", Permissions.Support.ViewAssigned, false),
         new(HistoryEventKeys.SupportTempAccessUsed, HistoryActionKeys.Security, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTemporaryAccess", Permissions.Support.ViewAssigned, false),
-        new(HistoryEventKeys.SupportConfigUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportSettings", Permissions.Support.ManageSettings, false)
+        new(HistoryEventKeys.SupportConfigUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportSettings", Permissions.Support.ManageSettings, false),
+
+        // ── Platform Settings ─────────────────────────────────────────────────
+        new(HistoryEventKeys.PlatformSettingsUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Settings, HistoryScope.Platform, "PlatformSettingSection", Permissions.Settings.ViewHistory, false),
+        new(HistoryEventKeys.PlatformSettingsReset, HistoryActionKeys.Restore, HistoryModuleKeys.Settings, HistoryScope.Platform, "PlatformSettingSection", Permissions.Settings.ViewHistory, false)
     ];
 }

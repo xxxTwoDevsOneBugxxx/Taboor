@@ -23,7 +23,8 @@ public static class HistoryAuthorizationHelper
         [HistoryModuleKeys.Features] = Permissions.Features.View,
         [HistoryModuleKeys.History] = Permissions.History.View,
         [HistoryModuleKeys.Reports] = Permissions.Reports.View,
-        [HistoryModuleKeys.Support] = Permissions.Support.ViewAssigned
+        [HistoryModuleKeys.Support] = Permissions.Support.ViewAssigned,
+        [HistoryModuleKeys.Settings] = Permissions.Settings.ViewHistory
     };
 
     public static IReadOnlySet<string> GetAllowedModules(IReadOnlySet<string> effectivePermissions)

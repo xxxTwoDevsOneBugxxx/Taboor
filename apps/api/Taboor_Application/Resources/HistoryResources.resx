@@ -302,4 +302,7 @@
   <data name="Events.support.temp_access_revoked" xml:space="preserve"><value>Revoked temporary support access</value></data>
   <data name="Events.support.temp_access_used" xml:space="preserve"><value>Used temporary support access</value></data>
   <data name="Events.support.config_updated" xml:space="preserve"><value>Updated support configuration</value></data>
+  <data name="Modules.settings" xml:space="preserve"><value>Platform Settings</value></data>
+  <data name="Events.settings.section_updated" xml:space="preserve"><value>Updated platform settings section</value></data>
+  <data name="Events.settings.section_reset" xml:space="preserve"><value>Restored default platform settings</value></data>
 </root>

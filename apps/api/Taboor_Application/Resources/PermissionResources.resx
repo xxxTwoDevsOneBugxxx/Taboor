@@ -648,4 +648,105 @@
   <data name="Permissions.Support.RedactContent.Description" xml:space="preserve"><value>Permanently redact sensitive message or attachment content.</value></data>
   <data name="Permissions.Support.ManageCannedResponses.Name" xml:space="preserve"><value>Manage Shared Canned Responses</value></data>
   <data name="Permissions.Support.ManageCannedResponses.Description" xml:space="preserve"><value>Create, edit, and deactivate shared support canned responses.</value></data>
+  <data name="Groups.Settings" xml:space="preserve"><value>Platform Settings</value></data>
+  <data name="Permissions.Settings.View.Name" xml:space="preserve"><value>View Platform Settings</value></data>
+  <data name="Permissions.Settings.View.Description" xml:space="preserve"><value>View centralized platform settings sections and configuration status.</value></data>
+  <data name="Permissions.Settings.Manage.Name" xml:space="preserve"><value>Manage Platform Settings</value></data>
+  <data name="Permissions.Settings.Manage.Description" xml:space="preserve"><value>Modify authorized platform settings sections.</value></data>
+  <data name="Permissions.Settings.RestoreDefaults.Name" xml:space="preserve"><value>Restore Default Settings</value></data>
+  <data name="Permissions.Settings.RestoreDefaults.Description" xml:space="preserve"><value>Restore authorized platform settings back to code-defined defaults.</value></data>
+  <data name="Permissions.Settings.ViewHistory.Name" xml:space="preserve"><value>View Settings History</value></data>
+  <data name="Permissions.Settings.ViewHistory.Description" xml:space="preserve"><value>View audit history records for platform settings changes.</value></data>
+  <data name="Permissions.Settings.General.View.Name" xml:space="preserve"><value>View General Settings</value></data>
+  <data name="Permissions.Settings.General.View.Description" xml:space="preserve"><value>View platform identity, branding assets, contact details, and company information.</value></data>
+  <data name="Permissions.Settings.General.Manage.Name" xml:space="preserve"><value>Manage General Settings</value></data>
+  <data name="Permissions.Settings.General.Manage.Description" xml:space="preserve"><value>Update platform identity, upload or replace branding assets, and edit contact/company details.</value></data>
+  <data name="Permissions.Settings.General.RestoreDefaults.Name" xml:space="preserve"><value>Restore General Defaults</value></data>
+  <data name="Permissions.Settings.General.RestoreDefaults.Description" xml:space="preserve"><value>Restore General Settings and branding assets back to Taboor defaults.</value></data>
+  <data name="Permissions.Settings.Localization.View.Name" xml:space="preserve"><value>View Localization Settings</value></data>
+  <data name="Permissions.Settings.Localization.View.Description" xml:space="preserve"><value>View platform languages, regional defaults, and date, time, and numeral formatting preferences.</value></data>
+  <data name="Permissions.Settings.Localization.Manage.Name" xml:space="preserve"><value>Manage Localization Settings</value></data>
+  <data name="Permissions.Settings.Localization.Manage.Description" xml:space="preserve"><value>Modify enabled languages, default region, timezone, and formatting preferences.</value></data>
+  <data name="Permissions.Settings.Localization.RestoreDefaults.Name" xml:space="preserve"><value>Restore Localization Defaults</value></data>
+  <data name="Permissions.Settings.Localization.RestoreDefaults.Description" xml:space="preserve"><value>Restore Localization &amp; Regional Settings back to compatibility defaults.</value></data>
+  <data name="Permissions.Settings.Authentication.View.Name" xml:space="preserve"><value>View Authentication Settings</value></data>
+  <data name="Permissions.Settings.Authentication.View.Description" xml:space="preserve"><value>View registration policies, authentication methods, OTP rules, and token expiration settings.</value></data>
+  <data name="Permissions.Settings.Authentication.Manage.Name" xml:space="preserve"><value>Manage Authentication Settings</value></data>
+  <data name="Permissions.Settings.Authentication.Manage.Description" xml:space="preserve"><value>Modify registration availability, sign-in methods, verification requirements, OTP limits, and recovery lifetimes.</value></data>
+  <data name="Permissions.Settings.Authentication.RestoreDefaults.Name" xml:space="preserve"><value>Restore Authentication Defaults</value></data>
+  <data name="Permissions.Settings.Authentication.RestoreDefaults.Description" xml:space="preserve"><value>Restore Authentication Settings back to compatibility defaults.</value></data>
+  <data name="Permissions.Settings.Security.View.Name" xml:space="preserve"><value>View Security Settings</value></data>
+  <data name="Permissions.Settings.Security.View.Description" xml:space="preserve"><value>View password policies, lockout thresholds, JWT lifetimes, session limits, and security notifications.</value></data>
+  <data name="Permissions.Settings.Security.Manage.Name" xml:space="preserve"><value>Manage Security Settings</value></data>
+  <data name="Permissions.Settings.Security.Manage.Description" xml:space="preserve"><value>Modify password complexity, lockout rules, token lifetimes, session limits, and security alerts.</value></data>
+  <data name="Permissions.Settings.Security.RestoreDefaults.Name" xml:space="preserve"><value>Restore Security Defaults</value></data>
+  <data name="Permissions.Settings.Security.RestoreDefaults.Description" xml:space="preserve"><value>Restore Security &amp; Session Management Settings back to compatibility defaults.</value></data>
+  <data name="Permissions.Settings.Email.View.Name" xml:space="preserve"><value>View Email Settings</value></data>
+  <data name="Permissions.Settings.Email.View.Description" xml:space="preserve"><value>View sender identity, SMTP service status, and email delivery metadata.</value></data>
+  <data name="Permissions.Settings.Email.Manage.Name" xml:space="preserve"><value>Manage Email Settings</value></data>
+  <data name="Permissions.Settings.Email.Manage.Description" xml:space="preserve"><value>Modify sender display names, sender email address, and reply-to address.</value></data>
+  <data name="Permissions.Settings.Email.RestoreDefaults.Name" xml:space="preserve"><value>Restore Email Defaults</value></data>
+  <data name="Permissions.Settings.Email.RestoreDefaults.Description" xml:space="preserve"><value>Restore sender identity settings and reactivate bundled default email templates.</value></data>
+  <data name="Permissions.Settings.Email.ViewTemplates.Name" xml:space="preserve"><value>View Email Templates</value></data>
+  <data name="Permissions.Settings.Email.ViewTemplates.Description" xml:space="preserve"><value>Browse the email template catalog, contracts, and rendered previews.</value></data>
+  <data name="Permissions.Settings.Email.EditTemplates.Name" xml:space="preserve"><value>Edit Email Template Drafts</value></data>
+  <data name="Permissions.Settings.Email.EditTemplates.Description" xml:space="preserve"><value>Create, edit, and validate English and Arabic email template drafts without publishing.</value></data>
+  <data name="Permissions.Settings.Email.PublishTemplates.Name" xml:space="preserve"><value>Publish Email Templates</value></data>
+  <data name="Permissions.Settings.Email.PublishTemplates.Description" xml:space="preserve"><value>Publish validated bilingual email template drafts into active production use.</value></data>
+  <data name="Permissions.Settings.Email.ViewTemplateHistory.Name" xml:space="preserve"><value>View Email Template History</value></data>
+  <data name="Permissions.Settings.Email.ViewTemplateHistory.Description" xml:space="preserve"><value>View immutable historical versions and diffs of published email templates.</value></data>
+  <data name="Permissions.Settings.Email.RestoreTemplateVersion.Name" xml:space="preserve"><value>Restore Email Template Version</value></data>
+  <data name="Permissions.Settings.Email.RestoreTemplateVersion.Description" xml:space="preserve"><value>Copy a historical published email template version into a new draft for review.</value></data>
+  <data name="Permissions.Settings.Email.SendTest.Name" xml:space="preserve"><value>Send Test Emails</value></data>
+  <data name="Permissions.Settings.Email.SendTest.Description" xml:space="preserve"><value>Send rate-limited test emails using synthetic sample variables.</value></data>
+  <data name="Permissions.Settings.Email.TestConnection.Name" xml:space="preserve"><value>Test SMTP Connection</value></data>
+  <data name="Permissions.Settings.Email.TestConnection.Description" xml:space="preserve"><value>Run an on-demand SMTP connectivity and authentication check.</value></data>
+  <data name="Permissions.Settings.Email.ViewDeliveryLogs.Name" xml:space="preserve"><value>View Email Delivery Logs</value></data>
+  <data name="Permissions.Settings.Email.ViewDeliveryLogs.Description" xml:space="preserve"><value>View operational email submission logs, statuses, and fallback indicators.</value></data>
+  <data name="Permissions.Settings.Email.ViewRecipientDetails.Name" xml:space="preserve"><value>View Email Recipient Addresses</value></data>
+  <data name="Permissions.Settings.Email.ViewRecipientDetails.Description" xml:space="preserve"><value>View unmasked recipient email addresses inside email delivery logs.</value></data>
+  <data name="Permissions.Settings.Notifications.View.Name" xml:space="preserve"><value>View Notification Settings</value></data>
+  <data name="Permissions.Settings.Notifications.View.Description" xml:space="preserve"><value>View global notification channel switches, event policies, and effective delivery status.</value></data>
+  <data name="Permissions.Settings.Notifications.Manage.Name" xml:space="preserve"><value>Manage Notification Settings</value></data>
+  <data name="Permissions.Settings.Notifications.Manage.Description" xml:space="preserve"><value>Enable or disable optional notification channels globally or per supported event.</value></data>
+  <data name="Permissions.Settings.Notifications.RestoreDefaults.Name" xml:space="preserve"><value>Restore Notification Defaults</value></data>
+  <data name="Permissions.Settings.Notifications.RestoreDefaults.Description" xml:space="preserve"><value>Reset optional notification channel policies back to their bundled defaults.</value></data>
+  <data name="Permissions.Settings.Announcements.View.Name" xml:space="preserve"><value>View Platform Announcements</value></data>
+  <data name="Permissions.Settings.Announcements.View.Description" xml:space="preserve"><value>View announcement drafts, schedules, and publication summaries.</value></data>
+  <data name="Permissions.Settings.Announcements.Manage.Name" xml:space="preserve"><value>Manage Announcement Drafts</value></data>
+  <data name="Permissions.Settings.Announcements.Manage.Description" xml:space="preserve"><value>Create and edit bilingual platform announcement drafts.</value></data>
+  <data name="Permissions.Settings.Announcements.Publish.Name" xml:space="preserve"><value>Publish Announcements</value></data>
+  <data name="Permissions.Settings.Announcements.Publish.Description" xml:space="preserve"><value>Publish platform announcements immediately to targeted audiences.</value></data>
+  <data name="Permissions.Settings.Announcements.Schedule.Name" xml:space="preserve"><value>Schedule Announcements</value></data>
+  <data name="Permissions.Settings.Announcements.Schedule.Description" xml:space="preserve"><value>Schedule future announcement publication or cancel active/scheduled announcements.</value></data>
+  <data name="Permissions.Settings.Announcements.ViewDeliveries.Name" xml:space="preserve"><value>View Announcement Delivery Stats</value></data>
+  <data name="Permissions.Settings.Announcements.ViewDeliveries.Description" xml:space="preserve"><value>View measurable in-app and email queue/suppression counts for announcements.</value></data>
+  <data name="Permissions.Settings.Maintenance.View.Name" xml:space="preserve"><value>View Maintenance Mode</value></data>
+  <data name="Permissions.Settings.Maintenance.View.Description" xml:space="preserve"><value>View current maintenance mode, schedule window, and localized messages.</value></data>
+  <data name="Permissions.Settings.Maintenance.Manage.Name" xml:space="preserve"><value>Manage Maintenance Mode</value></data>
+  <data name="Permissions.Settings.Maintenance.Manage.Description" xml:space="preserve"><value>Activate, schedule, or disable platform maintenance and read-only modes.</value></data>
+  <data name="Permissions.Settings.Maintenance.RestoreDefaults.Name" xml:space="preserve"><value>Reset Maintenance Mode</value></data>
+  <data name="Permissions.Settings.Maintenance.RestoreDefaults.Description" xml:space="preserve"><value>Restore maintenance settings to normal operational mode.</value></data>
+  <data name="Permissions.Settings.Legal.View.Name" xml:space="preserve"><value>View Legal Documents</value></data>
+  <data name="Permissions.Settings.Legal.View.Description" xml:space="preserve"><value>View legal document drafts and active published versions.</value></data>
+  <data name="Permissions.Settings.Legal.Manage.Name" xml:space="preserve"><value>Manage Legal Drafts</value></data>
+  <data name="Permissions.Settings.Legal.Manage.Description" xml:space="preserve"><value>Edit bilingual legal document drafts and effective metadata.</value></data>
+  <data name="Permissions.Settings.Legal.Publish.Name" xml:space="preserve"><value>Publish Legal Documents</value></data>
+  <data name="Permissions.Settings.Legal.Publish.Description" xml:space="preserve"><value>Publish immutable legal document versions with minor or major revision classification.</value></data>
+  <data name="Permissions.Settings.Legal.ViewHistory.Name" xml:space="preserve"><value>View Legal Version History</value></data>
+  <data name="Permissions.Settings.Legal.ViewHistory.Description" xml:space="preserve"><value>Inspect historical published legal document versions and acceptance counts.</value></data>
+  <data name="Permissions.Settings.Legal.RestoreVersion.Name" xml:space="preserve"><value>Restore Legal Document Version</value></data>
+  <data name="Permissions.Settings.Legal.RestoreVersion.Description" xml:space="preserve"><value>Copy a historical published legal document version into the editable draft.</value></data>
+  <data name="Permissions.Settings.SystemHealth.View.Name" xml:space="preserve"><value>View System Health</value></data>
+  <data name="Permissions.Settings.SystemHealth.View.Description" xml:space="preserve"><value>View real database, email, storage, background worker, and runtime health diagnostics.</value></data>
+  <data name="Permissions.Settings.SystemHealth.RunDiagnostics.Name" xml:space="preserve"><value>Run System Health Checks</value></data>
+  <data name="Permissions.Settings.SystemHealth.RunDiagnostics.Description" xml:space="preserve"><value>Trigger on-demand safe system health diagnostics and storage read/write checks.</value></data>
+  <data name="Permissions.Settings.MobileApp.View.Name" xml:space="preserve"><value>View Mobile App Policies</value></data>
+  <data name="Permissions.Settings.MobileApp.View.Description" xml:space="preserve"><value>View Android and iOS release policies, store URLs, and version history.</value></data>
+  <data name="Permissions.Settings.MobileApp.Manage.Name" xml:space="preserve"><value>Manage Mobile App Drafts</value></data>
+  <data name="Permissions.Settings.MobileApp.Manage.Description" xml:space="preserve"><value>Create mobile app release policy drafts with bilingual notes and store availability confirmation.</value></data>
+  <data name="Permissions.Settings.MobileApp.Activate.Name" xml:space="preserve"><value>Activate Mobile App Policies</value></data>
+  <data name="Permissions.Settings.MobileApp.Activate.Description" xml:space="preserve"><value>Activate confirmed Android or iOS release policies immediately.</value></data>
+  <data name="Permissions.Settings.MobileApp.Schedule.Name" xml:space="preserve"><value>Schedule Mobile App Policies</value></data>
+  <data name="Permissions.Settings.MobileApp.Schedule.Description" xml:space="preserve"><value>Schedule future activation or cancel scheduled mobile app release policies.</value></data>
 </root>

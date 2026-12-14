@@ -169,4 +169,103 @@ public static class Permissions
         public const string RedactContent = "Platform.Support.RedactContent";
         public const string ManageCannedResponses = "Platform.Support.ManageCannedResponses";
     }
+
+    public static class Settings
+    {
+        public const string Group = "Settings";
+        public const string View = "Platform.Settings.View";
+        public const string Manage = "Platform.Settings.Manage";
+        public const string RestoreDefaults = "Platform.Settings.RestoreDefaults";
+        public const string ViewHistory = "Platform.Settings.ViewHistory";
+
+        public static class General
+        {
+            public const string View = "Platform.Settings.General.View";
+            public const string Manage = "Platform.Settings.General.Manage";
+            public const string RestoreDefaults = "Platform.Settings.General.RestoreDefaults";
+        }
+
+        public static class Localization
+        {
+            public const string View = "Platform.Settings.Localization.View";
+            public const string Manage = "Platform.Settings.Localization.Manage";
+            public const string RestoreDefaults = "Platform.Settings.Localization.RestoreDefaults";
+        }
+
+        public static class Authentication
+        {
+            public const string View = "Platform.Settings.Authentication.View";
+            public const string Manage = "Platform.Settings.Authentication.Manage";
+            public const string RestoreDefaults = "Platform.Settings.Authentication.RestoreDefaults";
+        }
+
+        public static class Security
+        {
+            public const string View = "Platform.Settings.Security.View";
+            public const string Manage = "Platform.Settings.Security.Manage";
+            public const string RestoreDefaults = "Platform.Settings.Security.RestoreDefaults";
+        }
+
+        public static class Email
+        {
+            public const string View = "Platform.Settings.Email.View";
+            public const string Manage = "Platform.Settings.Email.Manage";
+            public const string RestoreDefaults = "Platform.Settings.Email.RestoreDefaults";
+            public const string ViewTemplates = "Platform.Settings.Email.ViewTemplates";
+            public const string EditTemplates = "Platform.Settings.Email.EditTemplates";
+            public const string PublishTemplates = "Platform.Settings.Email.PublishTemplates";
+            public const string ViewTemplateHistory = "Platform.Settings.Email.ViewTemplateHistory";
+            public const string RestoreTemplateVersion = "Platform.Settings.Email.RestoreTemplateVersion";
+            public const string SendTest = "Platform.Settings.Email.SendTest";
+            public const string TestConnection = "Platform.Settings.Email.TestConnection";
+            public const string ViewDeliveryLogs = "Platform.Settings.Email.ViewDeliveryLogs";
+            public const string ViewRecipientDetails = "Platform.Settings.Email.ViewRecipientDetails";
+        }
+
+        public static class Notifications
+        {
+            public const string View = "Platform.Settings.Notifications.View";
+            public const string Manage = "Platform.Settings.Notifications.Manage";
+            public const string RestoreDefaults = "Platform.Settings.Notifications.RestoreDefaults";
+        }
+
+        public static class Announcements
+        {
+            public const string View = "Platform.Settings.Announcements.View";
+            public const string Manage = "Platform.Settings.Announcements.Manage";
+            public const string Publish = "Platform.Settings.Announcements.Publish";
+            public const string Schedule = "Platform.Settings.Announcements.Schedule";
+            public const string ViewDeliveries = "Platform.Settings.Announcements.ViewDeliveries";
+        }
+
+        public static class Maintenance
+        {
+            public const string View = "Platform.Settings.Maintenance.View";
+            public const string Manage = "Platform.Settings.Maintenance.Manage";
+            public const string RestoreDefaults = "Platform.Settings.Maintenance.RestoreDefaults";
+        }
+
+        public static class Legal
+        {
+            public const string View = "Platform.Settings.Legal.View";
+            public const string Manage = "Platform.Settings.Legal.Manage";
+            public const string Publish = "Platform.Settings.Legal.Publish";
+            public const string ViewHistory = "Platform.Settings.Legal.ViewHistory";
+            public const string RestoreVersion = "Platform.Settings.Legal.RestoreVersion";
+        }
+
+        public static class SystemHealth
+        {
+            public const string View = "Platform.Settings.SystemHealth.View";
+            public const string RunDiagnostics = "Platform.Settings.SystemHealth.RunDiagnostics";
+        }
+
+        public static class MobileApp
+        {
+            public const string View = "Platform.Settings.MobileApp.View";
+            public const string Manage = "Platform.Settings.MobileApp.Manage";
+            public const string Activate = "Platform.Settings.MobileApp.Activate";
+            public const string Schedule = "Platform.Settings.MobileApp.Schedule";
+        }
+    }
 }

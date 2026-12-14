@@ -14,6 +14,7 @@ public static class HistoryModuleKeys
     public const string History = "history";
     public const string Reports = "reports";
     public const string Support = "support";
+    public const string Settings = "settings";
     public const string System = "system";
 
     public static readonly IReadOnlyList<string> PlatformModules =
@@ -26,7 +27,8 @@ public static class HistoryModuleKeys
         Features,
         History,
         Reports,
-        Support
+        Support,
+        Settings
     ];
 }
 
@@ -182,4 +184,8 @@ public static class HistoryEventKeys
     public const string SupportTempAccessRevoked = "support.temp_access_revoked";
     public const string SupportTempAccessUsed = "support.temp_access_used";
     public const string SupportConfigUpdated = "support.config_updated";
+
+    // Platform Settings
+    public const string PlatformSettingsUpdated = "settings.section_updated";
+    public const string PlatformSettingsReset = "settings.section_reset";
 }

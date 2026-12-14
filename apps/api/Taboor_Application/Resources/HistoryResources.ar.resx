@@ -302,4 +302,7 @@
   <data name="Events.support.temp_access_revoked" xml:space="preserve"><value>إلغاء وصول الدعم المؤقت</value></data>
   <data name="Events.support.temp_access_used" xml:space="preserve"><value>استخدام وصول الدعم المؤقت</value></data>
   <data name="Events.support.config_updated" xml:space="preserve"><value>تحديث إعدادات الدعم الفني</value></data>
+  <data name="Modules.settings" xml:space="preserve"><value>إعدادات المنصة</value></data>
+  <data name="Events.settings.section_updated" xml:space="preserve"><value>تحديث قسم إعدادات المنصة</value></data>
+  <data name="Events.settings.section_reset" xml:space="preserve"><value>استعادة الإعدادات الافتراضية للمنصة</value></data>
 </root>
