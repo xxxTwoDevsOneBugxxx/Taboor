@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Notifications;
+using Taboor_Domain.Entities.Settings;
 using Taboor_Domain.Entities.Support;
 
 namespace Taboor_Application.Common.Interfaces;
@@ -22,6 +23,7 @@ public interface IApplicationDbContext
     DbSet<IdentityUserToken<string>> UserTokens { get; set; }
     DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
     DbSet<RefreshToken> RefreshTokens { get; set; }
+    DbSet<UserPasswordHistory> UserPasswordHistories { get; set; }
     DbSet<OtpCode> OtpCodes { get; set; }
     DbSet<UserInvitation> UserInvitations { get; set; }
     DbSet<PendingEmailChange> PendingEmailChanges { get; set; }
@@ -65,6 +67,18 @@ public interface IApplicationDbContext
     DbSet<PlatformNotification> PlatformNotifications { get; set; }
     DbSet<NotificationPreference> NotificationPreferences { get; set; }
     DbSet<NotificationDeliveryLog> NotificationDeliveryLogs { get; set; }
+    DbSet<PlatformSettingSection> PlatformSettingSections { get; set; }
+    DbSet<PlatformSettingEntry> PlatformSettingEntries { get; set; }
+    DbSet<EmailTemplate> EmailTemplates { get; set; }
+    DbSet<EmailTemplateDraft> EmailTemplateDrafts { get; set; }
+    DbSet<EmailTemplateVersion> EmailTemplateVersions { get; set; }
+    DbSet<EmailDeliveryLog> EmailDeliveryLogs { get; set; }
+    DbSet<PlatformAnnouncement> PlatformAnnouncements { get; set; }
+    DbSet<PlatformAnnouncementDelivery> PlatformAnnouncementDeliveries { get; set; }
+    DbSet<LegalDocument> LegalDocuments { get; set; }
+    DbSet<LegalDocumentVersion> LegalDocumentVersions { get; set; }
+    DbSet<LegalDocumentAcceptance> LegalDocumentAcceptances { get; set; }
+    DbSet<MobileAppReleasePolicy> MobileAppReleasePolicies { get; set; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task<IDbContextTransaction> BeginTransactionAsync(

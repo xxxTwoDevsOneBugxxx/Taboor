@@ -45,6 +45,12 @@ namespace Taboor_Domain.Entities
         /// </summary>
         public bool IsUsed { get; set; }
 
+        /// <summary>
+        /// Preserves whether the session was initiated with Remember Me so refresh rotation
+        /// cannot escalate a standard session into a remembered session.
+        /// </summary>
+        public bool IsRememberMe { get; set; }
+
         [ForeignKey("UserId")]
         public ApplicationUser User { get; set; } = null!;
 
@@ -62,7 +68,8 @@ namespace Taboor_Domain.Entities
             string? deviceName,
             string? operatingSystem,
             string? browser,
-            string? ipAddress)
+            string? ipAddress,
+            bool isRememberMe = false)
         {
             var now = DateTime.UtcNow;
             return new RefreshToken
@@ -75,6 +82,7 @@ namespace Taboor_Domain.Entities
                 LastActiveAt = now,
                 IsRevoked = false,
                 IsUsed = false,
+                IsRememberMe = isRememberMe,
                 ClientType = clientType,
                 DeviceName = deviceName,
                 OperatingSystem = operatingSystem,
