@@ -10,6 +10,7 @@ import {
   CreditCard,
   Flag,
   Layers,
+  LifeBuoy,
   Minus,
   TrendingUp,
   Users,
@@ -33,6 +34,7 @@ const CARD_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   users: Users,
   features: Flag,
   commercial: TrendingUp,
+  support: LifeBuoy,
 }
 
 const SEGMENT_TONE_CLASSES: Record<string, { bar: string; dot: string }> = {

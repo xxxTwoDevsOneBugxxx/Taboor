@@ -25,6 +25,8 @@ const PRESETS: { value: ReportPreset; labelKey: string }[] = [
   { value: 'Last7Days', labelKey: 'periods.Last7Days' },
   { value: 'Last30Days', labelKey: 'periods.Last30Days' },
   { value: 'Last90Days', labelKey: 'periods.Last90Days' },
+  { value: 'ThisMonth', labelKey: 'periods.ThisMonth' },
+  { value: 'LastMonth', labelKey: 'periods.LastMonth' },
   { value: 'ThisYear', labelKey: 'periods.ThisYear' },
   { value: 'AllTime', labelKey: 'periods.AllTime' },
   { value: 'Custom', labelKey: 'periods.Custom' },
