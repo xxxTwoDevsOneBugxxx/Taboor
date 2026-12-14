@@ -139,7 +139,7 @@ public class ReportsAnalyticsTests : IClassFixture<TaboorApiFactory>
         // Full landing
         var adminLanding = await (await admin.GetAsync("/api/platform/reports/landing"))
             .Content.ReadFromJsonAsync<ApiResponse<ReportsLandingDto>>(JsonOptions);
-        Assert.Equal(6, adminLanding!.Data!.Cards.Count);
+        Assert.Equal(7, adminLanding!.Data!.Cards.Count);
 
         // Tenants report + table
         var tenantsRpt = await (await admin.GetAsync("/api/platform/reports/tenants?preset=Last30Days"))
