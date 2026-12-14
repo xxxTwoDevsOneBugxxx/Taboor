@@ -3,6 +3,9 @@ using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Taboor_Application.Features.Exports.Common;
 using Taboor_Application.Features.Reports.Common;
+using Taboor_Application.Features.Settings.General;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Domain.Entities;
 using A = DocumentFormat.OpenXml.Drawing;
 using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
@@ -10,7 +13,9 @@ using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
 
 namespace Taboor_Infrastructure.Services.Exports;
 
-public sealed class WordExportFileGenerator(IReportLocalizer localizer) : IExportFileGenerator
+public sealed class WordExportFileGenerator(
+    IReportLocalizer localizer,
+    IPlatformSettingsService? platformSettingsService = null) : IExportFileGenerator
 {
     public const int MaxWordRows = 2000;
 
@@ -18,8 +23,21 @@ public sealed class WordExportFileGenerator(IReportLocalizer localizer) : IExpor
     public string ContentType => "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
     public string FileExtension => "docx";
 
-    public Task<byte[]> GenerateAsync(ExportFileDocument document, CancellationToken ct)
+    public async Task<byte[]> GenerateAsync(ExportFileDocument document, CancellationToken ct)
     {
+        var brandName = localizer.Get("BrandName");
+        LocalizationPlatformSettings? loc = null;
+        var lang = document.IsRtl ? "ar" : "en";
+        if (platformSettingsService is not null)
+        {
+            var general = await platformSettingsService.GetGeneralSettingsAsync(ct);
+            brandName = general.GetPlatformName(lang);
+            loc = await platformSettingsService.GetLocalizationSettingsAsync(ct);
+        }
+        var generatedAtLabel = loc is not null
+            ? PlatformFormattingService.FormatDateTime(document.GeneratedAtUtc, loc, lang)
+            : $"{document.GeneratedAtUtc:yyyy-MM-dd HH:mm} UTC";
+
         using var ms = new MemoryStream();
         using (var wordDoc = WordprocessingDocument.Create(ms, WordprocessingDocumentType.Document, true))
         {
@@ -32,16 +50,16 @@ public sealed class WordExportFileGenerator(IReportLocalizer localizer) : IExpor
             // Header & Footer with page numbers
             var headerPart = mainPart.AddNewPart<HeaderPart>();
             headerPart.Header = new Header(CreateParagraph(
-                $"{localizer.Get("BrandName")} — {document.Title}", isRtl, bold: true, colorHex: "0D9488", fontSizeHalfPt: "18"));
+                $"{brandName} — {document.Title}", isRtl, bold: true, colorHex: "0D9488", fontSizeHalfPt: "18"));
 
             var footerPart = mainPart.AddNewPart<FooterPart>();
-            footerPart.Footer = CreatePageNumberFooter(localizer.Get("BrandName"), isRtl);
+            footerPart.Footer = CreatePageNumberFooter(brandName, isRtl);
 
             // Title & Metadata
             body.AppendChild(CreateParagraph(document.Title, isRtl, bold: true, colorHex: "0D9488", fontSizeHalfPt: "32"));
             body.AppendChild(CreateParagraph(document.Subtitle, isRtl, bold: false, colorHex: "334155", fontSizeHalfPt: "22"));
             body.AppendChild(CreateParagraph(
-                $"{localizer.Get("DateRange")}: {document.DateRangeLabel} | {localizer.Get("GeneratedBy")}: {document.GeneratedBy} | {document.GeneratedAtUtc:yyyy-MM-dd HH:mm} UTC",
+                $"{localizer.Get("DateRange")}: {document.DateRangeLabel} | {localizer.Get("GeneratedBy")}: {document.GeneratedBy} | {generatedAtLabel}",
                 isRtl, bold: false, colorHex: "64748B", fontSizeHalfPt: "18"));
 
             // KPIs Table
@@ -53,8 +71,11 @@ public sealed class WordExportFileGenerator(IReportLocalizer localizer) : IExpor
                 {
                     ct.ThrowIfCancellationRequested();
                     var tr = new TableRow();
+                    var kpiValueText = loc is not null
+                        ? PlatformFormattingService.ApplyNumeralSystem(kpi.Value, loc.NumeralSystem)
+                        : kpi.Value;
                     tr.Append(CreateCell(kpi.Label, isRtl, bold: true, fillHex: "F0FDFA"));
-                    tr.Append(CreateCell(kpi.Value, isRtl, bold: false));
+                    tr.Append(CreateCell(kpiValueText, isRtl, bold: false));
                     kpiTable.Append(tr);
                 }
                 body.AppendChild(kpiTable);
@@ -102,9 +123,21 @@ public sealed class WordExportFileGenerator(IReportLocalizer localizer) : IExpor
                         var text = val switch
                         {
                             null => "—",
-                            DateTime dt => dt.ToString("yyyy-MM-dd HH:mm"),
-                            DateOnly d => d.ToString("yyyy-MM-dd"),
-                            decimal dec => dec.ToString("N2"),
+                            DateTime dt => loc is not null
+                                ? PlatformFormattingService.FormatDateTime(dt, loc, lang)
+                                : dt.ToString("yyyy-MM-dd HH:mm"),
+                            DateOnly d => loc is not null
+                                ? PlatformFormattingService.FormatDate(d.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), loc, lang)
+                                : d.ToString("yyyy-MM-dd"),
+                            decimal dec => loc is not null
+                                ? PlatformFormattingService.FormatNumber(dec, loc, lang, 2)
+                                : dec.ToString("N2"),
+                            int i => loc is not null
+                                ? PlatformFormattingService.FormatNumber(i, loc, lang, 0)
+                                : i.ToString("N0"),
+                            long l => loc is not null
+                                ? PlatformFormattingService.FormatNumber(l, loc, lang, 0)
+                                : l.ToString("N0"),
                             _ => val.ToString() ?? "—"
                         };
                         tr.Append(CreateCell(text, isRtl, bold: false));
@@ -126,7 +159,7 @@ public sealed class WordExportFileGenerator(IReportLocalizer localizer) : IExpor
             mainPart.Document.Save();
         }
 
-        return Task.FromResult(ms.ToArray());
+        return ms.ToArray();
     }
 
     private static Paragraph CreateParagraph(string text, bool isRtl, bool bold, string colorHex, string fontSizeHalfPt)

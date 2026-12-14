@@ -1,18 +1,36 @@
 using ClosedXML.Excel;
 using Taboor_Application.Features.Exports.Common;
 using Taboor_Application.Features.Reports.Common;
+using Taboor_Application.Features.Settings.General;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Infrastructure.Services.Exports;
 
-public sealed class ExcelExportFileGenerator(IReportLocalizer localizer) : IExportFileGenerator
+public sealed class ExcelExportFileGenerator(
+    IReportLocalizer localizer,
+    IPlatformSettingsService? platformSettingsService = null) : IExportFileGenerator
 {
     public ExportFormat Format => ExportFormat.Excel;
     public string ContentType => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     public string FileExtension => "xlsx";
 
-    public Task<byte[]> GenerateAsync(ExportFileDocument document, CancellationToken ct)
+    public async Task<byte[]> GenerateAsync(ExportFileDocument document, CancellationToken ct)
     {
+        var brandName = localizer.Get("BrandName");
+        LocalizationPlatformSettings? loc = null;
+        var lang = document.IsRtl ? "ar" : "en";
+        if (platformSettingsService is not null)
+        {
+            var general = await platformSettingsService.GetGeneralSettingsAsync(ct);
+            brandName = general.GetPlatformName(lang);
+            loc = await platformSettingsService.GetLocalizationSettingsAsync(ct);
+        }
+        var generatedAtLabel = loc is not null
+            ? PlatformFormattingService.FormatDateTime(document.GeneratedAtUtc, loc, lang)
+            : $"{document.GeneratedAtUtc:yyyy-MM-dd HH:mm} UTC";
+
         using var workbook = new XLWorkbook();
         var teal = XLColor.FromHtml("#0D9488");
         var headerBg = XLColor.FromHtml("#F0FDFA");
@@ -24,7 +42,7 @@ public sealed class ExcelExportFileGenerator(IReportLocalizer localizer) : IExpo
             var summary = workbook.Worksheets.Add(SafeSheetName(localizer.Get("SummarySheet")));
             summary.RightToLeft = document.IsRtl;
 
-            summary.Cell(1, 1).Value = SpreadsheetSanitizer.SanitizeText(document.Title);
+            summary.Cell(1, 1).Value = SpreadsheetSanitizer.SanitizeText($"{brandName} — {document.Title}");
             summary.Cell(1, 1).Style.Font.Bold = true;
             summary.Cell(1, 1).Style.Font.FontSize = 16;
             summary.Cell(1, 1).Style.Font.FontColor = teal;
@@ -32,7 +50,7 @@ public sealed class ExcelExportFileGenerator(IReportLocalizer localizer) : IExpo
             summary.Cell(2, 1).Value = SpreadsheetSanitizer.SanitizeText(document.Subtitle);
             summary.Cell(3, 1).Value = $"{localizer.Get("DateRange")}: {SpreadsheetSanitizer.SanitizeText(document.DateRangeLabel)}";
             summary.Cell(4, 1).Value = $"{localizer.Get("GeneratedBy")}: {SpreadsheetSanitizer.SanitizeText(document.GeneratedBy)}";
-            summary.Cell(5, 1).Value = $"{localizer.Get("GeneratedAt")}: {document.GeneratedAtUtc:yyyy-MM-dd HH:mm} UTC";
+            summary.Cell(5, 1).Value = $"{localizer.Get("GeneratedAt")}: {generatedAtLabel}";
 
             var rowIdx = 7;
             if (document.Kpis.Count > 0)
@@ -133,7 +151,7 @@ public sealed class ExcelExportFileGenerator(IReportLocalizer localizer) : IExpo
 
         using var ms = new MemoryStream();
         workbook.SaveAs(ms);
-        return Task.FromResult(ms.ToArray());
+        return ms.ToArray();
     }
 
     private static void WriteTypedCell(IXLCell cell, object? val, string dataType)
