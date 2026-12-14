@@ -27,6 +27,7 @@ export type NavItem = {
   icon: LucideIcon
   badge?: string
   requiredPermission?: string
+  requiredAnyPermissions?: string[]
   isFuture?: boolean
 }
 
@@ -194,6 +195,36 @@ export const platformNavConfig: SidebarConfig = [
   },
   {
     type: 'flat',
+    id: 'customerSupport',
+    labelKey: 'groups.customerSupport',
+    collapsibleGroup: true,
+    items: [
+      {
+        key: 'supportTickets',
+        url: '/support-tickets',
+        icon: TicketIcon,
+        requiredAnyPermissions: [
+          'Platform.Support.ViewAll',
+          'Platform.Support.ViewAssigned',
+          'Platform.Support.ViewUnassigned',
+        ],
+      },
+      {
+        key: 'supportReports',
+        url: '/support-tickets/reports',
+        icon: BarChart3Icon,
+        requiredPermission: 'Platform.Support.ViewReports',
+      },
+      {
+        key: 'supportSettings',
+        url: '/support-tickets/settings',
+        icon: SettingsIcon,
+        requiredPermission: 'Platform.Support.ManageSettings',
+      },
+    ],
+  },
+  {
+    type: 'flat',
     id: 'platformManagement',
     labelKey: 'groups.platformManagement',
     collapsibleGroup: true,
@@ -211,11 +242,6 @@ export const platformNavConfig: SidebarConfig = [
         requiredPermission: 'Platform.History.View',
       },
       {
-        key: 'supportTickets',
-        url: '/support-tickets',
-        icon: LifeBuoyIcon,
-      },
-      {
         key: 'platformSettings',
         url: '/platform-settings',
         icon: SettingsIcon,
@@ -230,4 +256,6 @@ export const PLATFORM_PATHS = [
   ),
   '/audit-logs',
   '/activity',
+  '/support-tickets/reports',
+  '/support-tickets/settings',
 ]

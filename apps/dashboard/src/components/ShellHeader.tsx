@@ -1,5 +1,7 @@
 import { GlobeIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { NotificationBellPopover } from '#/feature/notifications/components/NotificationBellPopover'
+import { SupportPresenceControl } from '#/feature/support/components/SupportPresenceControl'
 import { usePageHeaderSlot } from './layout/PageHeaderSlot'
 import { Button } from './ui/button'
 import { SidebarTrigger } from './ui/sidebar'
@@ -18,6 +20,9 @@ export default function ShellHeader() {
       <SidebarTrigger />
 
       <div className="min-w-0 flex-1" ref={register} />
+
+      <SupportPresenceControl />
+      <NotificationBellPopover />
 
       <Button
         type="button"

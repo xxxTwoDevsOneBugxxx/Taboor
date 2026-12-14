@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Taboor_Domain.Entities;
+using Taboor_Domain.Entities.Notifications;
+using Taboor_Domain.Entities.Support;
 
 namespace Taboor_Application.Common.Interfaces;
 
@@ -42,6 +44,27 @@ public interface IApplicationDbContext
     DbSet<UserDailyActivity> UserDailyActivities { get; set; }
     DbSet<FeatureDailyUsage> FeatureDailyUsages { get; set; }
     DbSet<AnalyticsCoverageState> AnalyticsCoverageStates { get; set; }
+    DbSet<SupportCategory> SupportCategories { get; set; }
+    DbSet<SupportTeam> SupportTeams { get; set; }
+    DbSet<SupportTeamMember> SupportTeamMembers { get; set; }
+    DbSet<SupportTeamCategory> SupportTeamCategories { get; set; }
+    DbSet<SupportAgentProfile> SupportAgentProfiles { get; set; }
+    DbSet<SupportAgentCategory> SupportAgentCategories { get; set; }
+    DbSet<SupportAgentPreference> SupportAgentPreferences { get; set; }
+    DbSet<SupportTicket> SupportTickets { get; set; }
+    DbSet<SupportTicketMessage> SupportTicketMessages { get; set; }
+    DbSet<SupportTicketAttachment> SupportTicketAttachments { get; set; }
+    DbSet<SupportTicketReadState> SupportTicketReadStates { get; set; }
+    DbSet<SupportTicketLink> SupportTicketLinks { get; set; }
+    DbSet<SupportRelatedTicket> SupportRelatedTickets { get; set; }
+    DbSet<SupportCannedResponse> SupportCannedResponses { get; set; }
+    DbSet<SupportSavedView> SupportSavedViews { get; set; }
+    DbSet<SupportTicketCsat> SupportTicketCsats { get; set; }
+    DbSet<SupportTemporaryAccessRequest> SupportTemporaryAccessRequests { get; set; }
+    DbSet<SupportSettings> SupportSettings { get; set; }
+    DbSet<PlatformNotification> PlatformNotifications { get; set; }
+    DbSet<NotificationPreference> NotificationPreferences { get; set; }
+    DbSet<NotificationDeliveryLog> NotificationDeliveryLogs { get; set; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task<IDbContextTransaction> BeginTransactionAsync(

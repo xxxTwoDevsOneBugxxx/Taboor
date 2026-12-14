@@ -599,4 +599,53 @@
   <data name="Permissions.Reports.ViewCommercial.Description" xml:space="preserve"><value>عرض القيمة التعاقدية المتكررة للاشتراكات وتحليلات التوسع.</value></data>
   <data name="Permissions.Reports.Export.Name" xml:space="preserve"><value>تصدير التقارير</value></data>
   <data name="Permissions.Reports.Export.Description" xml:space="preserve"><value>تصدير تقارير المنصة المصرح بها بصيغ Excel و PDF و Word و CSV.</value></data>
+  <data name="Groups.Support" xml:space="preserve"><value>تذاكر الدعم الفني</value></data>
+  <data name="Permissions.Support.ViewAssigned.Name" xml:space="preserve"><value>عرض التذاكر المسندة</value></data>
+  <data name="Permissions.Support.ViewAssigned.Description" xml:space="preserve"><value>عرض تذاكر الدعم المسندة إلى الموظف مباشرة.</value></data>
+  <data name="Permissions.Support.ViewAll.Name" xml:space="preserve"><value>عرض جميع التذاكر</value></data>
+  <data name="Permissions.Support.ViewAll.Description" xml:space="preserve"><value>عرض جميع تذاكر الدعم عبر كافة الفرق والموظفين.</value></data>
+  <data name="Permissions.Support.ViewUnassigned.Name" xml:space="preserve"><value>عرض التذاكر غير المسندة</value></data>
+  <data name="Permissions.Support.ViewUnassigned.Description" xml:space="preserve"><value>عرض التذاكر المؤهلة غير المسندة في قائمة الانتظار.</value></data>
+  <data name="Permissions.Support.CreateOnBehalf.Name" xml:space="preserve"><value>إنشاء تذاكر نيابةً عن المستخدمين</value></data>
+  <data name="Permissions.Support.CreateOnBehalf.Description" xml:space="preserve"><value>فتح تذاكر دعم نيابةً عن المستخدمين المسجلين.</value></data>
+  <data name="Permissions.Support.ReplyPublic.Name" xml:space="preserve"><value>إرسال ردود عامة</value></data>
+  <data name="Permissions.Support.ReplyPublic.Description" xml:space="preserve"><value>إرسال ردود عامة مرئية لصاحب التذكرة.</value></data>
+  <data name="Permissions.Support.CreateInternalNote.Name" xml:space="preserve"><value>إنشاء ملاحظات داخلية</value></data>
+  <data name="Permissions.Support.CreateInternalNote.Description" xml:space="preserve"><value>إضافة ملاحظات داخلية خاصة بالموظفين وإشارات @Mention.</value></data>
+  <data name="Permissions.Support.Assign.Name" xml:space="preserve"><value>إسناد ونقل التذاكر</value></data>
+  <data name="Permissions.Support.Assign.Description" xml:space="preserve"><value>إسناد أو نقل التذاكر بين موظفي وفرق الدعم.</value></data>
+  <data name="Permissions.Support.SelfAssign.Name" xml:space="preserve"><value>استلام التذاكر غير المسندة</value></data>
+  <data name="Permissions.Support.SelfAssign.Description" xml:space="preserve"><value>استلام التذاكر المؤهلة غير المسندة للمعالجة.</value></data>
+  <data name="Permissions.Support.Unassign.Name" xml:space="preserve"><value>إلغاء إسناد التذاكر</value></data>
+  <data name="Permissions.Support.Unassign.Description" xml:space="preserve"><value>إرجاع التذاكر المسندة إلى قائمة الانتظار غير المسندة.</value></data>
+  <data name="Permissions.Support.ChangeStatus.Name" xml:space="preserve"><value>تغيير حالة التذكرة</value></data>
+  <data name="Permissions.Support.ChangeStatus.Description" xml:space="preserve"><value>نقل التذاكر عبر حالات دورة الحياة.</value></data>
+  <data name="Permissions.Support.ChangePriority.Name" xml:space="preserve"><value>تغيير أولوية التذكرة</value></data>
+  <data name="Permissions.Support.ChangePriority.Description" xml:space="preserve"><value>تحديث مستوى أولوية التذكرة (منخفضة، متوسطة، عالية، عاجلة).</value></data>
+  <data name="Permissions.Support.ChangeCategory.Name" xml:space="preserve"><value>تغيير تصنيف التذكرة</value></data>
+  <data name="Permissions.Support.ChangeCategory.Description" xml:space="preserve"><value>إعادة تصنيف تذاكر الدعم إلى تصنيف آخر.</value></data>
+  <data name="Permissions.Support.ManageCategories.Name" xml:space="preserve"><value>إدارة تصنيفات الدعم</value></data>
+  <data name="Permissions.Support.ManageCategories.Description" xml:space="preserve"><value>إنشاء وتعديل وترتيب وتفعيل تصنيفات الدعم.</value></data>
+  <data name="Permissions.Support.ManageTeams.Name" xml:space="preserve"><value>إدارة فرق الدعم</value></data>
+  <data name="Permissions.Support.ManageTeams.Description" xml:space="preserve"><value>إعداد فرق الدعم وأعضائها وأهداف التصعيد.</value></data>
+  <data name="Permissions.Support.ManageAgents.Name" xml:space="preserve"><value>إدارة موظفي الدعم</value></data>
+  <data name="Permissions.Support.ManageAgents.Description" xml:space="preserve"><value>إعداد أهلية الموظفين والسعة والتخصصات.</value></data>
+  <data name="Permissions.Support.ManageSettings.Name" xml:space="preserve"><value>إدارة إعدادات الدعم</value></data>
+  <data name="Permissions.Support.ManageSettings.Description" xml:space="preserve"><value>إعداد سياسات SLA وساعات العمل والاحتفاظ وحدود إساءة الاستخدام.</value></data>
+  <data name="Permissions.Support.Escalate.Name" xml:space="preserve"><value>تصعيد التذاكر</value></data>
+  <data name="Permissions.Support.Escalate.Description" xml:space="preserve"><value>تصعيد التذاكر إلى فريق دعم آخر أو مشرف.</value></data>
+  <data name="Permissions.Support.ViewReports.Name" xml:space="preserve"><value>عرض تقارير الدعم</value></data>
+  <data name="Permissions.Support.ViewReports.Description" xml:space="preserve"><value>الوصول إلى تحليلات SLA وعبء العمل ورضا العملاء.</value></data>
+  <data name="Permissions.Support.Export.Name" xml:space="preserve"><value>تصدير بيانات الدعم</value></data>
+  <data name="Permissions.Support.Export.Description" xml:space="preserve"><value>تصدير تذاكر الدعم وتقارير الدعم.</value></data>
+  <data name="Permissions.Support.RequestTempAccess.Name" xml:space="preserve"><value>طلب وصول دعم مؤقت</value></data>
+  <data name="Permissions.Support.RequestTempAccess.Description" xml:space="preserve"><value>طلب صلاحية قراءة مؤقتة بموافقة مالك الشركة.</value></data>
+  <data name="Permissions.Support.MergeTickets.Name" xml:space="preserve"><value>دمج التذاكر</value></data>
+  <data name="Permissions.Support.MergeTickets.Description" xml:space="preserve"><value>دمج التذاكر المكررة التابعة لنفس المستخدم والنطاق.</value></data>
+  <data name="Permissions.Support.ManageRelatedTickets.Name" xml:space="preserve"><value>إدارة التذاكر المرتبطة</value></data>
+  <data name="Permissions.Support.ManageRelatedTickets.Description" xml:space="preserve"><value>ربط أو فك ربط تذاكر الدعم ذات الصلة.</value></data>
+  <data name="Permissions.Support.RedactContent.Name" xml:space="preserve"><value>حجب المحتوى الحساس</value></data>
+  <data name="Permissions.Support.RedactContent.Description" xml:space="preserve"><value>حجب محتوى الرسائل أو المرفقات الحساسة نهائيًا.</value></data>
+  <data name="Permissions.Support.ManageCannedResponses.Name" xml:space="preserve"><value>إدارة الردود الجاهزة المشتركة</value></data>
+  <data name="Permissions.Support.ManageCannedResponses.Description" xml:space="preserve"><value>إنشاء وتعديل وتعطيل الردود الجاهزة المشتركة.</value></data>
 </root>

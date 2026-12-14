@@ -175,6 +175,29 @@ public sealed class HistoryEventRegistry : IHistoryEventRegistry
         new(HistoryEventKeys.ReportsLandingViewed, HistoryActionKeys.View, HistoryModuleKeys.Reports, HistoryScope.Platform, "Reports", Permissions.Reports.View, true),
         new(HistoryEventKeys.ReportViewed, HistoryActionKeys.View, HistoryModuleKeys.Reports, HistoryScope.Platform, "Report", Permissions.Reports.View, true),
         new(HistoryEventKeys.ReportExported, HistoryActionKeys.Create, HistoryModuleKeys.Reports, HistoryScope.Platform, "ExportJob", Permissions.Reports.Export, false),
-        new(HistoryEventKeys.ModuleExported, HistoryActionKeys.Create, HistoryModuleKeys.Reports, HistoryScope.Platform, "ExportJob", Permissions.Reports.View, false)
+        new(HistoryEventKeys.ModuleExported, HistoryActionKeys.Create, HistoryModuleKeys.Reports, HistoryScope.Platform, "ExportJob", Permissions.Reports.View, false),
+
+        // ── Support Tickets ───────────────────────────────────────────────────
+        new(HistoryEventKeys.SupportTicketCreated, HistoryActionKeys.Create, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketStatusChanged, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketPriorityChanged, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketCategoryChanged, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketAssigned, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketUnassigned, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketTransferred, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketEscalated, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketSlaBreached, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketResolved, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketClosed, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketReopened, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketMerged, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketArchived, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketRelatedChanged, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTicketContentRedacted, HistoryActionKeys.Security, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTicket", Permissions.Support.ViewAll, false),
+        new(HistoryEventKeys.SupportTempAccessRequested, HistoryActionKeys.Security, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTemporaryAccess", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTempAccessDecided, HistoryActionKeys.Security, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTemporaryAccess", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTempAccessRevoked, HistoryActionKeys.Security, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTemporaryAccess", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportTempAccessUsed, HistoryActionKeys.Security, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportTemporaryAccess", Permissions.Support.ViewAssigned, false),
+        new(HistoryEventKeys.SupportConfigUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Support, HistoryScope.Platform, "SupportSettings", Permissions.Support.ManageSettings, false)
     ];
 }

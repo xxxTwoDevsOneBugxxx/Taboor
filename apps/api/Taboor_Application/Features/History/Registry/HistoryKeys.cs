@@ -13,6 +13,7 @@ public static class HistoryModuleKeys
     public const string Features = "features";
     public const string History = "history";
     public const string Reports = "reports";
+    public const string Support = "support";
     public const string System = "system";
 
     public static readonly IReadOnlyList<string> PlatformModules =
@@ -24,7 +25,8 @@ public static class HistoryModuleKeys
         Subscriptions,
         Features,
         History,
-        Reports
+        Reports,
+        Support
     ];
 }
 
@@ -157,4 +159,27 @@ public static class HistoryEventKeys
     public const string ReportViewed = "reports.report_viewed";
     public const string ReportExported = "reports.exported";
     public const string ModuleExported = "exports.module_exported";
+
+    // Support
+    public const string SupportTicketCreated = "support.ticket_created";
+    public const string SupportTicketStatusChanged = "support.ticket_status_changed";
+    public const string SupportTicketPriorityChanged = "support.ticket_priority_changed";
+    public const string SupportTicketCategoryChanged = "support.ticket_category_changed";
+    public const string SupportTicketAssigned = "support.ticket_assigned";
+    public const string SupportTicketUnassigned = "support.ticket_unassigned";
+    public const string SupportTicketTransferred = "support.ticket_transferred";
+    public const string SupportTicketEscalated = "support.ticket_escalated";
+    public const string SupportTicketSlaBreached = "support.ticket_sla_breached";
+    public const string SupportTicketResolved = "support.ticket_resolved";
+    public const string SupportTicketClosed = "support.ticket_closed";
+    public const string SupportTicketReopened = "support.ticket_reopened";
+    public const string SupportTicketMerged = "support.ticket_merged";
+    public const string SupportTicketArchived = "support.ticket_archived";
+    public const string SupportTicketRelatedChanged = "support.ticket_related_changed";
+    public const string SupportTicketContentRedacted = "support.ticket_content_redacted";
+    public const string SupportTempAccessRequested = "support.temp_access_requested";
+    public const string SupportTempAccessDecided = "support.temp_access_decided";
+    public const string SupportTempAccessRevoked = "support.temp_access_revoked";
+    public const string SupportTempAccessUsed = "support.temp_access_used";
+    public const string SupportConfigUpdated = "support.config_updated";
 }

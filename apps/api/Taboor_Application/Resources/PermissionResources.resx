@@ -599,4 +599,53 @@
   <data name="Permissions.Reports.ViewCommercial.Description" xml:space="preserve"><value>View recurring contracted subscription value and expansion analytics.</value></data>
   <data name="Permissions.Reports.Export.Name" xml:space="preserve"><value>Export Reports</value></data>
   <data name="Permissions.Reports.Export.Description" xml:space="preserve"><value>Export authorized platform reports in Excel, PDF, Word, and CSV formats.</value></data>
+  <data name="Groups.Support" xml:space="preserve"><value>Support Tickets</value></data>
+  <data name="Permissions.Support.ViewAssigned.Name" xml:space="preserve"><value>View Assigned Tickets</value></data>
+  <data name="Permissions.Support.ViewAssigned.Description" xml:space="preserve"><value>View support tickets assigned directly to the agent.</value></data>
+  <data name="Permissions.Support.ViewAll.Name" xml:space="preserve"><value>View All Tickets</value></data>
+  <data name="Permissions.Support.ViewAll.Description" xml:space="preserve"><value>View all support tickets across all teams and agents.</value></data>
+  <data name="Permissions.Support.ViewUnassigned.Name" xml:space="preserve"><value>View Unassigned Tickets</value></data>
+  <data name="Permissions.Support.ViewUnassigned.Description" xml:space="preserve"><value>View eligible unassigned tickets in the support queue.</value></data>
+  <data name="Permissions.Support.CreateOnBehalf.Name" xml:space="preserve"><value>Create Tickets On Behalf of Users</value></data>
+  <data name="Permissions.Support.CreateOnBehalf.Description" xml:space="preserve"><value>Open support tickets on behalf of registered users.</value></data>
+  <data name="Permissions.Support.ReplyPublic.Name" xml:space="preserve"><value>Send Public Replies</value></data>
+  <data name="Permissions.Support.ReplyPublic.Description" xml:space="preserve"><value>Send public replies visible to ticket owners.</value></data>
+  <data name="Permissions.Support.CreateInternalNote.Name" xml:space="preserve"><value>Create Internal Notes</value></data>
+  <data name="Permissions.Support.CreateInternalNote.Description" xml:space="preserve"><value>Add internal staff-only notes and @mentions to tickets.</value></data>
+  <data name="Permissions.Support.Assign.Name" xml:space="preserve"><value>Assign &amp; Transfer Tickets</value></data>
+  <data name="Permissions.Support.Assign.Description" xml:space="preserve"><value>Assign or transfer tickets to support agents and teams.</value></data>
+  <data name="Permissions.Support.SelfAssign.Name" xml:space="preserve"><value>Claim Unassigned Tickets</value></data>
+  <data name="Permissions.Support.SelfAssign.Description" xml:space="preserve"><value>Claim eligible unassigned tickets for handling.</value></data>
+  <data name="Permissions.Support.Unassign.Name" xml:space="preserve"><value>Unassign Tickets</value></data>
+  <data name="Permissions.Support.Unassign.Description" xml:space="preserve"><value>Return assigned tickets back to the unassigned queue.</value></data>
+  <data name="Permissions.Support.ChangeStatus.Name" xml:space="preserve"><value>Change Ticket Status</value></data>
+  <data name="Permissions.Support.ChangeStatus.Description" xml:space="preserve"><value>Transition tickets across lifecycle statuses.</value></data>
+  <data name="Permissions.Support.ChangePriority.Name" xml:space="preserve"><value>Change Ticket Priority</value></data>
+  <data name="Permissions.Support.ChangePriority.Description" xml:space="preserve"><value>Update ticket priority levels (Low, Medium, High, Urgent).</value></data>
+  <data name="Permissions.Support.ChangeCategory.Name" xml:space="preserve"><value>Change Ticket Category</value></data>
+  <data name="Permissions.Support.ChangeCategory.Description" xml:space="preserve"><value>Reclassify support tickets into another category.</value></data>
+  <data name="Permissions.Support.ManageCategories.Name" xml:space="preserve"><value>Manage Support Categories</value></data>
+  <data name="Permissions.Support.ManageCategories.Description" xml:space="preserve"><value>Create, edit, reorder, and toggle support categories.</value></data>
+  <data name="Permissions.Support.ManageTeams.Name" xml:space="preserve"><value>Manage Support Teams</value></data>
+  <data name="Permissions.Support.ManageTeams.Description" xml:space="preserve"><value>Configure support teams, memberships, and escalation targets.</value></data>
+  <data name="Permissions.Support.ManageAgents.Name" xml:space="preserve"><value>Manage Support Agents</value></data>
+  <data name="Permissions.Support.ManageAgents.Description" xml:space="preserve"><value>Configure agent eligibility, capacity, and specializations.</value></data>
+  <data name="Permissions.Support.ManageSettings.Name" xml:space="preserve"><value>Manage Support Settings</value></data>
+  <data name="Permissions.Support.ManageSettings.Description" xml:space="preserve"><value>Configure SLA policies, working hours, retention, and abuse limits.</value></data>
+  <data name="Permissions.Support.Escalate.Name" xml:space="preserve"><value>Escalate Tickets</value></data>
+  <data name="Permissions.Support.Escalate.Description" xml:space="preserve"><value>Escalate tickets to another support team or supervisor.</value></data>
+  <data name="Permissions.Support.ViewReports.Name" xml:space="preserve"><value>View Support Reports</value></data>
+  <data name="Permissions.Support.ViewReports.Description" xml:space="preserve"><value>Access support SLA, workload, and CSAT analytics.</value></data>
+  <data name="Permissions.Support.Export.Name" xml:space="preserve"><value>Export Support Data</value></data>
+  <data name="Permissions.Support.Export.Description" xml:space="preserve"><value>Export support tickets and support reports.</value></data>
+  <data name="Permissions.Support.RequestTempAccess.Name" xml:space="preserve"><value>Request Temporary Support Access</value></data>
+  <data name="Permissions.Support.RequestTempAccess.Description" xml:space="preserve"><value>Request time-limited read-only access approved by tenant owners.</value></data>
+  <data name="Permissions.Support.MergeTickets.Name" xml:space="preserve"><value>Merge Tickets</value></data>
+  <data name="Permissions.Support.MergeTickets.Description" xml:space="preserve"><value>Merge duplicate tickets belonging to the same user and scope.</value></data>
+  <data name="Permissions.Support.ManageRelatedTickets.Name" xml:space="preserve"><value>Manage Related Tickets</value></data>
+  <data name="Permissions.Support.ManageRelatedTickets.Description" xml:space="preserve"><value>Link or unlink related support tickets.</value></data>
+  <data name="Permissions.Support.RedactContent.Name" xml:space="preserve"><value>Redact Sensitive Content</value></data>
+  <data name="Permissions.Support.RedactContent.Description" xml:space="preserve"><value>Permanently redact sensitive message or attachment content.</value></data>
+  <data name="Permissions.Support.ManageCannedResponses.Name" xml:space="preserve"><value>Manage Shared Canned Responses</value></data>
+  <data name="Permissions.Support.ManageCannedResponses.Description" xml:space="preserve"><value>Create, edit, and deactivate shared support canned responses.</value></data>
 </root>

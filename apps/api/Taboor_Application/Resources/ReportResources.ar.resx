@@ -224,4 +224,10 @@
   <data name="ExportRowLimitExceeded" xml:space="preserve"><value>يحتوي تصدير {0} على {1} صفًا، وهو ما يتجاوز الحد الأقصى للتنزيل المباشر ({2} صفًا). يرجى تضييق الفلاتر أو اختيار الصفحة الحالية.</value></data>
   <data name="ExportInvalidScopeForModule" xml:space="preserve"><value>التقرير الكامل غير مدعوم لهذه الوحدة. يرجى اختيار الجدول المصفّى أو الصفحة الحالية.</value></data>
   <data name="ExportGenerationFailed" xml:space="preserve"><value>تعذر إنشاء ملف التصدير. يرجى المحاولة مرة أخرى.</value></data>
+  <data name="Reports.Support.Title" xml:space="preserve"><value>تقارير الدعم الفني</value></data>
+  <data name="Reports.Support.Description" xml:space="preserve"><value>حجم التذاكر، والالتزام باتفاقيات مستوى الخدمة، وأداء الفريق، ورضا العملاء.</value></data>
+  <data name="Kpi.TotalTickets" xml:space="preserve"><value>إجمالي التذاكر</value></data>
+  <data name="Kpi.OpenTickets" xml:space="preserve"><value>التذاكر المفتوحة</value></data>
+  <data name="Kpi.ResolvedTickets" xml:space="preserve"><value>التذاكر المحلولة</value></data>
+  <data name="Kpi.SlaBreaches" xml:space="preserve"><value>تجاوزات SLA</value></data>
 </root>

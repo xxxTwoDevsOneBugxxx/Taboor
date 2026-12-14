@@ -58,10 +58,13 @@ describe('Platform Admin AppSidebar Groups', () => {
       'Platform.Roles.View',
       'Platform.Features.View',
       'Platform.History.View',
+      'Platform.Support.ViewAll',
+      'Platform.Support.ViewReports',
+      'Platform.Support.ManageSettings',
     ])
   })
 
-  it('renders 4 collapsible groups, persists collapse state, and auto-expands active route group', async () => {
+  it('renders 5 collapsible groups including Customer Support, persists collapse state, and auto-expands active route group', async () => {
     renderWithProviders(
       <SidebarProvider defaultOpen={true}>
         <AppSidebar config={platformNavConfig} />
@@ -71,7 +74,11 @@ describe('Platform Admin AppSidebar Groups', () => {
     expect(await screen.findByText('Overview')).toBeInTheDocument()
     expect(screen.getByText('Business Management')).toBeInTheDocument()
     expect(screen.getByText('Access Management')).toBeInTheDocument()
+    expect(screen.getByText('Customer Support')).toBeInTheDocument()
     expect(screen.getByText('Platform Management')).toBeInTheDocument()
+    expect(screen.getByText('Support Tickets')).toBeInTheDocument()
+    expect(screen.getByText('Support Analytics')).toBeInTheDocument()
+    expect(screen.getByText('Support Settings')).toBeInTheDocument()
 
     // Collapse Access Management
     const accessBtn = screen.getByRole('button', { name: 'Access Management' })
@@ -112,10 +119,33 @@ describe('Platform Admin AppSidebar Groups', () => {
       expect(screen.queryByText('Business Management')).not.toBeInTheDocument()
     })
     expect(screen.queryByText('Access Management')).not.toBeInTheDocument()
+    expect(screen.queryByText('Customer Support')).not.toBeInTheDocument()
 
     await i18n.changeLanguage('ar')
     expect(await screen.findByText('نظرة عامة')).toBeInTheDocument()
     expect(screen.getByText('التقارير والتحليلات')).toBeInTheDocument()
+  })
+
+  it('highlights only Support Analytics on /support-tickets/reports and localizes Customer Support group to Arabic', async () => {
+    mockPathname = '/support-tickets/reports'
+    renderWithProviders(
+      <SidebarProvider defaultOpen={true}>
+        <AppSidebar config={platformNavConfig} />
+      </SidebarProvider>,
+    )
+
+    const analyticsLink = await screen.findByRole('link', {
+      name: 'Support Analytics',
+    })
+    const ticketsLink = screen.getByRole('link', { name: 'Support Tickets' })
+    expect(analyticsLink).toHaveAttribute('data-active')
+    expect(ticketsLink).not.toHaveAttribute('data-active')
+
+    await i18n.changeLanguage('ar')
+    expect(await screen.findByText('الدعم الفني')).toBeInTheDocument()
+    expect(screen.getByText('تذاكر الدعم')).toBeInTheDocument()
+    expect(screen.getByText('تحليلات الدعم')).toBeInTheDocument()
+    expect(screen.getByText('إعدادات الدعم')).toBeInTheDocument()
   })
 
   it('renders compact icon-only mode cleanly with separators', async () => {

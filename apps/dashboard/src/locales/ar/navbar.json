@@ -5,6 +5,7 @@
     "overview": "نظرة عامة",
     "businessManagement": "إدارة الشركات",
     "accessManagement": "إدارة الوصول",
+    "customerSupport": "الدعم الفني",
     "platformManagement": "إدارة المنصة",
     "queues": "الطوابير",
     "management": "الإدارة",
@@ -38,6 +39,8 @@
     "billing": "الفوترة والمدفوعات",
     "platformSettings": "إعدادات المنصة",
     "supportTickets": "تذاكر الدعم",
+    "supportReports": "تحليلات الدعم",
+    "supportSettings": "إعدادات الدعم",
     "activity": "النشاط"
   },
   "account": {

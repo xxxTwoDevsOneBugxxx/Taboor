@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Domain.Entities;
+using Taboor_Domain.Entities.Notifications;
+using Taboor_Domain.Entities.Support;
 
 namespace Taboor_Infrastructure.DB
 {
@@ -46,6 +48,27 @@ namespace Taboor_Infrastructure.DB
         public DbSet<UserDailyActivity> UserDailyActivities { get; set; }
         public DbSet<FeatureDailyUsage> FeatureDailyUsages { get; set; }
         public DbSet<AnalyticsCoverageState> AnalyticsCoverageStates { get; set; }
+        public DbSet<SupportCategory> SupportCategories { get; set; }
+        public DbSet<SupportTeam> SupportTeams { get; set; }
+        public DbSet<SupportTeamMember> SupportTeamMembers { get; set; }
+        public DbSet<SupportTeamCategory> SupportTeamCategories { get; set; }
+        public DbSet<SupportAgentProfile> SupportAgentProfiles { get; set; }
+        public DbSet<SupportAgentCategory> SupportAgentCategories { get; set; }
+        public DbSet<SupportAgentPreference> SupportAgentPreferences { get; set; }
+        public DbSet<SupportTicket> SupportTickets { get; set; }
+        public DbSet<SupportTicketMessage> SupportTicketMessages { get; set; }
+        public DbSet<SupportTicketAttachment> SupportTicketAttachments { get; set; }
+        public DbSet<SupportTicketReadState> SupportTicketReadStates { get; set; }
+        public DbSet<SupportTicketLink> SupportTicketLinks { get; set; }
+        public DbSet<SupportRelatedTicket> SupportRelatedTickets { get; set; }
+        public DbSet<SupportCannedResponse> SupportCannedResponses { get; set; }
+        public DbSet<SupportSavedView> SupportSavedViews { get; set; }
+        public DbSet<SupportTicketCsat> SupportTicketCsats { get; set; }
+        public DbSet<SupportTemporaryAccessRequest> SupportTemporaryAccessRequests { get; set; }
+        public DbSet<SupportSettings> SupportSettings { get; set; }
+        public DbSet<PlatformNotification> PlatformNotifications { get; set; }
+        public DbSet<NotificationPreference> NotificationPreferences { get; set; }
+        public DbSet<NotificationDeliveryLog> NotificationDeliveryLogs { get; set; }
 
         public Task<IDbContextTransaction> BeginTransactionAsync(
             IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,

@@ -100,7 +100,7 @@ public class ExportsProvidersAndSecurityTests(TaboorApiFactory factory) : IClass
         await db.SaveChangesAsync();
 
         var providers = scope.ServiceProvider.GetServices<IExportDatasetProvider>().ToList();
-        Assert.Equal(13, providers.Count);
+        Assert.Equal(15, providers.Count);
 
         var allKeys = PermissionRegistry.Default.AllKeys.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
