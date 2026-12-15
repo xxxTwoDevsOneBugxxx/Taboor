@@ -96,15 +96,17 @@ builder.Services.AddAntiforgery(options =>
 // Localization: register IStringLocalizer for SharedResources (resx files inside Taboor_Application)
 builder.Services.AddLocalization();
 
-// Localization: detect user language from Accept-Language header (Arabic/English)
+// Localization: detect user language from Accept-Language header & runtime Platform Localization Settings
 var supportedCultures = new[] { "ar", "en" };
 var requestLocalizationOptions = new RequestLocalizationOptions
 {
   DefaultRequestCulture = new RequestCulture("en"),
+  ApplyCurrentCultureToResponseHeaders = true,
   SupportedCultures = supportedCultures.Select(c => new CultureInfo(c)).ToList(),
   SupportedUICultures = supportedCultures.Select(c => new CultureInfo(c)).ToList(),
   RequestCultureProviders = new List<IRequestCultureProvider>
     {
+        new Taboor_API.Localization.PlatformRequestCultureProvider(),
         new AcceptLanguageHeaderRequestCultureProvider()
     }
 };
@@ -305,7 +307,23 @@ app.UseCors("Dashboard");
 
 app.UseRateLimiter();
 
+app.Use(async (context, next) =>
+{
+    var sw = System.Diagnostics.Stopwatch.StartNew();
+    try
+    {
+        await next();
+    }
+    finally
+    {
+        sw.Stop();
+        var telemetry = context.RequestServices.GetService<Taboor_Application.Features.Settings.SystemHealth.SystemHealthTelemetry>();
+        telemetry?.RecordHttpRequest(sw.Elapsed.TotalMilliseconds, context.Response.StatusCode);
+    }
+});
+
 app.UseAuthentication();
+app.UseMiddleware<Taboor_API.Middleware.MaintenanceEnforcementMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();
