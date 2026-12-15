@@ -5,10 +5,17 @@ import viteReact from '@vitejs/plugin-react'
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
-    alias: {
-      '#': path.resolve(import.meta.dirname, 'src'),
-      '@': path.resolve(import.meta.dirname, 'src'),
-    },
+    alias: [
+      { find: '#', replacement: path.resolve(import.meta.dirname, 'src') },
+      { find: '@', replacement: path.resolve(import.meta.dirname, 'src') },
+      {
+        find: /^monaco-editor$/,
+        replacement: path.resolve(
+          import.meta.dirname,
+          'node_modules/monaco-editor/esm/vs/editor/editor.api.js',
+        ),
+      },
+    ],
   },
   plugins: [viteReact()],
   test: {

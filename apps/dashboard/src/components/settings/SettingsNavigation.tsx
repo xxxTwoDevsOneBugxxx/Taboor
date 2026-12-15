@@ -63,7 +63,7 @@ export function SettingsNavigation<TId extends string = string>({
                     onClick={() => onSelect(item.id)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-start text-sm transition-colors',
+                      'group flex w-full items-center gap-2 rounded-xl px-2 py-2 text-start text-[13px] transition-colors',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
                       isActive
                         ? 'bg-primary/10 font-semibold text-primary'

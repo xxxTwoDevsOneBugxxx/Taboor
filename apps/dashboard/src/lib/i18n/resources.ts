@@ -12,6 +12,7 @@ import subscriptionsEn from '../../locales/en/subscriptions.json'
 import featuresEn from '../../locales/en/features.json'
 import reportsEn from '../../locales/en/reports.json'
 import supportEn from '../../locales/en/support.json'
+import platformSettingsEn from '../../locales/en/platformSettings.json'
 import commonAr from '../../locales/ar/common.json'
 import authAr from '../../locales/ar/auth.json'
 import navbarAr from '../../locales/ar/navbar.json'
@@ -26,6 +27,7 @@ import subscriptionsAr from '../../locales/ar/subscriptions.json'
 import featuresAr from '../../locales/ar/features.json'
 import reportsAr from '../../locales/ar/reports.json'
 import supportAr from '../../locales/ar/support.json'
+import platformSettingsAr from '../../locales/ar/platformSettings.json'
 
 const resources = {
   en: {
@@ -43,6 +45,7 @@ const resources = {
     features: featuresEn,
     reports: reportsEn,
     support: supportEn,
+    platformSettings: platformSettingsEn,
   },
   ar: {
     common: commonAr,
@@ -59,6 +62,7 @@ const resources = {
     features: featuresAr,
     reports: reportsAr,
     support: supportAr,
+    platformSettings: platformSettingsAr,
   },
 } as const
 
