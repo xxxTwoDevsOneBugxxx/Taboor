@@ -6,6 +6,8 @@ using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.Reports.Common;
 using Taboor_Application.Features.Reports.DTOs;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Features.Reports.Queries.GetCommercialReport;
 using Taboor_Domain.Entities;
 
@@ -22,7 +24,8 @@ public sealed class GetReportsLandingQueryHandler(
     ICurrentUserService currentUserService,
     IPlatformPermissionService permissionService,
     IFeatureRegistry featureRegistry,
-    IReportLocalizer localizer) : IRequestHandler<GetReportsLandingQuery, ReportsLandingDto>
+    IReportLocalizer localizer,
+    IPlatformSettingsService? platformSettingsService = null) : IRequestHandler<GetReportsLandingQuery, ReportsLandingDto>
 {
     public async Task<ReportsLandingDto> Handle(GetReportsLandingQuery request, CancellationToken ct)
     {
@@ -45,7 +48,10 @@ public sealed class GetReportsLandingQueryHandler(
         }
 
         var utcNow = DateTime.UtcNow;
-        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate, utcNow);
+        var loc = platformSettingsService is not null
+            ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+            : LocalizationPlatformSettingsExtensions.CompatibilityFallback;
+        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate, utcNow, loc.DefaultTimeZone);
         var canCompare = request.Compare && period.CanCompare;
         var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName
             .Equals("ar", StringComparison.OrdinalIgnoreCase);

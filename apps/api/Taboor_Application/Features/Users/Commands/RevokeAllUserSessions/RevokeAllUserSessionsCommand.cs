@@ -2,6 +2,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Settings.Security;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.ServiceInterfaces;
 
 namespace Taboor_Application.Features.Users.Commands.RevokeAllUserSessions;
@@ -12,7 +14,9 @@ public class RevokeAllUserSessionsCommandHandler(
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
     ISessionValidationService sessionValidationService,
-    IAuditLogService auditLogService)
+    IAuditLogService auditLogService,
+    IPlatformSettingsService? platformSettingsService = null,
+    ISecurityRuntimeService? securityRuntimeService = null)
     : IRequestHandler<RevokeAllUserSessionsCommand, Unit>
 {
     public async Task<Unit> Handle(RevokeAllUserSessionsCommand request, CancellationToken ct)
@@ -44,6 +48,16 @@ public class RevokeAllUserSessionsCommandHandler(
             Metadata: new Dictionary<string, object?> { ["revokedTokensCount"] = activeTokens.Count }),
             saveChanges: true,
             ct: ct);
+
+        if (securityRuntimeService is not null && platformSettingsService is not null)
+        {
+            var secSettings = await platformSettingsService.GetSecuritySettingsAsync(ct);
+            await securityRuntimeService.NotifySessionRevokedAsync(
+                user,
+                $"all:{user.Id}:{DateTime.UtcNow:yyyyMMddHHmmss}",
+                secSettings,
+                ct);
+        }
 
         return Unit.Value;
     }

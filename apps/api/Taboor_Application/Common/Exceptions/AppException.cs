@@ -7,12 +7,14 @@ public class AppException : Exception
 {
     public ErrorType ErrorType { get; }
     public string? ErrorCode { get; }
+    public int? RetryAfterSeconds { get; }
     public IDictionary<string, string[]>? ValidationErrors { get; }
 
-    public AppException(string message, ErrorType errorType, string? errorCode = null) : base(message)
+    public AppException(string message, ErrorType errorType, string? errorCode = null, int? retryAfterSeconds = null) : base(message)
     {
         ErrorType = errorType;
         ErrorCode = errorCode;
+        RetryAfterSeconds = retryAfterSeconds;
     }
 
     public AppException(IDictionary<string, string[]> validationErrors, string? errorCode = null)
@@ -36,6 +38,9 @@ public class AppException : Exception
 
     public static AppException Unauthorized(string message = "Unauthorized access.", string? errorCode = null)
         => new(message, ErrorType.Unauthorized, errorCode);
+
+    public static AppException TooManyRequests(string message, int retryAfterSeconds, string? errorCode = null)
+        => new(message, ErrorType.TooManyRequests, errorCode, retryAfterSeconds);
 
     public static AppException Validation(string message, string? errorCode = null)
         => new(message, ErrorType.Validation, errorCode);

@@ -7,6 +7,8 @@ using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Auth.DTOs;
+using Taboor_Application.Features.Settings.Security;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using RefreshTokenEntity = Taboor_Domain.Entities.RefreshToken;
@@ -22,7 +24,8 @@ public class RefreshTokenCommandHandler(
     ITokenService tokenService,
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
-    ISessionValidationService sessionValidationService) 
+    ISessionValidationService sessionValidationService,
+    IPlatformSettingsService? platformSettingsService = null) 
     : IRequestHandler<RefreshTokenCommand, TokenResponseDto>
 {
     public async Task<TokenResponseDto> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
@@ -81,7 +84,13 @@ public class RefreshTokenCommandHandler(
         var sessionId = storedToken.SessionId == Guid.Empty ? Guid.NewGuid() : storedToken.SessionId;
         var newAccessToken = await tokenService.GenerateAccessToken(user, sessionId);
         var newRefreshToken = tokenService.GenerateRefreshToken();
-        var newExpiry = DateTime.UtcNow.AddDays(7);
+        var secSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetSecuritySettingsAsync(cancellationToken)
+            : null;
+        var expiryDays = secSettings is not null
+            ? (storedToken.IsRememberMe ? secSettings.RememberMeExpiryDays : secSettings.RefreshTokenExpiryDays)
+            : (storedToken.IsRememberMe ? 30 : 7);
+        var newExpiry = DateTime.UtcNow.AddDays(expiryDays);
 
         await using (var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken))
         {
@@ -104,7 +113,8 @@ public class RefreshTokenCommandHandler(
                 storedToken.DeviceName ?? currentUserService.DeviceName,
                 storedToken.OperatingSystem ?? currentUserService.OperatingSystem,
                 storedToken.Browser ?? currentUserService.Browser,
-                currentUserService.IpAddress ?? storedToken.IpAddress);
+                currentUserService.IpAddress ?? storedToken.IpAddress,
+                isRememberMe: storedToken.IsRememberMe);
             context.RefreshTokens.Add(newRefreshTokenEntity);
 
             await context.SaveChangesAsync(cancellationToken);

@@ -5,6 +5,8 @@ using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Models;
 using Taboor_Application.Features.Reports.Common;
 using Taboor_Application.Features.Reports.DTOs;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Reports.Queries.GetTenantsReport;
@@ -23,14 +25,18 @@ public sealed record GetTenantsReportQuery(
 public sealed class GetTenantsReportQueryHandler(
     IApplicationDbContext context,
     IReportLocalizer localizer,
-    IMemoryCache cache) : IRequestHandler<GetTenantsReportQuery, TenantsReportDto>
+    IMemoryCache cache,
+    IPlatformSettingsService? platformSettingsService = null) : IRequestHandler<GetTenantsReportQuery, TenantsReportDto>
 {
     public async Task<TenantsReportDto> Handle(GetTenantsReportQuery request, CancellationToken ct)
     {
-        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate);
+        var loc = platformSettingsService is not null
+            ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+            : LocalizationPlatformSettingsExtensions.CompatibilityFallback;
+        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate, timeZoneId: loc.DefaultTimeZone);
         var compareEnabled = request.Compare && period.CanCompare;
         var lang = localizer.IsRtl ? "ar" : "en";
-        var cacheKey = $"rpt:tenants:{lang}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.Status}:{request.Category}:{request.PlanId}:{request.BranchSizeBucket}";
+        var cacheKey = $"rpt:tenants:{lang}:{period.TimeZoneId}:{loc.SectionVersion}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.Status}:{request.Category}:{request.PlanId}:{request.BranchSizeBucket}";
 
         if (cache.TryGetValue(cacheKey, out TenantsReportDto? cached) && cached is not null)
         {

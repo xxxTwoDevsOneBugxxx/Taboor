@@ -1,40 +1,63 @@
-using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Auth.DTOs;
+using Taboor_Application.Features.Settings.Authentication;
+using Taboor_Application.Features.Settings.Security;
+using Taboor_Application.Features.Settings.Services;
+using Taboor_Application.Resources;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Auth.Commands.Register;
 
 /// <summary>
 /// Handler for RegisterCommand.
-/// Enforces email verification via OTP, validates uniqueness, creates user and role, and maps to UserDto via AutoMapper.
+/// Enforces registration policy, email verification via OTP when required, validates uniqueness, creates user and role, and maps to UserDto via AutoMapper.
 /// </summary>
 public class RegisterCommandHandler(
     UserManager<ApplicationUser> userManager,
     IApplicationDbContext context,
-    IMapper mapper) 
+    IPlatformSettingsService? platformSettingsService = null,
+    IStringLocalizer<SettingsResources>? settingsLocalizer = null,
+    IDynamicPasswordPolicyService? dynamicPasswordPolicyService = null) 
     : IRequestHandler<RegisterCommand, UserDto>
 {
     public async Task<UserDto> Handle(RegisterCommand request, CancellationToken cancellationToken)
     {
         var normalizedEmail = request.Email.Trim().ToLower();
 
-        // 1. Enforce OTP email verification condition
-        var isOtpVerified = await context.OtpCodes
-            .AnyAsync(o => o.Email.ToLower() == normalizedEmail
-                && o.Purpose == OtpPurpose.EmailVerification
-                && o.IsVerified
-                && !o.IsUsed
-                && o.ExpiresAt > DateTime.UtcNow, cancellationToken);
+        var authSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetAuthenticationSettingsAsync(cancellationToken)
+            : null;
 
-        if (!isOtpVerified)
+        if (authSettings is { CustomerRegistrationEnabled: false })
         {
-            throw AppException.Forbidden("Please verify your email with the OTP code before registering.");
+            var message = settingsLocalizer is not null
+                ? settingsLocalizer["Authentication.Runtime.CustomerRegistrationDisabled"].Value
+                : "Public customer registration is currently disabled.";
+            throw AppException.Forbidden(message, "CUSTOMER_REGISTRATION_DISABLED");
+        }
+
+        var emailVerificationRequired = authSettings?.EmailVerificationRequired ?? AuthenticationSettingsDefaults.EmailVerificationRequired;
+
+        // 1. Enforce OTP email verification condition when required
+        if (emailVerificationRequired)
+        {
+            var isOtpVerified = await context.OtpCodes
+                .AnyAsync(o => o.Email.ToLower() == normalizedEmail
+                    && o.Purpose == OtpPurpose.EmailVerification
+                    && o.IsVerified
+                    && !o.IsUsed
+                    && o.ExpiresAt > DateTime.UtcNow, cancellationToken);
+
+            if (!isOtpVerified)
+            {
+                throw AppException.Forbidden("Please verify your email with the OTP code before registering.");
+            }
         }
 
         // 2. Uniqueness check for Email
@@ -60,7 +83,7 @@ public class RegisterCommandHandler(
             Email = normalizedEmail,
             FullName = request.FullName.Trim(),
             PhoneNumber = request.PhoneNumber.Trim(),
-            EmailConfirmed = true,
+            EmailConfirmed = emailVerificationRequired,
             PreferredLanguage = !string.IsNullOrWhiteSpace(request.PreferredLanguage) 
                 ? request.PreferredLanguage 
                 : System.Globalization.CultureInfo.CurrentUICulture.Name,
@@ -80,6 +103,16 @@ public class RegisterCommandHandler(
         // 5. Assign default Customer role
         await userManager.AddToRoleAsync(user, SD.Customer);
 
+        if (dynamicPasswordPolicyService is not null && platformSettingsService is not null)
+        {
+            var secSettings = await platformSettingsService.GetSecuritySettingsAsync(cancellationToken);
+            await dynamicPasswordPolicyService.RecordPasswordHistoryAsync(
+                user.Id,
+                user.PasswordHash,
+                secSettings.PasswordHistoryCount,
+                cancellationToken);
+        }
+
         // 6. Invalidate active OTP codes for this email so they cannot be reused
         var activeOtps = await context.OtpCodes
             .Where(o => o.Email.ToLower() == normalizedEmail && o.Purpose == OtpPurpose.EmailVerification && !o.IsUsed)
@@ -92,8 +125,18 @@ public class RegisterCommandHandler(
 
         await context.SaveChangesAsync(cancellationToken);
 
-        // 7. Map to UserDto using AutoMapper
-        var userDto = mapper.Map<UserDto>(user) with { Role = SD.Customer };
-        return userDto;
+        // 7. Construct UserDto directly
+        return new UserDto(
+            Id: user.Id,
+            FullName: user.FullName,
+            Email: user.Email ?? normalizedEmail,
+            PhoneNumber: user.PhoneNumber,
+            NationalId: user.NationalId,
+            PreferredLanguage: user.PreferredLanguage,
+            NoShowCount: user.NoShowCount,
+            IsBlocked: user.IsBlocked,
+            Role: SD.Customer,
+            IsLocked: false,
+            CreatedAt: user.CreatedAt);
     }
 }

@@ -4,6 +4,7 @@ using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Localization;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
@@ -12,6 +13,10 @@ using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Auth.DTOs;
+using Taboor_Application.Features.Settings.Authentication;
+using Taboor_Application.Features.Settings.Security;
+using Taboor_Application.Features.Settings.Services;
+using Taboor_Application.Resources;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using RefreshTokenEntity = Taboor_Domain.Entities.RefreshToken;
@@ -27,7 +32,11 @@ public class FacebookMobileLoginCommandHandler(
     RoleManager<ApplicationRole> roleManager,
     ITokenService tokenService,
     IApplicationDbContext context,
-    IConfiguration configuration) 
+    IConfiguration configuration,
+    IPlatformSettingsService? platformSettingsService = null,
+    IAuthenticationPolicyService? authenticationPolicyService = null,
+    IStringLocalizer<SettingsResources>? settingsLocalizer = null,
+    ISecurityRuntimeService? securityRuntimeService = null) 
     : IRequestHandler<FacebookMobileLoginCommand, ExternalAuthResponseDto>
 {
     private static readonly ConfigurationManager<OpenIdConnectConfiguration> _facebookConfigManager =
@@ -37,6 +46,19 @@ public class FacebookMobileLoginCommandHandler(
 
     public async Task<ExternalAuthResponseDto> Handle(FacebookMobileLoginCommand request, CancellationToken cancellationToken)
     {
+        var authSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetAuthenticationSettingsAsync(cancellationToken)
+            : null;
+        var providerStatus = authenticationPolicyService?.GetProviderStatus();
+
+        if (authSettings is not null &&
+            (!authSettings.FacebookEnabled || (providerStatus is not null && !providerStatus.FacebookMobileConfigured)))
+        {
+            var msg = settingsLocalizer?["Authentication.Runtime.FacebookDisabled"].Value
+                ?? "Facebook sign-in is currently unavailable.";
+            throw AppException.Forbidden(msg, "FACEBOOK_AUTH_DISABLED");
+        }
+
         var appId = configuration["Authentication:Facebook:AppId"];
         string? fbId = null;
         string? fbEmail = null;
@@ -141,6 +163,13 @@ public class FacebookMobileLoginCommandHandler(
         }
 
         // 3. Create new user
+        if (authSettings is { CustomerRegistrationEnabled: false })
+        {
+            var msg = settingsLocalizer?["Authentication.Runtime.CustomerRegistrationDisabled"].Value
+                ?? "Public customer registration is currently disabled.";
+            throw AppException.Forbidden(msg, "CUSTOMER_REGISTRATION_DISABLED");
+        }
+
         var newUser = new ApplicationUser
         {
             FullName = name ?? "Facebook User",
@@ -190,10 +219,19 @@ public class FacebookMobileLoginCommandHandler(
             throw AppException.Forbidden("Account is pending invitation acceptance.");
         }
 
+        var secSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetSecuritySettingsAsync(cancellationToken)
+            : null;
         var sessionId = Guid.NewGuid();
         var accessToken = await tokenService.GenerateAccessToken(user, sessionId);
         var refreshToken = tokenService.GenerateRefreshToken();
-        var refreshTokenExpiry = DateTime.UtcNow.AddDays(7);
+        var expiryDays = secSettings?.RefreshTokenExpiryDays ?? 7;
+        var refreshTokenExpiry = DateTime.UtcNow.AddDays(expiryDays);
+
+        if (securityRuntimeService is not null && secSettings is not null)
+        {
+            await securityRuntimeService.EnsureSessionCapacityAsync(user.Id, secSettings.MaxConcurrentSessions, cancellationToken);
+        }
 
         user.RecordLogin();
         var refreshTokenEntity = RefreshTokenEntity.CreateSession(
@@ -208,6 +246,18 @@ public class FacebookMobileLoginCommandHandler(
             null);
         context.RefreshTokens.Add(refreshTokenEntity);
         await context.SaveChangesAsync(cancellationToken);
+
+        if (securityRuntimeService is not null && secSettings is not null)
+        {
+            await securityRuntimeService.NotifyNewSessionAsync(
+                user,
+                sessionId,
+                "mobile",
+                "Facebook Sign-In",
+                null,
+                secSettings,
+                cancellationToken);
+        }
 
         var hasPassword = await userManager.HasPasswordAsync(user);
 

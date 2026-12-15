@@ -1,4 +1,5 @@
 using System.Data;
+using System.Globalization;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -14,8 +15,13 @@ using Taboor_Application.Features.Features.Common;
 using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Plans.Common;
+using Taboor_Application.Features.Settings.Authentication;
+using Taboor_Application.Features.Settings.Email;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.Features.Users.Common;
+using Taboor_Application.Resources;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 
@@ -38,7 +44,10 @@ public class CreateTenantCommandHandler(
     IAuditLogService auditLogService,
     IFeatureRegistry featureRegistry,
     IFeatureCacheService featureCache,
-    ILogger<CreateTenantCommandHandler> logger)
+    ILogger<CreateTenantCommandHandler> logger,
+    IPlatformSettingsService? platformSettingsService = null,
+    Microsoft.Extensions.Localization.IStringLocalizer<SettingsResources>? settingsLocalizer = null,
+    IEmailManagementService? emailManagementService = null)
     : IRequestHandler<CreateTenantCommand, Guid>
 {
     public async Task<Guid> Handle(CreateTenantCommand request, CancellationToken ct)
@@ -59,6 +68,15 @@ public class CreateTenantCommandHandler(
         }
 
         var defaults = defaultsOptions.Value;
+        var localization = platformSettingsService is not null
+            ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+            : null;
+        var defaultCountry = localization is { SectionVersion: > 0 } ? localization.DefaultCountry : defaults.CountryCode;
+        var defaultLanguage = localization is { SectionVersion: > 0 }
+            ? localization.DefaultLanguage
+            : (localization?.ResolveEffectiveLanguage(tenantDefaultLanguage: defaults.DefaultLanguage) ?? defaults.DefaultLanguage);
+        var defaultTimeZone = localization is { SectionVersion: > 0 } ? localization.DefaultTimeZone : defaults.TimeZone;
+        var defaultCurrency = localization is { SectionVersion: > 0 } ? localization.DefaultCurrency : defaults.Currency;
 
         if (!string.IsNullOrWhiteSpace(request.Slug))
         {
@@ -147,7 +165,7 @@ public class CreateTenantCommandHandler(
                             IsActivated = false,
                             IsBlocked = false,
                             IsDeleted = false,
-                            PreferredLanguage = defaults.DefaultLanguage,
+                            PreferredLanguage = defaultLanguage,
                             CreatedAt = DateTime.UtcNow
                         };
 
@@ -193,10 +211,10 @@ public class CreateTenantCommandHandler(
                     description: request.Description,
                     headquartersAddress: request.HeadquartersAddress,
                     websiteUrl: request.WebsiteUrl,
-                    countryCode: defaults.CountryCode,
-                    defaultLanguage: defaults.DefaultLanguage,
-                    timeZone: defaults.TimeZone,
-                    currency: defaults.Currency,
+                    countryCode: defaultCountry,
+                    defaultLanguage: defaultLanguage,
+                    timeZone: defaultTimeZone,
+                    currency: defaultCurrency,
                     creationSource: TenantCreationSource.PlatformAdmin,
                     initialStatus: initialStatus);
 
@@ -216,7 +234,19 @@ public class CreateTenantCommandHandler(
 
                 if (isPendingInvitation)
                 {
-                    var expiryHours = configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? 48;
+                    var authSettings = platformSettingsService is not null
+                        ? await platformSettingsService.GetAuthenticationSettingsAsync(ct)
+                        : null;
+                    if (authSettings is { InvitationRegistrationEnabled: false })
+                    {
+                        var msg = settingsLocalizer?["Authentication.Runtime.InvitationRegistrationDisabled"].Value
+                            ?? "Invitation-based registration is currently disabled.";
+                        throw AppException.Forbidden(msg, "INVITATION_REGISTRATION_DISABLED");
+                    }
+
+                    var expiryHours = authSettings is { SectionVersion: > 0 }
+                        ? authSettings.InvitationExpiryHours
+                        : (configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? authSettings?.InvitationExpiryHours ?? 48);
                     rawInvitationToken = UserDomainHelpers.GenerateSecureToken();
                     var tokenHash = UserDomainHelpers.HashToken(rawInvitationToken);
                     createdInvitation = UserInvitation.Create(
@@ -322,18 +352,38 @@ public class CreateTenantCommandHandler(
         // Send invitation or welcome email ONLY after successful database commit
         if (createdInvitation is not null && rawInvitationToken is not null && ownerUser is not null)
         {
-            var expiryHours = configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? 48;
+            var expiryHours = (int)Math.Max(1, Math.Round((createdInvitation.ExpiresAt - createdInvitation.CreatedAt).TotalHours));
             var origin = (configuration["Dashboard:Origin"] ?? "https://localhost:3000").TrimEnd('/');
             var inviteUrl = $"{origin}/accept-invitation?token={Uri.EscapeDataString(rawInvitationToken)}";
-            var language = ownerUser.PreferredLanguage ?? defaults.DefaultLanguage;
+            var language = localization is not null
+                ? localization.ResolveEffectiveLanguage(userPreferredLanguage: ownerUser.PreferredLanguage, tenantDefaultLanguage: tenant.DefaultLanguage)
+                : (ownerUser.PreferredLanguage ?? defaults.DefaultLanguage);
             var subject = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase)
                 ? $"طابور - دعوة تفعيل حساب {tenant.Name}"
                 : $"Taboor - Invitation for {tenant.Name}";
 
             try
             {
-                var html = emailTemplateService.GenerateUserInvitationEmail(ownerUser.FullName, inviteUrl, expiryHours, language);
-                await emailSender.SendEmailAsync(ownerUser.Email!, subject, html);
+                if (emailManagementService is not null)
+                {
+                    await emailManagementService.SendTemplatedEmailAsync(
+                        EmailTemplateKeys.UserInvitation,
+                        ownerUser.Email!,
+                        language,
+                        new Dictionary<string, string?>
+                        {
+                            ["UserName"] = ownerUser.FullName,
+                            ["InvitationUrl"] = inviteUrl,
+                            ["ExpiryHours"] = expiryHours.ToString(CultureInfo.InvariantCulture)
+                        },
+                        deliveryPurpose: "TenantOwnerInvitation",
+                        ct: ct);
+                }
+                else
+                {
+                    var html = emailTemplateService.GenerateUserInvitationEmail(ownerUser.FullName, inviteUrl, expiryHours, language);
+                    await emailSender.SendEmailAsync(ownerUser.Email!, subject, html);
+                }
                 createdInvitation.MarkSent();
             }
             catch (Exception ex)
@@ -352,20 +402,42 @@ public class CreateTenantCommandHandler(
         {
             try
             {
-                var language = ownerUser.PreferredLanguage ?? defaults.DefaultLanguage;
+                var language = localization is not null
+                    ? localization.ResolveEffectiveLanguage(userPreferredLanguage: ownerUser.PreferredLanguage, tenantDefaultLanguage: tenant.DefaultLanguage)
+                    : (ownerUser.PreferredLanguage ?? defaults.DefaultLanguage);
                 var isArabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
-                var subject = isArabic ? $"مرحباً بك في طابور - {tenant.Name}" : $"Welcome to Taboor - {tenant.Name}";
-                var plainText = isArabic
-                    ? $"أهلاً بك يا {ownerUser.FullName}!\nتم تسجيل منشأة {tenant.Name} على طابور وربطها بحسابك الحالي. يمكنك تسجيل الدخول مباشرة."
-                    : $"Welcome, {ownerUser.FullName}!\nYour business {tenant.Name} has been registered on Taboor and linked to your existing account. You can sign in immediately.";
-                var htmlBody = emailTemplateService.GenerateTenantOwnerWelcomeEmail(
-                    tenant.Name,
-                    ownerUser.FullName,
-                    null,
-                    language,
-                    null);
 
-                await emailSender.SendEmailAsync(ownerUser.Email, subject, htmlBody, plainText);
+                if (emailManagementService is not null)
+                {
+                    await emailManagementService.SendTemplatedEmailAsync(
+                        EmailTemplateKeys.TenantOwnerWelcome,
+                        ownerUser.Email,
+                        language,
+                        new Dictionary<string, string?>
+                        {
+                            ["TenantName"] = tenant.Name,
+                            ["OwnerName"] = ownerUser.FullName,
+                            ["SetupCode"] = isArabic ? "الحساب مفعل مسبقاً" : "Already activated",
+                            ["SetupUrl"] = (configuration["Dashboard:Origin"] ?? "https://localhost:3000").TrimEnd('/')
+                        },
+                        deliveryPurpose: "TenantOwnerWelcome",
+                        ct: ct);
+                }
+                else
+                {
+                    var subject = isArabic ? $"مرحباً بك في طابور - {tenant.Name}" : $"Welcome to Taboor - {tenant.Name}";
+                    var plainText = isArabic
+                        ? $"أهلاً بك يا {ownerUser.FullName}!\nتم تسجيل منشأة {tenant.Name} على طابور وربطها بحسابك الحالي. يمكنك تسجيل الدخول مباشرة."
+                        : $"Welcome, {ownerUser.FullName}!\nYour business {tenant.Name} has been registered on Taboor and linked to your existing account. You can sign in immediately.";
+                    var htmlBody = emailTemplateService.GenerateTenantOwnerWelcomeEmail(
+                        tenant.Name,
+                        ownerUser.FullName,
+                        null,
+                        language,
+                        null);
+
+                    await emailSender.SendEmailAsync(ownerUser.Email, subject, htmlBody, plainText);
+                }
             }
             catch (Exception ex)
             {

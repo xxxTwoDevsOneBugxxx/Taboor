@@ -1,9 +1,14 @@
 using System.Data;
+using System.Globalization;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Settings.Authentication;
+using Taboor_Application.Features.Settings.Email;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Features.Users.Common;
 using Taboor_Application.Features.Users.DTOs;
 using Taboor_Application.Features.Users.Queries.GetPlatformUserById;
@@ -21,7 +26,9 @@ public class ResendUserInvitationCommandHandler(
     IEmailTemplateService emailTemplateService,
     IAuditLogService auditLogService,
     IConfiguration configuration,
-    ISender sender)
+    ISender sender,
+    IPlatformSettingsService? platformSettingsService = null,
+    IEmailManagementService? emailManagementService = null)
     : IRequestHandler<ResendUserInvitationCommand, CreateUserResultDto>
 {
     public async Task<CreateUserResultDto> Handle(ResendUserInvitationCommand request, CancellationToken ct)
@@ -52,7 +59,12 @@ public class ResendUserInvitationCommandHandler(
             throw AppException.Validation("User does not have a valid email address.");
         }
 
-        var expiryHours = configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? 48;
+        var authSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetAuthenticationSettingsAsync(ct)
+            : null;
+        var expiryHours = authSettings is { SectionVersion: > 0 }
+            ? authSettings.InvitationExpiryHours
+            : (configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? authSettings?.InvitationExpiryHours ?? 48);
         var rawToken = UserDomainHelpers.GenerateSecureToken();
         var tokenHash = UserDomainHelpers.HashToken(rawToken);
         UserInvitation invitation;
@@ -98,15 +110,38 @@ public class ResendUserInvitationCommandHandler(
 
         var origin = (configuration["Dashboard:Origin"] ?? "https://localhost:3000").TrimEnd('/');
         var inviteUrl = $"{origin}/accept-invitation?token={Uri.EscapeDataString(rawToken)}";
-        var language = user.PreferredLanguage ?? "en";
+        var localization = platformSettingsService is not null
+            ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+            : null;
+        var language = localization is not null
+            ? localization.ResolveEffectiveLanguage(userPreferredLanguage: user.PreferredLanguage)
+            : (user.PreferredLanguage ?? "en");
 
         bool emailDelivered;
         string? deliveryError = null;
         try
         {
-            var html = emailTemplateService.GenerateUserInvitationEmail(user.FullName, inviteUrl, expiryHours, language);
-            var subject = language.StartsWith("ar") ? "طابور - دعوة تفعيل الحساب" : "Taboor - Account Invitation";
-            await emailSender.SendEmailAsync(user.Email, subject, html);
+            if (emailManagementService is not null)
+            {
+                await emailManagementService.SendTemplatedEmailAsync(
+                    EmailTemplateKeys.UserInvitation,
+                    user.Email,
+                    language,
+                    new Dictionary<string, string?>
+                    {
+                        ["UserName"] = user.FullName,
+                        ["InvitationUrl"] = inviteUrl,
+                        ["ExpiryHours"] = expiryHours.ToString(CultureInfo.InvariantCulture)
+                    },
+                    deliveryPurpose: "UserInvitationResend",
+                    ct: ct);
+            }
+            else
+            {
+                var html = emailTemplateService.GenerateUserInvitationEmail(user.FullName, inviteUrl, expiryHours, language);
+                var subject = language.StartsWith("ar") ? "طابور - دعوة تفعيل الحساب" : "Taboor - Account Invitation";
+                await emailSender.SendEmailAsync(user.Email, subject, html);
+            }
             invitation.MarkSent();
             emailDelivered = true;
         }
