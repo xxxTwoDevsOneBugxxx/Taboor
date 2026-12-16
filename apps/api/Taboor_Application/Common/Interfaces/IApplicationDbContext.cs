@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Taboor_Domain.Entities;
+using Taboor_Domain.Entities.Billing;
 using Taboor_Domain.Entities.Notifications;
 using Taboor_Domain.Entities.Settings;
 using Taboor_Domain.Entities.Support;
@@ -79,6 +80,32 @@ public interface IApplicationDbContext
     DbSet<LegalDocumentVersion> LegalDocumentVersions { get; set; }
     DbSet<LegalDocumentAcceptance> LegalDocumentAcceptances { get; set; }
     DbSet<MobileAppReleasePolicy> MobileAppReleasePolicies { get; set; }
+    DbSet<BillingSettings> BillingSettings { get; set; }
+    DbSet<BillingNotificationEventConfig> BillingNotificationEventConfigs { get; set; }
+    DbSet<BillingDocumentSequence> BillingDocumentSequences { get; set; }
+    DbSet<SystemCacheVersion> SystemCacheVersions { get; set; }
+    DbSet<PaymentGateway> PaymentGateways { get; set; }
+    DbSet<PaymentGatewayCredential> PaymentGatewayCredentials { get; set; }
+    DbSet<BillingInvoice> BillingInvoices { get; set; }
+    DbSet<BillingInvoiceLineItem> BillingInvoiceLineItems { get; set; }
+    DbSet<BillingPayment> BillingPayments { get; set; }
+    DbSet<BillingPaymentAttempt> BillingPaymentAttempts { get; set; }
+    DbSet<BillingPaymentAllocation> BillingPaymentAllocations { get; set; }
+    DbSet<BillingReceipt> BillingReceipts { get; set; }
+    DbSet<BillingCreditNote> BillingCreditNotes { get; set; }
+    DbSet<BillingRefund> BillingRefunds { get; set; }
+    DbSet<TenantAccountCreditBalance> TenantAccountCreditBalances { get; set; }
+    DbSet<TenantAccountCreditLedgerEntry> TenantAccountCreditLedgerEntries { get; set; }
+    DbSet<WebhookEventLog> WebhookEventLogs { get; set; }
+    DbSet<OnlinePaymentLink> OnlinePaymentLinks { get; set; }
+    DbSet<TenantPaymentMethod> TenantPaymentMethods { get; set; }
+    DbSet<SubscriptionBillingConsent> SubscriptionBillingConsents { get; set; }
+    DbSet<ScheduledPlanChange> ScheduledPlanChanges { get; set; }
+    DbSet<PriceChangeNotice> PriceChangeNotices { get; set; }
+    DbSet<PaymentDispute> PaymentDisputes { get; set; }
+    DbSet<ReconciliationRun> ReconciliationRuns { get; set; }
+    DbSet<ReconciliationDiscrepancy> ReconciliationDiscrepancies { get; set; }
+    DbSet<BillingScheduledJob> BillingScheduledJobs { get; set; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task<IDbContextTransaction> BeginTransactionAsync(

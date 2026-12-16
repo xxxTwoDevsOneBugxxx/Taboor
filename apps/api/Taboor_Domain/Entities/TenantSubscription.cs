@@ -1,3 +1,5 @@
+using Taboor_Domain.Entities.Billing;
+
 namespace Taboor_Domain.Entities;
 
 /// <summary>
@@ -81,6 +83,12 @@ public class TenantSubscription
     public DateTime CreatedAt { get; private set; }
 
     public DateTime? UpdatedAt { get; private set; }
+
+    public DateTime? GracePeriodEndsAtUtc { get; private set; }
+
+    public Guid? LastRenewalInvoiceId { get; private set; }
+
+    public DateTime? LastRenewalBilledPeriodEndUtc { get; private set; }
 
     public string ConcurrencyStamp { get; private set; } = Guid.NewGuid().ToString("N");
 
@@ -513,6 +521,29 @@ public class TenantSubscription
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
     }
 
+    public TenantSubscriptionTermHistory ActivateByOverride(string reason, string? actorUserId = null)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new ArgumentException("Override reason is required.", nameof(reason));
+
+        var now = DateTime.UtcNow;
+        Status = SubscriptionStatus.Active;
+        if (EndDate <= now)
+        {
+            EndDate = AddBillingCycle(now, BillingCycle);
+        }
+        UpdatedAt = now;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            "AdminActivationOverride",
+            actorUserId,
+            reason: reason.Trim());
+        _termHistory.Add(history);
+        return history;
+    }
+
     public TenantSubscriptionTermHistory Expire(string? actorUserId = null)
     {
         var changeType = Status == SubscriptionStatus.Trialing
@@ -551,6 +582,89 @@ public class TenantSubscription
     }
 
     public bool IsEffectivelyExpired(DateTime? utcNow = null) => !IsActiveOrInTrial(utcNow);
+
+    public bool IsInGracePeriod(DateTime? utcNow = null)
+    {
+        var now = utcNow ?? DateTime.UtcNow;
+        return Status == SubscriptionStatus.PastDue
+            && GracePeriodEndsAtUtc.HasValue
+            && GracePeriodEndsAtUtc.Value > now;
+    }
+
+    public void EnterPastDueGracePeriod(DateTime gracePeriodEndsAtUtc)
+    {
+        if (Status == SubscriptionStatus.Canceled)
+            throw new InvalidOperationException("Canceled subscriptions cannot enter grace period.");
+
+        Status = SubscriptionStatus.PastDue;
+        GracePeriodEndsAtUtc = gracePeriodEndsAtUtc;
+        UpdatedAt = DateTime.UtcNow;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+    }
+
+    public void MarkRenewalInvoiceIssued(Guid invoiceId, DateTime billedPeriodEndUtc)
+    {
+        LastRenewalInvoiceId = invoiceId;
+        LastRenewalBilledPeriodEndUtc = billedPeriodEndUtc;
+        UpdatedAt = DateTime.UtcNow;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+    }
+
+    public TenantSubscriptionTermHistory CompletePaidRenewal(string? actorUserId = null, DateTime? utcNow = null)
+    {
+        var now = utcNow ?? DateTime.UtcNow;
+        var baseEnd = Status == SubscriptionStatus.PastDue ? EndDate : (EndDate > now ? EndDate : now);
+        StartDate = Status == SubscriptionStatus.Trialing ? now : EndDate;
+        EndDate = AddBillingCycle(baseEnd, BillingCycle);
+        Status = SubscriptionStatus.Active;
+        GracePeriodEndsAtUtc = null;
+        UpdatedAt = now;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            "PaidRenewal",
+            actorUserId,
+            reason: "Subscription renewed upon confirmed invoice payment.");
+        _termHistory.Add(history);
+        return history;
+    }
+
+    public TenantSubscriptionTermHistory ApplyPaidUpgrade(
+        int targetPlanId,
+        Guid? targetPlanPriceId,
+        string targetPlanName,
+        BillingCycle targetBillingCycle,
+        decimal targetAgreedPrice,
+        string targetCurrency,
+        PlanResourceLimits targetLimits,
+        DateTime? utcNow = null,
+        string? actorUserId = null)
+    {
+        var now = utcNow ?? DateTime.UtcNow;
+        PlanId = targetPlanId;
+        PlanPriceId = targetPlanPriceId;
+        PlanNameSnapshot = targetPlanName;
+        BillingCycle = targetBillingCycle;
+        AgreedPrice = BillingMoney.Round(Math.Max(0m, targetAgreedPrice));
+        Currency = BillingMoney.NormalizeCurrency(targetCurrency);
+        ApplyLimits(targetLimits);
+
+        StartDate = now;
+        EndDate = AddBillingCycle(now, targetBillingCycle);
+        Status = SubscriptionStatus.Active;
+        GracePeriodEndsAtUtc = null;
+        UpdatedAt = now;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            "PaidPlanUpgrade",
+            actorUserId,
+            reason: $"Paid upgrade to {targetPlanName} ({targetBillingCycle}).");
+        _termHistory.Add(history);
+        return history;
+    }
 
     private void ApplyLimits(PlanResourceLimits newLimits)
     {

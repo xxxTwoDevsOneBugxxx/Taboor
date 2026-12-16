@@ -11,6 +11,8 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
         builder.ToTable("TenantSubscriptions");
 
         builder.HasKey(s => s.Id);
+        builder.HasAlternateKey(s => new { s.Id, s.TenantId })
+            .HasName("AK_TenantSubscriptions_Id_TenantId");
 
         builder.Property(s => s.TenantId)
             .IsRequired();
@@ -119,6 +121,6 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
         builder.HasIndex(s => s.TenantId)
             .IsUnique()
             .HasDatabaseName("UX_TenantSubscriptions_Tenant_ActiveOrTrialing")
-            .HasFilter("[Status] IN ('Active', 'Trialing')");
+            .HasFilter("[Status] IN ('Active', 'Trialing', 'PastDue')");
     }
 }
