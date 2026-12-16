@@ -202,6 +202,51 @@ public sealed class HistoryEventRegistry : IHistoryEventRegistry
 
         // ── Platform Settings ─────────────────────────────────────────────────
         new(HistoryEventKeys.PlatformSettingsUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Settings, HistoryScope.Platform, "PlatformSettingSection", Permissions.Settings.ViewHistory, false),
-        new(HistoryEventKeys.PlatformSettingsReset, HistoryActionKeys.Restore, HistoryModuleKeys.Settings, HistoryScope.Platform, "PlatformSettingSection", Permissions.Settings.ViewHistory, false)
+        new(HistoryEventKeys.PlatformSettingsReset, HistoryActionKeys.Restore, HistoryModuleKeys.Settings, HistoryScope.Platform, "PlatformSettingSection", Permissions.Settings.ViewHistory, false),
+
+        // ── Billing Settings & Gateways ──────────────────────────────────────
+        new(HistoryEventKeys.BillingSettingsUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingSettings", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingGatewayUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "PaymentGateway", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingGatewayToggled, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "PaymentGateway", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingGatewayDefaultChanged, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "PaymentGateway", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingGatewayCredentialsUpdated, HistoryActionKeys.Security, HistoryModuleKeys.Billing, HistoryScope.Platform, "PaymentGatewayCredential", Permissions.Billing.View, false),
+
+        // ── Billing Financial Documents ──────────────────────────────────────
+        new(HistoryEventKeys.BillingInvoiceDraftCreated, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingInvoice", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingInvoiceDraftUpdated, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingInvoice", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingInvoiceDraftDeleted, HistoryActionKeys.Delete, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingInvoice", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingInvoiceIssued, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingInvoice", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingInvoiceVoided, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingInvoice", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingReceiptIssued, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingReceipt", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingCreditNoteIssued, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingCreditNote", Permissions.Billing.View, false),
+
+        // ── Billing Payments ──────────────────────────────────────────────
+        new(HistoryEventKeys.BillingPaymentInitiated, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingPayment", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingPaymentConfirmed, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingPayment", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingPaymentFailed, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingPayment", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingPaymentOutcomeUnknown, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingPayment", Permissions.Billing.View, false),
+
+        // ── Billing Manual Operations & Overrides ──────────────────────────
+        new(HistoryEventKeys.BillingManualPaymentRecorded, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingPayment", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingPaymentLinkCreated, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "OnlinePaymentLink", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingInvoiceComplimentarySettled, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingInvoice", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingSubscriptionActivationOverridden, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "TenantSubscription", Permissions.Billing.View, false),
+
+        // ── Billing Saved Payment Methods ─────────────────────────────────
+        new(HistoryEventKeys.BillingPaymentMethodRegistered, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "TenantPaymentMethod", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingPaymentMethodDefaultChanged, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "TenantPaymentMethod", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingPaymentMethodBackupChanged, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "TenantPaymentMethod", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingPaymentMethodRemoved, HistoryActionKeys.Delete, HistoryModuleKeys.Billing, HistoryScope.Platform, "TenantPaymentMethod", Permissions.Billing.View, false),
+
+        // ── Billing Refunds & Account Credits ─────────────────────────────
+        new(HistoryEventKeys.BillingRefundExecuted, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "BillingRefund", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingAccountCreditAdjusted, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "TenantAccountCreditBalance", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingAccountCreditApplied, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "TenantAccountCreditBalance", Permissions.Billing.View, false),
+
+        // ── Billing Disputes & Reconciliation ─────────────────────────────
+        new(HistoryEventKeys.BillingDisputeOpened, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "PaymentDispute", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingDisputeResolved, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "PaymentDispute", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingReconciliationRun, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "ReconciliationRun", Permissions.Billing.View, false),
+        new(HistoryEventKeys.BillingReconciliationDiscrepancyResolved, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "ReconciliationDiscrepancy", Permissions.Billing.View, false)
     ];
 }

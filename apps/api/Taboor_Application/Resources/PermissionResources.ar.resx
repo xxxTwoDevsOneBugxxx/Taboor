@@ -749,4 +749,23 @@
   <data name="Permissions.Settings.MobileApp.Activate.Description" xml:space="preserve"><value>تفعيل سياسات التحديث المؤكدة لنظام Android أو iOS فوراً.</value></data>
   <data name="Permissions.Settings.MobileApp.Schedule.Name" xml:space="preserve"><value>جدولة سياسات تطبيق الجوال</value></data>
   <data name="Permissions.Settings.MobileApp.Schedule.Description" xml:space="preserve"><value>جدولة التفعيل المستقبلي أو إلغاء سياسات الجوال المجدولة.</value></data>
+  <data name="Groups.Billing" xml:space="preserve"><value>الفوترة والمدفوعات</value></data>
+  <data name="Permissions.Billing.View.Name" xml:space="preserve"><value>عرض الفوترة والفواتير</value></data>
+  <data name="Permissions.Billing.View.Description" xml:space="preserve"><value>عرض إعدادات الفوترة وبوابات الدفع والفواتير والمدفوعات والملخصات المالية للشركات.</value></data>
+  <data name="Permissions.Billing.Collect.Name" xml:space="preserve"><value>تحصيل المدفوعات</value></data>
+  <data name="Permissions.Billing.Collect.Description" xml:space="preserve"><value>تسجيل المدفوعات اليدوية وبدء عمليات تحصيل المدفوعات.</value></data>
+  <data name="Permissions.Billing.Refund.Name" xml:space="preserve"><value>إصدار المبالغ المستردة</value></data>
+  <data name="Permissions.Billing.Refund.Description" xml:space="preserve"><value>إصدار ومعالجة عمليات الاسترداد الكلي أو الجزئي والإشعارات الدائنة.</value></data>
+  <data name="Permissions.Billing.ManageInvoices.Name" xml:space="preserve"><value>إدارة الفواتير</value></data>
+  <data name="Permissions.Billing.ManageInvoices.Description" xml:space="preserve"><value>إصدار الفواتير وتعديلها وإلغاؤها وإدارة فواتير الشركات.</value></data>
+  <data name="Permissions.Billing.Override.Name" xml:space="preserve"><value>تطبيق استثناءات الفوترة</value></data>
+  <data name="Permissions.Billing.Override.Description" xml:space="preserve"><value>تطبيق الاستثناءات الإدارية للفوترة وأرصدة الحسابات وتمديد فترات السماح.</value></data>
+  <data name="Permissions.Billing.ManageGateways.Name" xml:space="preserve"><value>إدارة بوابات الدفع</value></data>
+  <data name="Permissions.Billing.ManageGateways.Description" xml:space="preserve"><value>تهيئة بوابات الدفع وتفعيلها أو تعطيلها وتبديل البوابة الافتراضية وتحديث بيانات الاعتماد المشفرة.</value></data>
+  <data name="Permissions.Billing.ManageSettings.Name" xml:space="preserve"><value>إدارة إعدادات الفوترة</value></data>
+  <data name="Permissions.Billing.ManageSettings.Description" xml:space="preserve"><value>تحديث إعدادات الفوترة والضرائب والترقيم وفترات السماح وإعادة المحاولة وجداول الإشعارات.</value></data>
+  <data name="Permissions.Billing.Reconcile.Name" xml:space="preserve"><value>مطابقة السجلات المالية</value></data>
+  <data name="Permissions.Billing.Reconcile.Description" xml:space="preserve"><value>مطابقة تسويات بوابات الدفع والنزاعات والفروقات المالية.</value></data>
+  <data name="Permissions.Billing.Export.Name" xml:space="preserve"><value>تصدير بيانات الفوترة</value></data>
+  <data name="Permissions.Billing.Export.Description" xml:space="preserve"><value>تصدير الفواتير والمدفوعات والتقارير المالية.</value></data>
 </root>

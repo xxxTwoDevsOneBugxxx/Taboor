@@ -355,6 +355,62 @@ public sealed class PermissionRegistry
             "Groups.Subscriptions",
             "Permissions.Subscriptions.Export.Description"),
 
+        // Billing
+        new(
+            Permissions.Billing.View,
+            Permissions.Billing.Group,
+            "Permissions.Billing.View.Name",
+            "Groups.Billing",
+            "Permissions.Billing.View.Description"),
+        new(
+            Permissions.Billing.Collect,
+            Permissions.Billing.Group,
+            "Permissions.Billing.Collect.Name",
+            "Groups.Billing",
+            "Permissions.Billing.Collect.Description"),
+        new(
+            Permissions.Billing.Refund,
+            Permissions.Billing.Group,
+            "Permissions.Billing.Refund.Name",
+            "Groups.Billing",
+            "Permissions.Billing.Refund.Description"),
+        new(
+            Permissions.Billing.ManageInvoices,
+            Permissions.Billing.Group,
+            "Permissions.Billing.ManageInvoices.Name",
+            "Groups.Billing",
+            "Permissions.Billing.ManageInvoices.Description"),
+        new(
+            Permissions.Billing.Override,
+            Permissions.Billing.Group,
+            "Permissions.Billing.Override.Name",
+            "Groups.Billing",
+            "Permissions.Billing.Override.Description"),
+        new(
+            Permissions.Billing.ManageGateways,
+            Permissions.Billing.Group,
+            "Permissions.Billing.ManageGateways.Name",
+            "Groups.Billing",
+            "Permissions.Billing.ManageGateways.Description"),
+        new(
+            Permissions.Billing.ManageSettings,
+            Permissions.Billing.Group,
+            "Permissions.Billing.ManageSettings.Name",
+            "Groups.Billing",
+            "Permissions.Billing.ManageSettings.Description"),
+        new(
+            Permissions.Billing.Reconcile,
+            Permissions.Billing.Group,
+            "Permissions.Billing.Reconcile.Name",
+            "Groups.Billing",
+            "Permissions.Billing.Reconcile.Description"),
+        new(
+            Permissions.Billing.Export,
+            Permissions.Billing.Group,
+            "Permissions.Billing.Export.Name",
+            "Groups.Billing",
+            "Permissions.Billing.Export.Description"),
+
         // Users Management
         new(Permissions.Users.View, Permissions.Users.Group, "Permissions.Users.View.Name", "Groups.Users", "Permissions.Users.View.Description"),
         new(Permissions.Users.Create, Permissions.Users.Group, "Permissions.Users.Create.Name", "Groups.Users", "Permissions.Users.Create.Description"),

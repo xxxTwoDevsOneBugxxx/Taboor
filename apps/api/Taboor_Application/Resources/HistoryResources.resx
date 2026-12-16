@@ -305,4 +305,17 @@
   <data name="Modules.settings" xml:space="preserve"><value>Platform Settings</value></data>
   <data name="Events.settings.section_updated" xml:space="preserve"><value>Updated platform settings section</value></data>
   <data name="Events.settings.section_reset" xml:space="preserve"><value>Restored default platform settings</value></data>
+  <data name="Modules.billing" xml:space="preserve"><value>Billing &amp; Payments</value></data>
+  <data name="Events.billing.settings_updated" xml:space="preserve"><value>Updated billing settings</value></data>
+  <data name="Events.billing.gateway_updated" xml:space="preserve"><value>Updated payment gateway configuration</value></data>
+  <data name="Events.billing.gateway_toggled" xml:space="preserve"><value>Changed payment gateway availability</value></data>
+  <data name="Events.billing.gateway_default_changed" xml:space="preserve"><value>Changed default payment gateway</value></data>
+  <data name="Events.billing.gateway_credentials_updated" xml:space="preserve"><value>Updated payment gateway credentials</value></data>
+  <data name="Events.billing.invoice_draft_created" xml:space="preserve"><value>Created draft invoice</value></data>
+  <data name="Events.billing.invoice_draft_updated" xml:space="preserve"><value>Updated draft invoice</value></data>
+  <data name="Events.billing.invoice_draft_deleted" xml:space="preserve"><value>Deleted draft invoice</value></data>
+  <data name="Events.billing.invoice_issued" xml:space="preserve"><value>Issued invoice</value></data>
+  <data name="Events.billing.invoice_voided" xml:space="preserve"><value>Voided invoice</value></data>
+  <data name="Events.billing.receipt_issued" xml:space="preserve"><value>Issued payment receipt</value></data>
+  <data name="Events.billing.credit_note_issued" xml:space="preserve"><value>Issued credit note</value></data>
 </root>

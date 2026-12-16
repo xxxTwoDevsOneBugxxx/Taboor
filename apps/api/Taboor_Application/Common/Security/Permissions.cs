@@ -83,6 +83,20 @@ public static class Permissions
         public const string Export = "Platform.Subscriptions.Export";
     }
 
+    public static class Billing
+    {
+        public const string Group = "Billing";
+        public const string View = "Platform.Billing.View";
+        public const string Collect = "Platform.Billing.Collect";
+        public const string Refund = "Platform.Billing.Refund";
+        public const string ManageInvoices = "Platform.Billing.ManageInvoices";
+        public const string Override = "Platform.Billing.Override";
+        public const string ManageGateways = "Platform.Billing.ManageGateways";
+        public const string ManageSettings = "Platform.Billing.ManageSettings";
+        public const string Reconcile = "Platform.Billing.Reconcile";
+        public const string Export = "Platform.Billing.Export";
+    }
+
     public static class Users
     {
         public const string Group = "Users";

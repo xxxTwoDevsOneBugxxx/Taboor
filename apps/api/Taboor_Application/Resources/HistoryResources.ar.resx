@@ -305,4 +305,17 @@
   <data name="Modules.settings" xml:space="preserve"><value>إعدادات المنصة</value></data>
   <data name="Events.settings.section_updated" xml:space="preserve"><value>تحديث قسم إعدادات المنصة</value></data>
   <data name="Events.settings.section_reset" xml:space="preserve"><value>استعادة الإعدادات الافتراضية للمنصة</value></data>
+  <data name="Modules.billing" xml:space="preserve"><value>الفوترة والمدفوعات</value></data>
+  <data name="Events.billing.settings_updated" xml:space="preserve"><value>تحديث إعدادات الفوترة</value></data>
+  <data name="Events.billing.gateway_updated" xml:space="preserve"><value>تحديث إعدادات بوابة الدفع</value></data>
+  <data name="Events.billing.gateway_toggled" xml:space="preserve"><value>تغيير إتاحة بوابة الدفع</value></data>
+  <data name="Events.billing.gateway_default_changed" xml:space="preserve"><value>تغيير بوابة الدفع الافتراضية</value></data>
+  <data name="Events.billing.gateway_credentials_updated" xml:space="preserve"><value>تحديث بيانات اعتماد بوابة الدفع</value></data>
+  <data name="Events.billing.invoice_draft_created" xml:space="preserve"><value>إنشاء مسودة فاتورة</value></data>
+  <data name="Events.billing.invoice_draft_updated" xml:space="preserve"><value>تحديث مسودة فاتورة</value></data>
+  <data name="Events.billing.invoice_draft_deleted" xml:space="preserve"><value>حذف مسودة فاتورة</value></data>
+  <data name="Events.billing.invoice_issued" xml:space="preserve"><value>إصدار فاتورة</value></data>
+  <data name="Events.billing.invoice_voided" xml:space="preserve"><value>إلغاء فاتورة</value></data>
+  <data name="Events.billing.receipt_issued" xml:space="preserve"><value>إصدار إيصال سداد</value></data>
+  <data name="Events.billing.credit_note_issued" xml:space="preserve"><value>إصدار إشعار دائن</value></data>
 </root>

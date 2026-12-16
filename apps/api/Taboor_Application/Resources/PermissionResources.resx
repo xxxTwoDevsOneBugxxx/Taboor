@@ -749,4 +749,23 @@
   <data name="Permissions.Settings.MobileApp.Activate.Description" xml:space="preserve"><value>Activate confirmed Android or iOS release policies immediately.</value></data>
   <data name="Permissions.Settings.MobileApp.Schedule.Name" xml:space="preserve"><value>Schedule Mobile App Policies</value></data>
   <data name="Permissions.Settings.MobileApp.Schedule.Description" xml:space="preserve"><value>Schedule future activation or cancel scheduled mobile app release policies.</value></data>
+  <data name="Groups.Billing" xml:space="preserve"><value>Billing &amp; Payments</value></data>
+  <data name="Permissions.Billing.View.Name" xml:space="preserve"><value>View Billing &amp; Invoices</value></data>
+  <data name="Permissions.Billing.View.Description" xml:space="preserve"><value>View billing settings, payment gateways, invoices, payments, and tenant financial summaries.</value></data>
+  <data name="Permissions.Billing.Collect.Name" xml:space="preserve"><value>Collect Payments</value></data>
+  <data name="Permissions.Billing.Collect.Description" xml:space="preserve"><value>Record manual payments and initiate payment collection workflows.</value></data>
+  <data name="Permissions.Billing.Refund.Name" xml:space="preserve"><value>Issue Refunds</value></data>
+  <data name="Permissions.Billing.Refund.Description" xml:space="preserve"><value>Issue and process full or partial refunds and credit adjustments.</value></data>
+  <data name="Permissions.Billing.ManageInvoices.Name" xml:space="preserve"><value>Manage Invoices</value></data>
+  <data name="Permissions.Billing.ManageInvoices.Description" xml:space="preserve"><value>Issue, adjust, void, and manage tenant billing invoices.</value></data>
+  <data name="Permissions.Billing.Override.Name" xml:space="preserve"><value>Apply Billing Overrides</value></data>
+  <data name="Permissions.Billing.Override.Description" xml:space="preserve"><value>Apply administrative billing overrides, account credits, and grace extensions.</value></data>
+  <data name="Permissions.Billing.ManageGateways.Name" xml:space="preserve"><value>Manage Payment Gateways</value></data>
+  <data name="Permissions.Billing.ManageGateways.Description" xml:space="preserve"><value>Configure payment gateways, toggle availability, switch defaults, and rotate encrypted gateway credentials.</value></data>
+  <data name="Permissions.Billing.ManageSettings.Name" xml:space="preserve"><value>Manage Billing Settings</value></data>
+  <data name="Permissions.Billing.ManageSettings.Description" xml:space="preserve"><value>Update platform-wide billing, tax, numbering, grace period, retry, and notification schedule settings.</value></data>
+  <data name="Permissions.Billing.Reconcile.Name" xml:space="preserve"><value>Reconcile Billing Records</value></data>
+  <data name="Permissions.Billing.Reconcile.Description" xml:space="preserve"><value>Reconcile gateway settlements, disputes, and financial discrepancies.</value></data>
+  <data name="Permissions.Billing.Export.Name" xml:space="preserve"><value>Export Billing Data</value></data>
+  <data name="Permissions.Billing.Export.Description" xml:space="preserve"><value>Export billing invoices, payments, and financial reports.</value></data>
 </root>
