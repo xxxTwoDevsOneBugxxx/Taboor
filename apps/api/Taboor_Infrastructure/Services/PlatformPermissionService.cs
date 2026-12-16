@@ -1,22 +1,40 @@
+using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using Taboor_Application.Common.Constants;
+using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
+using Taboor_Domain.Entities.Billing;
 using Taboor_Infrastructure.DB;
 
 namespace Taboor_Infrastructure.Services;
 
 /// <summary>
-/// Resolves effective platform permissions from the database with short-lived in-memory caching
-/// and immediate version-based invalidation on role or permission mutations.
+/// Resolves effective platform permissions from the database with short-lived in-memory caching,
+/// SQL Server-backed atomic version invalidation, and bounded fail-closed contention handling.
 /// </summary>
 public class PlatformPermissionService(
     ApplicationDbContext dbContext,
-    IMemoryCache memoryCache) : IPlatformPermissionService
+    IMemoryCache memoryCache,
+    ILogger<PlatformPermissionService>? logger = null) : IPlatformPermissionService
 {
-    private static long _cacheVersion;
+    private const int MaxConsistencyAttempts = 3;
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(5);
+    private static readonly ConditionalWeakTable<IMemoryCache, CacheVersionBox> VersionBoxes = new();
+
+    // Optional test seams for deterministic in-flight concurrency and fault-injection verification.
+    internal Func<Task>? OnBeforePostLoadRevalidationAsync { get; set; }
+    internal Func<Task>? OnBeforeIncrementVersionAsync { get; set; }
+
+    private sealed class CacheVersionBox
+    {
+        public long Version;
+    }
+
+    private CacheVersionBox GetVersionBox()
+        => VersionBoxes.GetValue(memoryCache, static _ => new CacheVersionBox());
 
     public async Task<IReadOnlySet<string>> GetEffectivePermissionsAsync(string userId, CancellationToken ct = default)
     {
@@ -25,18 +43,43 @@ public class PlatformPermissionService(
             return new HashSet<string>(StringComparer.Ordinal);
         }
 
-        var version = Interlocked.Read(ref _cacheVersion);
-        var cacheKey = $"platform-perms:v{version}:{userId}";
+        var box = GetVersionBox();
 
-        if (memoryCache.TryGetValue(cacheKey, out IReadOnlySet<string>? cached) && cached != null)
+        for (var attempt = 0; attempt < MaxConsistencyAttempts; attempt++)
         {
-            return cached;
+            var dbVersion = await GetAuthoritativeVersionAsync(ct);
+            var localVersion = Interlocked.Read(ref box.Version);
+            var cacheKey = $"platform-perms:v{dbVersion}:l{localVersion}:{userId}";
+
+            if (memoryCache.TryGetValue(cacheKey, out IReadOnlySet<string>? cached) && cached != null)
+            {
+                return cached;
+            }
+
+            var resolved = await LoadFromDatabaseAsync(userId, ct);
+
+            if (OnBeforePostLoadRevalidationAsync is not null)
+            {
+                await OnBeforePostLoadRevalidationAsync();
+            }
+
+            var postDbVersion = await GetAuthoritativeVersionAsync(ct);
+            var postLocalVersion = Interlocked.Read(ref box.Version);
+
+            if (postDbVersion == dbVersion && postLocalVersion == localVersion)
+            {
+                memoryCache.Set(cacheKey, resolved, CacheDuration);
+                return resolved;
+            }
         }
 
-        var resolved = await LoadFromDatabaseAsync(userId, ct);
+        logger?.LogWarning(
+            "Failed closed on permission evaluation after {MaxAttempts} attempts due to concurrent permission version changes.",
+            MaxConsistencyAttempts);
 
-        memoryCache.Set(cacheKey, resolved, CacheDuration);
-        return resolved;
+        throw AppException.ServiceUnavailable(
+            "Authorization state is temporarily updating due to concurrent permission changes. Please retry.",
+            "AUTH_STATE_CONTENTION");
     }
 
     public async Task<bool> HasPermissionAsync(string userId, string permission, CancellationToken ct = default)
@@ -67,9 +110,46 @@ public class PlatformPermissionService(
         return activeRoleNames.Any(SD.IsPlatformAdminRoleName);
     }
 
-    public void InvalidateAll()
+    public async Task IncrementVersionAsync(CancellationToken ct = default)
     {
-        Interlocked.Increment(ref _cacheVersion);
+        if (OnBeforeIncrementVersionAsync is not null)
+        {
+            await OnBeforeIncrementVersionAsync();
+        }
+
+        var updated = await dbContext.SystemCacheVersions
+            .Where(x => x.CacheKey == SystemCacheVersion.PlatformPermissionsKey)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.Version, x => x.Version + 1)
+                .SetProperty(x => x.UpdatedAtUtc, _ => DateTime.UtcNow), ct);
+
+        if (updated == 0)
+        {
+            throw new InvalidOperationException(
+                "Authoritative platform permission version row is missing from SystemCacheVersions.");
+        }
+    }
+
+    public void InvalidateLocalCache()
+    {
+        Interlocked.Increment(ref GetVersionBox().Version);
+    }
+
+    private async Task<long> GetAuthoritativeVersionAsync(CancellationToken ct)
+    {
+        var existing = await dbContext.SystemCacheVersions
+            .AsNoTracking()
+            .Where(x => x.CacheKey == SystemCacheVersion.PlatformPermissionsKey)
+            .Select(x => (long?)x.Version)
+            .FirstOrDefaultAsync(ct);
+
+        if (!existing.HasValue)
+        {
+            throw new InvalidOperationException(
+                "Authoritative platform permission version row is missing from SystemCacheVersions.");
+        }
+
+        return existing.Value;
     }
 
     private async Task<IReadOnlySet<string>> LoadFromDatabaseAsync(string userId, CancellationToken ct)
