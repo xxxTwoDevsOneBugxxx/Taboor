@@ -30,6 +30,7 @@ import { Avatar, AvatarFallback } from '../ui/avatar'
 import { useDirection } from '#/hooks/use-direction'
 import { useLogout } from '#/feature/auth/hooks/use-logout'
 import { useAuthStore } from '#/feature/auth/auth-store'
+import { usePublicLocalization } from '#/feature/settings/hooks/use-public-localization'
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -44,6 +45,9 @@ function NavUser() {
   const { t, i18n } = useTranslation('navbar')
   const direction = useDirection()
   const { isMobile } = useSidebar()
+  const { enabledLanguages, setExplicitLanguage } = usePublicLocalization()
+  const showEnglish = enabledLanguages.includes('en')
+  const showArabic = enabledLanguages.includes('ar')
 
   return (
     <SidebarMenu>
@@ -102,30 +106,40 @@ function NavUser() {
                 <BellIcon />
                 {t('account.notifications')}
               </DropdownMenuItem>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <LanguagesIcon />
-                  {t('language.label')}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent
-                  side={
-                    isMobile ? 'bottom' : direction === 'rtl' ? 'left' : 'right'
-                  }
-                >
-                  <DropdownMenuItem onClick={() => i18n.changeLanguage('en')}>
-                    English
-                    {i18n.language === 'en' && (
-                      <CheckIcon className="ms-auto size-4" />
+              {enabledLanguages.length > 1 ? (
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <LanguagesIcon />
+                    {t('language.label')}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent
+                    side={
+                      isMobile ? 'bottom' : direction === 'rtl' ? 'left' : 'right'
+                    }
+                  >
+                    {showEnglish && (
+                      <DropdownMenuItem
+                        onClick={() => void setExplicitLanguage('en')}
+                      >
+                        English
+                        {i18n.language === 'en' && (
+                          <CheckIcon className="ms-auto size-4" />
+                        )}
+                      </DropdownMenuItem>
                     )}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => i18n.changeLanguage('ar')}>
-                    العربية
-                    {i18n.language.startsWith('ar') && (
-                      <CheckIcon className="ms-auto size-4" />
+                    {showArabic && (
+                      <DropdownMenuItem
+                        onClick={() => void setExplicitLanguage('ar')}
+                      >
+                        العربية
+                        {i18n.language.startsWith('ar') && (
+                          <CheckIcon className="ms-auto size-4" />
+                        )}
+                      </DropdownMenuItem>
                     )}
-                  </DropdownMenuItem>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              ) : null}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem

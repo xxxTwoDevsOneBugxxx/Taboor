@@ -6,6 +6,8 @@ using Taboor_Application.Common.Models;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Reports.Common;
 using Taboor_Application.Features.Reports.DTOs;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Reports.Queries.GetUsersReport;
@@ -24,18 +26,22 @@ public sealed class GetUsersReportQueryHandler(
     ICurrentUserService currentUserService,
     IPlatformPermissionService permissionService,
     IReportLocalizer localizer,
-    IMemoryCache cache) : IRequestHandler<GetUsersReportQuery, UsersReportDto>
+    IMemoryCache cache,
+    IPlatformSettingsService? platformSettingsService = null) : IRequestHandler<GetUsersReportQuery, UsersReportDto>
 {
     public async Task<UsersReportDto> Handle(GetUsersReportQuery request, CancellationToken ct)
     {
-        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate);
+        var loc = platformSettingsService is not null
+            ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+            : LocalizationPlatformSettingsExtensions.CompatibilityFallback;
+        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate, timeZoneId: loc.DefaultTimeZone);
         var compareEnabled = request.Compare && period.CanCompare;
         var userId = currentUserService.UserId ?? string.Empty;
         var canViewSensitive = await permissionService.IsPlatformAdminAsync(userId, ct)
             || await permissionService.HasPermissionAsync(userId, Permissions.Users.View, ct);
 
         var lang = localizer.IsRtl ? "ar" : "en";
-        var cacheKey = $"rpt:users:{lang}:{canViewSensitive}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.AccountStatus}:{request.RoleName}";
+        var cacheKey = $"rpt:users:{lang}:{period.TimeZoneId}:{loc.SectionVersion}:{canViewSensitive}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.AccountStatus}:{request.RoleName}";
 
         if (cache.TryGetValue(cacheKey, out UsersReportDto? cached) && cached is not null)
         {

@@ -5,6 +5,8 @@ using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Models;
 using Taboor_Application.Features.Reports.Common;
 using Taboor_Application.Features.Reports.DTOs;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Reports.Queries.GetCommercialReport;
@@ -21,7 +23,8 @@ public sealed record GetCommercialReportQuery(
 public sealed class GetCommercialReportQueryHandler(
     IApplicationDbContext context,
     IReportLocalizer localizer,
-    IMemoryCache cache) : IRequestHandler<GetCommercialReportQuery, CommercialReportDto>
+    IMemoryCache cache,
+    IPlatformSettingsService? platformSettingsService = null) : IRequestHandler<GetCommercialReportQuery, CommercialReportDto>
 {
     public static decimal ComputeMonthlyEquivalent(decimal agreedPrice, BillingCycle cycle, SubscriptionStatus status)
     {
@@ -33,10 +36,13 @@ public sealed class GetCommercialReportQueryHandler(
 
     public async Task<CommercialReportDto> Handle(GetCommercialReportQuery request, CancellationToken ct)
     {
-        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate);
+        var loc = platformSettingsService is not null
+            ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+            : LocalizationPlatformSettingsExtensions.CompatibilityFallback;
+        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate, timeZoneId: loc.DefaultTimeZone);
         var compareEnabled = request.Compare && period.CanCompare;
         var lang = localizer.IsRtl ? "ar" : "en";
-        var cacheKey = $"rpt:commercial:{lang}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.PlanId}:{request.BillingCycle}";
+        var cacheKey = $"rpt:commercial:{lang}:{period.TimeZoneId}:{loc.SectionVersion}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.PlanId}:{request.BillingCycle}";
 
         if (cache.TryGetValue(cacheKey, out CommercialReportDto? cached) && cached is not null)
         {

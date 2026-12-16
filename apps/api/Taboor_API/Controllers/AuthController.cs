@@ -65,7 +65,7 @@ namespace Taboor_API.Controllers
         /// <summary>
         /// Sets the HttpOnly refresh-token cookie for web clients.
         /// </summary>
-        private void SetRefreshTokenCookie(string refreshToken)
+        private void SetRefreshTokenCookie(string refreshToken, DateTime? expiresUtc = null)
         {
             // Remove any legacy cookie at a broader path first so it can't
             // accumulate alongside the canonical one and resurrect a session.
@@ -83,7 +83,9 @@ namespace Taboor_API.Controllers
                 Secure = true,
                 SameSite = SameSiteMode.None,
                 Path = "/api/Auth",
-                Expires = DateTimeOffset.UtcNow.AddDays(7)
+                Expires = expiresUtc.HasValue
+                    ? new DateTimeOffset(DateTime.SpecifyKind(expiresUtc.Value, DateTimeKind.Utc))
+                    : DateTimeOffset.UtcNow.AddDays(7)
             });
         }
 
@@ -142,7 +144,7 @@ namespace Taboor_API.Controllers
 
             if (IsWebClient())
             {
-                SetRefreshTokenCookie(response.RefreshToken!);
+                SetRefreshTokenCookie(response.RefreshToken!, response.RefreshTokenExpiry);
                 var webResponse = response with { RefreshToken = null };
                 return Ok(ApiResponse<LoginResponseDto>.SuccessResponse(webResponse, "Login successful"));
             }
@@ -182,7 +184,7 @@ namespace Taboor_API.Controllers
 
             if (isWebClient)
             {
-                SetRefreshTokenCookie(result.RefreshToken!);
+                SetRefreshTokenCookie(result.RefreshToken!, result.RefreshTokenExpiry);
                 result = result with { RefreshToken = null };
             }
 
@@ -366,13 +368,42 @@ namespace Taboor_API.Controllers
         /// Initiates external authentication with the specified provider (Google/Facebook).
         /// </summary>
         [HttpGet("ExternalLogin")]
-        public IActionResult ExternalLogin([FromQuery] string provider, [FromQuery] string? returnUrl = null)
+        public async Task<IActionResult> ExternalLogin(
+            [FromQuery] string provider,
+            [FromQuery] string? returnUrl = null,
+            [FromServices] Taboor_Application.Features.Settings.Services.IPlatformSettingsService? platformSettingsService = null,
+            [FromServices] Taboor_Application.Features.Settings.Authentication.IAuthenticationPolicyService? authPolicyService = null,
+            [FromServices] Microsoft.Extensions.Localization.IStringLocalizer<Taboor_Application.Resources.SettingsResources>? settingsLocalizer = null,
+            CancellationToken ct = default)
         {
             _logger.LogInformation("External login initiated with provider: {Provider}", provider);
 
             if (string.IsNullOrEmpty(provider))
             {
                 return BadRequest(ApiResponse<object>.FailResponse("Provider is required"));
+            }
+
+            if (platformSettingsService is not null)
+            {
+                var authSettings = await Taboor_Application.Features.Settings.Authentication.AuthenticationPlatformSettingsExtensions
+                    .GetAuthenticationSettingsAsync(platformSettingsService, ct);
+                var providerStatus = authPolicyService?.GetProviderStatus();
+
+                if (string.Equals(provider, "Google", StringComparison.OrdinalIgnoreCase) &&
+                    (!authSettings.GoogleEnabled || !(providerStatus?.GoogleWebConfigured ?? false)))
+                {
+                    var msg = settingsLocalizer?["Authentication.Runtime.GoogleDisabled"].Value
+                        ?? "Google sign-in is currently unavailable.";
+                    throw Taboor_Application.Common.Exceptions.AppException.Forbidden(msg, "GOOGLE_AUTH_DISABLED");
+                }
+
+                if (string.Equals(provider, "Facebook", StringComparison.OrdinalIgnoreCase) &&
+                    (!authSettings.FacebookEnabled || !(providerStatus?.FacebookWebConfigured ?? false)))
+                {
+                    var msg = settingsLocalizer?["Authentication.Runtime.FacebookDisabled"].Value
+                        ?? "Facebook sign-in is currently unavailable.";
+                    throw Taboor_Application.Common.Exceptions.AppException.Forbidden(msg, "FACEBOOK_AUTH_DISABLED");
+                }
             }
 
             var redirectUrl = Url.Action(nameof(ExternalLoginCallback), "Auth", new { returnUrl }, Request.Scheme);
@@ -390,7 +421,7 @@ namespace Taboor_API.Controllers
 
             var result = await _sender.Send(new ExternalLoginCallbackCommand(remoteError, returnUrl), ct);
 
-            if (!string.IsNullOrEmpty(remoteError) || string.IsNullOrEmpty(result.Email))
+            if (!string.IsNullOrEmpty(remoteError) || string.IsNullOrEmpty(result.Email) || string.IsNullOrEmpty(result.Token))
             {
                 return Redirect($"{returnUrl}?error=external_login_failed");
             }

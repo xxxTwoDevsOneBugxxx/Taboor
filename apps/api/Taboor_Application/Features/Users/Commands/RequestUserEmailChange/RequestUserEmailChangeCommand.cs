@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -5,6 +6,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Settings.Authentication;
+using Taboor_Application.Features.Settings.Email;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Features.Users.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
@@ -32,7 +37,9 @@ public class RequestUserEmailChangeCommandHandler(
     IEmailSender emailSender,
     IEmailTemplateService emailTemplateService,
     IAuditLogService auditLogService,
-    IConfiguration configuration)
+    IConfiguration configuration,
+    IPlatformSettingsService? platformSettingsService = null,
+    IEmailManagementService? emailManagementService = null)
     : IRequestHandler<RequestUserEmailChangeCommand, Unit>
 {
     public async Task<Unit> Handle(RequestUserEmailChangeCommand request, CancellationToken ct)
@@ -66,9 +73,17 @@ public class RequestUserEmailChangeCommandHandler(
             throw AppException.Conflict("This email address is already in use.");
         }
 
+        var authSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetAuthenticationSettingsAsync(ct)
+            : null;
         var now = DateTime.UtcNow;
         var origin = (configuration["Dashboard:Origin"] ?? "https://localhost:3000").TrimEnd('/');
-        var language = user.PreferredLanguage ?? "en";
+        var localization = platformSettingsService is not null
+            ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+            : null;
+        var language = localization is not null
+            ? localization.ResolveEffectiveLanguage(userPreferredLanguage: user.PreferredLanguage)
+            : (user.PreferredLanguage ?? "en");
 
         // Invited (unactivated) user: update email immediately, invalidate old invitations, and issue a new invitation
         if (!user.IsActivated)
@@ -91,7 +106,9 @@ public class RequestUserEmailChangeCommandHandler(
                 throw AppException.Validation(string.Join("; ", updateResult.Errors.Select(e => e.Description)));
             }
 
-            var expiryHours = configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? 48;
+            var expiryHours = authSettings is { SectionVersion: > 0 }
+                ? authSettings.InvitationExpiryHours
+                : (configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? authSettings?.InvitationExpiryHours ?? 48);
             var rawInviteToken = UserDomainHelpers.GenerateSecureToken();
             var newInvitation = UserInvitation.Create(
                 user.Id,
@@ -106,9 +123,27 @@ public class RequestUserEmailChangeCommandHandler(
             var inviteUrl = $"{origin}/accept-invitation?token={Uri.EscapeDataString(rawInviteToken)}";
             try
             {
-                var html = emailTemplateService.GenerateUserInvitationEmail(user.FullName, inviteUrl, expiryHours, language);
-                var subject = language.StartsWith("ar") ? "طابور - دعوة تفعيل الحساب" : "Taboor - Account Invitation";
-                await emailSender.SendEmailAsync(normalizedNewEmail, subject, html);
+                if (emailManagementService is not null)
+                {
+                    await emailManagementService.SendTemplatedEmailAsync(
+                        EmailTemplateKeys.UserInvitation,
+                        normalizedNewEmail,
+                        language,
+                        new Dictionary<string, string?>
+                        {
+                            ["UserName"] = user.FullName,
+                            ["InvitationUrl"] = inviteUrl,
+                            ["ExpiryHours"] = expiryHours.ToString(CultureInfo.InvariantCulture)
+                        },
+                        deliveryPurpose: "PendingUserEmailChangeInvitation",
+                        ct: ct);
+                }
+                else
+                {
+                    var html = emailTemplateService.GenerateUserInvitationEmail(user.FullName, inviteUrl, expiryHours, language);
+                    var subject = language.StartsWith("ar") ? "طابور - دعوة تفعيل الحساب" : "Taboor - Account Invitation";
+                    await emailSender.SendEmailAsync(normalizedNewEmail, subject, html);
+                }
                 newInvitation.MarkSent();
             }
             catch (Exception ex)
@@ -154,7 +189,9 @@ public class RequestUserEmailChangeCommandHandler(
             oldPending.Cancel();
         }
 
-        var emailChangeExpiryHours = configuration.GetValue<int?>("Users:EmailChangeExpiryHours") ?? 24;
+        var emailChangeExpiryHours = authSettings is { SectionVersion: > 0 }
+            ? authSettings.EmailChangeExpiryHours
+            : (configuration.GetValue<int?>("Users:EmailChangeExpiryHours") ?? authSettings?.EmailChangeExpiryHours ?? 24);
         var rawToken = UserDomainHelpers.GenerateSecureToken();
         var pendingChange = PendingEmailChange.Create(
             user.Id,
@@ -168,29 +205,65 @@ public class RequestUserEmailChangeCommandHandler(
         await context.SaveChangesAsync(ct);
 
         var verifyUrl = $"{origin}/verify-email-change?token={Uri.EscapeDataString(rawToken)}";
-        var verifyHtml = emailTemplateService.GenerateEmailChangeVerificationEmail(
-            user.FullName,
-            verifyUrl,
-            normalizedNewEmail,
-            emailChangeExpiryHours,
-            language);
-        var verifySubject = language.StartsWith("ar")
-            ? "طابور - تأكيد تغيير البريد الإلكتروني"
-            : "Taboor - Confirm Email Change";
-        await emailSender.SendEmailAsync(normalizedNewEmail, verifySubject, verifyHtml);
+        if (emailManagementService is not null)
+        {
+            await emailManagementService.SendTemplatedEmailAsync(
+                EmailTemplateKeys.EmailChangeVerification,
+                normalizedNewEmail,
+                language,
+                new Dictionary<string, string?>
+                {
+                    ["UserName"] = user.FullName,
+                    ["NewEmail"] = normalizedNewEmail,
+                    ["VerifyUrl"] = verifyUrl,
+                    ["ExpiryHours"] = emailChangeExpiryHours.ToString(CultureInfo.InvariantCulture)
+                },
+                deliveryPurpose: "EmailChangeVerification",
+                ct: ct);
+        }
+        else
+        {
+            var verifyHtml = emailTemplateService.GenerateEmailChangeVerificationEmail(
+                user.FullName,
+                verifyUrl,
+                normalizedNewEmail,
+                emailChangeExpiryHours,
+                language);
+            var verifySubject = language.StartsWith("ar")
+                ? "طابور - تأكيد تغيير البريد الإلكتروني"
+                : "Taboor - Confirm Email Change";
+            await emailSender.SendEmailAsync(normalizedNewEmail, verifySubject, verifyHtml);
+        }
 
         if (!string.IsNullOrWhiteSpace(currentEmail))
         {
             try
             {
-                var notifyHtml = emailTemplateService.GenerateEmailChangeNotificationEmail(
-                    user.FullName,
-                    normalizedNewEmail,
-                    language);
-                var notifySubject = language.StartsWith("ar")
-                    ? "طابور - تنبيه طلب تغيير البريد الإلكتروني"
-                    : "Taboor - Email Change Requested";
-                await emailSender.SendEmailAsync(currentEmail, notifySubject, notifyHtml);
+                if (emailManagementService is not null)
+                {
+                    await emailManagementService.SendTemplatedEmailAsync(
+                        EmailTemplateKeys.EmailChangeNotification,
+                        currentEmail,
+                        language,
+                        new Dictionary<string, string?>
+                        {
+                            ["UserName"] = user.FullName,
+                            ["NewEmail"] = normalizedNewEmail
+                        },
+                        deliveryPurpose: "EmailChangeNotification",
+                        ct: ct);
+                }
+                else
+                {
+                    var notifyHtml = emailTemplateService.GenerateEmailChangeNotificationEmail(
+                        user.FullName,
+                        normalizedNewEmail,
+                        language);
+                    var notifySubject = language.StartsWith("ar")
+                        ? "طابور - تنبيه طلب تغيير البريد الإلكتروني"
+                        : "Taboor - Email Change Requested";
+                    await emailSender.SendEmailAsync(currentEmail, notifySubject, notifyHtml);
+                }
             }
             catch
             {

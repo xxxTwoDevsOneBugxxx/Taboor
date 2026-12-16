@@ -6,6 +6,8 @@ using Taboor_Application.Common.Models;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Reports.Common;
 using Taboor_Application.Features.Reports.DTOs;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Reports.Queries.GetSubscriptionsReport;
@@ -27,11 +29,15 @@ public sealed class GetSubscriptionsReportQueryHandler(
     ICurrentUserService currentUserService,
     IPlatformPermissionService permissionService,
     IReportLocalizer localizer,
-    IMemoryCache cache) : IRequestHandler<GetSubscriptionsReportQuery, SubscriptionsReportDto>
+    IMemoryCache cache,
+    IPlatformSettingsService? platformSettingsService = null) : IRequestHandler<GetSubscriptionsReportQuery, SubscriptionsReportDto>
 {
     public async Task<SubscriptionsReportDto> Handle(GetSubscriptionsReportQuery request, CancellationToken ct)
     {
-        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate);
+        var loc = platformSettingsService is not null
+            ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+            : LocalizationPlatformSettingsExtensions.CompatibilityFallback;
+        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate, timeZoneId: loc.DefaultTimeZone);
         var compareEnabled = request.Compare && period.CanCompare;
         var expiringDays = Math.Clamp(request.ExpiringSoonDays, 1, 90);
         var userId = currentUserService.UserId ?? string.Empty;
@@ -39,7 +45,7 @@ public sealed class GetSubscriptionsReportQueryHandler(
             || await permissionService.HasPermissionAsync(userId, Permissions.Tenants.ViewSensitiveData, ct);
 
         var lang = localizer.IsRtl ? "ar" : "en";
-        var cacheKey = $"rpt:subs:{lang}:{canViewSensitive}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.Status}:{request.BillingCycle}:{request.PlanId}:{request.CancelAtPeriodEnd}:{expiringDays}";
+        var cacheKey = $"rpt:subs:{lang}:{period.TimeZoneId}:{loc.SectionVersion}:{canViewSensitive}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.Status}:{request.BillingCycle}:{request.PlanId}:{request.CancelAtPeriodEnd}:{expiringDays}";
 
         if (cache.TryGetValue(cacheKey, out SubscriptionsReportDto? cached) && cached is not null)
         {

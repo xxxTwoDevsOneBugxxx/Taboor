@@ -245,6 +245,7 @@ export const platformNavConfig: SidebarConfig = [
         key: 'platformSettings',
         url: '/platform-settings',
         icon: SettingsIcon,
+        requiredPermission: 'Platform.Settings.View',
       },
     ],
   },

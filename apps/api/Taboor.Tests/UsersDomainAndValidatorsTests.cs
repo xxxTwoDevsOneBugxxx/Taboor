@@ -241,8 +241,9 @@ public class UsersDomainAndValidatorsTests
         Assert.True(verifyEmailValidator.Validate(new VerifyEmailChangeCommand("token-123")).IsValid);
 
         var acceptValidator = new AcceptInvitationValidator();
-        Assert.False(acceptValidator.Validate(new AcceptInvitationCommand("", "short")).IsValid);
-        Assert.False(acceptValidator.Validate(new AcceptInvitationCommand("tok", "short")).IsValid);
+        Assert.False(acceptValidator.Validate(new AcceptInvitationCommand("", "StrongPass1!")).IsValid);
+        Assert.False(acceptValidator.Validate(new AcceptInvitationCommand("tok", "")).IsValid);
+        Assert.False(acceptValidator.Validate(new AcceptInvitationCommand("tok", new string('a', 257))).IsValid);
         Assert.True(acceptValidator.Validate(new AcceptInvitationCommand("tok", "StrongPass1!")).IsValid);
 
         var blockValidator = new BlockUserValidator();

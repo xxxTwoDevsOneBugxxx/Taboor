@@ -7,6 +7,8 @@ using Taboor_Application.Features.Features.Common;
 using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.Reports.Common;
 using Taboor_Application.Features.Reports.DTOs;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Reports.Queries.GetFeaturesReport;
@@ -26,14 +28,18 @@ public sealed class GetFeaturesReportQueryHandler(
     IFeatureLocalizer featureLocalizer,
     IFeatureResolutionService resolutionService,
     IReportLocalizer localizer,
-    IMemoryCache cache) : IRequestHandler<GetFeaturesReportQuery, FeaturesReportDto>
+    IMemoryCache cache,
+    IPlatformSettingsService? platformSettingsService = null) : IRequestHandler<GetFeaturesReportQuery, FeaturesReportDto>
 {
     public async Task<FeaturesReportDto> Handle(GetFeaturesReportQuery request, CancellationToken ct)
     {
-        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate);
+        var loc = platformSettingsService is not null
+            ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+            : LocalizationPlatformSettingsExtensions.CompatibilityFallback;
+        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate, timeZoneId: loc.DefaultTimeZone);
         var compareEnabled = request.Compare && period.CanCompare;
         var lang = localizer.IsRtl ? "ar" : "en";
-        var cacheKey = $"rpt:features:{lang}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.Category}:{request.LifecycleStatus}";
+        var cacheKey = $"rpt:features:{lang}:{period.TimeZoneId}:{loc.SectionVersion}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.Category}:{request.LifecycleStatus}";
 
         if (cache.TryGetValue(cacheKey, out FeaturesReportDto? cached) && cached is not null)
         {

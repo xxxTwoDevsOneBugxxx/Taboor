@@ -1,3 +1,5 @@
+using Taboor_Application.Features.Settings.Services;
+using Taboor_Application.Features.Settings.Security;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -20,6 +22,7 @@ namespace Taboor_Application.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly ILogger<TokenService> _logger;
+        private readonly IPlatformSettingsService? _platformSettingsService;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="TokenService"/> class.
@@ -28,12 +31,14 @@ namespace Taboor_Application.Services
             IConfiguration config,
             UserManager<ApplicationUser> userManager,
             RoleManager<ApplicationRole> roleManager,
-            ILogger<TokenService> logger)
+            ILogger<TokenService> logger,
+            IPlatformSettingsService? platformSettingsService = null)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _userManager = userManager ?? throw new ArgumentNullException(nameof(userManager));
             _roleManager = roleManager ?? throw new ArgumentNullException(nameof(roleManager));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _platformSettingsService = platformSettingsService;
         }
 
         #region Token Generation Methods
@@ -96,6 +101,15 @@ namespace Taboor_Application.Services
                 var accessTokenExpiryMinutes = _config.GetValue<int?>("JWT:AccessTokenExpiryMinutes")
                     ?? (_config.GetValue<int?>("JWT:AccessTokenExpiryDays") * 1440)
                     ?? 15;
+
+                if (_platformSettingsService is not null)
+                {
+                    var secSettings = await _platformSettingsService.GetSecuritySettingsAsync();
+                    if (secSettings.SectionVersion > 0)
+                    {
+                        accessTokenExpiryMinutes = secSettings.AccessTokenExpiryMinutes;
+                    }
+                }
 
                 var tokenDescriptor = new SecurityTokenDescriptor
                 {

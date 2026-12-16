@@ -1,6 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Settings.Email;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Notifications;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Features.Support.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities.Notifications;
@@ -12,7 +16,10 @@ public sealed class NotificationService(
     IApplicationDbContext context,
     ISupportRealtimePublisher realtimePublisher,
     IEmailSender emailSender,
-    ILogger<NotificationService> logger) : INotificationService
+    ILogger<NotificationService> logger,
+    IPlatformSettingsService? platformSettingsService = null,
+    IEmailManagementService? emailManagementService = null,
+    INotificationPolicyService? notificationPolicyService = null) : INotificationService
 {
     public async Task<PlatformNotification?> NotifyAsync(NotificationDispatchRequest request, CancellationToken ct = default)
     {
@@ -37,8 +44,16 @@ public sealed class NotificationService(
             .FirstOrDefaultAsync(p => p.UserId == request.RecipientUserId && p.EventType == request.EventType, ct);
 
         var settings = await context.SupportSettings.AsNoTracking().FirstOrDefaultAsync(ct);
-        var inAppAllowed = (settings?.InAppNotificationsEnabled ?? true) && (pref?.InAppEnabled ?? true);
-        if (!inAppAllowed)
+        var policy = notificationPolicyService is not null
+            ? await notificationPolicyService.EvaluateDispatchAsync(request.EventType, request.SendEmail, pref, settings, ct)
+            : new NotificationDispatchDecision(
+                InAppAllowed: (settings?.InAppNotificationsEnabled ?? true) && (pref?.InAppEnabled ?? true),
+                EmailAllowed: request.SendEmail && (settings?.EmailNotificationsEnabled ?? true) && (pref?.EmailEnabled ?? true),
+                InAppReasonCode: "Legacy",
+                EmailReasonCode: "Legacy",
+                IsMandatory: false);
+
+        if (!policy.InAppAllowed)
         {
             return null;
         }
@@ -63,14 +78,12 @@ public sealed class NotificationService(
         inAppLog.MarkDelivered(DateTime.UtcNow);
         context.NotificationDeliveryLogs.Add(inAppLog);
 
-        var suppressForViewing = (settings?.SuppressEmailWhenViewing ?? true) &&
+        var suppressForViewing = !policy.IsMandatory &&
+                                 (settings?.SuppressEmailWhenViewing ?? true) &&
                                  request.ActiveViewingTicketId.HasValue &&
                                  realtimePublisher.IsUserActivelyViewingTicket(request.RecipientUserId, request.ActiveViewingTicketId.Value);
 
-        var emailAllowed = request.SendEmail &&
-                           (settings?.EmailNotificationsEnabled ?? true) &&
-                           (pref?.EmailEnabled ?? true) &&
-                           !suppressForViewing;
+        var emailAllowed = policy.EmailAllowed && !suppressForViewing;
 
         NotificationDeliveryLog? emailLog = null;
         if (emailAllowed)
@@ -102,6 +115,8 @@ public sealed class NotificationService(
             .Take(50)
             .ToListAsync(ct);
 
+        var supportSettings = await context.SupportSettings.AsNoTracking().FirstOrDefaultAsync(ct);
+
         var processed = 0;
         foreach (var log in pending)
         {
@@ -113,6 +128,30 @@ public sealed class NotificationService(
                 log.MarkFailed("Notification not found.", utcNow);
                 await context.SaveChangesAsync(ct);
                 continue;
+            }
+
+            if (notificationPolicyService is not null)
+            {
+                var pref = await context.NotificationPreferences
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(
+                        p => p.UserId == notification.RecipientUserId && p.EventType == notification.EventType,
+                        ct);
+
+                var decision = await notificationPolicyService.EvaluateDispatchAsync(
+                    notification.EventType,
+                    requestedEmail: true,
+                    pref,
+                    supportSettings,
+                    ct);
+
+                if (!decision.EmailAllowed)
+                {
+                    log.MarkSuppressed($"PolicySuppressed:{decision.EmailReasonCode}", utcNow);
+                    await context.SaveChangesAsync(ct);
+                    processed++;
+                    continue;
+                }
             }
 
             await TrySendEmailAsync(notification, log, ct);
@@ -140,12 +179,43 @@ public sealed class NotificationService(
                 return;
             }
 
-            var isAr = recipient.PreferredLanguage?.StartsWith("ar", StringComparison.OrdinalIgnoreCase) ?? false;
+            var localization = platformSettingsService is not null
+                ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+                : null;
+            var effectiveLanguage = localization is not null
+                ? localization.ResolveEffectiveLanguage(userPreferredLanguage: recipient.PreferredLanguage)
+                : (recipient.PreferredLanguage?.StartsWith("ar", StringComparison.OrdinalIgnoreCase) == true ? "ar" : "en");
+            var isAr = string.Equals(effectiveLanguage, "ar", StringComparison.OrdinalIgnoreCase);
             var subject = isAr ? notification.TitleAr : notification.TitleEn;
             var body = isAr ? notification.BodyAr : notification.BodyEn;
-            var html = $"<div dir=\"{(isAr ? "rtl" : "ltr")}\" style=\"font-family:sans-serif;\"><h3>{System.Net.WebUtility.HtmlEncode(subject)}</h3><p>{System.Net.WebUtility.HtmlEncode(body)}</p></div>";
 
-            await emailSender.SendEmailAsync(recipient.Email, subject, html, body);
+            if (emailManagementService is not null)
+            {
+                var templateKey = notification.EventType.StartsWith("Security.", StringComparison.OrdinalIgnoreCase)
+                    ? EmailTemplateKeys.SecurityNotificationAlert
+                    : EmailTemplateKeys.SupportTicketNotification;
+
+                var vars = new Dictionary<string, string?>
+                {
+                    ["Title"] = subject,
+                    ["Message"] = body,
+                    ["ActionUrl"] = notification.DeepLink
+                };
+
+                await emailManagementService.SendTemplatedEmailAsync(
+                    templateKey,
+                    recipient.Email,
+                    effectiveLanguage,
+                    vars,
+                    deliveryPurpose: notification.EventType,
+                    correlationId: notification.Id.ToString("N")[..12],
+                    ct: ct);
+            }
+            else
+            {
+                var html = $"<div dir=\"{(isAr ? "rtl" : "ltr")}\" style=\"font-family:sans-serif;\"><h3>{System.Net.WebUtility.HtmlEncode(subject)}</h3><p>{System.Net.WebUtility.HtmlEncode(body)}</p></div>";
+                await emailSender.SendEmailAsync(recipient.Email, subject, html, body);
+            }
             log.MarkDelivered(utcNow);
         }
         catch (Exception ex)

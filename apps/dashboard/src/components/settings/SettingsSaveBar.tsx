@@ -1,4 +1,4 @@
-import { AlertCircle, RotateCcw, Save } from 'lucide-react'
+import { RotateCcw, Save } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { Spinner } from '#/components/ui/spinner'
 import { cn } from '@/lib/utils'
@@ -54,40 +54,47 @@ export function SettingsSaveBar({
       role="region"
       aria-label={unsavedLabel}
       className={cn(
-        'sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-card px-5 py-3.5 shadow-sm',
+        'mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-4 rounded-2xl border border-border/80 bg-card px-4 py-2.5 shadow-lg shadow-black/8 sm:gap-6',
         className,
       )}
     >
-      <div className="flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-400">
-        <AlertCircle className="size-4 shrink-0" />
+      <div className="flex items-center gap-2.5 text-sm font-medium text-foreground">
+        <span
+          className="size-2 shrink-0 rounded-full bg-amber-500 ring-4 ring-amber-500/15"
+          aria-hidden="true"
+        />
         <span>{unsavedLabel}</span>
       </div>
 
-      <div className="flex items-center gap-2.5">
+      <div className="h-4 w-px bg-border/80 hidden sm:block" aria-hidden="true" />
+
+      <div className="flex items-center gap-2">
         <Button
           type="button"
-          variant="outline"
-          size="default"
+          variant="ghost"
+          size="sm"
           disabled={isSaving}
           onClick={onDiscard}
+          className="h-8.5 px-3 text-muted-foreground hover:text-foreground"
         >
-          <RotateCcw className="size-4" />
+          <RotateCcw className="size-3.5" />
           {discardLabel}
         </Button>
         <Button
           type="button"
-          size="default"
+          size="sm"
           disabled={isSaving || hasValidationError}
           onClick={onSave}
+          className="h-8.5 px-4 shadow-xs"
         >
           {isSaving ? (
             <>
-              <Spinner className="size-4" />
+              <Spinner className="size-3.5" />
               {savingLabel ?? saveLabel}
             </>
           ) : (
             <>
-              <Save className="size-4" />
+              <Save className="size-3.5" />
               {saveLabel}
             </>
           )}

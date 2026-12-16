@@ -5,6 +5,8 @@ using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Models;
 using Taboor_Application.Features.Reports.Common;
 using Taboor_Application.Features.Reports.DTOs;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Reports.Queries.GetPlansReport;
@@ -21,15 +23,19 @@ public sealed record GetPlansReportQuery(
 public sealed class GetPlansReportQueryHandler(
     IApplicationDbContext context,
     IReportLocalizer localizer,
-    IMemoryCache cache) : IRequestHandler<GetPlansReportQuery, PlansReportDto>
+    IMemoryCache cache,
+    IPlatformSettingsService? platformSettingsService = null) : IRequestHandler<GetPlansReportQuery, PlansReportDto>
 {
     public async Task<PlansReportDto> Handle(GetPlansReportQuery request, CancellationToken ct)
     {
-        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate);
+        var loc = platformSettingsService is not null
+            ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+            : LocalizationPlatformSettingsExtensions.CompatibilityFallback;
+        var period = ReportDateRangeResolver.Resolve(request.Preset, request.StartDate, request.EndDate, timeZoneId: loc.DefaultTimeZone);
         var compareEnabled = request.Compare && period.CanCompare;
         var threshold = Math.Clamp(request.ApproachingThresholdPercent, 50m, 99m);
         var lang = localizer.IsRtl ? "ar" : "en";
-        var cacheKey = $"rpt:plans:{lang}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.PlanId}:{threshold}";
+        var cacheKey = $"rpt:plans:{lang}:{period.TimeZoneId}:{loc.SectionVersion}:{period.Preset}:{period.StartDateCairo}:{period.EndDateCairo}:{compareEnabled}:{request.PlanId}:{threshold}";
 
         if (cache.TryGetValue(cacheKey, out PlansReportDto? cached) && cached is not null)
         {

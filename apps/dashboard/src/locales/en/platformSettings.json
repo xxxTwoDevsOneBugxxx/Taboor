@@ -1,0 +1,845 @@
+{
+  "pageTitle": "Platform Settings",
+  "pageDescription": "Centralized platform-wide configuration, defaults, and administrative governance.",
+  "mobileNavButton": "Sections",
+  "mobileNavTitle": "Settings Sections",
+  "groups": {
+    "core": "Core Platform",
+    "accessSecurity": "Access & Security",
+    "communications": "Communications",
+    "operations": "Operations & Compliance"
+  },
+  "badges": {
+    "infrastructureStage": "Step 1 Infrastructure Ready",
+    "plannedStep": "Planned — Step {{step}}",
+    "implemented": "Active",
+    "readOnly": "Read Only",
+    "overridden": "Overridden"
+  },
+  "states": {
+    "loading": "Loading platform settings infrastructure...",
+    "loadErrorTitle": "Failed to load platform settings",
+    "loadErrorDescription": "Could not retrieve the centralized settings registry from the server.",
+    "retry": "Retry",
+    "noPermissionTitle": "Access Restricted",
+    "noPermissionDescription": "You do not have permission to view platform settings sections.",
+    "pendingTitle": "Section Scheduled for Implementation",
+    "pendingDescription": "This section is registered in the centralized Platform Settings infrastructure and will be activated in Step {{step}}. Existing runtime defaults remain unchanged.",
+    "pendingDetailsTitle": "Infrastructure Guarantees Active",
+    "pendingGuaranteeRegistry": "Registered in the authoritative backend settings registry",
+    "pendingGuaranteeConcurrency": "Optimistic concurrency stamp protection ({{stamp}})",
+    "pendingGuaranteePermissions": "Granular Platform.Settings.* RBAC enforcement",
+    "pendingGuaranteeAudit": "Atomic History & Audit Log recording with secret redaction",
+    "pendingGuaranteeCache": "In-memory section caching with post-commit invalidation",
+    "noSettings": "No editable settings are registered in this section yet."
+  },
+  "context": {
+    "aboutTitle": "Centralized Settings Infrastructure",
+    "aboutDescription": "Platform Settings uses a registry-driven, section-versioned persistence model with strict validation, RBAC, and atomic audit logging.",
+    "policiesTitle": "Infrastructure Status",
+    "persistenceModelLabel": "Persistence: Section headers + sparse overrides",
+    "cacheStrategyLabel": "Cache: In-memory ({{seconds}}s TTL, post-commit invalidation)",
+    "precedenceLabel": "Precedence: Secrets/Env -> Persisted Overrides -> Code Defaults",
+    "registeredSectionsLabel": "{{count}} planned sections registered",
+    "activeSettingsLabel": "{{count}} active settings in Step 1",
+    "notesTitle": "Architecture Notes",
+    "note1": "Infrastructure secrets (connection strings, JWT keys, SMTP passwords) never enter dashboard settings.",
+    "note2": "Existing runtime defaults remain untouched until each section is explicitly integrated.",
+    "note3": "Cross-instance cache synchronization relies on bounded TTL or process restart."
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "saveChanges": "Save Changes",
+    "saving": "Saving...",
+    "discardChanges": "Discard Changes",
+    "restoreDefaults": "Restore Defaults",
+    "unsavedChanges": "You have unsaved changes",
+    "readOnlyNotice": "You have read-only access to this settings section."
+  },
+  "unsavedDialog": {
+    "title": "Discard unsaved changes?",
+    "description": "You have modified settings that have not been saved yet. Leaving now will discard those edits.",
+    "stay": "Stay",
+    "leave": "Discard & Leave"
+  },
+  "messages": {
+    "saved": "Settings updated successfully.",
+    "restored": "Section defaults restored successfully.",
+    "conflictError": "Settings were updated by another administrator. The latest values have been reloaded.",
+    "saveError": "Could not save settings. Please review the highlighted fields.",
+    "invalidPlatformDateTime": "Invalid or non-existent date/time in platform timezone ({{timeZone}}).",
+    "timeZoneConfigErrorTitle": "Platform timezone configuration could not be loaded",
+    "timeZoneConfigErrorDescription": "Scheduling and date-time fields are locked until the active platform timezone is confirmed, preventing timestamps from being saved in the wrong timezone.",
+    "retryTimeZoneConfig": "Retry",
+    "requiredField": "This setting is required.",
+    "minLengthError": "Must be at least {{min}} characters.",
+    "maxLengthError": "Must not exceed {{max}} characters.",
+    "minValueError": "Must be at least {{min}}.",
+    "maxValueError": "Must not exceed {{max}}.",
+    "invalidNumber": "Must be a valid number.",
+    "invalidUrl": "Must be a valid URL.",
+    "httpsRequired": "Must use HTTPS.",
+    "invalidEmail": "Must be a valid email address.",
+    "invalidPhone": "Please enter a valid Egyptian or international phone number.",
+    "htmlNotAllowed": "HTML tags and script schemes are not allowed."
+  },
+  "meta": {
+    "version": "Version {{version}}",
+    "lastUpdated": "Last updated {{date}}",
+    "neverModified": "Using code-defined defaults",
+    "defaultValue": "Default: {{value}}"
+  },
+  "restoreDialog": {
+    "title": "Restore General Settings to Defaults?",
+    "description": "This will reset all platform identity names, descriptions, contact details, social media links, company address, copyright text, and remove any custom uploaded logos and favicon, restoring the original Taboor branding.",
+    "genericTitle": "Restore {{section}} to Defaults?",
+    "genericDescription": "This will reset all settings in {{section}} to their system defaults.",
+    "cancel": "Cancel",
+    "confirm": "Restore Defaults"
+  },
+  "general": {
+    "groups": {
+      "identity": {
+        "title": "Platform Identity",
+        "description": "Bilingual platform names and descriptions shown across dashboards, public auth pages, emails, and exports."
+      },
+      "assets": {
+        "title": "Brand Assets",
+        "description": "Custom logos and browser favicon. Uploaded assets remain in preview until you save changes."
+      },
+      "contact": {
+        "title": "Contact Information",
+        "description": "Public support and business contact details."
+      },
+      "social": {
+        "title": "Social Media",
+        "description": "Optional official social media links. Empty links are omitted from public responses."
+      },
+      "company": {
+        "title": "Company Information",
+        "description": "Public company address and bilingual copyright notices."
+      }
+    },
+    "assets": {
+      "upload": "Upload",
+      "replace": "Replace",
+      "remove": "Remove",
+      "uploading": "Uploading... {{percent}}%",
+      "uploadSuccess": "Image uploaded for preview. Click Save Changes to publish.",
+      "uploadFailed": "Failed to upload branding asset.",
+      "unsavedPreview": "Unsaved preview",
+      "willRestoreDefault": "Will restore default on save",
+      "publishedCustom": "Published custom asset",
+      "bundledDefault": "Bundled Taboor default",
+      "draftBadge": "Draft"
+    },
+    "context": {
+      "aboutTitle": "Platform Branding & Identity",
+      "aboutDescription": "Changes apply across Platform Admin, Business Dashboard shell, auth pages, email templates, and PDF/Word/Excel exports without overriding tenant branding.",
+      "summaryTitle": "Published & Draft Summary",
+      "identityLabel": "Active name: {{name}}",
+      "configuredCountLabel": "{{configured}} of {{total}} fields configured",
+      "supportEmailLabel": "Support: {{email}}",
+      "noSupportEmail": "No support email configured",
+      "phoneLabel": "Phone: {{phone}}",
+      "updatedByLabel": "Updated by {{admin}}",
+      "assetPreviewTitle": "Logo Previews",
+      "noteTenantIsolation": "Tenant names, logos, and business contact details always remain isolated from Platform branding.",
+      "noteAssets": "Custom logos never go live until you click Save Changes."
+    }
+  },
+  "localization": {
+    "groups": {
+      "language": {
+        "title": "Language Settings",
+        "description": "Configure the default platform language and enabled application languages. Disabled languages safely fall back without erasing stored user preferences."
+      },
+      "regional": {
+        "title": "Regional Settings",
+        "description": "Default country, IANA time zone for platform analytics and reports, and default commercial currency."
+      },
+      "dateTime": {
+        "title": "Date & Time Formatting",
+        "description": "Gregorian display formats, 12-hour or 24-hour clocks, and the first day of the week."
+      },
+      "numbers": {
+        "title": "Number Formatting",
+        "description": "Choose between Western (0-9) and Arabic-Indic (٠-٩) presentation digits across UI, reports, and PDF/Word exports."
+      }
+    },
+    "languages": {
+      "en": "English (en)",
+      "ar": "Arabic (ar)",
+      "resourceConstraintNote": "Only languages with complete application translation resources (ar, en) can be enabled."
+    },
+    "currencies": {
+      "EGP": "EGP — Egyptian Pound"
+    },
+    "timeFormats": {
+      "12h": "12-hour (AM/PM)",
+      "24h": "24-hour"
+    },
+    "weekDays": {
+      "Saturday": "Saturday",
+      "Sunday": "Sunday",
+      "Monday": "Monday",
+      "Tuesday": "Tuesday",
+      "Wednesday": "Wednesday",
+      "Thursday": "Thursday",
+      "Friday": "Friday"
+    },
+    "numeralSystems": {
+      "Western": "Western (0123456789)",
+      "ArabicIndic": "Arabic-Indic (٠١٢٣٤٥٦٧٨٩)"
+    },
+    "placeholders": {
+      "searchCountry": "Search country code or name...",
+      "searchTimeZone": "Search IANA time zone...",
+      "noMatches": "No matching results"
+    },
+    "context": {
+      "aboutTitle": "Localization & Regional Preview",
+      "aboutDescription": "Live preview of how dates, times, numbers, percentages, and currencies render with your selected settings.",
+      "previewTitle": "Live Formatting Preview",
+      "datePreview": "Date: {{value}}",
+      "timePreview": "Time: {{value}}",
+      "numberPreview": "Number: {{value}}",
+      "percentPreview": "Percentage: {{value}}",
+      "currencyPreview": "Currency: {{value}}",
+      "timeZonePreview": "Time Zone: {{value}}",
+      "firstDayPreview": "Week Starts: {{value}}",
+      "note1": "Underlying UTC timestamps, Excel numeric cells, CSV values, and machine identifiers remain unchanged.",
+      "note2": "Existing tenant regional overrides remain isolated and unaffected.",
+      "note3": "Report date ranges and exports respect the configured IANA time zone and numeral system."
+    },
+    "restoreDialog": {
+      "title": "Restore Localization & Regional Settings to Defaults?",
+      "description": "This will reset default language, enabled languages, country, time zone, currency, date/time formats, first day of week, and numeral system back to compatibility defaults (en, ar/en, EG, Africa/Cairo, EGP, DD/MM/YYYY, 12h, Saturday, Western)."
+    }
+  },
+  "boolean": {
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "authentication": {
+    "groups": {
+      "registration": {
+        "title": "Registration Policies",
+        "description": "Control public customer, business, and invitation-based account creation."
+      },
+      "methods": {
+        "title": "Authentication Methods & Provider Status",
+        "description": "Manage enabled sign-in methods and inspect configured OAuth provider availability."
+      },
+      "verification": {
+        "title": "Account Verification",
+        "description": "Configure email verification requirements and review unsupported channels."
+      },
+      "otp": {
+        "title": "OTP Configuration",
+        "description": "Configure 6-digit OTP lifetimes, resend cooldown, verification attempt limits, and verified windows."
+      },
+      "recovery": {
+        "title": "Invitations & Recovery",
+        "description": "Configure lifetimes for invitations, admin password resets, and email change verification."
+      }
+    },
+    "providerStatus": {
+      "Available": "Available",
+      "Disabled": "Disabled",
+      "NotConfigured": "Not Configured",
+      "NotSupported": "Not Supported"
+    },
+    "providerConfigLabel": "Web: {{web}} · Mobile: {{mobile}}",
+    "configuredYes": "Configured",
+    "configuredNo": "Not Configured",
+    "apple": {
+      "title": "Apple Sign-In",
+      "description": "Native and web Apple Sign-In is not currently implemented in this deployment."
+    },
+    "phoneVerification": {
+      "title": "Phone Verification (SMS)",
+      "description": "No operational SMS verification service is configured in this deployment."
+    },
+    "otpRecommendationNote": "Recommended secure configuration: 5-minute OTP expiration, 60-second resend cooldown, and 5 maximum verification attempts. Compatibility defaults (10 min, 0s cooldown, unlimited attempts) preserve existing behavior until changed.",
+    "units": {
+      "minutes": "min",
+      "seconds": "sec",
+      "attempts": "attempts",
+      "hours": "hours"
+    },
+    "warnings": {
+      "passwordOnlyUsers": "{{count}} active user(s) currently have only password sign-in and no linked Google or Facebook account."
+    },
+    "context": {
+      "title": "Authentication Summary",
+      "draftNotice": "Previewing unsaved draft policy changes — not active until saved.",
+      "persistedNotice": "Active persisted authentication policies currently enforced by the API.",
+      "emailPassword": "Email & Password",
+      "google": "Google Sign-In",
+      "facebook": "Facebook Sign-In",
+      "customerReg": "Customer Registration: {{state}}",
+      "businessReg": "Business Registration: {{state}}",
+      "emailVerify": "Email Verification Required: {{state}}",
+      "otpSummary": "OTP: {{expiry}} min expiry · {{cooldown}}s cooldown",
+      "inviteExpiry": "Invitation Lifetime: {{hours}} hours",
+      "accessibilityTitle": "User Accessibility Snapshot",
+      "activeUsersCount": "Active accounts: {{count}}",
+      "passwordOnlyCount": "Password-only accounts: {{count}}",
+      "activeAdminsCount": "Active settings administrators: {{count}}",
+      "adminRecoveryNote": "Administrator lockout protection blocks saving settings that remove all usable configured admin login paths."
+    },
+    "confirmDialog": {
+      "title": "Confirm High-Impact Authentication Change",
+      "description": "You are modifying registration availability, sign-in methods, or email verification requirements. These changes take effect immediately for subsequent authentication requests.",
+      "reasonLabel": "Audit Reason (optional)",
+      "reasonPlaceholder": "Explain why this authentication policy is changing...",
+      "cancel": "Cancel",
+      "confirm": "Apply Authentication Changes"
+    },
+    "restoreDialog": {
+      "title": "Restore Authentication Settings to Defaults?",
+      "description": "This will restore registration toggles, sign-in methods, email verification, OTP lifetimes/limits (10m, 0s, unlimited, 30m), and invitation/recovery lifetimes (48h, 60m, 24h) back to compatibility defaults without affecting existing accounts or tokens."
+    },
+    "businessRegistrationReserved": "Self-service endpoint reserved"
+  },
+  "security": {
+    "unlimitedPlaceholder": "Unlimited",
+    "units": {
+      "characters": "chars",
+      "passwords": "passwords",
+      "attempts": "attempts",
+      "days": "days",
+      "sessions": "sessions"
+    },
+    "groups": {
+      "passwordPolicy": {
+        "title": "Password Policy",
+        "description": "Runtime complexity, length bounds, common-password protection, and reuse history for newly created or reset passwords."
+      },
+      "lockout": {
+        "title": "Account Lockout",
+        "description": "Automatic temporary lockout thresholds after repeated failed password sign-in attempts."
+      },
+      "tokens": {
+        "title": "Token Lifetimes",
+        "description": "Expiration lifetimes for newly issued JWT access tokens, standard sessions, and Remember Me sessions."
+      },
+      "sessions": {
+        "title": "Session Management",
+        "description": "Concurrent active session limits and mandatory security revocation policies."
+      },
+      "notifications": {
+        "title": "Security Notifications",
+        "description": "Email and in-app security alerts dispatched for sensitive account and session events."
+      }
+    },
+    "mandatoryRevocation": {
+      "title": "Revoke Sessions on Password Reset & Email Change",
+      "description": "All active refresh tokens and sessions are always invalidated immediately upon verified password reset or email change.",
+      "badge": "Always Enforced"
+    },
+    "validation": {
+      "minGreaterThanMax": "Minimum password length cannot exceed maximum password length.",
+      "rememberMeShorterThanRefresh": "Remember Me lifetime cannot be shorter than standard Refresh Token lifetime."
+    },
+    "context": {
+      "title": "Security Policy Summary",
+      "description": "Live summary of active password, lockout, token, and session controls.",
+      "passwordSummary": "Password Requirements",
+      "lengthRange": "Allowed Length",
+      "commonBlocked": "Common passwords blocked",
+      "historyBadge": "Last {{count}} blocked",
+      "lockoutLabel": "Account Lockout",
+      "lockoutSummary": "{{attempts}} fails / {{minutes}}m",
+      "tokenSummary": "Access / Refresh / Remember",
+      "tokenSummaryValues": "{{access}}m / {{refresh}}d / {{remember}}d",
+      "maxSessionsLabel": "Max Concurrent Sessions",
+      "protectionsTitle": "Compatibility Guarantees",
+      "protectionExistingPasswords": "Existing password hashes remain valid until changed by the user.",
+      "protectionExistingTokens": "Issued JWTs and refresh tokens keep their original expiration timestamps."
+    },
+    "confirmDialog": {
+      "title": "Confirm Security Policy Changes",
+      "description": "These changes affect password creation, account lockout, token lifetimes, or session limits across the platform. Please review and provide an optional audit reason.",
+      "cancel": "Cancel",
+      "confirm": "Apply Security Changes"
+    },
+    "restoreDialog": {
+      "title": "Restore Security Settings to Defaults?",
+      "description": "This will restore password rules (8–128 chars, uppercase + digit), lockout (10 attempts / 120m), token lifetimes (15m / 7d / 30d), unlimited sessions, and notifications back to compatibility defaults."
+    }
+  },
+  "email": {
+    "tabs": {
+      "config": "General Configuration",
+      "templates": "Email Templates",
+      "logs": "Delivery Logs"
+    },
+    "groups": {
+      "sender": {
+        "title": "Sender Identity",
+        "description": "Configure bilingual From display names, sender address, and Reply-To header without altering SMTP credentials."
+      },
+      "smtp": {
+        "title": "SMTP Service Status",
+        "description": "Server-side SMTP transport metadata and on-demand connection verification."
+      }
+    },
+    "warnings": {
+      "senderDiffersFromSmtp": "The configured sender email differs from the authenticated SMTP mailbox. Ensure your provider authorizes sending from this address."
+    },
+    "smtp": {
+      "providerTitle": "Configured Provider",
+      "providerDescription": "SMTP host, port, and TLS transport mode managed in server configuration.",
+      "credentialsTitle": "Authentication Credentials",
+      "credentialsDescription": "Credentials remain strictly server-side and are never exposed to the dashboard.",
+      "credentialsPresent": "Configured ({{user}})",
+      "credentialsMissing": "Not Configured",
+      "testConnection": "Test Connection",
+      "lastDeliveriesTitle": "Recent Submission Telemetry",
+      "lastDeliveriesDescription": "Most recent SMTP submission timestamps recorded by Email Delivery Logs.",
+      "lastSuccess": "Last submission",
+      "lastFailure": "Last failure",
+      "noneRecorded": "None recorded"
+    },
+    "connection": {
+      "testPassed": "SMTP connection verified successfully.",
+      "testFailed": "SMTP connection test failed."
+    },
+    "badges": {
+      "securityCritical": "Security-Critical"
+    },
+    "catalog": {
+      "searchPlaceholder": "Search templates by name or key...",
+      "allCategories": "All Categories",
+      "allStatuses": "All Statuses",
+      "bundledDefault": "Bundled Default",
+      "edit": "Edit",
+      "inspect": "Inspect",
+      "columns": {
+        "template": "Template",
+        "category": "Category",
+        "status": "Status",
+        "updated": "Last Updated",
+        "actions": "Actions"
+      },
+      "categories": {
+        "AccountAndAuth": "Account & Auth",
+        "InvitationsAndBusiness": "Invitations & Business",
+        "Support": "Support",
+        "Security": "Security"
+      }
+    },
+    "editor": {
+      "backToCatalog": "Back to Catalog",
+      "versionHistory": "Version History",
+      "sendTest": "Send Test",
+      "saveDraft": "Save Draft",
+      "publish": "Publish",
+      "subjectLabel": "Subject",
+      "modes": {
+        "visual": "Visual",
+        "source": "Source",
+        "split": "Split"
+      },
+      "undo": "Undo",
+      "redo": "Redo",
+      "loadDefaultToDraft": "Load Default into Draft",
+      "activateBundledDefault": "Revert Live to Bundled Default",
+      "validationTitle": "Validation Diagnostics",
+      "errors": "Errors",
+      "valid": "Valid",
+      "variablesTitle": "Contract Variables",
+      "required": "Required",
+      "optional": "Optional",
+      "draftSaved": "Draft saved successfully.",
+      "saveRejected": "Draft contains validation errors and could not be saved.",
+      "publishedToast": "Template published and activated.",
+      "publishRejected": "Cannot publish: ensure both EN and AR variants pass validation.",
+      "defaultLoadedToDraft": "Bundled default loaded into draft.",
+      "defaultActivated": "Bundled default template is now active.",
+      "sourceOnlyNoticeTitle": "Source-Customized HTML Active",
+      "sourceOnlyNoticeDescription": "This template contains custom HTML not represented in the visual block model. Edit safely in Source mode, or explicitly convert to Visual blocks.",
+      "openSourceMode": "Edit in Source Mode",
+      "convertToVisual": "Convert to Visual Blocks",
+      "convertConfirmTitle": "Replace Custom HTML with Visual Blocks?",
+      "convertConfirmDescription": "Converting to visual blocks will replace the current custom HTML for this language with a fresh block layout. You can still Undo or discard before saving.",
+      "confirmConvert": "Replace with Visual Blocks",
+      "addBlock": "Add Block",
+      "blockProperties": "Block Properties",
+      "textContent": "Content",
+      "destinationUrl": "URL",
+      "imageAlt": "Alt Text",
+      "alignment": "Alignment",
+      "paddingY": "Vertical Padding",
+      "textColor": "Text Color",
+      "bgColor": "Background",
+      "moveUp": "Move Up",
+      "moveDown": "Move Down",
+      "removeBlock": "Remove Block",
+      "blocks": {
+        "header": "Header",
+        "logo": "Logo",
+        "heading": "Heading",
+        "paragraph": "Paragraph",
+        "button": "Button",
+        "image": "Image",
+        "divider": "Divider",
+        "spacer": "Spacer",
+        "footer": "Footer"
+      }
+    },
+    "preview": {
+      "source": {
+        "draft": "Draft",
+        "published": "Published",
+        "default": "Default"
+      },
+      "desktop": "Desktop preview (620px)",
+      "mobile": "Mobile preview (375px)",
+      "plainText": "Plain Text",
+      "subjectLabel": "Subject",
+      "rendering": "Rendering isolated preview...",
+      "renderError": "Could not render preview.",
+      "empty": "Preview unavailable.",
+      "frameTitle": "Sandboxed email preview"
+    },
+    "history": {
+      "title": "Template Version History",
+      "description": "Published versions are immutable. Restoring copies a version into a draft for review before publishing.",
+      "empty": "No custom versions have been published yet.",
+      "active": "Active",
+      "selectPrompt": "Select a version to inspect and compare against your current draft.",
+      "restoreToDraft": "Copy Version to Draft",
+      "restoredToast": "Historical version copied to draft."
+    },
+    "testDialog": {
+      "title": "Send Test Email",
+      "description": "Sends a [TEST]-prefixed message for {{template}} using synthetic sample variables.",
+      "recipientLabel": "Recipient Email",
+      "languageLabel": "Language",
+      "sourceLabel": "Template Source",
+      "syntheticNote": "Synthetic sample values (e.g. OTP 123456) are used. Real user credentials and active tokens are never inserted.",
+      "sending": "Sending...",
+      "sendButton": "Send Test Email",
+      "sentToast": "Test email submitted.",
+      "failedToast": "Test email submission failed.",
+      "submittedResult": "SMTP submission succeeded.",
+      "failedResult": "SMTP submission failed."
+    },
+    "publishDialog": {
+      "title": "Publish Email Template?",
+      "description": "Publishing will create a new immutable version of {{template}} and immediately activate it for both English and Arabic production emails.",
+      "noteLabel": "Publication Note (optional)",
+      "notePlaceholder": "Describe what changed in this version..."
+    },
+    "activateDefaultDialog": {
+      "title": "Reactivate Bundled Default Template?",
+      "description": "This immediately switches {{template}} back to its bundled default while preserving all historical published versions."
+    },
+    "logs": {
+      "searchPlaceholder": "Search recipient, template, or correlation ID...",
+      "allTemplates": "All Templates",
+      "allStatuses": "All Statuses",
+      "statusSubmitted": "Submitted",
+      "statusFailed": "Failed",
+      "allLanguages": "All Languages",
+      "allTypes": "All Deliveries",
+      "productionOnly": "Production Only",
+      "testOnly": "Test Only",
+      "fallbackOnly": "Fallback Used",
+      "empty": "No email delivery logs match the selected filters.",
+      "viewDetails": "View delivery details",
+      "detailsTitle": "Delivery Log Details",
+      "purposeLabel": "Purpose",
+      "versionLabel": "Template Version",
+      "pagination": "Page {{page}} of {{totalPages}} ({{totalCount}} records)",
+      "previous": "Previous",
+      "next": "Next",
+      "columns": {
+        "template": "Template",
+        "recipient": "Recipient",
+        "language": "Lang",
+        "status": "Status",
+        "submittedAt": "Timestamp",
+        "actions": "Details"
+      }
+    },
+    "context": {
+      "title": "Email Service Summary",
+      "senderEn": "Sender (EN)",
+      "senderAr": "Sender (AR)",
+      "senderEmail": "Sender Email",
+      "replyTo": "Reply-To",
+      "smtpStatus": "SMTP Status",
+      "templatesCount": "Templates",
+      "customCount": "custom",
+      "draftCount": "drafts"
+    }
+  },
+  "notifications": {
+    "groups": {
+      "channels": {
+        "title": "Global Optional Channels",
+        "description": "Control global availability of optional notifications without disabling mandatory security flows."
+      },
+      "mandatory": {
+        "title": "Protected Mandatory Flows",
+        "description": "Essential authentication and account security notifications are always delivered."
+      },
+      "events": {
+        "title": "Event Channel Policies",
+        "description": "Configure channel availability for each supported operational notification event."
+      }
+    },
+    "channels": {
+      "inApp": "In-App",
+      "email": "Email"
+    },
+    "status": {
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "active": "Active",
+      "mandatory": "Mandatory",
+      "smtpMissing": "SMTP Missing"
+    },
+    "push": {
+      "title": "Push Notifications",
+      "description": "Native mobile push notifications are deferred until mobile app integration.",
+      "unavailable": "Unavailable (Future)"
+    },
+    "mandatoryNotice": "Administrators cannot disable these essential security & authentication notifications:",
+    "labels": {
+      "producer": "Producer",
+      "audience": "Audience"
+    },
+    "summary": {
+      "title": "Notification Policy Summary",
+      "mandatoryEvents": "Mandatory Events",
+      "optionalEvents": "Optional Events"
+    }
+  },
+  "announcements": {
+    "iisNotice": "Scheduled announcements run in bounded background batches; IIS idle shutdown may delay execution until the next request or recycle.",
+    "list": {
+      "title": "Platform Announcements",
+      "description": "Create, preview, estimate audience, publish, or schedule platform-wide announcements.",
+      "empty": "No announcements created yet."
+    },
+    "editor": {
+      "newTitle": "New Announcement Draft",
+      "editTitle": "Announcement Details",
+      "description": "Provide bilingual English and Arabic content and choose the target audience."
+    },
+    "fields": {
+      "titleEn": "Title (English)",
+      "titleAr": "Title (Arabic)",
+      "contentEn": "Content (English)",
+      "contentAr": "Content (Arabic)",
+      "audience": "Target Audience",
+      "companyIds": "Company IDs (comma-separated)",
+      "planIds": "Plan IDs (comma-separated)",
+      "scheduledAt": "Schedule At (Local Time)",
+      "expiresAt": "Expires At (Optional)"
+    },
+    "audience": {
+      "AllUsers": "All Active Users",
+      "Customers": "Customers Only",
+      "Companies": "All Active Companies",
+      "SpecificCompanies": "Specific Companies",
+      "PlanSubscribers": "Plan Subscribers",
+      "PlatformEmployees": "Platform Employees"
+    },
+    "status": {
+      "Draft": "Draft",
+      "Scheduled": "Scheduled",
+      "Publishing": "Publishing",
+      "Published": "Published",
+      "Expired": "Expired",
+      "Canceled": "Canceled"
+    },
+    "channels": {
+      "inApp": "In-App Notification",
+      "email": "Email Notification"
+    },
+    "actions": {
+      "newDraft": "New Draft",
+      "saveDraft": "Save Draft",
+      "estimate": "Estimate Recipients",
+      "preview": "Toggle Preview",
+      "publishNow": "Publish Now",
+      "schedule": "Schedule",
+      "cancel": "Cancel Announcement"
+    },
+    "labels": {
+      "estimate": "Estimated Recipients",
+      "deliveredInApp": "In-App Delivered"
+    },
+    "messages": {
+      "published": "Announcement published.",
+      "scheduled": "Announcement scheduled.",
+      "canceled": "Announcement canceled."
+    }
+  },
+  "maintenance": {
+    "recoveryNotice": "Platform Administrators retain access to /platform-settings and login/recovery endpoints so maintenance can always be disabled safely.",
+    "groups": {
+      "mode": {
+        "title": "Maintenance Mode & Window",
+        "description": "Control platform availability, client scope, and optional automatic start/end timestamps."
+      },
+      "messages": {
+        "title": "User Notices & Audit Reason",
+        "description": "Configure localized public maintenance messages and an internal administrative reason."
+      }
+    },
+    "modes": {
+      "None": "Normal Operation",
+      "FullPublicService": "Full Public Maintenance",
+      "MobileOnly": "Mobile-Only Maintenance",
+      "BusinessDashboardOnly": "Business Dashboard Maintenance",
+      "ReadOnly": "Read-Only Mode"
+    },
+    "modeWarning": {
+      "FullPublicService": "Public and business traffic will receive HTTP 503 during the active window. Platform Admin settings and safe auth/recovery routes remain available.",
+      "MobileOnly": "Blocks mobile-dedicated routes (/api/mobile/*, /api/Auth/GoogleMobile, /api/Auth/FacebookMobile, /api/support/customer/*) with HTTP 503. This is not a complete shutdown of the mobile app: shared routes (shared Support attachments/temp-access, notifications, legal acceptance, exports) may remain available.",
+      "BusinessDashboardOnly": "Blocks business-dedicated routes (/api/tenants/me*, /api/branches*, /api/services*, /api/support/business/*) with HTTP 503. This is not a complete shutdown of the Business Dashboard: shared routes (shared Support attachments/temp-access, notifications, legal acceptance, exports) may remain available.",
+      "ReadOnly": "All business and public write mutations will be rejected with HTTP 503 while reads, safe auth/recovery, and Platform Admin operations remain available."
+    }
+  },
+  "legal": {
+    "categories": {
+      "title": "Legal Documents",
+      "description": "Manage bilingual legal agreements, drafts, immutable versions, and public endpoints."
+    },
+    "categoryNames": {
+      "TermsOfService": "Terms of Service",
+      "PrivacyPolicy": "Privacy Policy",
+      "CookiePolicy": "Cookie Policy",
+      "RefundPolicy": "Refund Policy",
+      "BusinessAgreement": "Business Agreement"
+    },
+    "status": {
+      "unpublished": "Not Published"
+    },
+    "fields": {
+      "titleEn": "Title (English)",
+      "titleAr": "Title (Arabic)",
+      "htmlEn": "Content HTML (English)",
+      "htmlAr": "Content HTML (Arabic)",
+      "revisionType": "Revision Classification",
+      "effectiveAt": "Effective Date",
+      "summary": "Revision Summary"
+    },
+    "revision": {
+      "Minor": "Minor (No re-acceptance)",
+      "Major": "Major (Renewed acceptance)"
+    },
+    "actions": {
+      "saveDraft": "Save Draft",
+      "preview": "Toggle Safe Preview",
+      "publish": "Publish Version",
+      "restoreDraft": "Restore to Draft"
+    },
+    "history": {
+      "title": "Published Version History",
+      "description": "Immutable published versions and recorded user acceptances."
+    },
+    "labels": {
+      "acceptances": "Acceptances"
+    },
+    "messages": {
+      "published": "Legal document version published.",
+      "restored": "Historical version copied to draft."
+    }
+  },
+  "health": {
+    "runtime": {
+      "title": "Runtime & Process Telemetry",
+      "description": "Real-time API, process memory, request latency, and hosting measurements."
+    },
+    "components": {
+      "title": "Infrastructure & Service Health",
+      "description": "Live checks across database, email, notifications, storage, background workers, and OAuth configuration."
+    },
+    "status": {
+      "Healthy": "Healthy",
+      "Degraded": "Degraded",
+      "Unhealthy": "Unhealthy",
+      "Unknown": "Unknown"
+    },
+    "labels": {
+      "overall": "Overall Status",
+      "appVersion": "Application Version",
+      "runtime": ".NET Runtime",
+      "uptime": "Uptime",
+      "memory": "Working Set",
+      "managed": "Managed GC",
+      "requests": "Requests Observed",
+      "avgLatency": "Avg Latency"
+    },
+    "actions": {
+      "refresh": "Refresh",
+      "runDiagnostics": "Run Storage & DB Probe"
+    },
+    "messages": {
+      "diagnosticsComplete": "Diagnostics completed."
+    }
+  },
+  "mobileApp": {
+    "platformSelector": "Mobile Platform",
+    "active": {
+      "title": "Active {{platform}} Release Policy",
+      "none": "No active release policy configured for this platform yet."
+    },
+    "create": {
+      "title": "Create Release Policy Draft",
+      "description": "Configure version constraints, update behavior, store link, and localized prompts."
+    },
+    "fields": {
+      "latestVersion": "Latest Version",
+      "minVersion": "Minimum Supported Version",
+      "buildNumber": "Build Number (Optional)",
+      "updatePolicy": "Update Policy",
+      "storeUrl": "Store URL (HTTPS)",
+      "releaseNotesEn": "Release Notes (English)",
+      "releaseNotesAr": "Release Notes (Arabic)",
+      "updateMessageEn": "Update Prompt (English)",
+      "updateMessageAr": "Update Prompt (Arabic)",
+      "storeConfirmed": "I confirm this version has passed store review and is live on Google Play / App Store.",
+      "scheduledAt": "Schedule Activation At"
+    },
+    "policies": {
+      "Silent": "Silent (Informational)",
+      "Optional": "Optional Prompt",
+      "Mandatory": "Mandatory Update"
+    },
+    "statuses": {
+      "Draft": "Draft",
+      "Scheduled": "Scheduled",
+      "Active": "Active",
+      "Superseded": "Superseded",
+      "Canceled": "Canceled"
+    },
+    "actions": {
+      "createDraft": "Create Draft",
+      "activate": "Activate",
+      "schedule": "Schedule",
+      "cancel": "Cancel"
+    },
+    "history": {
+      "title": "Release Policy History",
+      "description": "Historical, scheduled, and active release policies."
+    },
+    "labels": {
+      "minVersion": "Min",
+      "confirmedBy": "Confirmed by"
+    },
+    "messages": {
+      "activated": "Release policy activated.",
+      "scheduled": "Release policy scheduled.",
+      "canceled": "Release policy canceled."
+    }
+  }
+}

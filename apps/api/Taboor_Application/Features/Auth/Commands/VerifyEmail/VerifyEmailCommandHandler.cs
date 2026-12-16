@@ -1,37 +1,53 @@
 using MediatR;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Auth.Common;
+using Taboor_Application.Features.Settings.Authentication;
+using Taboor_Application.Features.Settings.Services;
+using Taboor_Application.Resources;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Auth.Commands.VerifyEmail;
 
 /// <summary>
 /// Handler for VerifyEmailCommand.
-/// Verifies the OTP code against database and extends its validity for registration completion.
+/// Verifies the OTP code against database with attempt limits and extends its validity for registration completion.
 /// </summary>
-public class VerifyEmailCommandHandler(IApplicationDbContext context) 
+public class VerifyEmailCommandHandler(
+    IApplicationDbContext context,
+    IPlatformSettingsService? platformSettingsService = null,
+    IStringLocalizer<SettingsResources>? settingsLocalizer = null) 
     : IRequestHandler<VerifyEmailCommand>
 {
     public async Task Handle(VerifyEmailCommand request, CancellationToken cancellationToken)
     {
         var normalizedEmail = request.Email.Trim().ToLower();
 
-        // 1. Locate valid unused OTP code for email verification
-        var otp = await context.OtpCodes
-            .FirstOrDefaultAsync(o => o.Email.ToLower() == normalizedEmail
-                && o.Code == request.Code
-                && o.Purpose == OtpPurpose.EmailVerification
-                && !o.IsUsed
-                && o.ExpiresAt > DateTime.UtcNow, cancellationToken);
+        var authSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetAuthenticationSettingsAsync(cancellationToken)
+            : null;
 
-        if (otp == null)
+        if (authSettings is { CustomerRegistrationEnabled: false })
         {
-            throw AppException.Validation("The verification code is invalid or has expired.");
+            var message = settingsLocalizer is not null
+                ? settingsLocalizer["Authentication.Runtime.CustomerRegistrationDisabled"].Value
+                : "Public customer registration is currently disabled.";
+            throw AppException.Forbidden(message, "CUSTOMER_REGISTRATION_DISABLED");
         }
 
-        // 2. Mark code as verified and extend validity window for 30 minutes to complete registration
-        otp.MarkAsVerified(extendedMinutes: 30);
-        await context.SaveChangesAsync(cancellationToken);
+        var maxAttempts = authSettings?.OtpMaxVerificationAttempts ?? AuthenticationSettingsDefaults.OtpMaxVerificationAttempts;
+        var verifiedWindow = authSettings?.OtpVerifiedWindowMinutes ?? AuthenticationSettingsDefaults.OtpVerifiedWindowMinutes;
+
+        await OtpPolicyHelper.VerifyOtpCodeAsync(
+            context,
+            normalizedEmail,
+            request.Code,
+            OtpPurpose.EmailVerification,
+            maxAttempts,
+            verifiedWindow,
+            settingsLocalizer,
+            "The verification code is invalid or has expired.",
+            cancellationToken);
     }
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -6,6 +7,11 @@ using Microsoft.Extensions.Configuration;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
+using Taboor_Application.Features.Settings.Authentication;
+using Taboor_Application.Features.Settings.Email;
+using Taboor_Application.Features.Settings.Localization;
+using Taboor_Application.Features.Settings.Services;
+using Taboor_Application.Resources;
 using Taboor_Application.Features.Users.Common;
 using Taboor_Application.Features.Users.DTOs;
 using Taboor_Application.Features.Users.Queries.GetPlatformUserById;
@@ -44,16 +50,33 @@ public class CreatePlatformUserCommandHandler(
     IEmailTemplateService emailTemplateService,
     IAuditLogService auditLogService,
     IConfiguration configuration,
-    ISender sender)
+    ISender sender,
+    IPlatformSettingsService? platformSettingsService = null,
+    Microsoft.Extensions.Localization.IStringLocalizer<SettingsResources>? settingsLocalizer = null,
+    IEmailManagementService? emailManagementService = null)
     : IRequestHandler<CreatePlatformUserCommand, CreateUserResultDto>
 {
     public async Task<CreateUserResultDto> Handle(CreatePlatformUserCommand request, CancellationToken ct)
     {
+        var authSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetAuthenticationSettingsAsync(ct)
+            : null;
+        if (authSettings is { InvitationRegistrationEnabled: false })
+        {
+            var msg = settingsLocalizer?["Authentication.Runtime.InvitationRegistrationDisabled"].Value
+                ?? "Invitation-based registration is currently disabled.";
+            throw AppException.Forbidden(msg, "INVITATION_REGISTRATION_DISABLED");
+        }
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
         var normalizedUpperEmail = normalizedEmail.ToUpperInvariant();
         var phone = string.IsNullOrWhiteSpace(request.PhoneNumber) ? null : request.PhoneNumber.Trim();
         var nationalId = string.IsNullOrWhiteSpace(request.NationalId) ? null : request.NationalId.Trim();
-        var language = string.IsNullOrWhiteSpace(request.PreferredLanguage) ? "en" : request.PreferredLanguage.Trim().ToLowerInvariant();
+        var localization = platformSettingsService is not null
+            ? await platformSettingsService.GetLocalizationSettingsAsync(ct)
+            : null;
+        var language = localization is not null
+            ? localization.ResolveEffectiveLanguage(userPreferredLanguage: request.PreferredLanguage)
+            : (string.IsNullOrWhiteSpace(request.PreferredLanguage) ? "en" : request.PreferredLanguage.Trim().ToLowerInvariant());
 
         // Check email uniqueness across ALL users including soft-deleted (reserved emails)
         var emailExists = await context.ApplicationUsers
@@ -132,7 +155,9 @@ public class CreatePlatformUserCommandHandler(
             }
         }
 
-        var expiryHours = configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? 48;
+        var expiryHours = authSettings is { SectionVersion: > 0 }
+            ? authSettings.InvitationExpiryHours
+            : (configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? authSettings?.InvitationExpiryHours ?? 48);
         var rawToken = UserDomainHelpers.GenerateSecureToken();
         var tokenHash = UserDomainHelpers.HashToken(rawToken);
         var invitation = UserInvitation.Create(
@@ -152,9 +177,27 @@ public class CreatePlatformUserCommandHandler(
         string? deliveryError = null;
         try
         {
-            var html = emailTemplateService.GenerateUserInvitationEmail(user.FullName, inviteUrl, expiryHours, language);
-            var subject = language.StartsWith("ar") ? "طابور - دعوة تفعيل الحساب" : "Taboor - Account Invitation";
-            await emailSender.SendEmailAsync(normalizedEmail, subject, html);
+            if (emailManagementService is not null)
+            {
+                await emailManagementService.SendTemplatedEmailAsync(
+                    EmailTemplateKeys.UserInvitation,
+                    normalizedEmail,
+                    language,
+                    new Dictionary<string, string?>
+                    {
+                        ["UserName"] = user.FullName,
+                        ["InvitationUrl"] = inviteUrl,
+                        ["ExpiryHours"] = expiryHours.ToString(CultureInfo.InvariantCulture)
+                    },
+                    deliveryPurpose: "UserInvitation",
+                    ct: ct);
+            }
+            else
+            {
+                var html = emailTemplateService.GenerateUserInvitationEmail(user.FullName, inviteUrl, expiryHours, language);
+                var subject = language.StartsWith("ar") ? "طابور - دعوة تفعيل الحساب" : "Taboor - Account Invitation";
+                await emailSender.SendEmailAsync(normalizedEmail, subject, html);
+            }
             invitation.MarkSent();
             emailDelivered = true;
         }

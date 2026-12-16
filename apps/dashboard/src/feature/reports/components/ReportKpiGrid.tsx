@@ -9,6 +9,12 @@ import {
   TooltipTrigger,
 } from '#/components/ui/tooltip'
 import { cn } from '#/lib/utils'
+import {
+  formatPlatformCurrency,
+  formatPlatformNumber,
+  formatPlatformPercent,
+  getActivePlatformLocalization,
+} from '#/lib/platform-format'
 import type { ReportKpiCard } from '../types/report-types'
 
 interface ReportKpiGridProps {
@@ -17,7 +23,11 @@ interface ReportKpiGridProps {
   columns?: 4 | 5 | 6
 }
 
-function formatKpiValue(kpi: ReportKpiCard, locale: string, unavailableLabel: string) {
+function formatKpiValue(
+  kpi: ReportKpiCard,
+  language: string,
+  unavailableLabel: string,
+) {
   if (kpi.valueType === 'unavailable') {
     return kpi.displayValue || unavailableLabel
   }
@@ -27,19 +37,14 @@ function formatKpiValue(kpi: ReportKpiCard, locale: string, unavailableLabel: st
   if (kpi.numericValue === null || kpi.numericValue === undefined) {
     return '—'
   }
+  const config = getActivePlatformLocalization()
   if (kpi.valueType === 'currency') {
-    return `${new Intl.NumberFormat(locale, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(kpi.numericValue)} EGP`
+    return formatPlatformCurrency(kpi.numericValue, language, config)
   }
   if (kpi.valueType === 'percent') {
-    return `${new Intl.NumberFormat(locale, {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 2,
-    }).format(kpi.numericValue)}%`
+    return formatPlatformPercent(kpi.numericValue, language, config, 1)
   }
-  return new Intl.NumberFormat(locale).format(kpi.numericValue)
+  return formatPlatformNumber(kpi.numericValue, language, config)
 }
 
 export function ReportKpiGrid({
@@ -48,11 +53,7 @@ export function ReportKpiGrid({
   columns = 6,
 }: ReportKpiGridProps) {
   const { t, i18n } = useTranslation('reports')
-  const locale = (i18n.resolvedLanguage ?? i18n.language)
-    .toLowerCase()
-    .startsWith('ar')
-    ? 'ar-EG'
-    : 'en-US'
+  const locale = i18n.resolvedLanguage ?? i18n.language
 
   const gridClass =
     columns === 4

@@ -648,4 +648,105 @@
   <data name="Permissions.Support.RedactContent.Description" xml:space="preserve"><value>حجب محتوى الرسائل أو المرفقات الحساسة نهائيًا.</value></data>
   <data name="Permissions.Support.ManageCannedResponses.Name" xml:space="preserve"><value>إدارة الردود الجاهزة المشتركة</value></data>
   <data name="Permissions.Support.ManageCannedResponses.Description" xml:space="preserve"><value>إنشاء وتعديل وتعطيل الردود الجاهزة المشتركة.</value></data>
+  <data name="Groups.Settings" xml:space="preserve"><value>إعدادات المنصة</value></data>
+  <data name="Permissions.Settings.View.Name" xml:space="preserve"><value>عرض إعدادات المنصة</value></data>
+  <data name="Permissions.Settings.View.Description" xml:space="preserve"><value>عرض أقسام إعدادات المنصة وحالة التهيئة المركزية.</value></data>
+  <data name="Permissions.Settings.Manage.Name" xml:space="preserve"><value>إدارة إعدادات المنصة</value></data>
+  <data name="Permissions.Settings.Manage.Description" xml:space="preserve"><value>تعديل أقسام إعدادات المنصة المصرح بها.</value></data>
+  <data name="Permissions.Settings.RestoreDefaults.Name" xml:space="preserve"><value>استعادة الإعدادات الافتراضية</value></data>
+  <data name="Permissions.Settings.RestoreDefaults.Description" xml:space="preserve"><value>استعادة إعدادات المنصة المصرح بها إلى القيم الافتراضية المعرفة في النظام.</value></data>
+  <data name="Permissions.Settings.ViewHistory.Name" xml:space="preserve"><value>عرض سجل الإعدادات</value></data>
+  <data name="Permissions.Settings.ViewHistory.Description" xml:space="preserve"><value>عرض سجلات التدقيق الخاصة بتغييرات إعدادات المنصة.</value></data>
+  <data name="Permissions.Settings.General.View.Name" xml:space="preserve"><value>عرض الإعدادات العامة</value></data>
+  <data name="Permissions.Settings.General.View.Description" xml:space="preserve"><value>عرض هوية المنصة وأصول العلامة التجارية ومعلومات التواصل والشركة.</value></data>
+  <data name="Permissions.Settings.General.Manage.Name" xml:space="preserve"><value>إدارة الإعدادات العامة</value></data>
+  <data name="Permissions.Settings.General.Manage.Description" xml:space="preserve"><value>تعديل هوية المنصة ورفع أو استبدال الشعارات وتحديث معلومات التواصل والشركة.</value></data>
+  <data name="Permissions.Settings.General.RestoreDefaults.Name" xml:space="preserve"><value>استعادة افتراضات الإعدادات العامة</value></data>
+  <data name="Permissions.Settings.General.RestoreDefaults.Description" xml:space="preserve"><value>استعادة الإعدادات العامة وأصول العلامة التجارية إلى قيم طابور الافتراضية.</value></data>
+  <data name="Permissions.Settings.Localization.View.Name" xml:space="preserve"><value>عرض إعدادات اللغة والتوطين</value></data>
+  <data name="Permissions.Settings.Localization.View.Description" xml:space="preserve"><value>عرض لغات المنصة والمنطقة الزمنية وتنسيقات التاريخ والوقت والأرقام.</value></data>
+  <data name="Permissions.Settings.Localization.Manage.Name" xml:space="preserve"><value>إدارة إعدادات اللغة والتوطين</value></data>
+  <data name="Permissions.Settings.Localization.Manage.Description" xml:space="preserve"><value>تعديل اللغات المفعلة والمنطقة الافتراضية والمنطقة الزمنية وتنسيقات العرض.</value></data>
+  <data name="Permissions.Settings.Localization.RestoreDefaults.Name" xml:space="preserve"><value>استعادة افتراضات اللغة والتوطين</value></data>
+  <data name="Permissions.Settings.Localization.RestoreDefaults.Description" xml:space="preserve"><value>استعادة إعدادات اللغة والتوطين إلى القيم الافتراضية المتوافقة.</value></data>
+  <data name="Permissions.Settings.Authentication.View.Name" xml:space="preserve"><value>عرض إعدادات المصادقة</value></data>
+  <data name="Permissions.Settings.Authentication.View.Description" xml:space="preserve"><value>عرض سياسات التسجيل وطرق تسجيل الدخول وقواعد رمز التحقق OTP ومدد صلاحية الدعوات والاسترداد.</value></data>
+  <data name="Permissions.Settings.Authentication.Manage.Name" xml:space="preserve"><value>إدارة إعدادات المصادقة</value></data>
+  <data name="Permissions.Settings.Authentication.Manage.Description" xml:space="preserve"><value>تعديل إتاحة التسجيل وطرق المصادقة ومتطلبات التحقق من البريد وحدود OTP ومدد الصلاحية.</value></data>
+  <data name="Permissions.Settings.Authentication.RestoreDefaults.Name" xml:space="preserve"><value>استعادة افتراضات المصادقة</value></data>
+  <data name="Permissions.Settings.Authentication.RestoreDefaults.Description" xml:space="preserve"><value>استعادة إعدادات المصادقة إلى القيم الافتراضية المتوافقة.</value></data>
+  <data name="Permissions.Settings.Security.View.Name" xml:space="preserve"><value>عرض إعدادات الأمان</value></data>
+  <data name="Permissions.Settings.Security.View.Description" xml:space="preserve"><value>عرض سياسات كلمة المرور وقفل الحساب ومدة الرموز وحدود الجلسات وتنبيهات الأمان.</value></data>
+  <data name="Permissions.Settings.Security.Manage.Name" xml:space="preserve"><value>إدارة إعدادات الأمان</value></data>
+  <data name="Permissions.Settings.Security.Manage.Description" xml:space="preserve"><value>تعديل تعقيد كلمة المرور وقواعد القفل ومدة الرموز وحدود الجلسات وإشعارات الأمان.</value></data>
+  <data name="Permissions.Settings.Security.RestoreDefaults.Name" xml:space="preserve"><value>استعادة افتراضات الأمان</value></data>
+  <data name="Permissions.Settings.Security.RestoreDefaults.Description" xml:space="preserve"><value>استعادة إعدادات الأمان وإدارة الجلسات إلى القيم الافتراضية المتوافقة.</value></data>
+  <data name="Permissions.Settings.Email.View.Name" xml:space="preserve"><value>عرض إعدادات البريد</value></data>
+  <data name="Permissions.Settings.Email.View.Description" xml:space="preserve"><value>عرض هوية المرسل وحالة خدمة SMTP وبيانات تسليم البريد.</value></data>
+  <data name="Permissions.Settings.Email.Manage.Name" xml:space="preserve"><value>إدارة إعدادات البريد</value></data>
+  <data name="Permissions.Settings.Email.Manage.Description" xml:space="preserve"><value>تعديل اسم المرسل وبريد الإرسال وعنوان الرد.</value></data>
+  <data name="Permissions.Settings.Email.RestoreDefaults.Name" xml:space="preserve"><value>استعادة افتراضات البريد</value></data>
+  <data name="Permissions.Settings.Email.RestoreDefaults.Description" xml:space="preserve"><value>استعادة هوية المرسل وإعادة تفعيل قوالب البريد الافتراضية المدمجة.</value></data>
+  <data name="Permissions.Settings.Email.ViewTemplates.Name" xml:space="preserve"><value>عرض قوالب البريد</value></data>
+  <data name="Permissions.Settings.Email.ViewTemplates.Description" xml:space="preserve"><value>تصفح كتالوج قوالب البريد وعقود المتغيرات والمعاينات.</value></data>
+  <data name="Permissions.Settings.Email.EditTemplates.Name" xml:space="preserve"><value>تعديل مسودات قوالب البريد</value></data>
+  <data name="Permissions.Settings.Email.EditTemplates.Description" xml:space="preserve"><value>إنشاء وتعديل والتحقق من مسودات قوالب البريد العربية والإنجليزية دون نشر.</value></data>
+  <data name="Permissions.Settings.Email.PublishTemplates.Name" xml:space="preserve"><value>نشر قوالب البريد</value></data>
+  <data name="Permissions.Settings.Email.PublishTemplates.Description" xml:space="preserve"><value>نشر مسودات قوالب البريد المعتمدة وتفعيلها للاستخدام الفعلي.</value></data>
+  <data name="Permissions.Settings.Email.ViewTemplateHistory.Name" xml:space="preserve"><value>عرض سجل إصدارات القوالب</value></data>
+  <data name="Permissions.Settings.Email.ViewTemplateHistory.Description" xml:space="preserve"><value>عرض الإصدارات التاريخية غير القابلة للتعديل ومقارنة الفروقات.</value></data>
+  <data name="Permissions.Settings.Email.RestoreTemplateVersion.Name" xml:space="preserve"><value>استعادة إصدار سابق للقالب</value></data>
+  <data name="Permissions.Settings.Email.RestoreTemplateVersion.Description" xml:space="preserve"><value>نسخ إصدار منشور سابق إلى مسودة جديدة للمراجعة قبل النشر.</value></data>
+  <data name="Permissions.Settings.Email.SendTest.Name" xml:space="preserve"><value>إرسال رسائل بريد تجريبية</value></data>
+  <data name="Permissions.Settings.Email.SendTest.Description" xml:space="preserve"><value>إرسال رسائل بريد تجريبية محدودة المعدل باستخدام بيانات افتراضية آمنة.</value></data>
+  <data name="Permissions.Settings.Email.TestConnection.Name" xml:space="preserve"><value>اختبار اتصال SMTP</value></data>
+  <data name="Permissions.Settings.Email.TestConnection.Description" xml:space="preserve"><value>إجراء اختبار اتصال ومصادقة لخادم البريد عند الطلب.</value></data>
+  <data name="Permissions.Settings.Email.ViewDeliveryLogs.Name" xml:space="preserve"><value>عرض سجلات تسليم البريد</value></data>
+  <data name="Permissions.Settings.Email.ViewDeliveryLogs.Description" xml:space="preserve"><value>عرض سجلات إرسال البريد وحالات التسليم ومؤشرات الرجوع للافتراضي.</value></data>
+  <data name="Permissions.Settings.Email.ViewRecipientDetails.Name" xml:space="preserve"><value>عرض عناوين المستلمين الكاملة</value></data>
+  <data name="Permissions.Settings.Email.ViewRecipientDetails.Description" xml:space="preserve"><value>عرض عناوين البريد الإلكتروني الكاملة للمستلمين داخل سجلات التسليم.</value></data>
+  <data name="Permissions.Settings.Notifications.View.Name" xml:space="preserve"><value>عرض إعدادات الإشعارات</value></data>
+  <data name="Permissions.Settings.Notifications.View.Description" xml:space="preserve"><value>عرض المفاتيح العامة لقنوات الإشعارات وسياسات الأحداث وحالة التوفر الفعلية.</value></data>
+  <data name="Permissions.Settings.Notifications.Manage.Name" xml:space="preserve"><value>إدارة إعدادات الإشعارات</value></data>
+  <data name="Permissions.Settings.Notifications.Manage.Description" xml:space="preserve"><value>تفعيل أو تعطيل قنوات الإشعارات الاختيارية على مستوى المنصة أو لكل حدث مدعوم.</value></data>
+  <data name="Permissions.Settings.Notifications.RestoreDefaults.Name" xml:space="preserve"><value>استعادة افتراضيات الإشعارات</value></data>
+  <data name="Permissions.Settings.Notifications.RestoreDefaults.Description" xml:space="preserve"><value>إعادة ضبط سياسات قنوات الإشعارات الاختيارية إلى القيم الافتراضية.</value></data>
+  <data name="Permissions.Settings.Announcements.View.Name" xml:space="preserve"><value>عرض إعلانات المنصة</value></data>
+  <data name="Permissions.Settings.Announcements.View.Description" xml:space="preserve"><value>عرض مسودات وجداول وملخصات نشر إعلانات المنصة.</value></data>
+  <data name="Permissions.Settings.Announcements.Manage.Name" xml:space="preserve"><value>إدارة مسودات الإعلانات</value></data>
+  <data name="Permissions.Settings.Announcements.Manage.Description" xml:space="preserve"><value>إنشاء وتعديل مسودات إعلانات المنصة باللغتين العربية والإنجليزية.</value></data>
+  <data name="Permissions.Settings.Announcements.Publish.Name" xml:space="preserve"><value>نشر الإعلانات</value></data>
+  <data name="Permissions.Settings.Announcements.Publish.Description" xml:space="preserve"><value>نشر إعلانات المنصة فوراً للجمهور المستهدف.</value></data>
+  <data name="Permissions.Settings.Announcements.Schedule.Name" xml:space="preserve"><value>جدولة الإعلانات</value></data>
+  <data name="Permissions.Settings.Announcements.Schedule.Description" xml:space="preserve"><value>جدولة نشر الإعلانات مستقبلاً أو إلغاء الإعلانات المجدولة والنشطة.</value></data>
+  <data name="Permissions.Settings.Announcements.ViewDeliveries.Name" xml:space="preserve"><value>عرض إحصائيات تسليم الإعلانات</value></data>
+  <data name="Permissions.Settings.Announcements.ViewDeliveries.Description" xml:space="preserve"><value>عرض أعداد التسليم داخل التطبيق وقوائم انتظار البريد والإيقاف بالسياسة.</value></data>
+  <data name="Permissions.Settings.Maintenance.View.Name" xml:space="preserve"><value>عرض وضع الصيانة</value></data>
+  <data name="Permissions.Settings.Maintenance.View.Description" xml:space="preserve"><value>عرض وضع الصيانة الحالي والنافذة الزمنية المجدولة والرسائل المترجمة.</value></data>
+  <data name="Permissions.Settings.Maintenance.Manage.Name" xml:space="preserve"><value>إدارة وضع الصيانة</value></data>
+  <data name="Permissions.Settings.Maintenance.Manage.Description" xml:space="preserve"><value>تفعيل أو جدولة أو إيقاف أوضاع الصيانة والقراءة فقط على المنصة.</value></data>
+  <data name="Permissions.Settings.Maintenance.RestoreDefaults.Name" xml:space="preserve"><value>إعادة ضبط وضع الصيانة</value></data>
+  <data name="Permissions.Settings.Maintenance.RestoreDefaults.Description" xml:space="preserve"><value>إعادة إعدادات الصيانة إلى الوضع التشغيلي الطبيعي.</value></data>
+  <data name="Permissions.Settings.Legal.View.Name" xml:space="preserve"><value>عرض الوثائق القانونية</value></data>
+  <data name="Permissions.Settings.Legal.View.Description" xml:space="preserve"><value>عرض مسودات الوثائق القانونية والإصدارات المنشورة النشطة.</value></data>
+  <data name="Permissions.Settings.Legal.Manage.Name" xml:space="preserve"><value>إدارة مسودات الوثائق القانونية</value></data>
+  <data name="Permissions.Settings.Legal.Manage.Description" xml:space="preserve"><value>تعديل مسودات الوثائق القانونية باللغتين وبيانات السريان.</value></data>
+  <data name="Permissions.Settings.Legal.Publish.Name" xml:space="preserve"><value>نشر الوثائق القانونية</value></data>
+  <data name="Permissions.Settings.Legal.Publish.Description" xml:space="preserve"><value>نشر إصدارات قانونية غير قابلة للتعديل مع تصنيف المراجعة كرئيسية أو فرعية.</value></data>
+  <data name="Permissions.Settings.Legal.ViewHistory.Name" xml:space="preserve"><value>عرض سجل الوثائق القانونية</value></data>
+  <data name="Permissions.Settings.Legal.ViewHistory.Description" xml:space="preserve"><value>مراجعة الإصدارات التاريخية المنشورة وسجلات الموافقة.</value></data>
+  <data name="Permissions.Settings.Legal.RestoreVersion.Name" xml:space="preserve"><value>استعادة إصدار قانوني</value></data>
+  <data name="Permissions.Settings.Legal.RestoreVersion.Description" xml:space="preserve"><value>نسخ إصدار قانوني منشور سابقاً إلى المسودة القابلة للتعديل.</value></data>
+  <data name="Permissions.Settings.SystemHealth.View.Name" xml:space="preserve"><value>عرض صحة النظام</value></data>
+  <data name="Permissions.Settings.SystemHealth.View.Description" xml:space="preserve"><value>عرض قياسات قاعدة البيانات والبريد والتخزين والمهام الخلفية وصحة التشغيل.</value></data>
+  <data name="Permissions.Settings.SystemHealth.RunDiagnostics.Name" xml:space="preserve"><value>تشغيل فحوصات صحة النظام</value></data>
+  <data name="Permissions.Settings.SystemHealth.RunDiagnostics.Description" xml:space="preserve"><value>تشغيل فحص آمن لصحة النظام وقدرة القراءة والكتابة للتخزين عند الطلب.</value></data>
+  <data name="Permissions.Settings.MobileApp.View.Name" xml:space="preserve"><value>عرض سياسات تطبيق الجوال</value></data>
+  <data name="Permissions.Settings.MobileApp.View.Description" xml:space="preserve"><value>عرض سياسات إصدار Android وiOS وروابط المتاجر وسجل الإصدارات.</value></data>
+  <data name="Permissions.Settings.MobileApp.Manage.Name" xml:space="preserve"><value>إدارة مسودات تطبيق الجوال</value></data>
+  <data name="Permissions.Settings.MobileApp.Manage.Description" xml:space="preserve"><value>إنشاء مسودات سياسات التحديث مع الملاحظات المترجمة وتأكيد التوفر بالمتجر.</value></data>
+  <data name="Permissions.Settings.MobileApp.Activate.Name" xml:space="preserve"><value>تفعيل سياسات تطبيق الجوال</value></data>
+  <data name="Permissions.Settings.MobileApp.Activate.Description" xml:space="preserve"><value>تفعيل سياسات التحديث المؤكدة لنظام Android أو iOS فوراً.</value></data>
+  <data name="Permissions.Settings.MobileApp.Schedule.Name" xml:space="preserve"><value>جدولة سياسات تطبيق الجوال</value></data>
+  <data name="Permissions.Settings.MobileApp.Schedule.Description" xml:space="preserve"><value>جدولة التفعيل المستقبلي أو إلغاء سياسات الجوال المجدولة.</value></data>
 </root>

@@ -425,7 +425,71 @@ public sealed class PermissionRegistry
         new(Permissions.Support.MergeTickets, Permissions.Support.Group, "Permissions.Support.MergeTickets.Name", "Groups.Support", "Permissions.Support.MergeTickets.Description"),
         new(Permissions.Support.ManageRelatedTickets, Permissions.Support.Group, "Permissions.Support.ManageRelatedTickets.Name", "Groups.Support", "Permissions.Support.ManageRelatedTickets.Description"),
         new(Permissions.Support.RedactContent, Permissions.Support.Group, "Permissions.Support.RedactContent.Name", "Groups.Support", "Permissions.Support.RedactContent.Description"),
-        new(Permissions.Support.ManageCannedResponses, Permissions.Support.Group, "Permissions.Support.ManageCannedResponses.Name", "Groups.Support", "Permissions.Support.ManageCannedResponses.Description")
+        new(Permissions.Support.ManageCannedResponses, Permissions.Support.Group, "Permissions.Support.ManageCannedResponses.Name", "Groups.Support", "Permissions.Support.ManageCannedResponses.Description"),
+
+        // Platform Settings
+        new(Permissions.Settings.View, Permissions.Settings.Group, "Permissions.Settings.View.Name", "Groups.Settings", "Permissions.Settings.View.Description"),
+        new(Permissions.Settings.Manage, Permissions.Settings.Group, "Permissions.Settings.Manage.Name", "Groups.Settings", "Permissions.Settings.Manage.Description"),
+        new(Permissions.Settings.RestoreDefaults, Permissions.Settings.Group, "Permissions.Settings.RestoreDefaults.Name", "Groups.Settings", "Permissions.Settings.RestoreDefaults.Description"),
+        new(Permissions.Settings.ViewHistory, Permissions.Settings.Group, "Permissions.Settings.ViewHistory.Name", "Groups.Settings", "Permissions.Settings.ViewHistory.Description"),
+        new(Permissions.Settings.General.View, Permissions.Settings.Group, "Permissions.Settings.General.View.Name", "Groups.Settings", "Permissions.Settings.General.View.Description"),
+        new(Permissions.Settings.General.Manage, Permissions.Settings.Group, "Permissions.Settings.General.Manage.Name", "Groups.Settings", "Permissions.Settings.General.Manage.Description"),
+        new(Permissions.Settings.General.RestoreDefaults, Permissions.Settings.Group, "Permissions.Settings.General.RestoreDefaults.Name", "Groups.Settings", "Permissions.Settings.General.RestoreDefaults.Description"),
+        new(Permissions.Settings.Localization.View, Permissions.Settings.Group, "Permissions.Settings.Localization.View.Name", "Groups.Settings", "Permissions.Settings.Localization.View.Description"),
+        new(Permissions.Settings.Localization.Manage, Permissions.Settings.Group, "Permissions.Settings.Localization.Manage.Name", "Groups.Settings", "Permissions.Settings.Localization.Manage.Description"),
+        new(Permissions.Settings.Localization.RestoreDefaults, Permissions.Settings.Group, "Permissions.Settings.Localization.RestoreDefaults.Name", "Groups.Settings", "Permissions.Settings.Localization.RestoreDefaults.Description"),
+        new(Permissions.Settings.Authentication.View, Permissions.Settings.Group, "Permissions.Settings.Authentication.View.Name", "Groups.Settings", "Permissions.Settings.Authentication.View.Description"),
+        new(Permissions.Settings.Authentication.Manage, Permissions.Settings.Group, "Permissions.Settings.Authentication.Manage.Name", "Groups.Settings", "Permissions.Settings.Authentication.Manage.Description"),
+        new(Permissions.Settings.Authentication.RestoreDefaults, Permissions.Settings.Group, "Permissions.Settings.Authentication.RestoreDefaults.Name", "Groups.Settings", "Permissions.Settings.Authentication.RestoreDefaults.Description"),
+        new(Permissions.Settings.Security.View, Permissions.Settings.Group, "Permissions.Settings.Security.View.Name", "Groups.Settings", "Permissions.Settings.Security.View.Description"),
+        new(Permissions.Settings.Security.Manage, Permissions.Settings.Group, "Permissions.Settings.Security.Manage.Name", "Groups.Settings", "Permissions.Settings.Security.Manage.Description"),
+        new(Permissions.Settings.Security.RestoreDefaults, Permissions.Settings.Group, "Permissions.Settings.Security.RestoreDefaults.Name", "Groups.Settings", "Permissions.Settings.Security.RestoreDefaults.Description"),
+        new(Permissions.Settings.Email.View, Permissions.Settings.Group, "Permissions.Settings.Email.View.Name", "Groups.Settings", "Permissions.Settings.Email.View.Description"),
+        new(Permissions.Settings.Email.Manage, Permissions.Settings.Group, "Permissions.Settings.Email.Manage.Name", "Groups.Settings", "Permissions.Settings.Email.Manage.Description"),
+        new(Permissions.Settings.Email.RestoreDefaults, Permissions.Settings.Group, "Permissions.Settings.Email.RestoreDefaults.Name", "Groups.Settings", "Permissions.Settings.Email.RestoreDefaults.Description"),
+        new(Permissions.Settings.Email.ViewTemplates, Permissions.Settings.Group, "Permissions.Settings.Email.ViewTemplates.Name", "Groups.Settings", "Permissions.Settings.Email.ViewTemplates.Description"),
+        new(Permissions.Settings.Email.EditTemplates, Permissions.Settings.Group, "Permissions.Settings.Email.EditTemplates.Name", "Groups.Settings", "Permissions.Settings.Email.EditTemplates.Description"),
+        new(Permissions.Settings.Email.PublishTemplates, Permissions.Settings.Group, "Permissions.Settings.Email.PublishTemplates.Name", "Groups.Settings", "Permissions.Settings.Email.PublishTemplates.Description"),
+        new(Permissions.Settings.Email.ViewTemplateHistory, Permissions.Settings.Group, "Permissions.Settings.Email.ViewTemplateHistory.Name", "Groups.Settings", "Permissions.Settings.Email.ViewTemplateHistory.Description"),
+        new(Permissions.Settings.Email.RestoreTemplateVersion, Permissions.Settings.Group, "Permissions.Settings.Email.RestoreTemplateVersion.Name", "Groups.Settings", "Permissions.Settings.Email.RestoreTemplateVersion.Description"),
+        new(Permissions.Settings.Email.SendTest, Permissions.Settings.Group, "Permissions.Settings.Email.SendTest.Name", "Groups.Settings", "Permissions.Settings.Email.SendTest.Description"),
+        new(Permissions.Settings.Email.TestConnection, Permissions.Settings.Group, "Permissions.Settings.Email.TestConnection.Name", "Groups.Settings", "Permissions.Settings.Email.TestConnection.Description"),
+        new(Permissions.Settings.Email.ViewDeliveryLogs, Permissions.Settings.Group, "Permissions.Settings.Email.ViewDeliveryLogs.Name", "Groups.Settings", "Permissions.Settings.Email.ViewDeliveryLogs.Description"),
+        new(Permissions.Settings.Email.ViewRecipientDetails, Permissions.Settings.Group, "Permissions.Settings.Email.ViewRecipientDetails.Name", "Groups.Settings", "Permissions.Settings.Email.ViewRecipientDetails.Description"),
+
+        // Platform Settings — Notifications
+        new(Permissions.Settings.Notifications.View, Permissions.Settings.Group, "Permissions.Settings.Notifications.View.Name", "Groups.Settings", "Permissions.Settings.Notifications.View.Description"),
+        new(Permissions.Settings.Notifications.Manage, Permissions.Settings.Group, "Permissions.Settings.Notifications.Manage.Name", "Groups.Settings", "Permissions.Settings.Notifications.Manage.Description"),
+        new(Permissions.Settings.Notifications.RestoreDefaults, Permissions.Settings.Group, "Permissions.Settings.Notifications.RestoreDefaults.Name", "Groups.Settings", "Permissions.Settings.Notifications.RestoreDefaults.Description"),
+
+        // Platform Settings — Announcements
+        new(Permissions.Settings.Announcements.View, Permissions.Settings.Group, "Permissions.Settings.Announcements.View.Name", "Groups.Settings", "Permissions.Settings.Announcements.View.Description"),
+        new(Permissions.Settings.Announcements.Manage, Permissions.Settings.Group, "Permissions.Settings.Announcements.Manage.Name", "Groups.Settings", "Permissions.Settings.Announcements.Manage.Description"),
+        new(Permissions.Settings.Announcements.Publish, Permissions.Settings.Group, "Permissions.Settings.Announcements.Publish.Name", "Groups.Settings", "Permissions.Settings.Announcements.Publish.Description"),
+        new(Permissions.Settings.Announcements.Schedule, Permissions.Settings.Group, "Permissions.Settings.Announcements.Schedule.Name", "Groups.Settings", "Permissions.Settings.Announcements.Schedule.Description"),
+        new(Permissions.Settings.Announcements.ViewDeliveries, Permissions.Settings.Group, "Permissions.Settings.Announcements.ViewDeliveries.Name", "Groups.Settings", "Permissions.Settings.Announcements.ViewDeliveries.Description"),
+
+        // Platform Settings — Maintenance Mode
+        new(Permissions.Settings.Maintenance.View, Permissions.Settings.Group, "Permissions.Settings.Maintenance.View.Name", "Groups.Settings", "Permissions.Settings.Maintenance.View.Description"),
+        new(Permissions.Settings.Maintenance.Manage, Permissions.Settings.Group, "Permissions.Settings.Maintenance.Manage.Name", "Groups.Settings", "Permissions.Settings.Maintenance.Manage.Description"),
+        new(Permissions.Settings.Maintenance.RestoreDefaults, Permissions.Settings.Group, "Permissions.Settings.Maintenance.RestoreDefaults.Name", "Groups.Settings", "Permissions.Settings.Maintenance.RestoreDefaults.Description"),
+
+        // Platform Settings — Legal Documents
+        new(Permissions.Settings.Legal.View, Permissions.Settings.Group, "Permissions.Settings.Legal.View.Name", "Groups.Settings", "Permissions.Settings.Legal.View.Description"),
+        new(Permissions.Settings.Legal.Manage, Permissions.Settings.Group, "Permissions.Settings.Legal.Manage.Name", "Groups.Settings", "Permissions.Settings.Legal.Manage.Description"),
+        new(Permissions.Settings.Legal.Publish, Permissions.Settings.Group, "Permissions.Settings.Legal.Publish.Name", "Groups.Settings", "Permissions.Settings.Legal.Publish.Description"),
+        new(Permissions.Settings.Legal.ViewHistory, Permissions.Settings.Group, "Permissions.Settings.Legal.ViewHistory.Name", "Groups.Settings", "Permissions.Settings.Legal.ViewHistory.Description"),
+        new(Permissions.Settings.Legal.RestoreVersion, Permissions.Settings.Group, "Permissions.Settings.Legal.RestoreVersion.Name", "Groups.Settings", "Permissions.Settings.Legal.RestoreVersion.Description"),
+
+        // Platform Settings — System Health
+        new(Permissions.Settings.SystemHealth.View, Permissions.Settings.Group, "Permissions.Settings.SystemHealth.View.Name", "Groups.Settings", "Permissions.Settings.SystemHealth.View.Description"),
+        new(Permissions.Settings.SystemHealth.RunDiagnostics, Permissions.Settings.Group, "Permissions.Settings.SystemHealth.RunDiagnostics.Name", "Groups.Settings", "Permissions.Settings.SystemHealth.RunDiagnostics.Description"),
+
+        // Platform Settings — Mobile App Policies
+        new(Permissions.Settings.MobileApp.View, Permissions.Settings.Group, "Permissions.Settings.MobileApp.View.Name", "Groups.Settings", "Permissions.Settings.MobileApp.View.Description"),
+        new(Permissions.Settings.MobileApp.Manage, Permissions.Settings.Group, "Permissions.Settings.MobileApp.Manage.Name", "Groups.Settings", "Permissions.Settings.MobileApp.Manage.Description"),
+        new(Permissions.Settings.MobileApp.Activate, Permissions.Settings.Group, "Permissions.Settings.MobileApp.Activate.Name", "Groups.Settings", "Permissions.Settings.MobileApp.Activate.Description"),
+        new(Permissions.Settings.MobileApp.Schedule, Permissions.Settings.Group, "Permissions.Settings.MobileApp.Schedule.Name", "Groups.Settings", "Permissions.Settings.MobileApp.Schedule.Description")
     ]);
 
     public static PermissionRegistry Create(IEnumerable<PermissionDefinition> definitions) =>

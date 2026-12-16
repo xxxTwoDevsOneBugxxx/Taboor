@@ -144,6 +144,14 @@ public class NotificationDeliveryLog
         NextAttemptAtUtc = null;
     }
 
+    public void MarkSuppressed(string reason, DateTime utcNow)
+    {
+        Status = NotificationDeliveryStatus.Suppressed;
+        LastError = reason.Length > 500 ? reason[..500] : reason;
+        NextAttemptAtUtc = null;
+        DeliveredAtUtc = null;
+    }
+
     public void MarkFailed(string error, DateTime utcNow, TimeSpan? retryDelay = null)
     {
         AttemptCount++;

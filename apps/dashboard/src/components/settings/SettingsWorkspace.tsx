@@ -5,44 +5,73 @@ interface SettingsWorkspaceProps {
   navigation: React.ReactNode
   mobileNavigation?: React.ReactNode
   contextPanel?: React.ReactNode
+  footer?: React.ReactNode
   children: React.ReactNode
   className?: string
   contentClassName?: string
 }
 
+const THIN_SCROLLBAR =
+  '[scrollbar-width:thin] [scrollbar-color:rgba(15,23,42,0.18)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border hover:[&::-webkit-scrollbar-thumb]:bg-foreground/25'
+
 export function SettingsWorkspace({
   navigation,
   mobileNavigation,
   contextPanel,
+  footer,
   children,
   className,
   contentClassName,
 }: SettingsWorkspaceProps) {
   return (
-    <div className={cn('w-full', className)}>
+    <div className={cn('flex w-full min-h-0 flex-col', className)}>
       {mobileNavigation ? (
-        <div className="mb-4 lg:hidden">{mobileNavigation}</div>
+        <div className="mb-4 shrink-0 lg:hidden">{mobileNavigation}</div>
       ) : null}
 
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="flex min-h-0 flex-1 flex-col gap-6 lg:flex-row lg:items-stretch">
         <aside
           aria-label="Settings navigation"
-          className="hidden w-[264px] shrink-0 lg:block lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto"
+          className={cn(
+            'hidden w-[272px] shrink-0 lg:block lg:h-full lg:overflow-y-auto',
+            THIN_SCROLLBAR,
+          )}
         >
-          <div className="rounded-xl border border-border/80 bg-card p-3">
+          <div className="rounded-xl border border-border/80 bg-card p-2.5">
             {navigation}
           </div>
         </aside>
 
-        <div className="min-w-0 flex-1 flex flex-col gap-6 2xl:flex-row 2xl:items-start">
-          <main className={cn('min-w-0 flex-1 space-y-5', contentClassName)}>
-            {children}
-          </main>
+        <div
+          className={cn(
+            'min-w-0 flex-1 min-h-0 flex flex-col gap-6 lg:h-full lg:overflow-y-auto lg:pe-2 2xl:flex-row 2xl:items-stretch 2xl:overflow-hidden 2xl:pe-0',
+            THIN_SCROLLBAR,
+          )}
+        >
+          <div className="min-w-0 shrink-0 flex flex-col 2xl:min-h-0 2xl:flex-1">
+            <div
+              className={cn(
+                'min-w-0 space-y-5 2xl:flex-1 2xl:h-full 2xl:overflow-y-auto 2xl:pe-2',
+                THIN_SCROLLBAR,
+                contentClassName,
+              )}
+            >
+              {children}
+            </div>
+            {footer ? (
+              <div className="sticky bottom-3 z-20 shrink-0 pt-3 2xl:static 2xl:pt-3">
+                {footer}
+              </div>
+            ) : null}
+          </div>
 
           {contextPanel ? (
             <aside
               aria-label="Contextual settings summary"
-              className="w-full shrink-0 space-y-4 2xl:w-[304px] 2xl:sticky 2xl:top-4"
+              className={cn(
+                'w-full shrink-0 space-y-4 2xl:w-[304px] 2xl:h-full 2xl:overflow-y-auto',
+                THIN_SCROLLBAR,
+              )}
             >
               {contextPanel}
             </aside>

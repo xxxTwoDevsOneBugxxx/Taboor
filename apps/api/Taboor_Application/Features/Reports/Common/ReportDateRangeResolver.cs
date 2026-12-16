@@ -1,4 +1,5 @@
 using Taboor_Application.Common.Exceptions;
+using Taboor_Application.Common.Options;
 
 namespace Taboor_Application.Features.Reports.Common;
 
@@ -50,14 +51,24 @@ public static class ReportDateRangeResolver
         }
     }
 
-    public static DateOnly ToCairoDate(DateTime utcDateTime)
+    public static TimeZoneInfo ResolveTimeZone(string? timeZoneId)
+        => !string.IsNullOrWhiteSpace(timeZoneId) &&
+           TenantDefaultsOptions.TryResolveTimeZone(timeZoneId, out var resolved) &&
+           resolved is not null
+            ? resolved
+            : GetCairoTimeZone();
+
+    public static DateOnly ToZoneDate(DateTime utcDateTime, TimeZoneInfo tz)
     {
         var utc = utcDateTime.Kind == DateTimeKind.Utc
             ? utcDateTime
             : DateTime.SpecifyKind(utcDateTime, DateTimeKind.Utc);
-        var cairo = TimeZoneInfo.ConvertTimeFromUtc(utc, GetCairoTimeZone());
-        return DateOnly.FromDateTime(cairo);
+        var local = TimeZoneInfo.ConvertTimeFromUtc(utc, tz);
+        return DateOnly.FromDateTime(local);
     }
+
+    public static DateOnly ToCairoDate(DateTime utcDateTime)
+        => ToZoneDate(utcDateTime, GetCairoTimeZone());
 
     public static DateTime CairoStartOfDayToUtc(DateOnly date, TimeZoneInfo tz)
     {
@@ -73,11 +84,12 @@ public static class ReportDateRangeResolver
         ReportPeriodPreset preset,
         DateOnly? customStart,
         DateOnly? customEnd,
-        DateTime? utcNowOverride = null)
+        DateTime? utcNowOverride = null,
+        string? timeZoneId = null)
     {
-        var tz = GetCairoTimeZone();
+        var tz = ResolveTimeZone(timeZoneId);
         var utcNow = utcNowOverride ?? DateTime.UtcNow;
-        var todayCairo = ToCairoDate(utcNow);
+        var todayCairo = ToZoneDate(utcNow, tz);
 
         DateOnly? startCairo;
         DateOnly endCairo = todayCairo;

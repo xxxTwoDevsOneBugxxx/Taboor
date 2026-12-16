@@ -1,27 +1,133 @@
+using Taboor_Application.Features.Settings.General;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Resources;
 using Taboor_Application.ServiceInterfaces;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Localization;
 using System.Globalization;
+using System.Net;
 
 namespace Taboor_Application.Services
 {
     /// <summary>
-    /// Service for generating email templates following the EduLab email design,
-    /// restyled with the Taboor brand palette:
+    /// Service for generating email templates restyled with the Taboor brand palette:
     /// dark teal #1D5358 (brand), amber #EFA253 (accent), white #FFFFFF, off-white #F7F5EC.
-    /// Texts are localized via SharedResources (resx: English + Arabic).
+    /// Texts are localized via SharedResources (resx: English + Arabic) and enriched with
+    /// configured Platform General Settings (platform name, logo, support contact, copyright).
     /// </summary>
     public class EmailTemplateService : IEmailTemplateService
     {
         private readonly IStringLocalizer<SharedResources> _localizer;
+        private readonly IPlatformSettingsService? _platformSettingsService;
+        private readonly IConfiguration? _configuration;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="EmailTemplateService"/> class.
         /// </summary>
-        /// <param name="localizer">The string localizer for SharedResources.</param>
-        public EmailTemplateService(IStringLocalizer<SharedResources> localizer)
+        public EmailTemplateService(
+            IStringLocalizer<SharedResources> localizer,
+            IPlatformSettingsService? platformSettingsService = null,
+            IConfiguration? configuration = null)
         {
             _localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
+            _platformSettingsService = platformSettingsService;
+            _configuration = configuration;
+        }
+
+        private sealed record EmailBrandingContext(
+            string PlatformName,
+            string EncodedPlatformName,
+            string? AbsoluteLogoUrl,
+            string? SupportEmail,
+            string? OfficialWebsite,
+            string EncodedCopyright);
+
+        private EmailBrandingContext ResolveEmailBranding(string language)
+        {
+            var isArabic = string.Equals(language, "ar", StringComparison.OrdinalIgnoreCase);
+            if (_platformSettingsService is null)
+            {
+                var defaultName = isArabic ? GeneralSettingsDefaults.PlatformNameAr : GeneralSettingsDefaults.PlatformNameEn;
+                var defaultCopyright = isArabic ? GeneralSettingsDefaults.CopyrightTextAr : GeneralSettingsDefaults.CopyrightTextEn;
+                return new EmailBrandingContext(
+                    defaultName,
+                    WebUtility.HtmlEncode(defaultName),
+                    null,
+                    null,
+                    null,
+                    WebUtility.HtmlEncode(defaultCopyright));
+            }
+
+            var general = _platformSettingsService.GetGeneralSettingsAsync(CancellationToken.None).GetAwaiter().GetResult();
+            var name = general.GetPlatformName(language);
+            var copyright = general.GetCopyrightText(language);
+            string? logoUrl = null;
+            if (!string.IsNullOrWhiteSpace(general.LightLogoUrl))
+            {
+                var origin = _configuration?["Dashboard:Origin"]?.TrimEnd('/');
+                logoUrl = !string.IsNullOrWhiteSpace(origin)
+                    ? $"{origin}{general.LightLogoUrl}"
+                    : general.LightLogoUrl;
+            }
+
+            return new EmailBrandingContext(
+                name,
+                WebUtility.HtmlEncode(name),
+                logoUrl,
+                general.SupportEmail,
+                general.OfficialWebsite,
+                WebUtility.HtmlEncode(copyright));
+        }
+
+        private static string BuildBrandMarkHtml(EmailBrandingContext brand, string align, string dir, string padSide)
+        {
+            if (!string.IsNullOrWhiteSpace(brand.AbsoluteLogoUrl))
+            {
+                return $@"<table role='presentation' dir='{dir}' border='0' cellspacing='0' cellpadding='0'>
+                                    <tr>
+                                        <td align='center' style='vertical-align:middle;'><img src='{WebUtility.HtmlEncode(brand.AbsoluteLogoUrl)}' alt='{brand.EncodedPlatformName}' style='height:40px;width:auto;max-width:140px;border-radius:8px;display:block;' /></td>
+                                        <td align='{align}' dir='{dir}' style='padding-{padSide}:10px;font-size:18px;font-weight:700;color:#1d5358;'>{brand.EncodedPlatformName}</td>
+                                    </tr>
+                                </table>";
+            }
+
+            var isDefaultTaboor = string.Equals(brand.PlatformName, GeneralSettingsDefaults.PlatformNameEn, StringComparison.OrdinalIgnoreCase);
+            var wordmark = isDefaultTaboor
+                ? "taboor<span style='color:#efa253;'>.</span>"
+                : $"{brand.EncodedPlatformName}<span style='color:#efa253;'>.</span>";
+            var monogram = isDefaultTaboor
+                ? "Tb"
+                : WebUtility.HtmlEncode(brand.PlatformName.Length >= 2 ? brand.PlatformName[..2].ToUpperInvariant() : brand.PlatformName.ToUpperInvariant());
+
+            return $@"<table role='presentation' dir='{dir}' border='0' cellspacing='0' cellpadding='0'>
+                                    <tr>
+                                        <td align='center' style='width:40px;height:40px;background-color:#1d5358;border-radius:10px;color:#ffffff;font-weight:700;font-size:16px;vertical-align:middle;'>{monogram}</td>
+                                        <td align='{align}' dir='{dir}' style='padding-{padSide}:10px;font-size:18px;font-weight:700;color:#1d5358;'>{wordmark}</td>
+                                    </tr>
+                                </table>";
+        }
+
+        private static string BuildEmailFooterHtml(EmailBrandingContext brand, string dir, string privacy, string terms, string support)
+        {
+            var supportHref = !string.IsNullOrWhiteSpace(brand.SupportEmail)
+                ? $"mailto:{WebUtility.HtmlEncode(brand.SupportEmail)}"
+                : (!string.IsNullOrWhiteSpace(brand.OfficialWebsite) ? WebUtility.HtmlEncode(brand.OfficialWebsite) : "#");
+            var supportText = !string.IsNullOrWhiteSpace(brand.SupportEmail)
+                ? $"{support} ({WebUtility.HtmlEncode(brand.SupportEmail)})"
+                : support;
+
+            return $@"<td align='center' dir='{dir}' style='background-color:#f7f5ec;padding:16px 24px;border-top:1px solid #eef2f5;'>
+                    <div dir='{dir}' style='margin-bottom:8px;'>
+                        <a href='#' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{privacy}</a>
+                        <span style='color:#d1d5db;padding:0 4px;'>&middot;</span>
+                        <a href='#' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{terms}</a>
+                        <span style='color:#d1d5db;padding:0 4px;'>&middot;</span>
+                        <a href='{supportHref}' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{supportText}</a>
+                    </div>
+                    <div dir='{dir}' style='color:#9ca3af;font-size:11px;'>
+                        {brand.EncodedCopyright}
+                    </div>
+                </td>";
         }
 
         private static string FormatSpokenDigits(string code) =>
@@ -60,6 +166,7 @@ namespace Taboor_Application.Services
             var oppDir = dir == "rtl" ? "ltr" : "rtl";
             var align = isEn ? "left" : "right";
             var padSide = isEn ? "left" : "right";
+            var brand = ResolveEmailBranding(language);
 
             var title = _localizer["EmailVerificationTitle"];
             var heading = _localizer["EmailVerificationTitle"];
@@ -85,7 +192,7 @@ namespace Taboor_Application.Services
     <meta charset='UTF-8'>
     <meta name='viewport' content='width=device-width, initial-scale=1.0'>
     <meta http-equiv='X-UA-Compatible' content='IE=edge'>
-    <title>Taboor - {title}</title>
+    <title>{brand.EncodedPlatformName} - {title}</title>
     <link href='{googleFontLink}' rel='stylesheet'>
     <style type='text/css'>
         body, table, td, a {{ font-family: {fontStack} !important; }}
@@ -110,12 +217,7 @@ namespace Taboor_Application.Services
                     <table role='presentation' dir='{dir}' width='100%' border='0' cellspacing='0' cellpadding='0'>
                         <tr>
                             <td align='{align}' dir='{dir}' style='vertical-align:middle;'>
-                                <table role='presentation' dir='{dir}' border='0' cellspacing='0' cellpadding='0'>
-                                    <tr>
-                                        <td align='center' style='width:40px;height:40px;background-color:#1d5358;border-radius:10px;color:#ffffff;font-weight:700;font-size:16px;vertical-align:middle;'>Tb</td>
-                                        <td align='{align}' dir='{dir}' style='padding-{padSide}:10px;font-size:18px;font-weight:700;color:#1d5358;'>taboor<span style='color:#efa253;'>.</span></td>
-                                    </tr>
-                                </table>
+                                {BuildBrandMarkHtml(brand, align, dir, padSide)}
                             </td>
                             <td align='{oppDir}' dir='{oppDir}' style='vertical-align:middle;'>
                                 <span style='background-color:#efa253;color:#103f4b;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px solid #efa253;display:inline-block;'>{title}</span>
@@ -159,18 +261,7 @@ namespace Taboor_Application.Services
 
             <!-- Footer -->
             <tr>
-                <td align='center' dir='{dir}' style='background-color:#f7f5ec;padding:16px 24px;border-top:1px solid #eef2f5;'>
-                    <div dir='{dir}' style='margin-bottom:8px;'>
-                        <a href='#' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{privacy}</a>
-                        <span style='color:#d1d5db;padding:0 4px;'>&middot;</span>
-                        <a href='#' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{terms}</a>
-                        <span style='color:#d1d5db;padding:0 4px;'>&middot;</span>
-                        <a href='#' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{support}</a>
-                    </div>
-                    <div dir='{dir}' style='color:#9ca3af;font-size:11px;'>
-                        &copy; {DateTime.Now.Year} taboor<span style='color:#efa253;'>.</span> &middot; {allRights}
-                    </div>
-                </td>
+                {BuildEmailFooterHtml(brand, dir, privacy, terms, support)}
             </tr>
 
         </table>
@@ -207,6 +298,7 @@ namespace Taboor_Application.Services
             var oppDir = dir == "rtl" ? "ltr" : "rtl";
             var align = isEn ? "left" : "right";
             var padSide = isEn ? "left" : "right";
+            var brand = ResolveEmailBranding(language);
 
             var title = _localizer["EmailPwdResetTitle"];
             var message = _localizer["EmailPwdResetMsg"];
@@ -233,7 +325,7 @@ namespace Taboor_Application.Services
     <meta charset='UTF-8'>
     <meta name='viewport' content='width=device-width, initial-scale=1.0'>
     <meta http-equiv='X-UA-Compatible' content='IE=edge'>
-    <title>Taboor - {title}</title>
+    <title>{brand.EncodedPlatformName} - {title}</title>
     <link href='{googleFontLink}' rel='stylesheet'>
     <style type='text/css'>
         body, table, td, a {{ font-family: {fontStack} !important; }}
@@ -258,12 +350,7 @@ namespace Taboor_Application.Services
                     <table role='presentation' dir='{dir}' width='100%' border='0' cellspacing='0' cellpadding='0'>
                         <tr>
                             <td align='{align}' dir='{dir}' style='vertical-align:middle;'>
-                                <table role='presentation' dir='{dir}' border='0' cellspacing='0' cellpadding='0'>
-                                    <tr>
-                                        <td align='center' style='width:40px;height:40px;background-color:#1d5358;border-radius:10px;color:#ffffff;font-weight:700;font-size:16px;vertical-align:middle;'>Tb</td>
-                                        <td align='{align}' dir='{dir}' style='padding-{padSide}:10px;font-size:18px;font-weight:700;color:#1d5358;'>taboor<span style='color:#efa253;'>.</span></td>
-                                    </tr>
-                                </table>
+                                {BuildBrandMarkHtml(brand, align, dir, padSide)}
                             </td>
                             <td align='{oppDir}' dir='{oppDir}' style='vertical-align:middle;'>
                                 <span style='background-color:#efa253;color:#103f4b;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px solid #efa253;display:inline-block;'>{title}</span>
@@ -315,18 +402,7 @@ namespace Taboor_Application.Services
 
             <!-- Footer -->
             <tr>
-                <td align='center' dir='{dir}' style='background-color:#f7f5ec;padding:16px 24px;border-top:1px solid #eef2f5;'>
-                    <div dir='{dir}' style='margin-bottom:8px;'>
-                        <a href='#' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{privacy}</a>
-                        <span style='color:#d1d5db;padding:0 4px;'>&middot;</span>
-                        <a href='#' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{terms}</a>
-                        <span style='color:#d1d5db;padding:0 4px;'>&middot;</span>
-                        <a href='#' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{support}</a>
-                    </div>
-                    <div dir='{dir}' style='color:#9ca3af;font-size:11px;'>
-                        &copy; {DateTime.Now.Year} taboor<span style='color:#efa253;'>.</span> &middot; {allRights}
-                    </div>
-                </td>
+                {BuildEmailFooterHtml(brand, dir, privacy, terms, support)}
             </tr>
 
         </table>
@@ -361,6 +437,7 @@ namespace Taboor_Application.Services
                 : "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap";
             var align = isEn ? "left" : "right";
             var padSide = isEn ? "left" : "right";
+            var brand = ResolveEmailBranding(language);
 
             var title = _localizer["EmailPwdChangedSuccessTitle"];
             var congratulations = _localizer["EmailCongratulations"];
@@ -378,7 +455,7 @@ namespace Taboor_Application.Services
     <meta charset='UTF-8'>
     <meta name='viewport' content='width=device-width, initial-scale=1.0'>
     <meta http-equiv='X-UA-Compatible' content='IE=edge'>
-    <title>Taboor - {title}</title>
+    <title>{brand.EncodedPlatformName} - {title}</title>
     <link href='{googleFontLink}' rel='stylesheet'>
     <style type='text/css'>
         body, table, td, a {{ font-family: {fontStack} !important; }}
@@ -402,12 +479,7 @@ namespace Taboor_Application.Services
                     <table role='presentation' dir='{dir}' width='100%' border='0' cellspacing='0' cellpadding='0'>
                         <tr>
                             <td align='{align}' dir='{dir}' style='vertical-align:middle;'>
-                                <table role='presentation' dir='{dir}' border='0' cellspacing='0' cellpadding='0'>
-                                    <tr>
-                                        <td align='center' style='width:40px;height:40px;background-color:#1d5358;border-radius:10px;color:#ffffff;font-weight:700;font-size:16px;vertical-align:middle;'>Tb</td>
-                                        <td align='{align}' dir='{dir}' style='padding-{padSide}:10px;font-size:18px;font-weight:700;color:#1d5358;'>taboor<span style='color:#efa253;'>.</span></td>
-                                    </tr>
-                                </table>
+                                {BuildBrandMarkHtml(brand, align, dir, padSide)}
                             </td>
                             <td align='{(dir == "rtl" ? "left" : "right")}' dir='{(dir == "rtl" ? "ltr" : "rtl")}' style='vertical-align:middle;'>
                                 <span style='background-color:#e3f3ee;color:#1d5358;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px solid #159f99;display:inline-block;'>{title}</span>
@@ -444,18 +516,7 @@ namespace Taboor_Application.Services
 
             <!-- Footer -->
             <tr>
-                <td align='center' dir='{dir}' style='background-color:#f7f5ec;padding:16px 24px;border-top:1px solid #eef2f5;'>
-                    <div dir='{dir}' style='margin-bottom:8px;'>
-                        <a href='#' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{privacy}</a>
-                        <span style='color:#d1d5db;padding:0 4px;'>&middot;</span>
-                        <a href='#' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{terms}</a>
-                        <span style='color:#d1d5db;padding:0 4px;'>&middot;</span>
-                        <a href='#' target='_blank' style='color:#6b7280;text-decoration:none;font-size:12px;'>{support}</a>
-                    </div>
-                    <div dir='{dir}' style='color:#9ca3af;font-size:11px;'>
-                        &copy; {DateTime.Now.Year} taboor<span style='color:#efa253;'>.</span> &middot; {allRights}
-                    </div>
-                </td>
+                {BuildEmailFooterHtml(brand, dir, privacy, terms, support)}
             </tr>
 
         </table>
@@ -487,8 +548,9 @@ namespace Taboor_Application.Services
 
             var encodedTenant = System.Net.WebUtility.HtmlEncode(tenantName);
             var encodedOwner = System.Net.WebUtility.HtmlEncode(ownerName);
+            var brand = ResolveEmailBranding(language);
 
-            var badgeTitle = isEn ? "Welcome to Taboor" : "مرحباً بك في طابور";
+            var badgeTitle = isEn ? $"Welcome to {brand.EncodedPlatformName}" : $"مرحباً بك في {brand.EncodedPlatformName}";
             var heading = isEn ? $"Welcome, {encodedOwner}!" : $"أهلاً بك يا {encodedOwner}!";
             var bodyMsg = isEn
                 ? $"Your business organization <strong>{encodedTenant}</strong> has been registered on <strong>Taboor</strong> and assigned to your account as Owner."
@@ -560,12 +622,7 @@ namespace Taboor_Application.Services
                     <table role='presentation' dir='{dir}' width='100%' border='0' cellspacing='0' cellpadding='0'>
                         <tr>
                             <td align='{align}' dir='{dir}' style='vertical-align:middle;'>
-                                <table role='presentation' dir='{dir}' border='0' cellspacing='0' cellpadding='0'>
-                                    <tr>
-                                        <td align='center' style='width:40px;height:40px;background-color:#1d5358;border-radius:10px;color:#ffffff;font-weight:700;font-size:16px;vertical-align:middle;'>Tb</td>
-                                        <td align='{align}' dir='{dir}' style='padding-{padSide}:10px;font-size:18px;font-weight:700;color:#1d5358;'>taboor<span style='color:#efa253;'>.</span></td>
-                                    </tr>
-                                </table>
+                                {BuildBrandMarkHtml(brand, align, dir, padSide)}
                             </td>
                             <td align='{oppDir}' dir='{oppDir}' style='vertical-align:middle;'>
                                 <span style='background-color:#efa253;color:#103f4b;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;display:inline-block;'>{badgeTitle}</span>
@@ -599,15 +656,16 @@ namespace Taboor_Application.Services
             var isAr = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
             var dir = isAr ? "rtl" : "ltr";
             var align = isAr ? "right" : "left";
+            var brand = ResolveEmailBranding(language);
             var encodedName = System.Net.WebUtility.HtmlEncode(fullName);
             var encodedUrl = System.Net.WebUtility.HtmlEncode(inviteUrl);
-            var title = isAr ? "دعوة لتفعيل حسابك في طابور" : "You're Invited to Taboor";
+            var title = isAr ? $"دعوة لتفعيل حسابك في {brand.EncodedPlatformName}" : $"You're Invited to {brand.EncodedPlatformName}";
             var body = isAr
-                ? $"مرحباً {encodedName}، تم إنشاء حساب لك على منصة طابور. اضغط على الزر أدناه لتعيين كلمة المرور وتفعيل حسابك. تنتهي صلاحية هذه الدعوة خلال {expiryHours} ساعة."
-                : $"Hello {encodedName}, an account has been created for you on Taboor. Click the button below to set your password and activate your account. This invitation expires in {expiryHours} hours.";
+                ? $"مرحباً {encodedName}، تم إنشاء حساب لك على منصة {brand.EncodedPlatformName}. اضغط على الزر أدناه لتعيين كلمة المرور وتفعيل حسابك. تنتهي صلاحية هذه الدعوة خلال {expiryHours} ساعة."
+                : $"Hello {encodedName}, an account has been created for you on {brand.EncodedPlatformName}. Click the button below to set your password and activate your account. This invitation expires in {expiryHours} hours.";
             var cta = isAr ? "تفعيل الحساب وتعيين كلمة المرور" : "Activate Account & Set Password";
 
-            return BuildActionEmailHtml(dir, align, title, body, cta, encodedUrl);
+            return BuildActionEmailHtml(brand, dir, align, title, body, cta, encodedUrl);
         }
 
         public string GenerateEmailChangeVerificationEmail(string fullName, string verifyUrl, string newEmail, int expiryHours, string language)
@@ -615,16 +673,17 @@ namespace Taboor_Application.Services
             var isAr = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
             var dir = isAr ? "rtl" : "ltr";
             var align = isAr ? "right" : "left";
+            var brand = ResolveEmailBranding(language);
             var encodedName = System.Net.WebUtility.HtmlEncode(fullName);
             var encodedEmail = System.Net.WebUtility.HtmlEncode(newEmail);
             var encodedUrl = System.Net.WebUtility.HtmlEncode(verifyUrl);
             var title = isAr ? "تأكيد تغيير البريد الإلكتروني" : "Confirm Your New Email Address";
             var body = isAr
-                ? $"مرحباً {encodedName}، تم طلب تغيير البريد الإلكتروني لحسابك إلى {encodedEmail}. اضغط على الزر أدناه لتأكيد هذا التغيير خلال {expiryHours} ساعة."
-                : $"Hello {encodedName}, a request was made to change your Taboor account email to {encodedEmail}. Click the button below to confirm within {expiryHours} hours.";
+                ? $"مرحباً {encodedName}، تم طلب تغيير البريد الإلكتروني لحسابك على {brand.EncodedPlatformName} إلى {encodedEmail}. اضغط على الزر أدناه لتأكيد هذا التغيير خلال {expiryHours} ساعة."
+                : $"Hello {encodedName}, a request was made to change your {brand.EncodedPlatformName} account email to {encodedEmail}. Click the button below to confirm within {expiryHours} hours.";
             var cta = isAr ? "تأكيد البريد الإلكتروني الجديد" : "Confirm New Email";
 
-            return BuildActionEmailHtml(dir, align, title, body, cta, encodedUrl);
+            return BuildActionEmailHtml(brand, dir, align, title, body, cta, encodedUrl);
         }
 
         public string GenerateEmailChangeNotificationEmail(string fullName, string newEmail, string language)
@@ -632,21 +691,25 @@ namespace Taboor_Application.Services
             var isAr = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
             var dir = isAr ? "rtl" : "ltr";
             var align = isAr ? "right" : "left";
+            var brand = ResolveEmailBranding(language);
             var encodedName = System.Net.WebUtility.HtmlEncode(fullName);
             var encodedEmail = System.Net.WebUtility.HtmlEncode(newEmail);
             var title = isAr ? "تنبيه أمني: طلب تغيير البريد الإلكتروني" : "Security Notice: Email Change Requested";
             var body = isAr
-                ? $"مرحباً {encodedName}، تم تقديم طلب لتغيير البريد الإلكتروني المرتبط بحسابك إلى {encodedEmail}. إذا لم تتعرف على هذا الطلب، يرجى التواصل مع الدعم فوراً."
-                : $"Hello {encodedName}, a request was initiated to change your Taboor account email to {encodedEmail}. If you did not authorize this, contact support immediately.";
+                ? $"مرحباً {encodedName}، تم تقديم طلب لتغيير البريد الإلكتروني المرتبط بحسابك على {brand.EncodedPlatformName} إلى {encodedEmail}. إذا لم تتعرف على هذا الطلب، يرجى التواصل مع الدعم فوراً."
+                : $"Hello {encodedName}, a request was initiated to change your {brand.EncodedPlatformName} account email to {encodedEmail}. If you did not authorize this, contact support immediately.";
 
-            return BuildActionEmailHtml(dir, align, title, body, null, null);
+            return BuildActionEmailHtml(brand, dir, align, title, body, null, null);
         }
 
-        private static string BuildActionEmailHtml(string dir, string align, string title, string body, string? ctaText, string? ctaUrl)
+        private static string BuildActionEmailHtml(EmailBrandingContext brand, string dir, string align, string title, string body, string? ctaText, string? ctaUrl)
         {
             var buttonHtml = !string.IsNullOrWhiteSpace(ctaText) && !string.IsNullOrWhiteSpace(ctaUrl)
                 ? $"<div style='margin:24px 0;text-align:center;'><a href='{ctaUrl}' style='display:inline-block;background-color:#1d5358;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 24px;border-radius:10px;'>{ctaText}</a></div>"
                 : string.Empty;
+            var headerBrand = string.Equals(brand.PlatformName, GeneralSettingsDefaults.PlatformNameEn, StringComparison.OrdinalIgnoreCase)
+                ? "taboor<span style='color:#efa253;'>.</span>"
+                : $"{brand.EncodedPlatformName}<span style='color:#efa253;'>.</span>";
 
             return $@"<!DOCTYPE html>
 <html dir='{dir}'>
@@ -654,12 +717,13 @@ namespace Taboor_Application.Services
 <table role='presentation' width='100%' border='0' cellspacing='0' cellpadding='0'>
 <tr><td align='center'>
 <table role='presentation' width='560' border='0' cellspacing='0' cellpadding='0' style='max-width:560px;background-color:#ffffff;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;'>
-<tr><td style='padding:24px 32px;background-color:#1d5358;color:#ffffff;font-size:20px;font-weight:700;'>taboor<span style='color:#efa253;'>.</span></td></tr>
+<tr><td style='padding:24px 32px;background-color:#1d5358;color:#ffffff;font-size:20px;font-weight:700;'>{headerBrand}</td></tr>
 <tr><td dir='{dir}' align='{align}' style='padding:28px 32px;'>
 <h1 dir='{dir}' style='margin:0 0 12px;font-size:20px;color:#1d5358;'>{title}</h1>
 <p dir='{dir}' style='margin:0 0 16px;font-size:14px;line-height:1.6;color:#4b5563;'>{body}</p>
 {buttonHtml}
 </td></tr>
+<tr><td align='center' dir='{dir}' style='background-color:#f7f5ec;padding:14px 24px;border-top:1px solid #eef2f5;color:#9ca3af;font-size:11px;'>{brand.EncodedCopyright}</td></tr>
 </table>
 </td></tr>
 </table>

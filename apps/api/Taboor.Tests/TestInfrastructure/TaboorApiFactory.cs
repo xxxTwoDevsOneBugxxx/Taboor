@@ -15,11 +15,13 @@ namespace Taboor.Tests.TestInfrastructure;
 
 public sealed class TaboorApiFactory : WebApplicationFactory<Program>, IDisposable
 {
+    private readonly string _connectionString;
     private readonly DbConnection _connection;
 
     public TaboorApiFactory()
     {
-        _connection = new SqliteConnection("DataSource=:memory:");
+        _connectionString = $"DataSource=TaboorTest_{Guid.NewGuid():N};Mode=Memory;Cache=Shared";
+        _connection = new SqliteConnection(_connectionString);
         _connection.Open();
     }
 
@@ -47,7 +49,7 @@ public sealed class TaboorApiFactory : WebApplicationFactory<Program>, IDisposab
 
             services.AddDbContext<ApplicationDbContext>(options =>
             {
-                options.UseSqlite(_connection);
+                options.UseSqlite(_connectionString);
             });
         });
     }

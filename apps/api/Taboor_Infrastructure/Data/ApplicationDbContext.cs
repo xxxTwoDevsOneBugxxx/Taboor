@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Notifications;
+using Taboor_Domain.Entities.Settings;
 using Taboor_Domain.Entities.Support;
 
 namespace Taboor_Infrastructure.DB
@@ -26,6 +27,7 @@ namespace Taboor_Infrastructure.DB
 
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<UserPasswordHistory> UserPasswordHistories { get; set; }
         public DbSet<OtpCode> OtpCodes { get; set; }
         public DbSet<UserInvitation> UserInvitations { get; set; }
         public DbSet<PendingEmailChange> PendingEmailChanges { get; set; }
@@ -69,6 +71,18 @@ namespace Taboor_Infrastructure.DB
         public DbSet<PlatformNotification> PlatformNotifications { get; set; }
         public DbSet<NotificationPreference> NotificationPreferences { get; set; }
         public DbSet<NotificationDeliveryLog> NotificationDeliveryLogs { get; set; }
+        public DbSet<PlatformSettingSection> PlatformSettingSections { get; set; }
+        public DbSet<PlatformSettingEntry> PlatformSettingEntries { get; set; }
+        public DbSet<EmailTemplate> EmailTemplates { get; set; }
+        public DbSet<EmailTemplateDraft> EmailTemplateDrafts { get; set; }
+        public DbSet<EmailTemplateVersion> EmailTemplateVersions { get; set; }
+        public DbSet<EmailDeliveryLog> EmailDeliveryLogs { get; set; }
+        public DbSet<PlatformAnnouncement> PlatformAnnouncements { get; set; }
+        public DbSet<PlatformAnnouncementDelivery> PlatformAnnouncementDeliveries { get; set; }
+        public DbSet<LegalDocument> LegalDocuments { get; set; }
+        public DbSet<LegalDocumentVersion> LegalDocumentVersions { get; set; }
+        public DbSet<LegalDocumentAcceptance> LegalDocumentAcceptances { get; set; }
+        public DbSet<MobileAppReleasePolicy> MobileAppReleasePolicies { get; set; }
 
         public Task<IDbContextTransaction> BeginTransactionAsync(
             IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,

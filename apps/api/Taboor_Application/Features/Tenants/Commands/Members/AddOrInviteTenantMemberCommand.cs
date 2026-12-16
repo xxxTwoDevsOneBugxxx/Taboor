@@ -1,4 +1,5 @@
 using System.Data;
+using System.Globalization;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -12,9 +13,13 @@ using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Options;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.History.Registry;
+using Taboor_Application.Features.Settings.Authentication;
+using Taboor_Application.Features.Settings.Email;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.Features.Tenants.DTOs;
 using Taboor_Application.Features.Users.Common;
+using Taboor_Application.Resources;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 
@@ -57,7 +62,10 @@ public class AddOrInviteTenantMemberCommandHandler(
     IEmailTemplateService emailTemplateService,
     IConfiguration configuration,
     IAuditLogService auditLogService,
-    ILogger<AddOrInviteTenantMemberCommandHandler> logger)
+    ILogger<AddOrInviteTenantMemberCommandHandler> logger,
+    IPlatformSettingsService? platformSettingsService = null,
+    Microsoft.Extensions.Localization.IStringLocalizer<SettingsResources>? settingsLocalizer = null,
+    IEmailManagementService? emailManagementService = null)
     : IRequestHandler<AddOrInviteTenantMemberCommand, TenantMemberDto>
 {
     public async Task<TenantMemberDto> Handle(AddOrInviteTenantMemberCommand request, CancellationToken ct)
@@ -167,7 +175,19 @@ public class AddOrInviteTenantMemberCommandHandler(
 
                 if (isInvited)
                 {
-                    var expiryHours = configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? 48;
+                    var authSettings = platformSettingsService is not null
+                        ? await platformSettingsService.GetAuthenticationSettingsAsync(ct)
+                        : null;
+                    if (authSettings is { InvitationRegistrationEnabled: false })
+                    {
+                        var msg = settingsLocalizer?["Authentication.Runtime.InvitationRegistrationDisabled"].Value
+                            ?? "Invitation-based registration is currently disabled.";
+                        throw AppException.Forbidden(msg, "INVITATION_REGISTRATION_DISABLED");
+                    }
+
+                    var expiryHours = authSettings is { SectionVersion: > 0 }
+                        ? authSettings.InvitationExpiryHours
+                        : (configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? authSettings?.InvitationExpiryHours ?? 48);
                     rawToken = UserDomainHelpers.GenerateSecureToken();
                     var tokenHash = UserDomainHelpers.HashToken(rawToken);
                     createdInvitation = UserInvitation.Create(
@@ -213,7 +233,7 @@ public class AddOrInviteTenantMemberCommandHandler(
 
         if (createdInvitation is not null && rawToken is not null)
         {
-            var expiryHours = configuration.GetValue<int?>("Users:InvitationExpiryHours") ?? 48;
+            var expiryHours = (int)Math.Max(1, Math.Round((createdInvitation.ExpiresAt - createdInvitation.CreatedAt).TotalHours));
             var origin = (configuration["Dashboard:Origin"] ?? "https://localhost:3000").TrimEnd('/');
             var inviteUrl = $"{origin}/accept-invitation?token={Uri.EscapeDataString(rawToken)}";
             var language = user.PreferredLanguage ?? defaults.DefaultLanguage;
@@ -223,8 +243,26 @@ public class AddOrInviteTenantMemberCommandHandler(
 
             try
             {
-                var html = emailTemplateService.GenerateUserInvitationEmail(user.FullName, inviteUrl, expiryHours, language);
-                await emailSender.SendEmailAsync(user.Email!, subject, html);
+                if (emailManagementService is not null)
+                {
+                    await emailManagementService.SendTemplatedEmailAsync(
+                        EmailTemplateKeys.UserInvitation,
+                        user.Email!,
+                        language,
+                        new Dictionary<string, string?>
+                        {
+                            ["UserName"] = user.FullName,
+                            ["InvitationUrl"] = inviteUrl,
+                            ["ExpiryHours"] = expiryHours.ToString(CultureInfo.InvariantCulture)
+                        },
+                        deliveryPurpose: "TenantMemberInvitation",
+                        ct: ct);
+                }
+                else
+                {
+                    var html = emailTemplateService.GenerateUserInvitationEmail(user.FullName, inviteUrl, expiryHours, language);
+                    await emailSender.SendEmailAsync(user.Email!, subject, html);
+                }
                 createdInvitation.MarkSent();
             }
             catch (Exception ex)

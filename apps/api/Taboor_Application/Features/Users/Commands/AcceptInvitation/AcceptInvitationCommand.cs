@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.History.Registry;
+using Taboor_Application.Features.Settings.Security;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Features.Tenants.Common;
 using Taboor_Application.Features.Users.Common;
 using Taboor_Application.ServiceInterfaces;
@@ -23,14 +25,17 @@ public class AcceptInvitationValidator : AbstractValidator<AcceptInvitationComma
     public AcceptInvitationValidator()
     {
         RuleFor(x => x.Token).NotEmpty();
-        RuleFor(x => x.NewPassword).NotEmpty().MinimumLength(8);
+        RuleFor(x => x.NewPassword).NotEmpty().MaximumLength(256);
     }
 }
 
 public class AcceptInvitationCommandHandler(
     IApplicationDbContext context,
     UserManager<ApplicationUser> userManager,
-    IAuditLogService auditLogService)
+    IAuditLogService auditLogService,
+    IPlatformSettingsService? platformSettingsService = null,
+    IDynamicPasswordPolicyService? dynamicPasswordPolicyService = null,
+    ISecurityRuntimeService? securityRuntimeService = null)
     : IRequestHandler<AcceptInvitationCommand, Unit>
 {
     public async Task<Unit> Handle(AcceptInvitationCommand request, CancellationToken ct)
@@ -110,6 +115,18 @@ public class AcceptInvitationCommandHandler(
             user.MarkActivated();
             await userManager.UpdateAsync(user);
 
+            var secSettings = platformSettingsService is not null
+                ? await platformSettingsService.GetSecuritySettingsAsync(ct)
+                : null;
+            if (dynamicPasswordPolicyService is not null && secSettings is not null)
+            {
+                await dynamicPasswordPolicyService.RecordPasswordHistoryAsync(
+                    user.Id,
+                    user.PasswordHash,
+                    secSettings.PasswordHistoryCount,
+                    ct);
+            }
+
             if (invitation.TenantId.HasValue)
             {
                 await TenantMembershipRules.LockTenantAsync(context, invitation.TenantId.Value, ct);
@@ -154,6 +171,16 @@ public class AcceptInvitationCommandHandler(
                 ct: ct);
 
             await transaction.CommitAsync(ct);
+
+            if (securityRuntimeService is not null && secSettings is not null)
+            {
+                await securityRuntimeService.NotifyPasswordChangedAsync(
+                    user,
+                    $"invite:{invitation.Id:N}",
+                    secSettings,
+                    ct);
+            }
+
             return Unit.Value;
         }
         catch (AppException)
