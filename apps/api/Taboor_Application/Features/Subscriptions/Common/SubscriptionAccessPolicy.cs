@@ -31,7 +31,7 @@ public static class SubscriptionAccessPolicy
         }
 
         var now = utcNow ?? DateTime.UtcNow;
-        if (!subscription.IsActiveOrInTrial(now))
+        if (!subscription.IsActiveOrInTrial(now) && !subscription.IsInGracePeriod(now))
         {
             return SubscriptionAccessMode.Restricted;
         }
