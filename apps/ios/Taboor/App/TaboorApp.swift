@@ -21,6 +21,7 @@ struct TaboorApp: App {
     @State private var authPath = NavigationPath()
     @ObservedObject private var localization = LocalizationManager.shared
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init() {
         // Register Tajawal and Inter TTF fonts into CoreText
@@ -159,8 +160,12 @@ struct TaboorApp: App {
             .ignoresSafeArea()
             .environment(\.layoutDirection, localization.layoutDirection)
             .preferredColorScheme(.light)
-            .id(localization.currentLanguage)
-            .onChange(of: scenePhase) { newPhase in
+            .transaction { transaction in
+                if reduceMotion {
+                    transaction.animation = nil
+                }
+            }
+            .onChange(of: scenePhase) { _, newPhase in
                 QueueLiveActivityManager.shared.handleScenePhaseChange(
                     newPhase,
                     activeTicket: QueueDataService.shared.activeTicket

@@ -10,6 +10,8 @@ targets:
     deploymentTarget: "26.0"
     sources:
       - path: Taboor
+        excludes:
+          - GoogleService-Info.plist
     dependencies:
       - target: TaboorWidgets
     info:
@@ -25,11 +27,13 @@ targets:
           - CFBundleURLName: "com.taboor.ios"
             CFBundleURLSchemes:
               - "taboor"
-              - "com.googleusercontent.apps.619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor"
-        FacebookAppID: "2241479906769476"
+              - "$(GOOGLE_CALLBACK_SCHEME)"
+        FacebookAppID: "$(FACEBOOK_APP_ID)"
         FacebookDisplayName: "Taboor"
-        FacebookClientToken: "6267752549a99f0b8f7ce3375c4c73c1"
-        GIDClientID: "619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor.apps.googleusercontent.com"
+        FacebookCallbackScheme: "$(FACEBOOK_CALLBACK_SCHEME)"
+        GoogleCallbackScheme: "$(GOOGLE_CALLBACK_SCHEME)"
+        GIDClientID: "$(GOOGLE_CLIENT_ID)"
+        UseMockData: "$(USE_MOCK_DATA)"
         LSApplicationQueriesSchemes:
           - "fbapi"
           - "fb-messenger-share-api"
@@ -58,6 +62,19 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CURRENT_PROJECT_VERSION: 1
         MARKETING_VERSION: "1.0.0"
+      configs:
+        Debug:
+          USE_MOCK_DATA: YES
+          FACEBOOK_APP_ID: "2241479906769476"
+          FACEBOOK_CALLBACK_SCHEME: taboor
+          GOOGLE_CLIENT_ID: "619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor.apps.googleusercontent.com"
+          GOOGLE_CALLBACK_SCHEME: "com.googleusercontent.apps.619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor"
+        Release:
+          USE_MOCK_DATA: NO
+          FACEBOOK_APP_ID: "2241479906769476"
+          FACEBOOK_CALLBACK_SCHEME: taboor
+          GOOGLE_CLIENT_ID: "619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor.apps.googleusercontent.com"
+          GOOGLE_CALLBACK_SCHEME: "com.googleusercontent.apps.619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor"
 
   TaboorWidgets:
     type: app-extension
@@ -82,13 +99,48 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         SKIP_INSTALL: YES
 
+  TaboorTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: TaboorTests
+    dependencies:
+      - target: Taboor
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.taboor.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+
+  TaboorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: TaboorUITests
+    dependencies:
+      - target: Taboor
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.taboor.ios.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+
 schemes:
   Taboor:
     build:
       targets:
         Taboor: all
         TaboorWidgets: all
+        TaboorTests: [test]
+        TaboorUITests: [test]
     run:
       config: Debug
       environmentVariables:
         OS_ACTIVITY_MODE: disable
+    test:
+      config: Debug
+      targets:
+        - TaboorTests
+        - TaboorUITests

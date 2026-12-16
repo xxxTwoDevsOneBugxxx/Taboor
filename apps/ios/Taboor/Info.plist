@@ -31,27 +31,27 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>taboor</string>
-				<string>com.googleusercontent.apps.619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor</string>
+				<string>$(GOOGLE_CALLBACK_SCHEME)</string>
 			</array>
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>FacebookAppID</key>
-	<string>2241479906769476</string>
-	<key>FacebookClientToken</key>
-	<string>6267752549a99f0b8f7ce3375c4c73c1</string>
+	<string>$(FACEBOOK_APP_ID)</string>
+	<key>FacebookCallbackScheme</key>
+	<string>$(FACEBOOK_CALLBACK_SCHEME)</string>
 	<key>FacebookDisplayName</key>
 	<string>Taboor</string>
 	<key>GIDClientID</key>
-	<string>619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor.apps.googleusercontent.com</string>
+	<string>$(GOOGLE_CLIENT_ID)</string>
+	<key>GoogleCallbackScheme</key>
+	<string>$(GOOGLE_CALLBACK_SCHEME)</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>fbapi</string>
 		<string>fb-messenger-share-api</string>
 	</array>
-	<key>NSCameraUsageDescription</key>
-	<string>نحتاج إلى إذن استخدام الكاميرا لمسح رموز QR عند مدخل العيادات والمراكز وحجز دورك في الطابور تلقائياً.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>نحتاج إلى موقعك الجغرافي لعرض أقرب العيادات والخدمات إليك وحساب المسافة ووقت الوصول بدقة.</string>
 	<key>NSSiriUsageDescription</key>
@@ -78,5 +78,7 @@
 	</dict>
 	<key>UIUserInterfaceStyle</key>
 	<string>Light</string>
+	<key>UseMockData</key>
+	<string>$(USE_MOCK_DATA)</string>
 </dict>
 </plist>
