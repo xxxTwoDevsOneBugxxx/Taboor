@@ -85,8 +85,26 @@ namespace Taboor_Infrastructure.Config
       services.AddSingleton<Taboor_Application.Features.Support.Common.ISupportAttachmentStorage, Taboor_Infrastructure.Services.Support.SupportAttachmentStorage>();
       services.AddSingleton<Taboor_Application.Features.Settings.Services.IPlatformBrandingAssetStorage, Taboor_Infrastructure.Services.Settings.PlatformBrandingAssetStorage>();
       services.AddScoped<Taboor_Application.Features.Support.Common.INotificationService, Taboor_Infrastructure.Services.Notifications.NotificationService>();
+      services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IBillingSettingsService, Taboor_Infrastructure.Services.Billing.BillingSettingsService>();
+      services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IBillingDocumentNumberAllocator, Taboor_Infrastructure.Services.Billing.BillingDocumentNumberAllocator>();
+      services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IBillingDocumentIssuanceService, Taboor_Infrastructure.Services.Billing.BillingDocumentIssuanceService>();
+      services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IBillingDocumentPdfGenerator, Taboor_Infrastructure.Services.Billing.BillingDocumentPdfGenerator>();
+      services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IPaymentGatewayRegistry, Taboor_Infrastructure.Services.Billing.PaymentGatewayRegistry>();
+      services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IPaymentGatewayProvider, Taboor_Infrastructure.Services.Billing.Paymob.PaymobPaymentGatewayProvider>();
+      services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IPaymentGatewayConnectionTester, Taboor_Infrastructure.Services.Billing.Paymob.PaymobPaymentGatewayProvider>();
+      services.AddScoped<Taboor_Infrastructure.Services.Billing.Paymob.IPaymobWebhookProcessor, Taboor_Infrastructure.Services.Billing.Paymob.PaymobWebhookProcessor>();
+      services.AddHttpClient(Taboor_Infrastructure.Services.Billing.Paymob.PaymobPaymentGatewayProvider.HttpClientName, client =>
+      {
+          client.BaseAddress = new Uri("https://accept.paymob.com/api/");
+          client.Timeout = TimeSpan.FromSeconds(15);
+      });
+      services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IPaymentConfirmationProcessor, Taboor_Infrastructure.Services.Billing.PaymentConfirmationProcessor>();
+      services.AddSingleton<Taboor_Application.Common.Interfaces.Billing.IBillingProofStorage, Taboor_Infrastructure.Services.Billing.BillingProofStorage>();
+      services.AddSingleton<Taboor_Application.Common.Interfaces.Billing.IBillingCredentialProtector, Taboor_Infrastructure.Services.Billing.DataProtectionBillingCredentialProtector>();
       services.AddHostedService<Taboor_Infrastructure.Services.Support.SupportScheduledOperationsService>();
       services.AddHostedService<Taboor_Infrastructure.Services.Settings.PlatformOperationsBackgroundService>();
+      services.AddSingleton<Taboor_Infrastructure.Services.Billing.BillingAutomationBackgroundService>();
+      services.AddHostedService(sp => sp.GetRequiredService<Taboor_Infrastructure.Services.Billing.BillingAutomationBackgroundService>());
 
       return services;
     }
