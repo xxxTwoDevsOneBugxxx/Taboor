@@ -21,6 +21,7 @@ import PageHeader from '#/components/layout/PageHeader'
 import {
   SettingsMobileNavigation,
   SettingsNavigation,
+  SettingsSaveBar,
   SettingsUnsavedChangesGuard,
   SettingsWorkspace
   
@@ -37,6 +38,10 @@ import { SupportCannedResponsesSettings } from '#/feature/support/components/set
 import { SupportCategoriesSettings } from '#/feature/support/components/settings/SupportCategoriesSettings'
 import { SupportSettingsContextSummary } from '#/feature/support/components/settings/SupportSettingsContextSummary'
 import { SupportSettingsForms } from '#/feature/support/components/settings/SupportSettingsForms'
+import type {
+  SupportSettingsFooterState,
+  SupportSettingsFormsHandle,
+} from '#/feature/support/components/settings/SupportSettingsForms'
 import { SupportTeamsSettings } from '#/feature/support/components/settings/SupportTeamsSettings'
 import {
   ALL_SUPPORT_SETTINGS_SECTIONS,
@@ -283,6 +288,9 @@ export function SupportSettingsPageContent({
   const [pendingSection, setPendingSection] =
     React.useState<SupportSettingsSectionId | null>(null)
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false)
+  const formsRef = React.useRef<SupportSettingsFormsHandle>(null)
+  const [footerState, setFooterState] =
+    React.useState<SupportSettingsFooterState | null>(null)
 
   const handleDirtyChange = React.useCallback(
     (id: SupportSettingsSectionId, dirty: boolean) => {
@@ -334,14 +342,38 @@ export function SupportSettingsPageContent({
 
   const isConfigSection = CONFIGURATION_SECTION_IDS.has(activeSection)
 
+  React.useEffect(() => {
+    if (!isConfigSection) {
+      setFooterState(null)
+    }
+  }, [isConfigSection])
+
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-4 lg:h-[calc(100svh-8.75rem)] lg:overflow-hidden">
       <PageHeader
         title={t('settings.title')}
         description={t('settings.description')}
       />
 
       <SettingsWorkspace
+        className="min-h-0 flex-1"
+        footer={
+          isConfigSection && settings && footerState ? (
+            <SettingsSaveBar
+              isDirty={footerState.isDirty}
+              isSaving={footerState.isSaving}
+              canEdit={canManageSettings}
+              hasValidationError={footerState.hasValidationError}
+              onSave={() => void formsRef.current?.save()}
+              onDiscard={() => formsRef.current?.discard()}
+              saveLabel={t('settings.common.saveChanges')}
+              savingLabel={t('settings.common.saving')}
+              discardLabel={t('settings.common.discardChanges')}
+              unsavedLabel={t('settings.common.unsavedChanges')}
+              readOnlyLabel={t('settings.common.readOnlyHint')}
+            />
+          ) : undefined
+        }
         navigation={
           <SettingsNavigation
             groups={navGroups}
@@ -381,11 +413,14 @@ export function SupportSettingsPageContent({
             </Card>
           ) : (
             <SupportSettingsForms
+              formRef={formsRef}
               sectionId={activeSection}
               settings={settings}
               canEdit={canManageSettings}
               onDirtyChange={handleDirtyChange}
               onConflictRefetch={refetchSettings}
+              onFooterStateChange={setFooterState}
+              showInlineSaveBar={false}
             />
           )
         ) : null}

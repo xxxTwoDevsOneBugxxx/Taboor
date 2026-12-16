@@ -16,7 +16,9 @@ import { Input } from '#/components/ui/input'
 import { Label } from '#/components/ui/label'
 import { Spinner } from '#/components/ui/spinner'
 import { usersApi } from '#/feature/users/api/users-api'
-import { acceptInvitationSchema } from '#/feature/users/users-schema'
+import { usePublicPlatformConfig } from '#/feature/settings/hooks/use-platform-settings'
+import { createNewPasswordSchema } from '#/feature/auth/auth-schema'
+import { PasswordPolicyChecklist } from '#/feature/auth/Components/PasswordPolicyChecklist'
 
 interface AcceptInvitationSearch {
   token?: string
@@ -37,8 +39,10 @@ export const Route = createFileRoute('/accept-invitation')({
 function AcceptInvitationPage() {
   const { token } = Route.useSearch()
   const { t, i18n } = useTranslation('users')
+  const { t: tAuth } = useTranslation('auth')
   const navigate = useNavigate()
   const isRtl = i18n.dir() === 'rtl'
+  const { data: publicConfig } = usePublicPlatformConfig()
 
   const [newPassword, setNewPassword] = React.useState('')
   const [confirmPassword, setConfirmPassword] = React.useState('')
@@ -73,7 +77,10 @@ function AcceptInvitationPage() {
     setFieldErrors({})
     setServerError(null)
 
-    const parsed = acceptInvitationSchema.safeParse({
+    const parsed = createNewPasswordSchema(
+      tAuth,
+      publicConfig?.security,
+    ).safeParse({
       newPassword,
       confirmPassword,
     })
@@ -83,9 +90,7 @@ function AcceptInvitationPage() {
       for (const issue of parsed.error.issues) {
         const key = String(issue.path[0] ?? 'newPassword')
         if (!nextErrors[key]) {
-          nextErrors[key] = t(`form.validation.${issue.message}`, {
-            defaultValue: issue.message,
-          })
+          nextErrors[key] = issue.message
         }
       }
       setFieldErrors(nextErrors)
@@ -240,9 +245,10 @@ function AcceptInvitationPage() {
                       {fieldErrors.newPassword}
                     </p>
                   )}
-                  <p className="text-xs text-muted-foreground">
-                    {t('publicInvitation.passwordRules')}
-                  </p>
+                  <PasswordPolicyChecklist
+                    password={newPassword}
+                    policy={publicConfig?.security}
+                  />
                 </div>
 
                 <div className="space-y-1.5">
