@@ -241,7 +241,7 @@ struct PhoneInputField: View {
                 // Country Code Pill (Egypt +20)
                 HStack(spacing: 6) {
                     Text("🇪🇬")
-                        .font(.system(size: 20))
+                        .font(.scaledSystem(size: 20))
                     Text("+20")
                         .font(.inter(14, .semiBold))
                         .foregroundColor(AppColors.deepTeal)
