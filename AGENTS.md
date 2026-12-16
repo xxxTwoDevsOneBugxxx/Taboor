@@ -27,7 +27,6 @@ This document serves as the single source of truth for architectural standards, 
 ---
 
 ### Core Workflow & Agent Behavior Rules
-* ⚠️ **NO AUTONOMOUS COMMITS**: AI agents must **NEVER** execute `git commit` or `git push`. The developer reviews changes and commits manually via **JetBrains Rider**.
 * 🛡️ **NO CODE REMOVAL BEFORE FULL REPLACEMENT**: Legacy code, services, or files must never be deleted until 100% of their functionality has been verified as implemented and compiling in the new vertical slices.
 * 🚀 **CI/CD DEPLOYMENT**: Production releases are automated via GitHub Actions (`deploy-api.yml`) deploying to RunASP.net IIS via WebDeploy upon merging into the `main` branch.
 
