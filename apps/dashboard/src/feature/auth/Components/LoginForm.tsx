@@ -8,7 +8,8 @@ import {
 } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { CheckCircle2, Eye, EyeOff } from 'lucide-react'
+import { isAxiosError } from 'axios'
+import { CheckCircle2, Eye, EyeOff, Info } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useLogin } from '../hooks/use-login'
 import { Controller, useForm } from 'react-hook-form'
@@ -18,6 +19,7 @@ import type { LoginFormValues } from '../auth-schema'
 import { Spinner } from '#/components/ui/spinner'
 import { useTranslation } from 'react-i18next'
 import { isPlatformAdmin, isEndUser } from '#/lib/isPlatformAdmin'
+import { usePublicPlatformConfig } from '#/feature/settings/hooks/use-platform-settings'
 
 interface LoginFormProps {
   initialEmail?: string
@@ -30,6 +32,9 @@ export default function LoginForm({ initialEmail, status }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [notAuthorized, setNotAuthorized] = useState(false)
   const { t } = useTranslation('auth')
+  const { data: publicConfig } = usePublicPlatformConfig()
+  const emailPasswordDisabled =
+    publicConfig?.authentication?.emailPasswordEnabled === false
 
   const resolver = useMemo(() => zodResolver(createLoginSchema(t)), [t])
 
@@ -98,6 +103,16 @@ export default function LoginForm({ initialEmail, status }: LoginFormProps) {
                 ? t('setPassword.successBanner')
                 : t('resetPassword.successBanner')}
             </span>
+          </div>
+        )}
+
+        {emailPasswordDisabled && (
+          <div
+            className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-ink"
+            role="status"
+          >
+            <Info className="mt-0.5 size-4 shrink-0 text-amber-600" />
+            <span>{t('form.emailPasswordDisabledNotice')}</span>
           </div>
         )}
 
@@ -209,7 +224,11 @@ export default function LoginForm({ initialEmail, status }: LoginFormProps) {
 
           {login.isError && !notAuthorized && (
             <p className="text-sm text-destructive" role="alert">
-              {t('form.invalidCredentials')}
+              {isAxiosError(login.error) &&
+              login.error.response?.status === 403 &&
+              typeof login.error.response.data?.message === 'string'
+                ? login.error.response.data.message
+                : t('form.invalidCredentials')}
             </p>
           )}
         </form>

@@ -1,19 +1,20 @@
-export function formatReportCurrency(amount: number, isArabic: boolean): string {
-  const formattedNumber = new Intl.NumberFormat(
-    isArabic ? 'ar-EG-u-nu-latn' : 'en-US',
-    {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    },
-  ).format(amount)
+import {
+  formatPlatformCurrency,
+  formatPlatformNumber,
+  getActivePlatformLocalization,
+} from '#/lib/platform-format'
 
-  return isArabic ? `${formattedNumber} ج.م.` : `EGP ${formattedNumber}`
+export function formatReportCurrency(amount: number, isArabic: boolean): string {
+  return formatPlatformCurrency(amount, isArabic ? 'ar' : 'en')
 }
 
 export function formatReportNumber(amount: number, isArabic: boolean): string {
-  return new Intl.NumberFormat(isArabic ? 'ar-EG-u-nu-latn' : 'en-US', {
-    maximumFractionDigits: 0,
-  }).format(amount)
+  return formatPlatformNumber(
+    amount,
+    isArabic ? 'ar' : 'en',
+    getActivePlatformLocalization(),
+    { maximumFractionDigits: 0 },
+  )
 }
 
 export function formatLandingMetric(
@@ -28,23 +29,29 @@ export function formatLandingMetric(
   unitPart?: string
 } {
   const buildCurrency = (amount: number) => {
-    const formattedNumber = new Intl.NumberFormat(
-      isArabic ? 'ar-EG-u-nu-latn' : 'en-US',
+    const formattedNumber = formatPlatformNumber(
+      amount,
+      isArabic ? 'ar' : 'en',
+      getActivePlatformLocalization(),
       {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       },
-    ).format(amount)
+    )
+    const activeCurrency = (
+      getActivePlatformLocalization().defaultCurrency || 'EGP'
+    ).toUpperCase()
+    const unit = activeCurrency === 'EGP' ? (isArabic ? 'ج.م.' : 'EGP') : activeCurrency
 
     return isArabic
       ? {
-          text: `${formattedNumber} ج.م.`,
+          text: `${formattedNumber} ${unit}`,
           isNumericOrCurrency: true,
           numericPart: formattedNumber,
-          unitPart: 'ج.م.',
+          unitPart: unit,
         }
       : {
-          text: `EGP ${formattedNumber}`,
+          text: `${unit} ${formattedNumber}`,
           isNumericOrCurrency: true,
         }
   }

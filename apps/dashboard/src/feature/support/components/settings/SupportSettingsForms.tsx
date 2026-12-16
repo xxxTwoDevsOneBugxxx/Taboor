@@ -25,6 +25,7 @@ import {
   Type,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { getOrderedWeekDays } from '#/lib/platform-format'
 import {
   SettingsGroup,
   SettingsPageHeader,
@@ -69,12 +70,26 @@ import {
 } from './support-settings-config'
 import type {DayKey, SlaTargetsMap, SupportSettingsSectionId, WeeklyWorkingHours} from './support-settings-config';
 
+export interface SupportSettingsFormsHandle {
+  save: () => Promise<void>
+  discard: () => void
+}
+
+export interface SupportSettingsFooterState {
+  isDirty: boolean
+  isSaving: boolean
+  hasValidationError: boolean
+}
+
 interface SupportSettingsFormsProps {
   sectionId: SupportSettingsSectionId
   settings: SupportSettingsDto
   canEdit: boolean
   onDirtyChange: (sectionId: SupportSettingsSectionId, dirty: boolean) => void
   onConflictRefetch: () => Promise<unknown>
+  formRef?: React.Ref<SupportSettingsFormsHandle>
+  onFooterStateChange?: (state: SupportSettingsFooterState | null) => void
+  showInlineSaveBar?: boolean
 }
 
 function getSectionMeta(sectionId: SupportSettingsSectionId): {
@@ -152,6 +167,9 @@ export function SupportSettingsForms({
   canEdit,
   onDirtyChange,
   onConflictRefetch,
+  formRef,
+  onFooterStateChange,
+  showInlineSaveBar = true,
 }: SupportSettingsFormsProps) {
   const { t } = useTranslation('support')
   const updateSettings = useUpdateSupportSettings()
@@ -330,10 +348,34 @@ export function SupportSettingsForms({
     }
   }
 
-  const handleDiscard = () => {
+  const handleDiscard = React.useCallback(() => {
     syncFromSettings(settings)
     onDirtyChange(sectionId, false)
-  }
+  }, [onDirtyChange, sectionId, settings, syncFromSettings])
+
+  React.useImperativeHandle(formRef, () => ({
+    save: handleSave,
+    discard: handleDiscard,
+  }))
+
+  React.useEffect(() => {
+    onFooterStateChange?.({
+      isDirty,
+      isSaving: updateSettings.isPending,
+      hasValidationError,
+    })
+  }, [
+    hasValidationError,
+    isDirty,
+    onFooterStateChange,
+    updateSettings.isPending,
+  ])
+
+  React.useEffect(() => {
+    return () => {
+      onFooterStateChange?.(null)
+    }
+  }, [onFooterStateChange])
 
   const setNum = (key: keyof SupportSettingsDto, value: string) => {
     const parsed = value === '' ? Number.NaN : Number(value)
@@ -660,7 +702,9 @@ export function SupportSettingsForms({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {DAY_KEYS.map((day) => {
+                  {getOrderedWeekDays()
+                    .map((d) => d.toLowerCase() as DayKey)
+                    .map((day) => {
                     const row = weeklyHours[day]
                     return (
                       <TableRow key={day}>
@@ -1104,19 +1148,21 @@ export function SupportSettingsForms({
         </div>
       ) : null}
 
-      <SettingsSaveBar
-        isDirty={isDirty}
-        isSaving={updateSettings.isPending}
-        canEdit={canEdit}
-        hasValidationError={hasValidationError}
-        onSave={handleSave}
-        onDiscard={handleDiscard}
-        saveLabel={t('settings.common.saveChanges')}
-        savingLabel={t('settings.common.saving')}
-        discardLabel={t('settings.common.discardChanges')}
-        unsavedLabel={t('settings.common.unsavedChanges')}
-        readOnlyLabel={t('settings.common.readOnlyHint')}
-      />
+      {showInlineSaveBar ? (
+        <SettingsSaveBar
+          isDirty={isDirty}
+          isSaving={updateSettings.isPending}
+          canEdit={canEdit}
+          hasValidationError={hasValidationError}
+          onSave={handleSave}
+          onDiscard={handleDiscard}
+          saveLabel={t('settings.common.saveChanges')}
+          savingLabel={t('settings.common.saving')}
+          discardLabel={t('settings.common.discardChanges')}
+          unsavedLabel={t('settings.common.unsavedChanges')}
+          readOnlyLabel={t('settings.common.readOnlyHint')}
+        />
+      ) : null}
     </div>
   )
 }
