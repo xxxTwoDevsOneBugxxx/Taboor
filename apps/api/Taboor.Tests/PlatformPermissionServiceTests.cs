@@ -32,6 +32,9 @@ public class PlatformPermissionServiceTests : IAsyncLifetime
     {
         await using var db = new ApplicationDbContext(_dbOptions);
         await db.Database.EnsureCreatedAsync();
+        db.SystemCacheVersions.Add(Taboor_Domain.Entities.Billing.SystemCacheVersion.Create(
+            Taboor_Domain.Entities.Billing.SystemCacheVersion.PlatformPermissionsKey, 1));
+        await db.SaveChangesAsync();
     }
 
     public async Task DisposeAsync()
@@ -153,7 +156,8 @@ public class PlatformPermissionServiceTests : IAsyncLifetime
         Assert.True(await service.HasPermissionAsync(user.Id, Permissions.Tenants.View));
 
         // Invalidate -> immediately reflects DB removal
-        service.InvalidateAll();
+        await service.IncrementVersionAsync();
+        service.InvalidateLocalCache();
         Assert.False(await service.HasPermissionAsync(user.Id, Permissions.Tenants.View));
     }
 

@@ -188,7 +188,8 @@ public class ExportsProvidersAndSecurityTests(TaboorApiFactory factory) : IClass
             var r = await rm.FindByIdAsync(analystRole.Id);
             var claim = (await rm.GetClaimsAsync(r!)).First(c => c.Value == Permissions.Tenants.Export);
             await rm.RemoveClaimAsync(r!, claim);
-            perms.InvalidateAll();
+            await perms.IncrementVersionAsync();
+            perms.InvalidateLocalCache();
         }
 
         var revokedDownload = await analystClient.PostAsJsonAsync("/api/exports/download", new DownloadExportRequest(
