@@ -45,12 +45,14 @@ try
     }
     Directory.CreateDirectory(dataProtectionKeyPath);
     builder.Services.AddDataProtection()
+        .SetApplicationName("Taboor")
         .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeyPath));
 }
 catch (Exception ex)
 {
     // Unwritable key path on the host -> use default key storage so startup never fails.
-    builder.Services.AddDataProtection();
+    builder.Services.AddDataProtection()
+        .SetApplicationName("Taboor");
     Console.Error.WriteLine($"DataProtection key path unavailable, using default key storage: {ex.Message}");
 }
 
