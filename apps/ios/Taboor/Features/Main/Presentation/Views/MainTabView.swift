@@ -93,10 +93,20 @@ public struct FloatingBottomDockView: View {
                         }
                         .frame(height: 3)
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(tab.title(isArabic: localization.isArabic))
+                .accessibilityValue(selectedTab == tab ? (localization.isArabic ? "محدد" : "Selected") : "")
+                .accessibilityHint(
+                    tab == .alerts && dataService.unreadAlertsCount > 0
+                        ? (localization.isArabic
+                            ? "لديك \(dataService.unreadAlertsCount) تنبيه غير مقروء"
+                            : "\(dataService.unreadAlertsCount) unread alerts")
+                        : ""
+                )
+                .accessibilityAddTraits(selectedTab == tab ? .isSelected : [])
             }
         }
         .padding(.vertical, 10)
@@ -118,6 +128,7 @@ struct MainTabView: View {
     let onLogout: () -> Void
 
     @State private var selectedTab: TaboorTab = .home
+    @State private var loadedTabs: Set<TaboorTab> = [.home]
     @StateObject private var dataService = QueueDataService.shared
     @ObservedObject private var localization = LocalizationManager.shared
     @Namespace private var tabAnimation
@@ -129,37 +140,33 @@ struct MainTabView: View {
                 let width = proxy.size.width
 
                 ZStack {
-                    tabContent(tab: .home, width: width) {
-                        HomeTabView(
-                            selectedTab: $selectedTab,
-                            onNavigateToQueue: {
-                                withAnimation(.timingCurve(0.65, 0, 0.35, 1, duration: 0.32)) {
-                                    selectedTab = .queue
-                                }
-                            },
-                            onNavigateToProfile: {
-                                withAnimation(.timingCurve(0.65, 0, 0.35, 1, duration: 0.32)) {
-                                    selectedTab = .profile
-                                }
-                            },
-                            onNavigateToAlerts: {
-                                withAnimation(.timingCurve(0.65, 0, 0.35, 1, duration: 0.32)) {
-                                    selectedTab = .alerts
-                                }
-                            }
-                        )
+                    if loadedTabs.contains(.home) {
+                        tabContent(tab: .home, width: width) {
+                            HomeTabView(
+                                selectedTab: $selectedTab,
+                                onNavigateToQueue: { selectTab(.queue) },
+                                onNavigateToProfile: { selectTab(.profile) },
+                                onNavigateToAlerts: { selectTab(.alerts) }
+                            )
+                        }
                     }
 
-                    tabContent(tab: .queue, width: width) {
-                        QueueTabView(selectedTab: $selectedTab)
+                    if loadedTabs.contains(.queue) {
+                        tabContent(tab: .queue, width: width) {
+                            QueueTabView(selectedTab: $selectedTab)
+                        }
                     }
 
-                    tabContent(tab: .alerts, width: width) {
-                        AlertsTabView(selectedTab: $selectedTab)
+                    if loadedTabs.contains(.alerts) {
+                        tabContent(tab: .alerts, width: width) {
+                            AlertsTabView(selectedTab: $selectedTab)
+                        }
                     }
 
-                    tabContent(tab: .profile, width: width) {
-                        ProfileTabView(selectedTab: $selectedTab, onLogout: onLogout)
+                    if loadedTabs.contains(.profile) {
+                        tabContent(tab: .profile, width: width) {
+                            ProfileTabView(selectedTab: $selectedTab, onLogout: onLogout)
+                        }
                     }
                 }
                 .clipped()
@@ -169,7 +176,7 @@ struct MainTabView: View {
 
             // Single Persistent Floating Bottom Dock
             if !dataService.isTabBarHidden {
-                FloatingBottomDockView(selectedTab: $selectedTab, animation: tabAnimation)
+                FloatingBottomDockView(selectedTab: tabSelection, animation: tabAnimation)
                     .padding(.bottom, 20)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .zIndex(100)
@@ -179,7 +186,6 @@ struct MainTabView: View {
         .background(AppColors.screenBackground.ignoresSafeArea())
         .ignoresSafeArea()
         .environment(\.layoutDirection, localization.layoutDirection)
-        .id(localization.currentLanguage)
         .fullScreenCover(isPresented: $dataService.showLiveTracking) {
             LiveQueueTrackingView()
         }
@@ -198,19 +204,41 @@ struct MainTabView: View {
                 dataService.shouldNavigateToQueueTab = false
             }
         }
+        .onChange(of: selectedTab) { _, tab in
+            // Also covers tab changes initiated by the floating dock or deep links.
+            loadedTabs.insert(tab)
+        }
         .onAppear {
+            dataService.activateFavoriteAccount(userID: AuthRepository.shared.getSavedUser()?.id)
             if let tab = dataService.requestedTab {
-                selectedTab = tab
+                selectTab(tab)
                 dataService.requestedTab = nil
             }
         }
         .onChange(of: dataService.requestedTab) { _, tab in
             if let tab = tab {
-                selectedTab = tab
+                selectTab(tab)
                 dataService.isTabBarHidden = false
                 dataService.requestedTab = nil
             }
         }
+    }
+
+    private func selectTab(_ tab: TaboorTab) {
+        loadedTabs.insert(tab)
+        withAnimation(.timingCurve(0.65, 0, 0.35, 1, duration: 0.32)) {
+            selectedTab = tab
+        }
+    }
+
+    private var tabSelection: Binding<TaboorTab> {
+        Binding(
+            get: { selectedTab },
+            set: { tab in
+                loadedTabs.insert(tab)
+                selectedTab = tab
+            }
+        )
     }
 
     // MARK: - Mahfazti-style Horizontal Page Item
