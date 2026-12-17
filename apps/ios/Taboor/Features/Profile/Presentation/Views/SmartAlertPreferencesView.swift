@@ -57,7 +57,7 @@ public struct SmartAlertPreferencesView: View {
                                     }) {
                                         VStack(spacing: 3) {
                                             Text("\(mins)")
-                                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                                .font(.scaledSystem(size: 16, weight: .bold, design: .rounded))
                                             Text(localization.isArabic ? "دقائق" : "mins")
                                                 .font(.app(10.5, .medium, isArabic: localization.isArabic))
                                         }

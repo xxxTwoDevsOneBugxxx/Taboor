@@ -368,7 +368,7 @@ public struct QueueTabView: View {
                                 .textCase(.uppercase)
 
                             Text(ticket.ticketNumber)
-                                .font(.system(size: 38, weight: .heavy, design: .rounded))
+                                .font(.scaledSystem(size: 38, weight: .heavy, design: .rounded))
                                 .foregroundColor(AppColors.ink)
                         }
 
@@ -390,7 +390,7 @@ public struct QueueTabView: View {
 
                             HStack(spacing: 5) {
                                 Text(ticket.scheduledTime ?? "04:30 م")
-                                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                                    .font(.scaledSystem(size: 22, weight: .heavy, design: .rounded))
                                     .foregroundColor(AppColors.teal)
 
                                 Image(systemName: "clock.fill")
@@ -432,7 +432,7 @@ public struct QueueTabView: View {
                                 .textCase(.uppercase)
 
                             Text(ticket.ticketNumber)
-                                .font(.system(size: 38, weight: .heavy, design: .rounded))
+                                .font(.scaledSystem(size: 38, weight: .heavy, design: .rounded))
                                 .foregroundColor(AppColors.ink)
                         }
 
@@ -458,7 +458,7 @@ public struct QueueTabView: View {
                                     .frame(width: 7, height: 7)
 
                                 Text(ticket.currentServing)
-                                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                                    .font(.scaledSystem(size: 22, weight: .heavy, design: .rounded))
                                     .foregroundColor(AppColors.teal)
                             }
 
@@ -987,7 +987,7 @@ public struct QueueTabView: View {
                 Spacer()
 
                 Text("\(dataService.history.count)")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.scaledSystem(size: 12, weight: .bold))
                     .foregroundColor(AppColors.textSecondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2.5)
@@ -995,7 +995,7 @@ public struct QueueTabView: View {
                     .clipShape(Capsule())
             }
 
-            VStack(spacing: 10) {
+            LazyVStack(spacing: 10) {
                 ForEach(dataService.history) { item in
                     HStack(spacing: 12) {
                         // Icon Squircle
@@ -1037,7 +1037,7 @@ public struct QueueTabView: View {
                         // Ticket & Status Pill
                         VStack(alignment: .trailing, spacing: 4) {
                             Text("#\(item.ticketNumber)")
-                                .font(.system(size: 14, weight: .black, design: .rounded))
+                                .font(.scaledSystem(size: 14, weight: .black, design: .rounded))
                                 .foregroundColor(AppColors.ink)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 2)

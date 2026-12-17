@@ -155,7 +155,7 @@ public struct TicketHistoryView: View {
 
                         if !dataService.history.isEmpty {
                             Text("\(dataService.history.count)")
-                                .font(.system(size: 9, weight: .heavy, design: .rounded))
+                                .font(.scaledSystem(size: 9, weight: .heavy, design: .rounded))
                                 .foregroundColor(.white)
                                 .frame(minWidth: 14, minHeight: 14)
                                 .background(AppColors.teal)
@@ -332,7 +332,7 @@ public struct TicketHistoryView: View {
                     Image(systemName: "number")
                         .font(.system(size: 11, weight: .bold))
                     Text(item.ticketNumber)
-                        .font(.system(size: 14, weight: .black, design: .rounded))
+                        .font(.scaledSystem(size: 14, weight: .black, design: .rounded))
                 }
                 .foregroundColor(AppColors.teal)
                 .padding(.horizontal, 10)
