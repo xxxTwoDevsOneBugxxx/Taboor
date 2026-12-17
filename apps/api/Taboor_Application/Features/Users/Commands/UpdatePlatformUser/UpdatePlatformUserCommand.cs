@@ -1,3 +1,4 @@
+using System.Data;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -132,6 +133,8 @@ public class UpdatePlatformUserCommandHandler(
                     await UserDomainHelpers.EnsureNotLastPlatformAdminAsync(context, user.Id, ct);
                 }
 
+                await using var tx = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+
                 var toRemove = await context.UserRoles
                     .Where(ur => ur.UserId == user.Id && !targetSet.Contains(ur.RoleId))
                     .ToListAsync(ct);
@@ -143,9 +146,6 @@ public class UpdatePlatformUserCommandHandler(
                     .ToList();
                 context.UserRoles.AddRange(toAdd);
 
-                await context.SaveChangesAsync(ct);
-                permissionService.InvalidateAll();
-
                 await auditLogService.WriteAsync(new AuditLogEntry(
                     Action: "User.RolesUpdated",
                     EntityType: "User",
@@ -154,7 +154,13 @@ public class UpdatePlatformUserCommandHandler(
                     NewValues: new Dictionary<string, object?>
                     {
                         ["roles"] = targetRoles.Select(r => r.Name).ToList()
-                    }), saveChanges: true, ct: ct);
+                    }), saveChanges: false, ct: ct);
+
+                await context.SaveChangesAsync(ct);
+                await permissionService.IncrementVersionAsync(ct);
+                await tx.CommitAsync(ct);
+
+                permissionService.InvalidateLocalCache();
             }
         }
 

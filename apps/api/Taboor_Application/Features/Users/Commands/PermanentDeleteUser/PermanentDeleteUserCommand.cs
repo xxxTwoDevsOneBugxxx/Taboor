@@ -201,6 +201,7 @@ public class PermanentDeleteUserCommandHandler(
                 ct: ct);
 
             await context.SaveChangesAsync(ct);
+            await permissionService.IncrementVersionAsync(ct);
             await transaction.CommitAsync(ct);
         }
         catch (AppException)
@@ -217,7 +218,7 @@ public class PermanentDeleteUserCommandHandler(
         }
 
         sessionValidationService.InvalidateUser(userId);
-        permissionService.InvalidateAll();
+        permissionService.InvalidateLocalCache();
 
         return Unit.Value;
     }

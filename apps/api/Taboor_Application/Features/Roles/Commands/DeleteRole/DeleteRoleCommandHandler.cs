@@ -75,13 +75,13 @@ public class DeleteRoleCommandHandler(
             .Where(rc => rc.RoleId == roleId)
             .ToListAsync(ct);
 
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         if (claims.Count > 0)
         {
             context.RoleClaims.RemoveRange(claims);
             await context.SaveChangesAsync(ct);
         }
 
-        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         try
         {
             var result = await roleManager.DeleteAsync(role);
@@ -121,8 +121,9 @@ public class DeleteRoleCommandHandler(
             ResourceNameSnapshot: roleName,
             Scope: HistoryScope.Platform), ct: ct);
 
+        await permissionService.IncrementVersionAsync(ct);
         await transaction.CommitAsync(ct);
-        permissionService.InvalidateAll();
+        permissionService.InvalidateLocalCache();
 
         logger.LogInformation(
             "Audit: RoleDeleted | ActorUserId={ActorUserId} | RoleId={RoleId} | RoleName={RoleName} | RemovedClaimsCount={RemovedClaimsCount} | TimestampUtc={TimestampUtc}",

@@ -101,8 +101,9 @@ public class UpdateRoleCommandHandler(
                 Scope: HistoryScope.Platform), ct: ct);
         }
 
+        await permissionService.IncrementVersionAsync(ct);
         await transaction.CommitAsync(ct);
-        permissionService.InvalidateAll();
+        permissionService.InvalidateLocalCache();
 
         logger.LogInformation(
             "Audit: RoleUpdated | ActorUserId={ActorUserId} | RoleId={RoleId} | OldName={OldName} | NewName={NewName} | OldDescription={OldDescription} | NewDescription={NewDescription} | TimestampUtc={TimestampUtc}",

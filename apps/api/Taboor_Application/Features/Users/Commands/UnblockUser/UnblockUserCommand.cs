@@ -1,3 +1,4 @@
+using System.Data;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
@@ -31,11 +32,9 @@ public class UnblockUserCommandHandler(
         var prevReason = user.BlockReason;
         var prevUntil = user.BlockedUntil;
 
-        user.ClearBlock();
-        await context.SaveChangesAsync(ct);
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
 
-        sessionValidationService.InvalidateUser(user.Id);
-        permissionService.InvalidateAll();
+        user.ClearBlock();
 
         await auditLogService.WriteAsync(new AuditLogEntry(
             Action: "User.Unblocked",
@@ -46,7 +45,14 @@ public class UnblockUserCommandHandler(
             {
                 ["reason"] = prevReason,
                 ["blockedUntil"] = prevUntil
-            }), saveChanges: true, ct: ct);
+            }), saveChanges: false, ct: ct);
+
+        await context.SaveChangesAsync(ct);
+        await permissionService.IncrementVersionAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        sessionValidationService.InvalidateUser(user.Id);
+        permissionService.InvalidateLocalCache();
 
         return Unit.Value;
     }

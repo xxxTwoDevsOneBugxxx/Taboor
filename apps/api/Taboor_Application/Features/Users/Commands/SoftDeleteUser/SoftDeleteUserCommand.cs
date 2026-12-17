@@ -1,3 +1,4 @@
+using System.Data;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
@@ -82,9 +83,7 @@ public class SoftDeleteUserCommandHandler(
             }
         }
 
-        await context.SaveChangesAsync(ct);
-        sessionValidationService.InvalidateUser(user.Id);
-        permissionService.InvalidateAll();
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
 
         await auditLogService.WriteAsync(new AuditLogEntry(
             Action: "User.SoftDeleted",
@@ -92,8 +91,15 @@ public class SoftDeleteUserCommandHandler(
             EntityId: user.Id,
             TargetUserId: user.Id,
             NewValues: new Dictionary<string, object?> { ["email"] = user.Email }),
-            saveChanges: true,
+            saveChanges: false,
             ct: ct);
+
+        await context.SaveChangesAsync(ct);
+        await permissionService.IncrementVersionAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        sessionValidationService.InvalidateUser(user.Id);
+        permissionService.InvalidateLocalCache();
 
         return Unit.Value;
     }

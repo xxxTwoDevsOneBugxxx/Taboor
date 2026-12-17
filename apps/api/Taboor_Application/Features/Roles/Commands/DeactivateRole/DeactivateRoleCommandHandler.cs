@@ -77,10 +77,11 @@ public class DeactivateRoleCommandHandler(
             ResourceNameSnapshot: role.Name,
             Scope: HistoryScope.Platform), ct: ct);
 
+        await permissionService.IncrementVersionAsync(ct);
         await transaction.CommitAsync(ct);
 
         // Immediately revoke effective permissions for existing JWT holders
-        permissionService.InvalidateAll();
+        permissionService.InvalidateLocalCache();
 
         logger.LogInformation(
             "Audit: RoleDeactivated | ActorUserId={ActorUserId} | RoleId={RoleId} | RoleName={RoleName} | TimestampUtc={TimestampUtc}",

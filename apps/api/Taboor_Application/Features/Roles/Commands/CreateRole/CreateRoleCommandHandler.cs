@@ -102,8 +102,9 @@ public class CreateRoleCommandHandler(
             ResourceNameSnapshot: role.Name ?? trimmedName,
             Scope: HistoryScope.Platform), ct: ct);
 
+        await permissionService.IncrementVersionAsync(ct);
         await transaction.CommitAsync(ct);
-        permissionService.InvalidateAll();
+        permissionService.InvalidateLocalCache();
 
         logger.LogInformation(
             "Audit: RoleCreated | ActorUserId={ActorUserId} | RoleId={RoleId} | RoleName={RoleName} | PermissionsCount={PermissionsCount} | TimestampUtc={TimestampUtc}",

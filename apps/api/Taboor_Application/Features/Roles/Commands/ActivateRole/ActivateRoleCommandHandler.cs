@@ -68,8 +68,9 @@ public class ActivateRoleCommandHandler(
             ResourceNameSnapshot: role.Name,
             Scope: HistoryScope.Platform), ct: ct);
 
+        await permissionService.IncrementVersionAsync(ct);
         await transaction.CommitAsync(ct);
-        permissionService.InvalidateAll();
+        permissionService.InvalidateLocalCache();
 
         logger.LogInformation(
             "Audit: RoleActivated | ActorUserId={ActorUserId} | RoleId={RoleId} | RoleName={RoleName} | TimestampUtc={TimestampUtc}",

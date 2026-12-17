@@ -1,4 +1,5 @@
 using FluentValidation;
+using System.Data;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
@@ -61,6 +62,8 @@ public class BlockUserCommandHandler(
         var prevUntil = user.BlockedUntil;
         var blockedUntilUtc = request.BlockedUntil?.ToUniversalTime();
 
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+
         user.ApplyBlock(blockedUntilUtc, request.Reason, currentUserService.UserId);
 
         var activeTokens = await context.RefreshTokens
@@ -70,11 +73,6 @@ public class BlockUserCommandHandler(
         {
             rt.Revoke(currentUserService.UserId, "Account blocked");
         }
-
-        await context.SaveChangesAsync(ct);
-
-        sessionValidationService.InvalidateUser(user.Id);
-        permissionService.InvalidateAll();
 
         await auditLogService.WriteAsync(new AuditLogEntry(
             Action: wasBlocked ? "User.BlockDurationUpdated" : "User.Blocked",
@@ -86,7 +84,14 @@ public class BlockUserCommandHandler(
             {
                 ["reason"] = user.BlockReason,
                 ["blockedUntil"] = user.BlockedUntil
-            }), saveChanges: true, ct: ct);
+            }), saveChanges: false, ct: ct);
+
+        await context.SaveChangesAsync(ct);
+        await permissionService.IncrementVersionAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        sessionValidationService.InvalidateUser(user.Id);
+        permissionService.InvalidateLocalCache();
 
         return Unit.Value;
     }
