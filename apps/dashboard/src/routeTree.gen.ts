@@ -35,6 +35,15 @@ import { Route as AuthenticatedDashboardReportsRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardServicesRouteImport } from './routes/_authenticated/dashboard/services'
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard/settings'
 import { Route as AuthenticatedDashboardSupportRouteImport } from './routes/_authenticated/dashboard/support'
+import { Route as AuthenticatedPlatformAdminBillingIndexRouteImport } from './routes/_authenticated/_platformAdmin/billing/index'
+import { Route as AuthenticatedPlatformAdminBillingDisputesRouteImport } from './routes/_authenticated/_platformAdmin/billing/disputes'
+import { Route as AuthenticatedPlatformAdminBillingGatewaysRouteImport } from './routes/_authenticated/_platformAdmin/billing/gateways'
+import { Route as AuthenticatedPlatformAdminBillingInvoicesRouteImport } from './routes/_authenticated/_platformAdmin/billing/invoices'
+import { Route as AuthenticatedPlatformAdminBillingJobsRouteImport } from './routes/_authenticated/_platformAdmin/billing/jobs'
+import { Route as AuthenticatedPlatformAdminBillingPaymentsRouteImport } from './routes/_authenticated/_platformAdmin/billing/payments'
+import { Route as AuthenticatedPlatformAdminBillingReconciliationRouteImport } from './routes/_authenticated/_platformAdmin/billing/reconciliation'
+import { Route as AuthenticatedPlatformAdminBillingRefundsRouteImport } from './routes/_authenticated/_platformAdmin/billing/refunds'
+import { Route as AuthenticatedPlatformAdminBillingSettingsRouteImport } from './routes/_authenticated/_platformAdmin/billing/settings'
 import { Route as AuthenticatedPlatformAdminPlatformReportsIndexRouteImport } from './routes/_authenticated/_platformAdmin/platform-reports/index'
 import { Route as AuthenticatedPlatformAdminPlatformReportsCommercialRouteImport } from './routes/_authenticated/_platformAdmin/platform-reports/commercial'
 import { Route as AuthenticatedPlatformAdminPlatformReportsFeaturesRouteImport } from './routes/_authenticated/_platformAdmin/platform-reports/features'
@@ -197,6 +206,60 @@ const AuthenticatedDashboardSupportRoute =
     path: '/dashboard/support',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPlatformAdminBillingIndexRoute =
+  AuthenticatedPlatformAdminBillingIndexRouteImport.update({
+    id: '/billing/',
+    path: '/billing/',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminBillingDisputesRoute =
+  AuthenticatedPlatformAdminBillingDisputesRouteImport.update({
+    id: '/billing/disputes',
+    path: '/billing/disputes',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminBillingGatewaysRoute =
+  AuthenticatedPlatformAdminBillingGatewaysRouteImport.update({
+    id: '/billing/gateways',
+    path: '/billing/gateways',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminBillingInvoicesRoute =
+  AuthenticatedPlatformAdminBillingInvoicesRouteImport.update({
+    id: '/billing/invoices',
+    path: '/billing/invoices',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminBillingJobsRoute =
+  AuthenticatedPlatformAdminBillingJobsRouteImport.update({
+    id: '/billing/jobs',
+    path: '/billing/jobs',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminBillingPaymentsRoute =
+  AuthenticatedPlatformAdminBillingPaymentsRouteImport.update({
+    id: '/billing/payments',
+    path: '/billing/payments',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminBillingReconciliationRoute =
+  AuthenticatedPlatformAdminBillingReconciliationRouteImport.update({
+    id: '/billing/reconciliation',
+    path: '/billing/reconciliation',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminBillingRefundsRoute =
+  AuthenticatedPlatformAdminBillingRefundsRouteImport.update({
+    id: '/billing/refunds',
+    path: '/billing/refunds',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminBillingSettingsRoute =
+  AuthenticatedPlatformAdminBillingSettingsRouteImport.update({
+    id: '/billing/settings',
+    path: '/billing/settings',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
 const AuthenticatedPlatformAdminPlatformReportsIndexRoute =
   AuthenticatedPlatformAdminPlatformReportsIndexRouteImport.update({
     id: '/platform-reports/',
@@ -307,6 +370,14 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/billing/disputes': typeof AuthenticatedPlatformAdminBillingDisputesRoute
+  '/billing/gateways': typeof AuthenticatedPlatformAdminBillingGatewaysRoute
+  '/billing/invoices': typeof AuthenticatedPlatformAdminBillingInvoicesRoute
+  '/billing/jobs': typeof AuthenticatedPlatformAdminBillingJobsRoute
+  '/billing/payments': typeof AuthenticatedPlatformAdminBillingPaymentsRoute
+  '/billing/reconciliation': typeof AuthenticatedPlatformAdminBillingReconciliationRoute
+  '/billing/refunds': typeof AuthenticatedPlatformAdminBillingRefundsRoute
+  '/billing/settings': typeof AuthenticatedPlatformAdminBillingSettingsRoute
   '/platform-reports/commercial': typeof AuthenticatedPlatformAdminPlatformReportsCommercialRoute
   '/platform-reports/features': typeof AuthenticatedPlatformAdminPlatformReportsFeaturesRoute
   '/platform-reports/plans': typeof AuthenticatedPlatformAdminPlatformReportsPlansRoute
@@ -319,6 +390,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/queues/completed': typeof AuthenticatedDashboardQueuesCompletedRoute
   '/dashboard/queues/now-serving': typeof AuthenticatedDashboardQueuesNowServingRoute
   '/dashboard/queues/scheduled': typeof AuthenticatedDashboardQueuesScheduledRoute
+  '/billing/': typeof AuthenticatedPlatformAdminBillingIndexRoute
   '/platform-reports/': typeof AuthenticatedPlatformAdminPlatformReportsIndexRoute
   '/support-tickets/': typeof AuthenticatedPlatformAdminSupportTicketsIndexRoute
 }
@@ -347,6 +419,14 @@ export interface FileRoutesByTo {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/billing/disputes': typeof AuthenticatedPlatformAdminBillingDisputesRoute
+  '/billing/gateways': typeof AuthenticatedPlatformAdminBillingGatewaysRoute
+  '/billing/invoices': typeof AuthenticatedPlatformAdminBillingInvoicesRoute
+  '/billing/jobs': typeof AuthenticatedPlatformAdminBillingJobsRoute
+  '/billing/payments': typeof AuthenticatedPlatformAdminBillingPaymentsRoute
+  '/billing/reconciliation': typeof AuthenticatedPlatformAdminBillingReconciliationRoute
+  '/billing/refunds': typeof AuthenticatedPlatformAdminBillingRefundsRoute
+  '/billing/settings': typeof AuthenticatedPlatformAdminBillingSettingsRoute
   '/platform-reports/commercial': typeof AuthenticatedPlatformAdminPlatformReportsCommercialRoute
   '/platform-reports/features': typeof AuthenticatedPlatformAdminPlatformReportsFeaturesRoute
   '/platform-reports/plans': typeof AuthenticatedPlatformAdminPlatformReportsPlansRoute
@@ -359,6 +439,7 @@ export interface FileRoutesByTo {
   '/dashboard/queues/completed': typeof AuthenticatedDashboardQueuesCompletedRoute
   '/dashboard/queues/now-serving': typeof AuthenticatedDashboardQueuesNowServingRoute
   '/dashboard/queues/scheduled': typeof AuthenticatedDashboardQueuesScheduledRoute
+  '/billing': typeof AuthenticatedPlatformAdminBillingIndexRoute
   '/platform-reports': typeof AuthenticatedPlatformAdminPlatformReportsIndexRoute
   '/support-tickets': typeof AuthenticatedPlatformAdminSupportTicketsIndexRoute
 }
@@ -390,6 +471,14 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/support': typeof AuthenticatedDashboardSupportRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/_authenticated/_platformAdmin/billing/disputes': typeof AuthenticatedPlatformAdminBillingDisputesRoute
+  '/_authenticated/_platformAdmin/billing/gateways': typeof AuthenticatedPlatformAdminBillingGatewaysRoute
+  '/_authenticated/_platformAdmin/billing/invoices': typeof AuthenticatedPlatformAdminBillingInvoicesRoute
+  '/_authenticated/_platformAdmin/billing/jobs': typeof AuthenticatedPlatformAdminBillingJobsRoute
+  '/_authenticated/_platformAdmin/billing/payments': typeof AuthenticatedPlatformAdminBillingPaymentsRoute
+  '/_authenticated/_platformAdmin/billing/reconciliation': typeof AuthenticatedPlatformAdminBillingReconciliationRoute
+  '/_authenticated/_platformAdmin/billing/refunds': typeof AuthenticatedPlatformAdminBillingRefundsRoute
+  '/_authenticated/_platformAdmin/billing/settings': typeof AuthenticatedPlatformAdminBillingSettingsRoute
   '/_authenticated/_platformAdmin/platform-reports/commercial': typeof AuthenticatedPlatformAdminPlatformReportsCommercialRoute
   '/_authenticated/_platformAdmin/platform-reports/features': typeof AuthenticatedPlatformAdminPlatformReportsFeaturesRoute
   '/_authenticated/_platformAdmin/platform-reports/plans': typeof AuthenticatedPlatformAdminPlatformReportsPlansRoute
@@ -402,6 +491,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/queues/completed': typeof AuthenticatedDashboardQueuesCompletedRoute
   '/_authenticated/dashboard/queues/now-serving': typeof AuthenticatedDashboardQueuesNowServingRoute
   '/_authenticated/dashboard/queues/scheduled': typeof AuthenticatedDashboardQueuesScheduledRoute
+  '/_authenticated/_platformAdmin/billing/': typeof AuthenticatedPlatformAdminBillingIndexRoute
   '/_authenticated/_platformAdmin/platform-reports/': typeof AuthenticatedPlatformAdminPlatformReportsIndexRoute
   '/_authenticated/_platformAdmin/support-tickets/': typeof AuthenticatedPlatformAdminSupportTicketsIndexRoute
 }
@@ -432,6 +522,14 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/support'
     | '/dashboard/'
+    | '/billing/disputes'
+    | '/billing/gateways'
+    | '/billing/invoices'
+    | '/billing/jobs'
+    | '/billing/payments'
+    | '/billing/reconciliation'
+    | '/billing/refunds'
+    | '/billing/settings'
     | '/platform-reports/commercial'
     | '/platform-reports/features'
     | '/platform-reports/plans'
@@ -444,6 +542,7 @@ export interface FileRouteTypes {
     | '/dashboard/queues/completed'
     | '/dashboard/queues/now-serving'
     | '/dashboard/queues/scheduled'
+    | '/billing/'
     | '/platform-reports/'
     | '/support-tickets/'
   fileRoutesByTo: FileRoutesByTo
@@ -472,6 +571,14 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/support'
     | '/dashboard'
+    | '/billing/disputes'
+    | '/billing/gateways'
+    | '/billing/invoices'
+    | '/billing/jobs'
+    | '/billing/payments'
+    | '/billing/reconciliation'
+    | '/billing/refunds'
+    | '/billing/settings'
     | '/platform-reports/commercial'
     | '/platform-reports/features'
     | '/platform-reports/plans'
@@ -484,6 +591,7 @@ export interface FileRouteTypes {
     | '/dashboard/queues/completed'
     | '/dashboard/queues/now-serving'
     | '/dashboard/queues/scheduled'
+    | '/billing'
     | '/platform-reports'
     | '/support-tickets'
   id:
@@ -514,6 +622,14 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/support'
     | '/_authenticated/dashboard/'
+    | '/_authenticated/_platformAdmin/billing/disputes'
+    | '/_authenticated/_platformAdmin/billing/gateways'
+    | '/_authenticated/_platformAdmin/billing/invoices'
+    | '/_authenticated/_platformAdmin/billing/jobs'
+    | '/_authenticated/_platformAdmin/billing/payments'
+    | '/_authenticated/_platformAdmin/billing/reconciliation'
+    | '/_authenticated/_platformAdmin/billing/refunds'
+    | '/_authenticated/_platformAdmin/billing/settings'
     | '/_authenticated/_platformAdmin/platform-reports/commercial'
     | '/_authenticated/_platformAdmin/platform-reports/features'
     | '/_authenticated/_platformAdmin/platform-reports/plans'
@@ -526,6 +642,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/queues/completed'
     | '/_authenticated/dashboard/queues/now-serving'
     | '/_authenticated/dashboard/queues/scheduled'
+    | '/_authenticated/_platformAdmin/billing/'
     | '/_authenticated/_platformAdmin/platform-reports/'
     | '/_authenticated/_platformAdmin/support-tickets/'
   fileRoutesById: FileRoutesById
@@ -724,6 +841,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardSupportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/_platformAdmin/billing/': {
+      id: '/_authenticated/_platformAdmin/billing/'
+      path: '/billing'
+      fullPath: '/billing/'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminBillingIndexRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/billing/disputes': {
+      id: '/_authenticated/_platformAdmin/billing/disputes'
+      path: '/billing/disputes'
+      fullPath: '/billing/disputes'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminBillingDisputesRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/billing/gateways': {
+      id: '/_authenticated/_platformAdmin/billing/gateways'
+      path: '/billing/gateways'
+      fullPath: '/billing/gateways'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminBillingGatewaysRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/billing/invoices': {
+      id: '/_authenticated/_platformAdmin/billing/invoices'
+      path: '/billing/invoices'
+      fullPath: '/billing/invoices'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminBillingInvoicesRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/billing/jobs': {
+      id: '/_authenticated/_platformAdmin/billing/jobs'
+      path: '/billing/jobs'
+      fullPath: '/billing/jobs'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminBillingJobsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/billing/payments': {
+      id: '/_authenticated/_platformAdmin/billing/payments'
+      path: '/billing/payments'
+      fullPath: '/billing/payments'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminBillingPaymentsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/billing/reconciliation': {
+      id: '/_authenticated/_platformAdmin/billing/reconciliation'
+      path: '/billing/reconciliation'
+      fullPath: '/billing/reconciliation'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminBillingReconciliationRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/billing/refunds': {
+      id: '/_authenticated/_platformAdmin/billing/refunds'
+      path: '/billing/refunds'
+      fullPath: '/billing/refunds'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminBillingRefundsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/billing/settings': {
+      id: '/_authenticated/_platformAdmin/billing/settings'
+      path: '/billing/settings'
+      fullPath: '/billing/settings'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminBillingSettingsRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
     '/_authenticated/_platformAdmin/platform-reports/': {
       id: '/_authenticated/_platformAdmin/platform-reports/'
       path: '/platform-reports'
@@ -836,6 +1016,14 @@ interface AuthenticatedPlatformAdminRouteRouteChildren {
   AuthenticatedPlatformAdminSubscriptionsRoute: typeof AuthenticatedPlatformAdminSubscriptionsRoute
   AuthenticatedPlatformAdminTenantsRoute: typeof AuthenticatedPlatformAdminTenantsRoute
   AuthenticatedPlatformAdminUsersRoute: typeof AuthenticatedPlatformAdminUsersRoute
+  AuthenticatedPlatformAdminBillingDisputesRoute: typeof AuthenticatedPlatformAdminBillingDisputesRoute
+  AuthenticatedPlatformAdminBillingGatewaysRoute: typeof AuthenticatedPlatformAdminBillingGatewaysRoute
+  AuthenticatedPlatformAdminBillingInvoicesRoute: typeof AuthenticatedPlatformAdminBillingInvoicesRoute
+  AuthenticatedPlatformAdminBillingJobsRoute: typeof AuthenticatedPlatformAdminBillingJobsRoute
+  AuthenticatedPlatformAdminBillingPaymentsRoute: typeof AuthenticatedPlatformAdminBillingPaymentsRoute
+  AuthenticatedPlatformAdminBillingReconciliationRoute: typeof AuthenticatedPlatformAdminBillingReconciliationRoute
+  AuthenticatedPlatformAdminBillingRefundsRoute: typeof AuthenticatedPlatformAdminBillingRefundsRoute
+  AuthenticatedPlatformAdminBillingSettingsRoute: typeof AuthenticatedPlatformAdminBillingSettingsRoute
   AuthenticatedPlatformAdminPlatformReportsCommercialRoute: typeof AuthenticatedPlatformAdminPlatformReportsCommercialRoute
   AuthenticatedPlatformAdminPlatformReportsFeaturesRoute: typeof AuthenticatedPlatformAdminPlatformReportsFeaturesRoute
   AuthenticatedPlatformAdminPlatformReportsPlansRoute: typeof AuthenticatedPlatformAdminPlatformReportsPlansRoute
@@ -844,6 +1032,7 @@ interface AuthenticatedPlatformAdminRouteRouteChildren {
   AuthenticatedPlatformAdminPlatformReportsUsersRoute: typeof AuthenticatedPlatformAdminPlatformReportsUsersRoute
   AuthenticatedPlatformAdminSupportTicketsReportsRoute: typeof AuthenticatedPlatformAdminSupportTicketsReportsRoute
   AuthenticatedPlatformAdminSupportTicketsSettingsRoute: typeof AuthenticatedPlatformAdminSupportTicketsSettingsRoute
+  AuthenticatedPlatformAdminBillingIndexRoute: typeof AuthenticatedPlatformAdminBillingIndexRoute
   AuthenticatedPlatformAdminPlatformReportsIndexRoute: typeof AuthenticatedPlatformAdminPlatformReportsIndexRoute
   AuthenticatedPlatformAdminSupportTicketsIndexRoute: typeof AuthenticatedPlatformAdminSupportTicketsIndexRoute
 }
@@ -867,6 +1056,22 @@ const AuthenticatedPlatformAdminRouteRouteChildren: AuthenticatedPlatformAdminRo
     AuthenticatedPlatformAdminTenantsRoute:
       AuthenticatedPlatformAdminTenantsRoute,
     AuthenticatedPlatformAdminUsersRoute: AuthenticatedPlatformAdminUsersRoute,
+    AuthenticatedPlatformAdminBillingDisputesRoute:
+      AuthenticatedPlatformAdminBillingDisputesRoute,
+    AuthenticatedPlatformAdminBillingGatewaysRoute:
+      AuthenticatedPlatformAdminBillingGatewaysRoute,
+    AuthenticatedPlatformAdminBillingInvoicesRoute:
+      AuthenticatedPlatformAdminBillingInvoicesRoute,
+    AuthenticatedPlatformAdminBillingJobsRoute:
+      AuthenticatedPlatformAdminBillingJobsRoute,
+    AuthenticatedPlatformAdminBillingPaymentsRoute:
+      AuthenticatedPlatformAdminBillingPaymentsRoute,
+    AuthenticatedPlatformAdminBillingReconciliationRoute:
+      AuthenticatedPlatformAdminBillingReconciliationRoute,
+    AuthenticatedPlatformAdminBillingRefundsRoute:
+      AuthenticatedPlatformAdminBillingRefundsRoute,
+    AuthenticatedPlatformAdminBillingSettingsRoute:
+      AuthenticatedPlatformAdminBillingSettingsRoute,
     AuthenticatedPlatformAdminPlatformReportsCommercialRoute:
       AuthenticatedPlatformAdminPlatformReportsCommercialRoute,
     AuthenticatedPlatformAdminPlatformReportsFeaturesRoute:
@@ -883,6 +1088,8 @@ const AuthenticatedPlatformAdminRouteRouteChildren: AuthenticatedPlatformAdminRo
       AuthenticatedPlatformAdminSupportTicketsReportsRoute,
     AuthenticatedPlatformAdminSupportTicketsSettingsRoute:
       AuthenticatedPlatformAdminSupportTicketsSettingsRoute,
+    AuthenticatedPlatformAdminBillingIndexRoute:
+      AuthenticatedPlatformAdminBillingIndexRoute,
     AuthenticatedPlatformAdminPlatformReportsIndexRoute:
       AuthenticatedPlatformAdminPlatformReportsIndexRoute,
     AuthenticatedPlatformAdminSupportTicketsIndexRoute:
