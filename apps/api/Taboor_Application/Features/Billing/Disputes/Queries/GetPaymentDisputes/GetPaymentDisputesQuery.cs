@@ -36,7 +36,10 @@ public sealed class GetPaymentDisputesQueryHandler(IApplicationDbContext context
                 d.Id, d.TenantId, d.Tenant.Name, d.PaymentId, d.Environment,
                 d.ProviderKey, d.ProviderDisputeId, d.Currency, d.DisputedAmount,
                 d.ChargebackFeeAmount, d.Status, d.Reason, d.AdminNotes,
-                d.OpenedAtUtc, d.ResolvedAtUtc, d.ConcurrencyStamp))
+                d.OpenedAtUtc, d.ResolvedAtUtc, d.ConcurrencyStamp,
+                d.ReversalAccountingMode, d.OverlappingRefundId, d.OverlappingDisputeId,
+                d.OverlappingAmount, d.AccountingEvidenceSource, d.AccountingEvidenceReference,
+                d.AccountingJustification, d.AccountingClassifiedAtUtc))
             .ToListAsync(ct);
 
         return new PagedResult<PaymentDisputeDto>(items, total, pageNumber, pageSize);

@@ -58,7 +58,10 @@ public sealed class OpenPaymentDisputeCommandHandler(
                 existing.Environment, existing.ProviderKey, existing.ProviderDisputeId,
                 existing.Currency, existing.DisputedAmount, existing.ChargebackFeeAmount,
                 existing.Status, existing.Reason, existing.AdminNotes,
-                existing.OpenedAtUtc, existing.ResolvedAtUtc, existing.ConcurrencyStamp);
+                existing.OpenedAtUtc, existing.ResolvedAtUtc, existing.ConcurrencyStamp,
+                existing.ReversalAccountingMode, existing.OverlappingRefundId, existing.OverlappingDisputeId,
+                existing.OverlappingAmount, existing.AccountingEvidenceSource, existing.AccountingEvidenceReference,
+                existing.AccountingJustification, existing.AccountingClassifiedAtUtc);
         }
 
         // Pending dispute preserves subscription entitlement!
