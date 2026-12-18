@@ -22,6 +22,25 @@ namespace Taboor_Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DataProtectionKeys");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.Property<int>("Id")
@@ -688,9 +707,15 @@ namespace Taboor_Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<Guid?>("FundedEntitlementId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("IdempotencyKey")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
+
+                    b.Property<Guid?>("IntendedBaseEntitlementId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("InternalNotes")
                         .HasMaxLength(1000)
@@ -860,6 +885,14 @@ namespace Taboor_Infrastructure.Migrations
                         .HasFilter("[IdempotencyKey] IS NOT NULL");
 
                     b.HasIndex("TenantId", "Status");
+
+                    b.HasIndex("TenantSubscriptionId", "FundedEntitlementId")
+                        .HasDatabaseName("IX_BillingInvoices_TenantSubscriptionId_FundedEntitlementId")
+                        .HasFilter("[FundedEntitlementId] IS NOT NULL");
+
+                    b.HasIndex("TenantSubscriptionId", "IntendedBaseEntitlementId")
+                        .HasDatabaseName("IX_BillingInvoices_TenantSubscriptionId_IntendedBaseEntitlementId")
+                        .HasFilter("[IntendedBaseEntitlementId] IS NOT NULL");
 
                     b.HasIndex("TenantSubscriptionId", "TenantId");
 
@@ -1067,6 +1100,10 @@ namespace Taboor_Infrastructure.Migrations
                     b.Property<decimal>("RefundedAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("RequestFingerprint")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1811,8 +1848,8 @@ namespace Taboor_Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ExternalCheckoutUrl")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<string>("ExternalOrderId")
                         .HasMaxLength(128)
@@ -1822,11 +1859,19 @@ namespace Taboor_Infrastructure.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
                     b.Property<Guid>("InvoiceId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("RelatedPaymentId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestFingerprint")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<DateTime?>("RevokedAtUtc")
                         .HasColumnType("datetime2");
@@ -1849,11 +1894,21 @@ namespace Taboor_Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId");
+                    b.HasIndex("RelatedPaymentId")
+                        .HasDatabaseName("IX_OnlinePaymentLinks_RelatedPaymentId")
+                        .HasFilter("[RelatedPaymentId] IS NOT NULL");
 
                     b.HasIndex("Token")
                         .IsUnique()
                         .HasDatabaseName("UX_OnlinePaymentLinks_Token");
+
+                    b.HasIndex("InvoiceId", "Status")
+                        .HasDatabaseName("IX_OnlinePaymentLinks_Invoice_Status");
+
+                    b.HasIndex("TenantId", "Environment", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_OnlinePaymentLinks_Tenant_Env_IdempotencyKey")
+                        .HasFilter("[IdempotencyKey] IS NOT NULL");
 
                     b.HasIndex("InvoiceId", "TenantId", "Environment", "Currency");
 
@@ -1868,6 +1923,28 @@ namespace Taboor_Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("AccountingClassifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AccountingClassifiedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("AccountingEvidenceReference")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("AccountingEvidenceSource")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasDefaultValue("None");
+
+                    b.Property<string>("AccountingJustification")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("AdminNotes")
                         .HasMaxLength(1000)
@@ -1902,6 +1979,16 @@ namespace Taboor_Infrastructure.Migrations
                     b.Property<DateTime>("OpenedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("OverlappingAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("OverlappingDisputeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("OverlappingRefundId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("PaymentId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1922,6 +2009,13 @@ namespace Taboor_Infrastructure.Migrations
 
                     b.Property<DateTime?>("ResolvedAtUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("ReversalAccountingMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasDefaultValue("Unclassified");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1946,6 +2040,101 @@ namespace Taboor_Infrastructure.Migrations
                             t.HasCheckConstraint("CK_PaymentDisputes_NonNegativeFee", "[ChargebackFeeAmount] >= 0");
 
                             t.HasCheckConstraint("CK_PaymentDisputes_PositiveAmount", "[DisputedAmount] > 0");
+
+                            t.HasCheckConstraint("CK_PaymentDisputes_ValidAccountingEvidenceSource", "[AccountingEvidenceSource] IN ('None', 'ProviderSettlementReport', 'BankChargebackNotice', 'AcquirerLedgerReference')");
+
+                            t.HasCheckConstraint("CK_PaymentDisputes_ValidOverlappingAmount", "[OverlappingAmount] IS NULL OR ([OverlappingAmount] > 0 AND [OverlappingAmount] <= [DisputedAmount])");
+                        });
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.Billing.PaymentDisputeAccountingHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActorUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("DisputeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EntitlementEvaluationOutcome")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<bool>("EntitlementTerminatedAfterEvaluation")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Environment")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("EvidenceReference")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("EvidenceSource")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Justification")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("NewMode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal?>("NewOverlappingAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("NewOverlappingDisputeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("NewOverlappingRefundId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PreviousMode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal?>("PreviousOverlappingAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("PreviousOverlappingDisputeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("PreviousOverlappingRefundId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisputeId", "RecordedAtUtc")
+                        .HasDatabaseName("IX_PaymentDisputeAccountingHistories_Dispute_RecordedAt");
+
+                    b.ToTable("PaymentDisputeAccountingHistories", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PaymentDisputeAccountingHistories_ValidEvidenceSource", "[EvidenceSource] IN ('ProviderSettlementReport', 'BankChargebackNotice', 'AcquirerLedgerReference')");
                         });
                 });
 
@@ -5597,9 +5786,31 @@ namespace Taboor_Infrastructure.Migrations
                     b.Property<DateTime?>("CanceledAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("CanceledEntitlementId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CancellationInvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CancellationReason")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("CancellationSource")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasDefaultValue("Unknown");
+
+                    b.Property<Guid?>("CancellationTriggerDisputeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CancellationTriggerPaymentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CancellationTriggerRefundId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -5617,6 +5828,11 @@ namespace Taboor_Infrastructure.Migrations
                         .HasColumnType("nvarchar(3)")
                         .HasDefaultValue("EGP");
 
+                    b.Property<Guid>("CurrentEntitlementId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 
@@ -5625,6 +5841,9 @@ namespace Taboor_Infrastructure.Migrations
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<DateTime?>("GracePeriodEndsAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LastFinancialTerminationAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("LastRenewalBilledPeriodEndUtc")
@@ -5716,6 +5935,10 @@ namespace Taboor_Infrastructure.Migrations
 
                     b.HasAlternateKey("Id", "TenantId")
                         .HasName("AK_TenantSubscriptions_Id_TenantId");
+
+                    b.HasIndex("CancellationInvoiceId")
+                        .HasDatabaseName("IX_TenantSubscriptions_CancellationInvoiceId")
+                        .HasFilter("[CancellationInvoiceId] IS NOT NULL");
 
                     b.HasIndex("PlanId");
 
@@ -5832,6 +6055,9 @@ namespace Taboor_Infrastructure.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("nvarchar(3)")
                         .HasDefaultValue("EGP");
+
+                    b.Property<Guid?>("EntitlementId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int?>("MaxBranches")
                         .HasColumnType("int");
@@ -6322,6 +6548,17 @@ namespace Taboor_Infrastructure.Migrations
                     b.Navigation("Payment");
 
                     b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("Taboor_Domain.Entities.Billing.PaymentDisputeAccountingHistory", b =>
+                {
+                    b.HasOne("Taboor_Domain.Entities.Billing.PaymentDispute", "Dispute")
+                        .WithMany()
+                        .HasForeignKey("DisputeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Dispute");
                 });
 
             modelBuilder.Entity("Taboor_Domain.Entities.Billing.PaymentGatewayCredential", b =>

@@ -10,6 +10,20 @@ namespace Taboor_Infrastructure.DB.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("""
+                IF OBJECT_ID(N'[dbo].[BillingCreditNotes]', N'U') IS NOT NULL
+                   AND EXISTS (
+                       SELECT 1
+                       FROM [dbo].[BillingCreditNotes]
+                       WHERE [RefundId] IS NOT NULL
+                       GROUP BY [RefundId]
+                       HAVING COUNT(*) > 1
+                   )
+                BEGIN
+                    THROW 51001, 'Billing migration preflight blocked UX_BillingCreditNotes_RefundId: duplicate non-null RefundId records exist in BillingCreditNotes. Historical records preserved.', 1;
+                END
+                """);
+
             migrationBuilder.CreateIndex(
                 name: "UX_BillingCreditNotes_RefundId",
                 table: "BillingCreditNotes",
