@@ -11,7 +11,11 @@ public sealed record PaymentConfirmationRequest(
     DateTime? PaidAtUtc = null,
     string? ExternalAttemptId = null,
     string? ActorUserId = null,
-    string? Source = null);
+    string? Source = null,
+    string? VerifiedMerchantOrderId = null,
+    BillingEnvironment? VerifiedEnvironment = null,
+    string? VerifiedIntegrationId = null,
+    PaymentAttemptStatus? VerifiedOutcome = null);
 
 public sealed record PaymentConfirmationResult(
     Guid PaymentId,

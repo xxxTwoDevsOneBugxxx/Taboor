@@ -94,6 +94,7 @@ public static class Permissions
         public const string ManageGateways = "Platform.Billing.ManageGateways";
         public const string ManageSettings = "Platform.Billing.ManageSettings";
         public const string Reconcile = "Platform.Billing.Reconcile";
+        public const string RestoreEntitlement = "Platform.Billing.RestoreEntitlement";
         public const string Export = "Platform.Billing.Export";
     }
 

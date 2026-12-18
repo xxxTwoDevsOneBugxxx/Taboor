@@ -405,6 +405,12 @@ public sealed class PermissionRegistry
             "Groups.Billing",
             "Permissions.Billing.Reconcile.Description"),
         new(
+            Permissions.Billing.RestoreEntitlement,
+            Permissions.Billing.Group,
+            "Permissions.Billing.RestoreEntitlement.Name",
+            "Groups.Billing",
+            "Permissions.Billing.RestoreEntitlement.Description"),
+        new(
             Permissions.Billing.Export,
             Permissions.Billing.Group,
             "Permissions.Billing.Export.Name",

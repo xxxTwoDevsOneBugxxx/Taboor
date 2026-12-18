@@ -7,23 +7,32 @@ namespace Taboor_Application.Features.Billing.Gateways;
 
 /// <summary>
 /// Idempotent startup initializer for default payment gateway records.
-/// Keeps unverified provider capabilities conservatively disabled until Step 06 verification.
+/// Creates missing Paymob Test/Live rows and synchronizes persisted capability flags
+/// with the Paymob adapter's verified capabilities without altering credentials,
+/// configuration metadata, or enablement state.
 /// </summary>
 public static class BillingGatewayRegistryInitializer
 {
+    internal const bool PaymobSupportsCheckout = true;
+    internal const bool PaymobSupportsPaymentLinks = true;
+    internal const bool PaymobSupportsWebhooks = true;
+    internal const bool PaymobSupportsTokenization = false;
+    internal const bool PaymobSupportsSavedCardCharge = false;
+    internal const bool PaymobSupportsRefunds = false;
+    internal const bool PaymobSupportsReconciliation = true;
+
     public static async Task EnsureInitializedAsync(IApplicationDbContext context, CancellationToken ct = default)
     {
-        var existingEnvs = await context.PaymentGateways
-            .AsNoTracking()
+        var existingGateways = await context.PaymentGateways
             .Where(g => g.Key == "paymob")
-            .Select(g => g.Environment)
             .ToListAsync(ct);
 
+        var existingEnvs = existingGateways.Select(g => g.Environment).ToHashSet();
         var toAdd = new List<PaymentGateway>();
 
         if (!existingEnvs.Contains(BillingEnvironment.Test))
         {
-            toAdd.Add(CreateUnverifiedPaymobGateway(
+            toAdd.Add(CreatePaymobGateway(
                 BillingEnvironment.Test,
                 "Paymob (Test Mode)",
                 "باي موب (وضع الاختبار)"));
@@ -31,16 +40,38 @@ public static class BillingGatewayRegistryInitializer
 
         if (!existingEnvs.Contains(BillingEnvironment.Live))
         {
-            toAdd.Add(CreateUnverifiedPaymobGateway(
+            toAdd.Add(CreatePaymobGateway(
                 BillingEnvironment.Live,
                 "Paymob (Live Mode)",
                 "باي موب (الوضع الفعلي)"));
         }
 
-        if (toAdd.Count == 0)
+        var updatedAny = false;
+        foreach (var gateway in existingGateways)
+        {
+            if (gateway.Environment is not (BillingEnvironment.Test or BillingEnvironment.Live))
+                continue;
+
+            if (CapabilitiesMatch(gateway))
+                continue;
+
+            gateway.UpdateCapabilities(
+                supportsCheckout: PaymobSupportsCheckout,
+                supportsPaymentLinks: PaymobSupportsPaymentLinks,
+                supportsWebhooks: PaymobSupportsWebhooks,
+                supportsTokenization: PaymobSupportsTokenization,
+                supportsSavedCardCharge: PaymobSupportsSavedCardCharge,
+                supportsRefunds: PaymobSupportsRefunds,
+                supportsReconciliation: PaymobSupportsReconciliation);
+            updatedAny = true;
+        }
+
+        if (toAdd.Count == 0 && !updatedAny)
             return;
 
-        context.PaymentGateways.AddRange(toAdd);
+        if (toAdd.Count > 0)
+            context.PaymentGateways.AddRange(toAdd);
+
         try
         {
             await context.SaveChangesAsync(ct);
@@ -69,12 +100,20 @@ public static class BillingGatewayRegistryInitializer
         }
     }
 
-    private static PaymentGateway CreateUnverifiedPaymobGateway(
+    private static bool CapabilitiesMatch(PaymentGateway gateway) =>
+        gateway.SupportsCheckout == PaymobSupportsCheckout &&
+        gateway.SupportsPaymentLinks == PaymobSupportsPaymentLinks &&
+        gateway.SupportsWebhooks == PaymobSupportsWebhooks &&
+        gateway.SupportsTokenization == PaymobSupportsTokenization &&
+        gateway.SupportsSavedCardCharge == PaymobSupportsSavedCardCharge &&
+        gateway.SupportsRefunds == PaymobSupportsRefunds &&
+        gateway.SupportsReconciliation == PaymobSupportsReconciliation;
+
+    private static PaymentGateway CreatePaymobGateway(
         BillingEnvironment environment,
         string displayNameEn,
         string displayNameAr)
     {
-        // Capabilities remain conservatively disabled (false = not yet verified/enabled in Step 06).
         return PaymentGateway.Create(
             key: "paymob",
             displayNameEn: displayNameEn,
@@ -82,12 +121,12 @@ public static class BillingGatewayRegistryInitializer
             environment: environment,
             isEnabled: false,
             isDefault: false,
-            supportsCheckout: false,
-            supportsPaymentLinks: false,
-            supportsWebhooks: false,
-            supportsTokenization: false,
-            supportsSavedCardCharge: false,
-            supportsRefunds: false,
-            supportsReconciliation: false);
+            supportsCheckout: PaymobSupportsCheckout,
+            supportsPaymentLinks: PaymobSupportsPaymentLinks,
+            supportsWebhooks: PaymobSupportsWebhooks,
+            supportsTokenization: PaymobSupportsTokenization,
+            supportsSavedCardCharge: PaymobSupportsSavedCardCharge,
+            supportsRefunds: PaymobSupportsRefunds,
+            supportsReconciliation: PaymobSupportsReconciliation);
     }
 }

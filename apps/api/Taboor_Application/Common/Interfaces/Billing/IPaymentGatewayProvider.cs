@@ -42,7 +42,10 @@ public sealed record GatewayTransactionVerification(
     string? ExternalTransactionId,
     string? ExternalOrderId,
     string? FailureCode = null,
-    string? FailureMessageSafe = null);
+    string? FailureMessageSafe = null,
+    string? VerifiedMerchantOrderId = null,
+    BillingEnvironment? VerifiedEnvironment = null,
+    string? VerifiedIntegrationId = null);
 
 /// <summary>
 /// Provider-independent payment gateway contract implemented by concrete adapters in Taboor_Infrastructure.
@@ -95,7 +98,9 @@ public sealed record GatewayRefundResult(
     decimal? VerifiedAmount = null,
     string? VerifiedCurrency = null,
     BillingEnvironment? VerifiedEnvironment = null,
-    string? VerifiedMerchantId = null);
+    string? VerifiedMerchantId = null,
+    string? VerifiedInternalRefundId = null,
+    string? VerifiedIdempotencyKey = null);
 
 public sealed record GatewayRefundVerificationRequest(
     Guid RefundId,
