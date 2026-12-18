@@ -90,6 +90,9 @@ namespace Taboor_Infrastructure.Config
       services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IBillingDocumentIssuanceService, Taboor_Infrastructure.Services.Billing.BillingDocumentIssuanceService>();
       services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IBillingDocumentPdfGenerator, Taboor_Infrastructure.Services.Billing.BillingDocumentPdfGenerator>();
       services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IPaymentGatewayRegistry, Taboor_Infrastructure.Services.Billing.PaymentGatewayRegistry>();
+      services.Configure<Taboor_Infrastructure.Services.Billing.Paymob.PaymobLocalDevelopmentOptions>(
+          configuration.GetSection(Taboor_Infrastructure.Services.Billing.Paymob.PaymobLocalDevelopmentOptions.SectionName));
+      services.AddScoped<Taboor_Infrastructure.Services.Billing.Paymob.IPaymobConfigurationResolver, Taboor_Infrastructure.Services.Billing.Paymob.PaymobConfigurationResolver>();
       services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IPaymentGatewayProvider, Taboor_Infrastructure.Services.Billing.Paymob.PaymobPaymentGatewayProvider>();
       services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IPaymentGatewayConnectionTester, Taboor_Infrastructure.Services.Billing.Paymob.PaymobPaymentGatewayProvider>();
       services.AddScoped<Taboor_Infrastructure.Services.Billing.Paymob.IPaymobWebhookProcessor, Taboor_Infrastructure.Services.Billing.Paymob.PaymobWebhookProcessor>();

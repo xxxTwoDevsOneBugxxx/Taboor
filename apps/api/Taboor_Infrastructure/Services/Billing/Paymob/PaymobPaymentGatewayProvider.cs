@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Interfaces;
@@ -11,9 +12,12 @@ namespace Taboor_Infrastructure.Services.Billing.Paymob;
 public sealed class PaymobPaymentGatewayProvider(
     IHttpClientFactory httpClientFactory,
     IApplicationDbContext context,
-    IBillingCredentialProtector credentialProtector)
+    IBillingCredentialProtector credentialProtector,
+    IPaymobConfigurationResolver? configResolver = null)
     : IPaymentGatewayProvider, IPaymentGatewayConnectionTester
 {
+    private readonly IPaymobConfigurationResolver _configResolver =
+        configResolver ?? new PaymobConfigurationResolver(context, credentialProtector);
     public const string HttpClientName = "PaymobAccept";
     private const string DefaultCardIframeId = "1096362";
 
@@ -42,8 +46,8 @@ public sealed class PaymobPaymentGatewayProvider(
                 $"Paymob is not configured or missing API key for '{request.Environment}' mode.");
         }
 
-        var (gateway, apiKey) = resolved.Value;
-        if (!int.TryParse(gateway.IntegrationId, out var integrationId) || integrationId <= 0)
+        var (resolvedConfig, apiKey) = resolved.Value;
+        if (!int.TryParse(resolvedConfig.IntegrationId, out var integrationId) || integrationId <= 0)
         {
             return new GatewayCheckoutResult(
                 false, null, null, null,
@@ -52,6 +56,7 @@ public sealed class PaymobPaymentGatewayProvider(
         }
 
         var client = httpClientFactory.CreateClient(HttpClientName);
+        string? externalOrderId = null;
         try
         {
             // 1. Authenticate
@@ -82,11 +87,12 @@ public sealed class PaymobPaymentGatewayProvider(
 
             if (!orderResp.IsSuccessStatusCode)
             {
+                var orderStatus = (int)orderResp.StatusCode;
                 return new GatewayCheckoutResult(
                     false, null, null, null,
                     "ORDER_FAILED",
-                    $"Paymob order registration failed with HTTP {(int)orderResp.StatusCode}.",
-                    IsOutcomeUnknown: (int)orderResp.StatusCode >= 500);
+                    $"Paymob order registration failed with HTTP {orderStatus}.",
+                    IsOutcomeUnknown: orderStatus >= 500 || orderStatus is 408 or 429);
             }
 
             using var orderDoc = JsonDocument.Parse(await orderResp.Content.ReadAsStringAsync(ct));
@@ -94,7 +100,7 @@ public sealed class PaymobPaymentGatewayProvider(
             {
                 return new GatewayCheckoutResult(false, null, null, null, "ORDER_INVALID", "Paymob order ID missing.", IsOutcomeUnknown: true);
             }
-            var externalOrderId = orderIdEl.GetRawText();
+            externalOrderId = orderIdEl.GetRawText();
 
             // 3. Payment Key
             var nameParts = (request.CustomerName ?? "Taboor Tenant").Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
@@ -132,11 +138,12 @@ public sealed class PaymobPaymentGatewayProvider(
 
             if (!keyResp.IsSuccessStatusCode)
             {
+                var keyStatus = (int)keyResp.StatusCode;
                 return new GatewayCheckoutResult(
                     false, externalOrderId, null, null,
                     "PAYMENT_KEY_FAILED",
-                    $"Paymob payment key generation failed with HTTP {(int)keyResp.StatusCode}.",
-                    IsOutcomeUnknown: (int)keyResp.StatusCode >= 500);
+                    $"Paymob payment key generation failed with HTTP {keyStatus}.",
+                    IsOutcomeUnknown: keyStatus >= 500 || keyStatus is 408 or 429);
             }
 
             using var keyDoc = JsonDocument.Parse(await keyResp.Content.ReadAsStringAsync(ct));
@@ -149,7 +156,7 @@ public sealed class PaymobPaymentGatewayProvider(
                 return new GatewayCheckoutResult(false, externalOrderId, null, null, "PAYMENT_KEY_MISSING", "Paymob payment token missing.", IsOutcomeUnknown: true);
             }
 
-            var iframeId = string.IsNullOrWhiteSpace(gateway.IframeId) ? DefaultCardIframeId : gateway.IframeId.Trim();
+            var iframeId = string.IsNullOrWhiteSpace(resolvedConfig.IframeId) ? DefaultCardIframeId : resolvedConfig.IframeId.Trim();
             var redirectUrl = $"https://accept.paymob.com/api/acceptance/iframes/{iframeId}?payment_token={Uri.EscapeDataString(paymentToken)}";
 
             return new GatewayCheckoutResult(
@@ -161,7 +168,7 @@ public sealed class PaymobPaymentGatewayProvider(
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
             return new GatewayCheckoutResult(
-                false, null, null, null,
+                false, externalOrderId, null, null,
                 "PAYMOB_COMMUNICATION_ERROR",
                 "Unable to communicate with Paymob checkout service.",
                 IsOutcomeUnknown: true);
@@ -214,15 +221,40 @@ public sealed class PaymobPaymentGatewayProvider(
             decimal? amount = root.TryGetProperty("amount_cents", out var amtEl) && amtEl.TryGetInt64(out var cents)
                 ? BillingMoney.Round(cents / 100m)
                 : null;
-            var currency = root.TryGetProperty("currency", out var curEl) ? curEl.GetString() : null;
-            var txId = root.TryGetProperty("id", out var idEl) ? idEl.GetRawText() : externalTransactionId;
+            var currency = ReadInquiryScalar(root, "currency");
+            var txId = ReadInquiryScalar(root, "id");
             string? orderId = root.TryGetProperty("order", out var ordEl) && ordEl.ValueKind == JsonValueKind.Object && ordEl.TryGetProperty("id", out var ordIdEl)
-                ? ordIdEl.GetRawText()
+                ? ReadInquiryScalar(ordEl, "id")
                 : null;
+            string? merchantOrderId = root.TryGetProperty("order", out var ordEl2) && ordEl2.ValueKind == JsonValueKind.Object && ordEl2.TryGetProperty("merchant_order_id", out var moEl)
+                ? ReadInquiryScalar(ordEl2, "merchant_order_id")
+                : null;
+            BillingEnvironment? verifiedEnv = root.TryGetProperty("is_live", out var liveEl) && liveEl.ValueKind is JsonValueKind.True or JsonValueKind.False
+                ? (liveEl.ValueKind == JsonValueKind.True ? BillingEnvironment.Live : BillingEnvironment.Test)
+                : null;
+            string? integrationId = ReadInquiryScalar(root, "integration_id");
 
-            var outcome = pending
-                ? PaymentAttemptStatus.Pending
-                : (success && !isVoided && !isRefunded)
+            // A successful HTTP status is not financial evidence. Missing status or identity fields
+            // leave the external outcome uncertain, including when Paymob reports success=true.
+            var hasStatus = root.TryGetProperty("success", out sEl) && sEl.ValueKind is JsonValueKind.True or JsonValueKind.False
+                && root.TryGetProperty("pending", out pEl) && pEl.ValueKind is JsonValueKind.True or JsonValueKind.False
+                && root.TryGetProperty("is_voided", out vEl) && vEl.ValueKind is JsonValueKind.True or JsonValueKind.False
+                && root.TryGetProperty("is_refunded", out rEl) && rEl.ValueKind is JsonValueKind.True or JsonValueKind.False;
+            if (!hasStatus || !IsPositiveInquiryId(txId) || !IsPositiveInquiryId(orderId)
+                || string.IsNullOrWhiteSpace(merchantOrderId) || !IsPositiveInquiryId(integrationId)
+                || !verifiedEnv.HasValue || !amount.HasValue || amount <= 0m || string.IsNullOrWhiteSpace(currency))
+            {
+                return new GatewayTransactionVerification(
+                    PaymentAttemptStatus.Unknown, amount, currency, txId, orderId,
+                    "INCOMPLETE_INQUIRY_EVIDENCE", "Paymob inquiry did not provide complete transaction evidence.",
+                    merchantOrderId, verifiedEnv, integrationId);
+            }
+
+            var outcome = isVoided || isRefunded
+                ? PaymentAttemptStatus.Unknown
+                : pending
+                    ? PaymentAttemptStatus.Pending
+                    : success
                     ? PaymentAttemptStatus.Succeeded
                     : PaymentAttemptStatus.Failed;
 
@@ -233,7 +265,10 @@ public sealed class PaymobPaymentGatewayProvider(
                 txId,
                 orderId,
                 outcome == PaymentAttemptStatus.Failed ? "TRANSACTION_NOT_SUCCESSFUL" : null,
-                outcome == PaymentAttemptStatus.Failed ? "Paymob reported transaction as unsuccessful, voided, or refunded." : null);
+                outcome == PaymentAttemptStatus.Failed ? "Paymob reported transaction as unsuccessful, voided, or refunded." : null,
+                VerifiedMerchantOrderId: merchantOrderId,
+                VerifiedEnvironment: verifiedEnv,
+                VerifiedIntegrationId: integrationId);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -242,6 +277,22 @@ public sealed class PaymobPaymentGatewayProvider(
                 "PAYMOB_COMMUNICATION_ERROR", "Unable to verify transaction with Paymob.");
         }
     }
+
+    private static string? ReadInquiryScalar(JsonElement obj, string name)
+    {
+        if (!obj.TryGetProperty(name, out var element)) return null;
+        return element.ValueKind switch
+        {
+            JsonValueKind.String => element.GetString(),
+            JsonValueKind.Number => element.GetRawText(),
+            _ => null
+        };
+    }
+
+    private static bool IsPositiveInquiryId(string? value) =>
+        !string.IsNullOrWhiteSpace(value)
+        && long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+        && id > 0;
 
     public async Task<(bool Succeeded, string MessageSafe)> TestConnectionAsync(
         BillingEnvironment environment,
@@ -265,28 +316,15 @@ public sealed class PaymobPaymentGatewayProvider(
         }
     }
 
-    private async Task<(PaymentGateway Gateway, string ApiKey)?> ResolveGatewayAndSecretsAsync(
+    private async Task<(ResolvedPaymobConfiguration Config, string ApiKey)?> ResolveGatewayAndSecretsAsync(
         BillingEnvironment environment,
         CancellationToken ct)
     {
-        var gateway = await context.PaymentGateways
-            .AsNoTracking()
-            .FirstOrDefaultAsync(g => g.Key == ProviderKey && g.Environment == environment, ct);
-
-        if (gateway is null)
+        var resolved = await _configResolver.ResolveAsync(environment, ct);
+        if (resolved is null || string.IsNullOrWhiteSpace(resolved.ApiKey))
             return null;
 
-        var cred = await context.PaymentGatewayCredentials
-            .AsNoTracking()
-            .FirstOrDefaultAsync(
-                c => c.PaymentGatewayId == gateway.Id && c.Environment == environment,
-                ct);
-
-        if (cred is null || string.IsNullOrWhiteSpace(cred.EncryptedApiKey))
-            return null;
-
-        var apiKey = credentialProtector.Unprotect(cred.EncryptedApiKey);
-        return string.IsNullOrWhiteSpace(apiKey) ? null : (gateway, apiKey);
+        return (resolved, resolved.ApiKey);
     }
 
     private static async Task<string?> ObtainAuthTokenAsync(HttpClient client, string apiKey, CancellationToken ct)
