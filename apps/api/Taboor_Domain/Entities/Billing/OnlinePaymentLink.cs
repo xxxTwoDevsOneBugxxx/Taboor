@@ -17,6 +17,8 @@ public class OnlinePaymentLink
     public string? ExternalCheckoutUrl { get; private set; }
     public string? ExternalOrderId { get; private set; }
     public Guid? RelatedPaymentId { get; private set; }
+    public string? IdempotencyKey { get; private set; }
+    public string? RequestFingerprint { get; private set; }
     public DateTime ExpiresAtUtc { get; private set; }
     public DateTime? UsedAtUtc { get; private set; }
     public DateTime? RevokedAtUtc { get; private set; }
@@ -41,7 +43,9 @@ public class OnlinePaymentLink
         string? externalCheckoutUrl = null,
         string? externalOrderId = null,
         string? createdByUserId = null,
-        Guid? relatedPaymentId = null)
+        Guid? relatedPaymentId = null,
+        string? idempotencyKey = null,
+        string? requestFingerprint = null)
     {
         if (tenantId == Guid.Empty)
             throw new ArgumentException("TenantId is required.", nameof(tenantId));
@@ -68,6 +72,8 @@ public class OnlinePaymentLink
             ExternalCheckoutUrl = string.IsNullOrWhiteSpace(externalCheckoutUrl) ? null : externalCheckoutUrl.Trim(),
             ExternalOrderId = string.IsNullOrWhiteSpace(externalOrderId) ? null : externalOrderId.Trim(),
             RelatedPaymentId = relatedPaymentId,
+            IdempotencyKey = string.IsNullOrWhiteSpace(idempotencyKey) ? null : idempotencyKey.Trim(),
+            RequestFingerprint = string.IsNullOrWhiteSpace(requestFingerprint) ? null : requestFingerprint.Trim(),
             ExpiresAtUtc = expiresAtUtc,
             CreatedByUserId = string.IsNullOrWhiteSpace(createdByUserId) ? null : createdByUserId.Trim(),
             CreatedAtUtc = now,
@@ -77,6 +83,12 @@ public class OnlinePaymentLink
 
     public void MarkUsed(Guid paymentId)
     {
+        if (paymentId == Guid.Empty)
+            throw new ArgumentException("PaymentId is required.", nameof(paymentId));
+
+        if (Status == OnlinePaymentLinkStatus.Used && RelatedPaymentId == paymentId)
+            return;
+
         if (Status != OnlinePaymentLinkStatus.Active)
             throw new InvalidOperationException($"Cannot mark link used from '{Status}' status.");
 

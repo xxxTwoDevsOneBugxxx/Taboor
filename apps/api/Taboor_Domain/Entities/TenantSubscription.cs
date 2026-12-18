@@ -80,6 +80,20 @@ public class TenantSubscription
 
     public string? CancellationReason { get; private set; }
 
+    public SubscriptionCancellationSource CancellationSource { get; private set; } = SubscriptionCancellationSource.Unknown;
+
+    public Guid? CanceledEntitlementId { get; private set; }
+
+    public Guid? CancellationInvoiceId { get; private set; }
+
+    public Guid? CancellationTriggerPaymentId { get; private set; }
+
+    public Guid? CancellationTriggerDisputeId { get; private set; }
+
+    public Guid? CancellationTriggerRefundId { get; private set; }
+
+    public DateTime? LastFinancialTerminationAtUtc { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
 
     public DateTime? UpdatedAt { get; private set; }
@@ -89,6 +103,8 @@ public class TenantSubscription
     public Guid? LastRenewalInvoiceId { get; private set; }
 
     public DateTime? LastRenewalBilledPeriodEndUtc { get; private set; }
+
+    public Guid CurrentEntitlementId { get; private set; }
 
     public string ConcurrencyStamp { get; private set; } = Guid.NewGuid().ToString("N");
 
@@ -141,6 +157,7 @@ public class TenantSubscription
             CancelAtPeriodEnd = false,
             ExternalSubscriptionId = externalSubscriptionId?.Trim(),
             CreatedAt = now,
+            CurrentEntitlementId = Guid.NewGuid(),
             ConcurrencyStamp = Guid.NewGuid().ToString("N")
         };
 
@@ -199,6 +216,7 @@ public class TenantSubscription
             CancelAtPeriodEnd = false,
             ExternalSubscriptionId = externalSubscriptionId?.Trim(),
             CreatedAt = now,
+            CurrentEntitlementId = Guid.NewGuid(),
             ConcurrencyStamp = Guid.NewGuid().ToString("N")
         };
 
@@ -251,7 +269,9 @@ public class TenantSubscription
         EndDate = newEndDate;
         TrialEndsAt = null;
         AutoRenew = true;
+        CurrentEntitlementId = Guid.NewGuid();
         ClearScheduledCancellationFields();
+        ClearCancellationProvenance();
         CanceledAt = null;
         CancellationReason = null;
         if (!string.IsNullOrWhiteSpace(externalSubscriptionId))
@@ -297,7 +317,9 @@ public class TenantSubscription
         EndDate = newEndDate;
         TrialEndsAt = null;
         AutoRenew = true;
+        CurrentEntitlementId = Guid.NewGuid();
         ClearScheduledCancellationFields();
+        ClearCancellationProvenance();
         CanceledAt = null;
         CancellationReason = null;
         if (!string.IsNullOrWhiteSpace(externalSubscriptionId))
@@ -349,6 +371,7 @@ public class TenantSubscription
             EndDate = newEndDate.Value;
         }
         TrialEndsAt = null;
+        CurrentEntitlementId = Guid.NewGuid();
         UpdatedAt = now;
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
         return history;
@@ -425,7 +448,9 @@ public class TenantSubscription
         TrialEndsAt = null;
         WasTrial = true;
         AutoRenew = autoRenew;
+        CurrentEntitlementId = Guid.NewGuid();
         ClearScheduledCancellationFields();
+        ClearCancellationProvenance();
         CanceledAt = null;
         CancellationReason = null;
         if (!string.IsNullOrWhiteSpace(externalSubscriptionId))
@@ -484,6 +509,13 @@ public class TenantSubscription
         CancelAtPeriodEnd = false;
         CanceledAt = ScheduledCancellationEffectiveAt ?? now;
         CancellationReason = ScheduledCancellationReason;
+        CancellationSource = SubscriptionCancellationSource.ScheduledPeriodEnd;
+        CanceledEntitlementId = CurrentEntitlementId;
+        CancellationInvoiceId = null;
+        CancellationTriggerPaymentId = null;
+        CancellationTriggerDisputeId = null;
+        CancellationTriggerRefundId = null;
+        LastFinancialTerminationAtUtc = null;
         UpdatedAt = now;
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
 
@@ -498,13 +530,115 @@ public class TenantSubscription
 
     public void Cancel(string? reason = null)
     {
+        var now = DateTime.UtcNow;
         Status = SubscriptionStatus.Canceled;
         AutoRenew = false;
         CancelAtPeriodEnd = false;
-        CanceledAt = DateTime.UtcNow;
+        CanceledAt = now;
         CancellationReason = reason?.Trim();
-        UpdatedAt = DateTime.UtcNow;
+        CancellationSource = SubscriptionCancellationSource.ManualAdmin;
+        CanceledEntitlementId = CurrentEntitlementId;
+        CancellationInvoiceId = null;
+        CancellationTriggerPaymentId = null;
+        CancellationTriggerDisputeId = null;
+        CancellationTriggerRefundId = null;
+        LastFinancialTerminationAtUtc = null;
+        UpdatedAt = now;
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
+    }
+
+    public TenantSubscriptionTermHistory TerminateByFinancialReversal(
+        SubscriptionCancellationSource source,
+        Guid invoiceId,
+        Guid? triggerPaymentId,
+        Guid? triggerDisputeId,
+        Guid? triggerRefundId,
+        string reason,
+        string? actorUserId = null,
+        DateTime? utcNow = null)
+    {
+        if (source is not (SubscriptionCancellationSource.FinancialRefundReversal or SubscriptionCancellationSource.FinancialDisputeReversal))
+            throw new ArgumentException("Financial reversal termination requires FinancialRefundReversal or FinancialDisputeReversal source.", nameof(source));
+        if (invoiceId == Guid.Empty)
+            throw new ArgumentException("InvoiceId is required for financial reversal termination.", nameof(invoiceId));
+        if (source == SubscriptionCancellationSource.FinancialDisputeReversal && (!triggerDisputeId.HasValue || triggerDisputeId.Value == Guid.Empty))
+            throw new ArgumentException("TriggerDisputeId is required for FinancialDisputeReversal termination.", nameof(triggerDisputeId));
+        if (source == SubscriptionCancellationSource.FinancialRefundReversal && (!triggerRefundId.HasValue || triggerRefundId.Value == Guid.Empty))
+            throw new ArgumentException("TriggerRefundId is required for FinancialRefundReversal termination.", nameof(triggerRefundId));
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new ArgumentException("Cancellation reason is required.", nameof(reason));
+
+        var now = utcNow ?? DateTime.UtcNow;
+        Status = SubscriptionStatus.Canceled;
+        AutoRenew = false;
+        CancelAtPeriodEnd = false;
+        CanceledAt = now;
+        CancellationReason = reason.Trim();
+        CancellationSource = source;
+        CanceledEntitlementId = CurrentEntitlementId;
+        CancellationInvoiceId = invoiceId;
+        CancellationTriggerPaymentId = triggerPaymentId;
+        CancellationTriggerDisputeId = triggerDisputeId;
+        CancellationTriggerRefundId = triggerRefundId;
+        LastFinancialTerminationAtUtc = now;
+        UpdatedAt = now;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            "FinancialReversalTermination",
+            actorUserId,
+            reason: CancellationReason);
+        _termHistory.Add(history);
+        return history;
+    }
+
+    public TenantSubscriptionTermHistory RestoreIncorrectlyTerminatedEntitlement(
+        string reason,
+        string actorUserId,
+        DateTime? utcNow = null)
+    {
+        var now = utcNow ?? DateTime.UtcNow;
+        if (Status != SubscriptionStatus.Canceled)
+            throw new InvalidOperationException($"Only Canceled subscriptions can be restored (current: '{Status}').");
+        if (CancellationSource is not (SubscriptionCancellationSource.FinancialRefundReversal or SubscriptionCancellationSource.FinancialDisputeReversal))
+            throw new InvalidOperationException($"Only subscriptions terminated by financial reversal can be restored (current source: '{CancellationSource}').");
+        if (!CanceledEntitlementId.HasValue || CanceledEntitlementId.Value != CurrentEntitlementId || !CancellationInvoiceId.HasValue)
+            throw new InvalidOperationException("Subscription lacks matching financial cancellation provenance for restoration.");
+        if (EndDate <= now)
+            throw new InvalidOperationException("Cannot restore an expired subscription whose period end date has passed.");
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
+            throw new ArgumentException("Restoration reason must be at least 5 characters.", nameof(reason));
+        if (string.IsNullOrWhiteSpace(actorUserId))
+            throw new ArgumentException("ActorUserId is required.", nameof(actorUserId));
+
+        Status = SubscriptionStatus.Active;
+        AutoRenew = false; // Owner policy: do not automatically re-enable AutoRenew on manual restoration.
+        ClearScheduledCancellationFields();
+        ClearCancellationProvenance();
+        CanceledAt = null;
+        CancellationReason = null;
+        UpdatedAt = now;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+
+        var history = TenantSubscriptionTermHistory.FromSubscription(
+            this,
+            "EntitlementRestoredAfterReversalCorrection",
+            actorUserId.Trim(),
+            reason: reason.Trim());
+        _termHistory.Add(history);
+        return history;
+    }
+
+    private void ClearCancellationProvenance()
+    {
+        CancellationSource = SubscriptionCancellationSource.Unknown;
+        CanceledEntitlementId = null;
+        CancellationInvoiceId = null;
+        CancellationTriggerPaymentId = null;
+        CancellationTriggerDisputeId = null;
+        CancellationTriggerRefundId = null;
+        LastFinancialTerminationAtUtc = null;
     }
 
     public void SetAutoRenew(bool autoRenew)
@@ -532,6 +666,7 @@ public class TenantSubscription
         {
             EndDate = AddBillingCycle(now, BillingCycle);
         }
+        CurrentEntitlementId = Guid.NewGuid();
         UpdatedAt = now;
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
 
@@ -618,6 +753,8 @@ public class TenantSubscription
         EndDate = AddBillingCycle(baseEnd, BillingCycle);
         Status = SubscriptionStatus.Active;
         GracePeriodEndsAtUtc = null;
+        CurrentEntitlementId = Guid.NewGuid();
+        ClearCancellationProvenance();
         UpdatedAt = now;
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
 
@@ -654,6 +791,8 @@ public class TenantSubscription
         EndDate = AddBillingCycle(now, targetBillingCycle);
         Status = SubscriptionStatus.Active;
         GracePeriodEndsAtUtc = null;
+        CurrentEntitlementId = Guid.NewGuid();
+        ClearCancellationProvenance();
         UpdatedAt = now;
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
 

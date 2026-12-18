@@ -84,8 +84,18 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
         builder.Property(s => s.CancellationReason)
             .HasMaxLength(500);
 
+        builder.Property(s => s.CancellationSource)
+            .HasConversion<string>()
+            .HasMaxLength(40)
+            .IsRequired()
+            .HasDefaultValue(Taboor_Domain.Entities.Billing.SubscriptionCancellationSource.Unknown);
+
         builder.Property(s => s.CreatedAt)
             .IsRequired();
+
+        builder.Property(s => s.CurrentEntitlementId)
+            .IsRequired()
+            .HasDefaultValueSql("NEWID()");
 
         builder.Property(s => s.ConcurrencyStamp)
             .IsRequired()
@@ -118,6 +128,9 @@ public class TenantSubscriptionConfiguration : IEntityTypeConfiguration<TenantSu
         builder.HasIndex(s => new { s.Status, s.TrialEndsAt });
         builder.HasIndex(s => new { s.CancelAtPeriodEnd, s.ScheduledCancellationEffectiveAt });
         builder.HasIndex(s => s.PlanPriceId);
+        builder.HasIndex(s => s.CancellationInvoiceId)
+            .HasDatabaseName("IX_TenantSubscriptions_CancellationInvoiceId")
+            .HasFilter("[CancellationInvoiceId] IS NOT NULL");
         builder.HasIndex(s => s.TenantId)
             .IsUnique()
             .HasDatabaseName("UX_TenantSubscriptions_Tenant_ActiveOrTrialing")

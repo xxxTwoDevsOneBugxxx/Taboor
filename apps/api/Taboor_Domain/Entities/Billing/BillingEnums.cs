@@ -123,6 +123,41 @@ public enum DisputeStatus
     Closed = 5
 }
 
+public enum DisputeReversalAccountingMode
+{
+    Unclassified = 0,
+    Independent = 1,
+    OverlapsExistingReversal = 2
+}
+
+public enum DisputeAccountingEvidenceSource
+{
+    None = 0,
+    ProviderSettlementReport = 1,
+    BankChargebackNotice = 2,
+    AcquirerLedgerReference = 3
+}
+
+public static class DisputeAccountingEvidenceSourceExtensions
+{
+    public static bool IsSupportedAttestationSource(this DisputeAccountingEvidenceSource source)
+        => source is DisputeAccountingEvidenceSource.ProviderSettlementReport
+            or DisputeAccountingEvidenceSource.BankChargebackNotice
+            or DisputeAccountingEvidenceSource.AcquirerLedgerReference;
+
+    public static bool IsValidDefinedValue(this DisputeAccountingEvidenceSource source)
+        => source == DisputeAccountingEvidenceSource.None || source.IsSupportedAttestationSource();
+}
+
+public enum SubscriptionCancellationSource
+{
+    Unknown = 0,
+    ManualAdmin = 1,
+    ScheduledPeriodEnd = 2,
+    FinancialRefundReversal = 3,
+    FinancialDisputeReversal = 4
+}
+
 public enum ReconciliationDiscrepancyType
 {
     UnknownOutcome = 1,

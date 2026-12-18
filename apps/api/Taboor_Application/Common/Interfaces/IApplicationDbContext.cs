@@ -103,6 +103,7 @@ public interface IApplicationDbContext
     DbSet<ScheduledPlanChange> ScheduledPlanChanges { get; set; }
     DbSet<PriceChangeNotice> PriceChangeNotices { get; set; }
     DbSet<PaymentDispute> PaymentDisputes { get; set; }
+    DbSet<PaymentDisputeAccountingHistory> PaymentDisputeAccountingHistories { get; set; }
     DbSet<ReconciliationRun> ReconciliationRuns { get; set; }
     DbSet<ReconciliationDiscrepancy> ReconciliationDiscrepancies { get; set; }
     DbSet<BillingScheduledJob> BillingScheduledJobs { get; set; }

@@ -1,4 +1,5 @@
 using System.Data;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,7 @@ namespace Taboor_Infrastructure.DB
     /// The Entity Framework Core database context for the Taboor application.
     /// Implements IApplicationDbContext to expose database sets to use case handlers.
     /// </summary>
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string>, IApplicationDbContext
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string>, IApplicationDbContext, IDataProtectionKeyContext
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="ApplicationDbContext"/> class.
@@ -26,6 +27,7 @@ namespace Taboor_Infrastructure.DB
         {
         }
 
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
         public DbSet<ApplicationUser> ApplicationUsers { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<UserPasswordHistory> UserPasswordHistories { get; set; }
@@ -107,6 +109,7 @@ namespace Taboor_Infrastructure.DB
         public DbSet<ScheduledPlanChange> ScheduledPlanChanges { get; set; }
         public DbSet<PriceChangeNotice> PriceChangeNotices { get; set; }
         public DbSet<PaymentDispute> PaymentDisputes { get; set; }
+    public DbSet<PaymentDisputeAccountingHistory> PaymentDisputeAccountingHistories { get; set; }
         public DbSet<ReconciliationRun> ReconciliationRuns { get; set; }
         public DbSet<ReconciliationDiscrepancy> ReconciliationDiscrepancies { get; set; }
         public DbSet<BillingScheduledJob> BillingScheduledJobs { get; set; }
@@ -146,7 +149,8 @@ namespace Taboor_Infrastructure.DB
                 nameof(BillingInvoice.VoidReason),
                 nameof(BillingInvoice.VoidedByUserId),
                 nameof(BillingInvoice.UpdatedAtUtc),
-                nameof(BillingInvoice.ConcurrencyStamp)
+                nameof(BillingInvoice.ConcurrencyStamp),
+                nameof(BillingInvoice.FundedEntitlementId)
             };
 
             foreach (var entry in ChangeTracker.Entries<BillingReceipt>())
@@ -182,7 +186,16 @@ namespace Taboor_Infrastructure.DB
 
                 foreach (var prop in entry.Properties)
                 {
-                    if (prop.IsModified && !allowedPostIssueInvoiceProperties.Contains(prop.Metadata.Name))
+                    if (!prop.IsModified)
+                        continue;
+
+                    if (prop.Metadata.Name == nameof(BillingInvoice.FundedEntitlementId) && prop.OriginalValue is not null)
+                    {
+                        throw new InvalidOperationException(
+                            "Issued invoice property 'FundedEntitlementId' is write-once and cannot be modified once bound.");
+                    }
+
+                    if (!allowedPostIssueInvoiceProperties.Contains(prop.Metadata.Name))
                     {
                         throw new InvalidOperationException(
                             $"Issued invoice property '{prop.Metadata.Name}' is immutable and cannot be modified.");

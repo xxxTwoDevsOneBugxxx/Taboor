@@ -11,6 +11,8 @@ public class BillingInvoice
     public Guid Id { get; private set; }
     public Guid TenantId { get; private set; }
     public Guid? TenantSubscriptionId { get; private set; }
+    public Guid? IntendedBaseEntitlementId { get; private set; }
+    public Guid? FundedEntitlementId { get; private set; }
     public string InvoiceNumber { get; private set; } = null!;
     public InvoiceStatus Status { get; private set; }
     public BillingEnvironment Environment { get; private set; }
@@ -93,10 +95,13 @@ public class BillingInvoice
         string? tenantAddressSnapshot = null,
         string? internalNotes = null,
         string? idempotencyKey = null,
-        string? requestFingerprint = null)
+        string? requestFingerprint = null,
+        Guid? intendedBaseEntitlementId = null)
     {
         if (tenantId == Guid.Empty)
             throw new ArgumentException("TenantId is required.", nameof(tenantId));
+        if (intendedBaseEntitlementId.HasValue && intendedBaseEntitlementId.Value == Guid.Empty)
+            throw new ArgumentException("IntendedBaseEntitlementId cannot be empty.", nameof(intendedBaseEntitlementId));
         if (string.IsNullOrWhiteSpace(invoiceNumber))
             throw new ArgumentException("Invoice number is required.", nameof(invoiceNumber));
         if (string.IsNullOrWhiteSpace(tenantNameSnapshot))
@@ -109,6 +114,7 @@ public class BillingInvoice
             Id = Guid.NewGuid(),
             TenantId = tenantId,
             TenantSubscriptionId = tenantSubscriptionId,
+            IntendedBaseEntitlementId = intendedBaseEntitlementId,
             InvoiceNumber = invoiceNumber.Trim(),
             Status = InvoiceStatus.Draft,
             Environment = environment,
@@ -367,6 +373,43 @@ public class BillingInvoice
         var note = $"[Complimentary Override] {reason.Trim()}";
         InternalNotes = string.IsNullOrWhiteSpace(InternalNotes) ? note : $"{InternalNotes}\n{note}";
         UpdatedAtUtc = now;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+    }
+
+    public void SetIntendedBaseEntitlementForDraft(Guid entitlementId)
+    {
+        if (Status != InvoiceStatus.Draft)
+            throw new InvalidOperationException("Cannot modify IntendedBaseEntitlementId after an invoice has left Draft status.");
+        if (entitlementId == Guid.Empty)
+            throw new ArgumentException("EntitlementId cannot be empty.", nameof(entitlementId));
+        if (!TenantSubscriptionId.HasValue)
+            throw new InvalidOperationException("Cannot bind entitlement provenance to an invoice without TenantSubscriptionId.");
+        if (Purpose is not (InvoicePurpose.InitialSubscription or InvoicePurpose.SubscriptionRenewal or InvoicePurpose.SubscriptionUpgrade))
+            throw new InvalidOperationException($"Cannot bind entitlement provenance to an invoice with purpose '{Purpose}'.");
+
+        IntendedBaseEntitlementId = entitlementId;
+        UpdatedAtUtc = DateTime.UtcNow;
+        ConcurrencyStamp = Guid.NewGuid().ToString("N");
+    }
+
+    public void BindFundedEntitlement(Guid entitlementId)
+    {
+        if (entitlementId == Guid.Empty)
+            throw new ArgumentException("EntitlementId cannot be empty.", nameof(entitlementId));
+        if (!TenantSubscriptionId.HasValue)
+            throw new InvalidOperationException("Cannot bind entitlement provenance to an invoice without TenantSubscriptionId.");
+        if (Purpose is not (InvoicePurpose.InitialSubscription or InvoicePurpose.SubscriptionRenewal or InvoicePurpose.SubscriptionUpgrade))
+            throw new InvalidOperationException($"Cannot bind entitlement provenance to an invoice with purpose '{Purpose}'.");
+        if (FundedEntitlementId.HasValue)
+        {
+            if (FundedEntitlementId.Value == entitlementId)
+                return;
+            throw new InvalidOperationException(
+                $"Invoice '{InvoiceNumber}' is already bound to entitlement '{FundedEntitlementId.Value}' and cannot be rebound to '{entitlementId}'.");
+        }
+
+        FundedEntitlementId = entitlementId;
+        UpdatedAtUtc = DateTime.UtcNow;
         ConcurrencyStamp = Guid.NewGuid().ToString("N");
     }
 

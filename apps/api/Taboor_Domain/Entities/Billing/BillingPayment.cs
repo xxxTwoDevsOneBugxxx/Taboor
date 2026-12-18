@@ -29,6 +29,7 @@ public class BillingPayment
     public string? ExternalPaymentId { get; private set; }
     public string? ExternalOrderId { get; private set; }
     public string? IdempotencyKey { get; private set; }
+    public string? RequestFingerprint { get; private set; }
 
     public DateTime? PaidAtUtc { get; private set; }
     public string? RecordedByUserId { get; private set; }
@@ -63,7 +64,8 @@ public class BillingPayment
         ManualPaymentMethod? manualPaymentMethod = null,
         string? idempotencyKey = null,
         string? recordedByUserId = null,
-        string? notes = null)
+        string? notes = null,
+        string? requestFingerprint = null)
     {
         if (tenantId == Guid.Empty)
             throw new ArgumentException("TenantId is required.", nameof(tenantId));
@@ -91,6 +93,7 @@ public class BillingPayment
                 ? $"PAY-{Guid.NewGuid():N}"[..20].ToUpperInvariant()
                 : internalReference.Trim(),
             IdempotencyKey = string.IsNullOrWhiteSpace(idempotencyKey) ? null : idempotencyKey.Trim(),
+            RequestFingerprint = string.IsNullOrWhiteSpace(requestFingerprint) ? null : requestFingerprint.Trim(),
             RecordedByUserId = string.IsNullOrWhiteSpace(recordedByUserId) ? null : recordedByUserId.Trim(),
             Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim(),
             CreatedAtUtc = DateTime.UtcNow,

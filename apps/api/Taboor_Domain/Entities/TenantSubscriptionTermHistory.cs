@@ -28,6 +28,8 @@ public class TenantSubscriptionTermHistory
 
     public Guid TenantSubscriptionId { get; private set; }
 
+    public Guid? EntitlementId { get; private set; }
+
     public TenantSubscription TenantSubscription { get; private set; } = null!;
 
     public Guid TenantId { get; private set; }
@@ -89,6 +91,7 @@ public class TenantSubscriptionTermHistory
         {
             Id = Guid.NewGuid(),
             TenantSubscriptionId = subscription.Id,
+            EntitlementId = subscription.CurrentEntitlementId,
             TenantId = subscription.TenantId,
             PlanId = subscription.PlanId,
             PlanNameSnapshot = string.IsNullOrWhiteSpace(subscription.PlanNameSnapshot)

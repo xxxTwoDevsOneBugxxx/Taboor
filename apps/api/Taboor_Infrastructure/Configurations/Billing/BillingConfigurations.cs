@@ -122,6 +122,12 @@ public class BillingInvoiceConfiguration : IEntityTypeConfiguration<BillingInvoi
         builder.HasIndex(x => new { x.TenantId, x.Status });
         builder.HasIndex(x => new { x.Environment, x.Status, x.DueAtUtc });
         builder.HasIndex(x => x.TenantSubscriptionId);
+        builder.HasIndex(x => new { x.TenantSubscriptionId, x.IntendedBaseEntitlementId })
+            .HasDatabaseName("IX_BillingInvoices_TenantSubscriptionId_IntendedBaseEntitlementId")
+            .HasFilter("[IntendedBaseEntitlementId] IS NOT NULL");
+        builder.HasIndex(x => new { x.TenantSubscriptionId, x.FundedEntitlementId })
+            .HasDatabaseName("IX_BillingInvoices_TenantSubscriptionId_FundedEntitlementId")
+            .HasFilter("[FundedEntitlementId] IS NOT NULL");
     }
 }
 
@@ -181,6 +187,7 @@ public class BillingPaymentConfiguration : IEntityTypeConfiguration<BillingPayme
         builder.Property(x => x.ExternalPaymentId).HasMaxLength(255);
         builder.Property(x => x.ExternalOrderId).HasMaxLength(255);
         builder.Property(x => x.IdempotencyKey).HasMaxLength(128);
+        builder.Property(x => x.RequestFingerprint).HasMaxLength(128);
         builder.Property(x => x.RecordedByUserId).HasMaxLength(450);
         builder.Property(x => x.Notes).HasMaxLength(1000);
         builder.Property(x => x.ProofStoragePath).HasMaxLength(500);
@@ -681,14 +688,28 @@ public class OnlinePaymentLinkConfiguration : IEntityTypeConfiguration<OnlinePay
         builder.Property(x => x.Token).IsRequired().HasMaxLength(128);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(x => x.GatewayKey).HasMaxLength(64);
-        builder.Property(x => x.ExternalCheckoutUrl).HasMaxLength(1000);
+        builder.Property(x => x.ExternalCheckoutUrl).HasMaxLength(4000);
         builder.Property(x => x.ExternalOrderId).HasMaxLength(128);
+        builder.Property(x => x.IdempotencyKey).HasMaxLength(128);
+        builder.Property(x => x.RequestFingerprint).HasMaxLength(128);
         builder.Property(x => x.CreatedByUserId).HasMaxLength(450);
         builder.Property(x => x.ConcurrencyStamp).IsConcurrencyToken().IsRequired().HasMaxLength(64);
 
         builder.HasIndex(x => x.Token)
             .IsUnique()
             .HasDatabaseName("UX_OnlinePaymentLinks_Token");
+
+        builder.HasIndex(x => new { x.TenantId, x.Environment, x.IdempotencyKey })
+            .IsUnique()
+            .HasDatabaseName("UX_OnlinePaymentLinks_Tenant_Env_IdempotencyKey")
+            .HasFilter("[IdempotencyKey] IS NOT NULL");
+
+        builder.HasIndex(x => new { x.InvoiceId, x.Status })
+            .HasDatabaseName("IX_OnlinePaymentLinks_Invoice_Status");
+
+        builder.HasIndex(x => x.RelatedPaymentId)
+            .HasDatabaseName("IX_OnlinePaymentLinks_RelatedPaymentId")
+            .HasFilter("[RelatedPaymentId] IS NOT NULL");
 
         builder.HasOne(x => x.Tenant)
             .WithMany()
@@ -836,6 +857,12 @@ public class PaymentDisputeConfiguration : IEntityTypeConfiguration<PaymentDispu
         {
             t.HasCheckConstraint("CK_PaymentDisputes_PositiveAmount", "[DisputedAmount] > 0");
             t.HasCheckConstraint("CK_PaymentDisputes_NonNegativeFee", "[ChargebackFeeAmount] >= 0");
+            t.HasCheckConstraint(
+                "CK_PaymentDisputes_ValidOverlappingAmount",
+                "[OverlappingAmount] IS NULL OR ([OverlappingAmount] > 0 AND [OverlappingAmount] <= [DisputedAmount])");
+            t.HasCheckConstraint(
+                "CK_PaymentDisputes_ValidAccountingEvidenceSource",
+                "[AccountingEvidenceSource] IN ('None', 'ProviderSettlementReport', 'BankChargebackNotice', 'AcquirerLedgerReference')");
         });
         builder.HasKey(x => x.Id);
 
@@ -846,6 +873,20 @@ public class PaymentDisputeConfiguration : IEntityTypeConfiguration<PaymentDispu
         builder.Property(x => x.DisputedAmount).HasPrecision(18, 2).IsRequired();
         builder.Property(x => x.ChargebackFeeAmount).HasPrecision(18, 2).IsRequired();
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
+        builder.Property(x => x.ReversalAccountingMode)
+            .HasConversion<string>()
+            .HasMaxLength(30)
+            .IsRequired()
+            .HasDefaultValue(DisputeReversalAccountingMode.Unclassified);
+        builder.Property(x => x.OverlappingAmount).HasPrecision(18, 2);
+        builder.Property(x => x.AccountingEvidenceSource)
+            .HasConversion<string>()
+            .HasMaxLength(40)
+            .IsRequired()
+            .HasDefaultValue(DisputeAccountingEvidenceSource.None);
+        builder.Property(x => x.AccountingEvidenceReference).HasMaxLength(200);
+        builder.Property(x => x.AccountingJustification).HasMaxLength(500);
+        builder.Property(x => x.AccountingClassifiedByUserId).HasMaxLength(450);
         builder.Property(x => x.Reason).IsRequired().HasMaxLength(500);
         builder.Property(x => x.AdminNotes).HasMaxLength(1000);
         builder.Property(x => x.ConcurrencyStamp).IsConcurrencyToken().IsRequired().HasMaxLength(64);
@@ -862,6 +903,37 @@ public class PaymentDisputeConfiguration : IEntityTypeConfiguration<PaymentDispu
         builder.HasOne(x => x.Payment)
             .WithMany()
             .HasForeignKey(x => x.PaymentId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public class PaymentDisputeAccountingHistoryConfiguration : IEntityTypeConfiguration<PaymentDisputeAccountingHistory>
+{
+    public void Configure(EntityTypeBuilder<PaymentDisputeAccountingHistory> builder)
+    {
+        builder.ToTable("PaymentDisputeAccountingHistories", t =>
+            t.HasCheckConstraint(
+                "CK_PaymentDisputeAccountingHistories_ValidEvidenceSource",
+                "[EvidenceSource] IN ('ProviderSettlementReport', 'BankChargebackNotice', 'AcquirerLedgerReference')"));
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Environment).HasConversion<string>().HasMaxLength(20).IsRequired();
+        builder.Property(x => x.PreviousMode).HasConversion<string>().HasMaxLength(30).IsRequired();
+        builder.Property(x => x.NewMode).HasConversion<string>().HasMaxLength(30).IsRequired();
+        builder.Property(x => x.PreviousOverlappingAmount).HasPrecision(18, 2);
+        builder.Property(x => x.NewOverlappingAmount).HasPrecision(18, 2);
+        builder.Property(x => x.EvidenceSource).HasConversion<string>().HasMaxLength(40).IsRequired();
+        builder.Property(x => x.EvidenceReference).IsRequired().HasMaxLength(200);
+        builder.Property(x => x.Justification).IsRequired().HasMaxLength(500);
+        builder.Property(x => x.ActorUserId).IsRequired().HasMaxLength(450);
+        builder.Property(x => x.EntitlementEvaluationOutcome).HasMaxLength(120);
+
+        builder.HasIndex(x => new { x.DisputeId, x.RecordedAtUtc })
+            .HasDatabaseName("IX_PaymentDisputeAccountingHistories_Dispute_RecordedAt");
+
+        builder.HasOne(x => x.Dispute)
+            .WithMany()
+            .HasForeignKey(x => x.DisputeId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
