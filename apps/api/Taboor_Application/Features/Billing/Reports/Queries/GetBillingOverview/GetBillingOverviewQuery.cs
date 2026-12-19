@@ -117,6 +117,24 @@ public sealed class GetBillingOverviewQueryHandler(
         if (request.TenantId.HasValue)
             refundsQuery = refundsQuery.Where(r => r.TenantId == request.TenantId.Value);
 
+        if (request.PlanId.HasValue)
+            refundsQuery = refundsQuery.Where(r => r.Payment.TenantSubscription != null && r.Payment.TenantSubscription.PlanId == request.PlanId.Value);
+
+        if (!string.IsNullOrWhiteSpace(request.MethodKey))
+        {
+            var mk = request.MethodKey.Trim();
+            if (mk.StartsWith("Manual:", StringComparison.OrdinalIgnoreCase)
+                && Enum.TryParse<ManualPaymentMethod>(mk["Manual:".Length..], true, out var manualMethod))
+            {
+                refundsQuery = refundsQuery.Where(r => r.Payment.ManualPaymentMethod == manualMethod);
+            }
+            else
+            {
+                var gw = mk.ToLowerInvariant();
+                refundsQuery = refundsQuery.Where(r => r.Payment.ManualPaymentMethod == null && r.Payment.GatewayKey == gw);
+            }
+        }
+
         var refundsTotal = BillingMoney.Round(await refundsQuery.SumAsync(r => (decimal?)r.Amount, ct) ?? 0m);
         var netCollections = BillingMoney.Round(grossCollections - refundsTotal);
 

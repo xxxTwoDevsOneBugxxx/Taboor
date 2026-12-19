@@ -75,7 +75,8 @@ public sealed class ProcessSubscriptionRenewalBillingCommandHandler(
             billingPeriodStartUtc: periodStart,
             billingPeriodEndUtc: periodEnd,
             notes: $"Subscription renewal for {sub.PlanNameSnapshot}",
-            createdByUserId: currentUserService.UserId);
+            createdByUserId: currentUserService.UserId,
+            intendedBaseEntitlementId: sub.CurrentEntitlementId);
 
         invoice.AddLineItem(
             $"{sub.PlanNameSnapshot} ({sub.BillingCycle})",

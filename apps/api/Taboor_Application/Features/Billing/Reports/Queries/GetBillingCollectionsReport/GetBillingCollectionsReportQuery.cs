@@ -94,6 +94,24 @@ public sealed class GetBillingCollectionsReportQueryHandler(
         if (request.TenantId.HasValue)
             refunds = refunds.Where(r => r.TenantId == request.TenantId.Value);
 
+        if (request.PlanId.HasValue)
+            refunds = refunds.Where(r => r.Payment.TenantSubscription != null && r.Payment.TenantSubscription.PlanId == request.PlanId.Value);
+
+        if (!string.IsNullOrWhiteSpace(request.MethodKey))
+        {
+            var mk = request.MethodKey.Trim();
+            if (mk.StartsWith("Manual:", StringComparison.OrdinalIgnoreCase)
+                && Enum.TryParse<ManualPaymentMethod>(mk["Manual:".Length..], true, out var manualMethod))
+            {
+                refunds = refunds.Where(r => r.Payment.ManualPaymentMethod == manualMethod);
+            }
+            else
+            {
+                var gw = mk.ToLowerInvariant();
+                refunds = refunds.Where(r => r.Payment.ManualPaymentMethod == null && r.Payment.GatewayKey == gw);
+            }
+        }
+
         var dailyRefunds = await refunds
             .GroupBy(r => r.ConfirmedAtUtc!.Value.Date)
             .Select(g => new { Date = g.Key, Count = g.Count(), Amount = g.Sum(x => x.Amount) })

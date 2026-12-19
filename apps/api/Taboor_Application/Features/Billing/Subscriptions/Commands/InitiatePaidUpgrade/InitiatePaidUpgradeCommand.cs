@@ -88,7 +88,8 @@ public sealed class InitiatePaidUpgradeCommandHandler(
             notes: string.IsNullOrWhiteSpace(request.OfferCode)
                 ? $"Plan upgrade to {targetPlan.Name}"
                 : $"Plan upgrade to {targetPlan.Name} (Offer: {request.OfferCode.Trim()})",
-            createdByUserId: currentUserService.UserId);
+            createdByUserId: currentUserService.UserId,
+            intendedBaseEntitlementId: sub.CurrentEntitlementId);
 
         invoice.AddLineItem(
             $"Upgrade to {targetPlan.Name} ({targetPrice.BillingCycle})",
