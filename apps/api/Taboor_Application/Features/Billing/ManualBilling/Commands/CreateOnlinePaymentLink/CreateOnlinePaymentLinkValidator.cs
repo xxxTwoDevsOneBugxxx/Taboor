@@ -10,5 +10,6 @@ public sealed class CreateOnlinePaymentLinkValidator : AbstractValidator<CreateO
         RuleFor(x => x.ExpiresInHours).InclusiveBetween(1, 720);
         RuleFor(x => x.GatewayKey).MaximumLength(64);
         RuleFor(x => x.ReturnUrl).MaximumLength(1000);
+        RuleFor(x => x.IdempotencyKey).MaximumLength(128);
     }
 }

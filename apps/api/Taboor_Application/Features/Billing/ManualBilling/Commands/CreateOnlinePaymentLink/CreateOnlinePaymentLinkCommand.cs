@@ -7,4 +7,5 @@ public sealed record CreateOnlinePaymentLinkCommand(
     Guid InvoiceId,
     int ExpiresInHours = 72,
     string? GatewayKey = null,
-    string? ReturnUrl = null) : IRequest<OnlinePaymentLinkDto>;
+    string? ReturnUrl = null,
+    string? IdempotencyKey = null) : IRequest<OnlinePaymentLinkDto>;

@@ -35,9 +35,23 @@ public sealed class IssueInvoiceCommandHandler(
             }
         }
 
+        var invoiceMeta = await context.BillingInvoices
+            .AsNoTracking()
+            .Where(i => i.Id == request.InvoiceId)
+            .Select(i => new { i.TenantId, i.TenantSubscriptionId, i.Purpose })
+            .FirstOrDefaultAsync(ct)
+            ?? throw AppException.NotFound("Invoice was not found.");
+
         await using var tx = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
 
-        // Lock invoice row before reading state so concurrent issue attempts serialize cleanly.
+        // Canonical lock order: Tenant -> TenantSubscription -> BillingInvoice.
+        await context.Tenants
+            .Where(t => t.Id == invoiceMeta.TenantId)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdatedAt, t => t.UpdatedAt), ct);
+        if (invoiceMeta.TenantSubscriptionId.HasValue)
+        {
+            await BillingLockHelper.LockSubscriptionAsync(context, invoiceMeta.TenantSubscriptionId.Value, ct);
+        }
         await BillingLockHelper.LockInvoiceAsync(context, request.InvoiceId, ct);
 
         var invoice = await context.BillingInvoices
@@ -81,6 +95,35 @@ public sealed class IssueInvoiceCommandHandler(
         if (invoice.LineItems.Count == 0)
         {
             throw AppException.Validation("Cannot issue an invoice without line items.");
+        }
+
+        if (invoice.TenantSubscriptionId.HasValue
+            && invoice.Purpose is InvoicePurpose.InitialSubscription
+                or InvoicePurpose.SubscriptionRenewal
+                or InvoicePurpose.SubscriptionUpgrade)
+        {
+            var sub = await context.TenantSubscriptions
+                .FirstOrDefaultAsync(s => s.Id == invoice.TenantSubscriptionId.Value, ct);
+
+            if (sub is null || sub.TenantId != invoice.TenantId)
+            {
+                throw AppException.Conflict("Associated subscription was not found for this tenant.");
+            }
+
+            if (sub.Status == SubscriptionStatus.Canceled)
+            {
+                throw AppException.Conflict("Cannot issue a subscription invoice for a canceled subscription.");
+            }
+
+            if (!invoice.IntendedBaseEntitlementId.HasValue)
+            {
+                invoice.SetIntendedBaseEntitlementForDraft(sub.CurrentEntitlementId);
+            }
+            else if (invoice.IntendedBaseEntitlementId.Value != sub.CurrentEntitlementId)
+            {
+                throw AppException.Conflict(
+                    "The subscription entitlement changed after this draft invoice was created. Create a new invoice for the current subscription.");
+            }
         }
 
         var settings = await billingSettingsService.GetAuthoritativeAsync(ct);

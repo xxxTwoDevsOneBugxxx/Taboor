@@ -15,7 +15,8 @@ public sealed record OnlinePaymentLinkDto(
     string? ExternalCheckoutUrl,
     string? ExternalOrderId,
     DateTime ExpiresAtUtc,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    Guid? RelatedPaymentId = null);
 
 public sealed record ManualPaymentProofInput(
     string FileName,

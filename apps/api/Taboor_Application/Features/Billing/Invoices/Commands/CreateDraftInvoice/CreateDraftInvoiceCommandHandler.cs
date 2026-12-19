@@ -76,6 +76,7 @@ public sealed class CreateDraftInvoiceCommandHandler(
         var currency = BillingMoney.NormalizeCurrency(request.Currency ?? settings.DefaultCurrency);
 
         string? planNameSnapshot = null;
+        Guid? intendedBaseEntitlementId = null;
         if (request.TenantSubscriptionId.HasValue)
         {
             var sub = await context.TenantSubscriptions
@@ -90,6 +91,12 @@ public sealed class CreateDraftInvoiceCommandHandler(
                 throw AppException.Conflict("Subscription currency does not match invoice currency.");
 
             planNameSnapshot = sub.Plan?.Name;
+            if (request.Purpose is InvoicePurpose.InitialSubscription
+                or InvoicePurpose.SubscriptionRenewal
+                or InvoicePurpose.SubscriptionUpgrade)
+            {
+                intendedBaseEntitlementId = sub.CurrentEntitlementId;
+            }
         }
 
         var calcInputs = request.LineItems
@@ -142,7 +149,8 @@ public sealed class CreateDraftInvoiceCommandHandler(
             tenant.HeadquartersAddress,
             request.InternalNotes,
             idempotencyKey,
-            fingerprint);
+            fingerprint,
+            intendedBaseEntitlementId);
 
         foreach (var line in calc.Lines)
         {
