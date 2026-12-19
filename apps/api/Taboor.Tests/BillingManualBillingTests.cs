@@ -157,16 +157,74 @@ public class BillingManualBillingIntegrationTests : IAsyncLifetime
         Assert.Equal(0m, persistedInvoice.OutstandingBalance);
     }
 
+    private sealed class StubPaymentLinkProvider(string providerKey) : IPaymentGatewayProvider
+    {
+        public string ProviderKey => providerKey;
+        public PaymentGatewayCapabilities Capabilities { get; } = new(
+            SupportsCheckout: true,
+            SupportsPaymentLinks: true,
+            SupportsWebhooks: false,
+            SupportsTokenization: false,
+            SupportsSavedCardCharge: false,
+            SupportsRefunds: false,
+            SupportsReconciliation: false);
+
+        public Task<GatewayCheckoutResult> CreateCheckoutAsync(GatewayCheckoutRequest request, CancellationToken ct = default)
+            => Task.FromResult(new GatewayCheckoutResult(
+                Succeeded: true,
+                ExternalOrderId: $"STUB-ORD-{request.PaymentId:N}"[..20],
+                ExternalSessionId: $"STUB-SES-{request.PaymentId:N}"[..20],
+                RedirectUrl: $"https://checkout.stub.local/pay/{request.PaymentId:N}"));
+
+        public Task<GatewayTransactionVerification> VerifyTransactionAsync(
+            string externalTransactionId, BillingEnvironment environment, CancellationToken ct = default)
+            => throw new NotSupportedException();
+    }
+
     [Fact]
     public async Task CreatePaymentLink_AndComplimentary_AndActivationOverride_EnforcePermissionsAndRules()
     {
         var (tenantId, invoice) = await CreateIssuedInvoiceAsync(400m);
 
-        var collectorClient = await CreateClientWithPermissionsAsync(
+        var defaultCollectorClient = await CreateClientWithPermissionsAsync(
             "link-collector@taboor.test",
             Permissions.Billing.View,
             Permissions.Billing.Collect);
 
+        // Conservative default (S02-MED-004 / R2-06): seeded Paymob gateways start disabled,
+        // so payment-link creation must fail closed with HTTP 409 Conflict until a gateway is enabled.
+        var noGatewayResp = await defaultCollectorClient.PostAsJsonAsync(
+            $"/api/platform/billing/invoices/{invoice.Id}/payment-link",
+            new { ExpiresInHours = 48 });
+        Assert.Equal(HttpStatusCode.Conflict, noGatewayResp.StatusCode);
+        var noGatewayBody = await noGatewayResp.Content.ReadAsStringAsync();
+        Assert.Contains("No enabled gateway supporting payment links", noGatewayBody, StringComparison.OrdinalIgnoreCase);
+
+        // With an enabled payment-link-capable gateway registered, creation returns HTTP 200 OK
+        // and enforces duplicate-active-link protection (HTTP 409).
+        var stubProvider = new StubPaymentLinkProvider("stublinkgw");
+        using var customFactory = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.ConfigureServices(services =>
+            {
+                services.AddSingleton<IPaymentGatewayProvider>(stubProvider);
+            });
+        });
+
+        using (var scope = customFactory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            if (!await db.PaymentGateways.AnyAsync(g => g.Key == "stublinkgw" && g.Environment == BillingEnvironment.Test))
+            {
+                db.PaymentGateways.Add(PaymentGateway.Create(
+                    "stublinkgw", "Stub Link GW", "بوابة روابط تجريبية", BillingEnvironment.Test,
+                    isEnabled: true, isDefault: true, supportsCheckout: true, supportsPaymentLinks: true));
+                await db.SaveChangesAsync();
+            }
+        }
+
+        var collectorClient = customFactory.CreateClient();
+        collectorClient.DefaultRequestHeaders.Authorization = defaultCollectorClient.DefaultRequestHeaders.Authorization;
         var linkResp = await collectorClient.PostAsJsonAsync(
             $"/api/platform/billing/invoices/{invoice.Id}/payment-link",
             new { ExpiresInHours = 48 });
@@ -176,6 +234,13 @@ public class BillingManualBillingIntegrationTests : IAsyncLifetime
         Assert.Equal(OnlinePaymentLinkStatus.Active, linkBody!.Data!.Status);
         Assert.Equal(400m, linkBody.Data.Amount);
         Assert.False(string.IsNullOrWhiteSpace(linkBody.Data.Token));
+        Assert.NotNull(linkBody.Data.RelatedPaymentId);
+
+        // Second link attempt on the same invoice while active link exists must be rejected with HTTP 409.
+        var dupLinkResp = await collectorClient.PostAsJsonAsync(
+            $"/api/platform/billing/invoices/{invoice.Id}/payment-link",
+            new { ExpiresInHours = 48 });
+        Assert.Equal(HttpStatusCode.Conflict, dupLinkResp.StatusCode);
 
         // Collector without Override cannot mark complimentary
         var compForbidden = await collectorClient.PostAsJsonAsync(

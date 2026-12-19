@@ -24,6 +24,17 @@ namespace Taboor.Tests;
 
 public class BillingDisputesAndReconciliationIntegrationTests : IAsyncLifetime
 {
+    private const string TestPaymobIntegrationId = "6052506";
+
+    private static async Task ConfigureTestPaymobEvidenceAsync(ApplicationDbContext db)
+    {
+        var gateway = await db.PaymentGateways.FirstAsync(g =>
+            g.Key == "paymob" && g.Environment == BillingEnvironment.Test);
+        gateway.UpdateConfiguration(gateway.DisplayNameEn, gateway.DisplayNameAr,
+            "1255704", TestPaymobIntegrationId, "1096362", null, "card");
+        await db.SaveChangesAsync();
+    }
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter() }
@@ -75,6 +86,7 @@ public class BillingDisputesAndReconciliationIntegrationTests : IAsyncLifetime
         using (var scope = _factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            await ConfigureTestPaymobEvidenceAsync(db);
             var suffix = Guid.NewGuid().ToString("N")[..8];
             var tenant = Tenant.Create($"DispClinic {suffix}", $"disp-{suffix}", $"disp-{suffix}@taboor.test", "01012345678");
             tenant.Activate();
@@ -90,12 +102,30 @@ public class BillingDisputesAndReconciliationIntegrationTests : IAsyncLifetime
             db.TenantSubscriptions.Add(sub);
             await db.SaveChangesAsync();
 
+            var sender = scope.ServiceProvider.GetRequiredService<MediatR.ISender>();
+            var draftInv = await sender.Send(new CreateDraftInvoiceCommand(
+                tenant.Id, sub.Id, BillingWorkflowType.OnlinePaymentLink, InvoicePurpose.InitialSubscription, "EGP",
+                sub.StartDate, sub.EndDate, DateTime.UtcNow.AddDays(7), "Disp Inv", null, $"d-{suffix}",
+                [new DraftInvoiceLineItemInput("Plan", "باقة", 1, 500m, 0m)]));
+            var issuedInv = await sender.Send(new IssueInvoiceCommand(draftInv.Id, draftInv.ConcurrencyStamp));
+
             var payment = BillingPayment.CreatePending(
                 tenant.Id, "paymob", BillingEnvironment.Test, BillingWorkflowType.AutomaticOnline,
-                500m, "EGP", tenantSubscriptionId: sub.Id);
-            payment.MarkSucceeded("TX-DISP-1");
+                500m, "EGP", invoiceId: issuedInv.Id, tenantSubscriptionId: sub.Id);
+            var orderId = Random.Shared.NextInt64(1, long.MaxValue).ToString();
+            payment.SetExternalReferences(externalOrderId: orderId);
             db.BillingPayments.Add(payment);
             await db.SaveChangesAsync();
+
+            var processor = scope.ServiceProvider.GetRequiredService<IPaymentConfirmationProcessor>();
+            await processor.ConfirmPaymentAsync(new PaymentConfirmationRequest(
+                payment.Id, VerifiedAmount: 500m, VerifiedCurrency: "EGP",
+                ExternalPaymentId: Random.Shared.NextInt64(1, long.MaxValue).ToString(),
+                ExternalOrderId: orderId,
+                VerifiedMerchantOrderId: payment.Id.ToString("N"),
+                VerifiedEnvironment: BillingEnvironment.Test,
+                VerifiedIntegrationId: TestPaymobIntegrationId,
+                VerifiedOutcome: PaymentAttemptStatus.Succeeded));
 
             subId = sub.Id;
             paymentId = payment.Id;
@@ -158,6 +188,7 @@ public class BillingDisputesAndReconciliationIntegrationTests : IAsyncLifetime
         using (var scope = _factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            await ConfigureTestPaymobEvidenceAsync(db);
             var suffix = Guid.NewGuid().ToString("N")[..8];
             var tenant = Tenant.Create($"HistDisp {suffix}", $"hdisp-{suffix}", $"hdisp-{suffix}@taboor.test", "01012345678");
             tenant.Activate();
@@ -187,12 +218,20 @@ public class BillingDisputesAndReconciliationIntegrationTests : IAsyncLifetime
             var janPayment = BillingPayment.CreatePending(
                 tenant.Id, "paymob", BillingEnvironment.Test, BillingWorkflowType.OnlinePaymentLink,
                 500m, "EGP", invoiceId: janInv.Id, tenantSubscriptionId: sub.Id);
+            var orderId = Random.Shared.NextInt64(1, long.MaxValue).ToString();
+            janPayment.SetExternalReferences(externalOrderId: orderId);
             db.BillingPayments.Add(janPayment);
             await db.SaveChangesAsync();
 
             var processor = scope.ServiceProvider.GetRequiredService<IPaymentConfirmationProcessor>();
             await processor.ConfirmPaymentAsync(new PaymentConfirmationRequest(
-                janPayment.Id, VerifiedAmount: 500m, VerifiedCurrency: "EGP", ExternalPaymentId: $"TX-JAN-{suffix}"));
+                janPayment.Id, VerifiedAmount: 500m, VerifiedCurrency: "EGP",
+                ExternalPaymentId: Random.Shared.NextInt64(1, long.MaxValue).ToString(),
+                ExternalOrderId: orderId,
+                VerifiedMerchantOrderId: janPayment.Id.ToString("N"),
+                VerifiedEnvironment: BillingEnvironment.Test,
+                VerifiedIntegrationId: TestPaymobIntegrationId,
+                VerifiedOutcome: PaymentAttemptStatus.Succeeded));
 
             var febDraft = await sender.Send(new CreateDraftInvoiceCommand(
                 tenant.Id, sub.Id, BillingWorkflowType.Manual, InvoicePurpose.SubscriptionRenewal, "EGP",

@@ -899,4 +899,71 @@ public sealed class BillingAuditRound2Tests : IAsyncLifetime
             """;
         await cmd.ExecuteNonQueryAsync();
     }
+
+    [Fact]
+    public async Task CreditNoteMigrationPreflight_AllowsCleanDb_AndBlocksDuplicateRefundIds()
+    {
+        const string PreHardeningMigrationId = "20261217153644_AddBillingBatch03RemediationPhase11";
+        const string HardeningMigrationId = "20261217163122_AddBillingBatch01RefundIntegrityHardeningPhase11";
+
+        var builderClean = new SqlConnectionStringBuilder($"Server=(localdb)\\MSSQLLocalDB;Database=Taboor_CNPreClean_{Guid.NewGuid():N};Trusted_Connection=True;TrustServerCertificate=True");
+        var builderDup = new SqlConnectionStringBuilder($"Server=(localdb)\\MSSQLLocalDB;Database=Taboor_CNPreDup_{Guid.NewGuid():N};Trusted_Connection=True;TrustServerCertificate=True");
+
+        try
+        {
+            // 1. Clean DB -> preflight passes and UX_BillingCreditNotes_RefundId is created
+            await using (var dbClean = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlServer(builderClean.ConnectionString).Options))
+            {
+                await dbClean.GetService<IMigrator>().MigrateAsync(PreHardeningMigrationId);
+                await BillingMigrationPreflight.EnsureSafeToMigrateAsync(dbClean);
+                await dbClean.Database.MigrateAsync();
+                Assert.Contains(HardeningMigrationId, await dbClean.Database.GetAppliedMigrationsAsync());
+            }
+
+            // 2. Duplicate non-null RefundId in BillingCreditNotes -> BOTH preflight AND direct MigrateAsync block cleanly
+            await using (var dbDup = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlServer(builderDup.ConnectionString).Options))
+            {
+                await dbDup.GetService<IMigrator>().MigrateAsync(PreHardeningMigrationId);
+
+                var tenant = Tenant.Create("DupCN Clinic", $"dupcn-{Guid.NewGuid():N}"[..18], "dupcn@taboor.test", "+201000000009");
+                dbDup.Tenants.Add(tenant);
+                await dbDup.SaveChangesAsync();
+
+                var inv = BillingInvoice.CreateDraft(tenant.Id, "INV-DUP-1", tenant.Name, BillingEnvironment.Test, BillingWorkflowType.Manual, "EGP");
+                inv.AddLineItem("Plan", "باقة", 1, 100m);
+                inv.Issue(DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(6));
+                dbDup.BillingInvoices.Add(inv);
+                var pay = BillingPayment.CreatePending(tenant.Id, "manual", BillingEnvironment.Test, BillingWorkflowType.Manual, 100m, "EGP", invoiceId: inv.Id, manualPaymentMethod: ManualPaymentMethod.Cash);
+                pay.MarkSucceeded();
+                dbDup.BillingPayments.Add(pay);
+                var refund = BillingRefund.CreateRequest(pay, 100m, "Dup CN test", "admin", inv.Id);
+                refund.Confirm(pay, "admin");
+                dbDup.BillingRefunds.Add(refund);
+                await dbDup.SaveChangesAsync();
+
+                // Insert 2 BillingCreditNotes referencing the SAME RefundId
+                var inv2 = BillingInvoice.CreateDraft(tenant.Id, "INV-DUP-2", tenant.Name, BillingEnvironment.Test, BillingWorkflowType.Manual, "EGP");
+                inv2.AddLineItem("Plan", "باقة", 1, 100m);
+                inv2.Issue(DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(6));
+                dbDup.BillingInvoices.Add(inv2);
+                await dbDup.SaveChangesAsync();
+
+                dbDup.BillingCreditNotes.Add(BillingCreditNote.Create(inv, "CN-DUP-1", 50m, "Dup 1", refund.Id, "admin"));
+                dbDup.BillingCreditNotes.Add(BillingCreditNote.Create(inv2, "CN-DUP-2", 50m, "Dup 2", refund.Id, "admin"));
+                await dbDup.SaveChangesAsync();
+
+                var preflightEx = await Assert.ThrowsAsync<InvalidOperationException>(() => BillingMigrationPreflight.EnsureSafeToMigrateAsync(dbDup));
+                Assert.Contains("UX_BillingCreditNotes_RefundId", preflightEx.Message);
+                Assert.Contains(refund.Id.ToString(), preflightEx.Message);
+
+                await Assert.ThrowsAsync<SqlException>(() => dbDup.GetService<IMigrator>().MigrateAsync(HardeningMigrationId));
+                Assert.Equal(2, await dbDup.BillingCreditNotes.AsNoTracking().CountAsync(c => c.RefundId == refund.Id));
+            }
+        }
+        finally
+        {
+            await DropDisposableSqlDbAsync(builderClean.ConnectionString);
+            await DropDisposableSqlDbAsync(builderDup.ConnectionString);
+        }
+    }
 }

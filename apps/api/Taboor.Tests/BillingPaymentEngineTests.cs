@@ -127,6 +127,9 @@ public class BillingPaymentEngineIntegrationTests : IAsyncLifetime
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var gateway = await db.PaymentGateways.FirstAsync(g => g.Key == "paymob" && g.Environment == BillingEnvironment.Test);
+        gateway.UpdateConfiguration(gateway.DisplayNameEn, gateway.DisplayNameAr,
+            "1255704", "6052506", "1096362", null, "card");
         var suffix = Guid.NewGuid().ToString("N")[..8];
         var tenant = Tenant.Create($"PayClinic {suffix}", $"payclinic-{suffix}", $"pay-{suffix}@taboor.test", "01012345678");
         db.Tenants.Add(tenant);
@@ -153,6 +156,14 @@ public class BillingPaymentEngineIntegrationTests : IAsyncLifetime
         var issued = await sender.Send(new IssueInvoiceCommand(draft.Id, draft.ConcurrencyStamp));
         return (tenant.Id, issued);
     }
+
+    private static PaymentConfirmationRequest CompletePaymobEvidence(
+        Guid paymentId, decimal amount, string transactionId, string orderId) => new(
+            PaymentId: paymentId, ExternalPaymentId: transactionId, ExternalOrderId: orderId,
+            VerifiedAmount: amount, VerifiedCurrency: "EGP", ExternalAttemptId: transactionId,
+            VerifiedMerchantOrderId: paymentId.ToString("N"),
+            VerifiedEnvironment: BillingEnvironment.Test, VerifiedIntegrationId: "6052506",
+            VerifiedOutcome: PaymentAttemptStatus.Succeeded);
 
     [Fact]
     public async Task ConfirmPayment_AllocatesToInvoice_IssuesSingleReceipt_AndIsIdempotentUnderConcurrency()
@@ -181,14 +192,9 @@ public class BillingPaymentEngineIntegrationTests : IAsyncLifetime
         {
             using var scope = _factory.Services.CreateScope();
             var processor = scope.ServiceProvider.GetRequiredService<IPaymentConfirmationProcessor>();
-            return await processor.ConfirmPaymentAsync(new PaymentConfirmationRequest(
-                PaymentId: paymentId,
-                ExternalPaymentId: "TX-CONC-1",
-                ExternalOrderId: "ORD-CONC-1",
-                VerifiedAmount: 750m,
-                VerifiedCurrency: "EGP",
-                ExternalAttemptId: $"ATT-{idx}",
-                Source: "ConcurrencyTest"));
+            return await processor.ConfirmPaymentAsync(CompletePaymobEvidence(
+                paymentId, 750m, "887701", "887702") with
+                { ExternalAttemptId = $"ATT-{idx}", Source = "ConcurrencyTest" });
         });
 
         var results = await Task.WhenAll(tasks);
@@ -242,10 +248,10 @@ public class BillingPaymentEngineIntegrationTests : IAsyncLifetime
             var processor = scope.ServiceProvider.GetRequiredService<IPaymentConfirmationProcessor>();
 
             await Assert.ThrowsAsync<AppException>(() => processor.ConfirmPaymentAsync(
-                new PaymentConfirmationRequest(paymentId, VerifiedAmount: 499m, VerifiedCurrency: "EGP")));
+                CompletePaymobEvidence(paymentId, 499m, "887703", "887704")));
 
             await Assert.ThrowsAsync<AppException>(() => processor.ConfirmPaymentAsync(
-                new PaymentConfirmationRequest(paymentId, VerifiedAmount: 500m, VerifiedCurrency: "USD")));
+                CompletePaymobEvidence(paymentId, 500m, "887703", "887704") with { VerifiedCurrency = "USD" }));
 
             var unknownStatus = await processor.RecordNonSuccessOutcomeAsync(
                 new PaymentOutcomeRequest(paymentId, PaymentAttemptStatus.Unknown, FailureCode: "TIMEOUT", FailureMessageSafe: "Gateway timeout"));
@@ -257,7 +263,7 @@ public class BillingPaymentEngineIntegrationTests : IAsyncLifetime
 
             // Confirming succeeded now works, and subsequent failed signal cannot downgrade Succeeded.
             var confirmed = await processor.ConfirmPaymentAsync(
-                new PaymentConfirmationRequest(paymentId, ExternalPaymentId: "TX-OK", VerifiedAmount: 500m, VerifiedCurrency: "EGP"));
+                CompletePaymobEvidence(paymentId, 500m, "887703", "887704"));
             Assert.Equal(PaymentStatus.Succeeded, confirmed.Status);
 
             var postConfirmStatus = await processor.RecordNonSuccessOutcomeAsync(
@@ -304,11 +310,8 @@ public class BillingPaymentEngineIntegrationTests : IAsyncLifetime
             paymentId = payment.Id;
 
             var processor = scope.ServiceProvider.GetRequiredService<IPaymentConfirmationProcessor>();
-            await processor.ConfirmPaymentAsync(new PaymentConfirmationRequest(
-                PaymentId: paymentId,
-                ExternalPaymentId: "TX-API-1",
-                VerifiedAmount: 300m,
-                VerifiedCurrency: "EGP"));
+            await processor.ConfirmPaymentAsync(CompletePaymobEvidence(
+                paymentId, 300m, "887705", "887706"));
         }
 
         var viewerClient = await CreateClientWithPermissionsAsync("pay-viewer@taboor.test", Permissions.Billing.View);
