@@ -95,8 +95,7 @@ public sealed class ExecuteRefundCommandHandler(
                 .FirstOrDefaultAsync(i => i.Id == targetInvoiceId, ct)
                 ?? throw AppException.NotFound("Target invoice was not found.");
 
-            isOnlinePayment = payment.WorkflowType is BillingWorkflowType.AutomaticOnline or BillingWorkflowType.OnlinePaymentLink
-                || !string.Equals(payment.GatewayKey, "manual", StringComparison.OrdinalIgnoreCase);
+            isOnlinePayment = BillingRefundEvidenceValidator.ClassifyRefundPayment(payment);
 
             if (isOnlinePayment && trimmedIdempotencyKey is null)
             {
@@ -126,8 +125,33 @@ public sealed class ExecuteRefundCommandHandler(
 
                 if (existing is not null)
                 {
-                    if (!string.Equals(existing.RequestFingerprint, fingerprint, StringComparison.Ordinal))
+                    if (!BillingEntitlementTerminationHelper.MatchesRequestFingerprint(
+                            existing.RequestFingerprint,
+                            request.PaymentId,
+                            targetInvoiceId,
+                            roundedAmount,
+                            request.Reason,
+                            request.ExternalRefundId,
+                            request.ConfirmImmediately))
+                    {
                         throw AppException.Conflict("Idempotency key was already used with different refund parameters.");
+                    }
+
+                    if (!BillingEntitlementTerminationHelper.IsV2RequestFingerprint(existing.RequestFingerprint))
+                    {
+                        var requestedExtRef = string.IsNullOrWhiteSpace(request.ExternalRefundId) ? null : request.ExternalRefundId.Trim();
+                        var sameCoreFields = existing.PaymentId == request.PaymentId
+                            && existing.InvoiceId == targetInvoiceId
+                            && existing.Amount == roundedAmount
+                            && string.Equals(existing.Reason, request.Reason.Trim(), StringComparison.Ordinal)
+                            && (requestedExtRef is null || string.Equals(existing.ExternalRefundId, requestedExtRef, StringComparison.Ordinal));
+
+                        if (!sameCoreFields)
+                        {
+                            throw AppException.Conflict(
+                                "Legacy idempotency fingerprint mismatch; manual reconciliation required.");
+                        }
+                    }
 
                     var existingInvoiceNumber = await context.BillingInvoices
                         .AsNoTracking()
@@ -226,12 +250,13 @@ public sealed class ExecuteRefundCommandHandler(
                 if (gateway is null
                     || !gateway.IsEnabled
                     || !gateway.SupportsRefunds
+                    || string.IsNullOrWhiteSpace(gateway.MerchantId)
                     || provider is not IRefundCapablePaymentGatewayProvider capableProvider
                     || !capableProvider.Capabilities.SupportsRefunds
                     || string.IsNullOrWhiteSpace(payment.ExternalPaymentId))
                 {
                     throw AppException.Conflict(
-                        $"Online refund is unavailable for gateway '{payment.GatewayKey}': provider refund capability is not enabled/verified or external payment reference is missing.");
+                        $"Online refund is unavailable for gateway '{payment.GatewayKey}': provider refund capability/merchant identity is not configured or external payment reference is missing.");
                 }
 
                 refundProvider = capableProvider;
@@ -265,17 +290,27 @@ public sealed class ExecuteRefundCommandHandler(
                     actorUserId,
                     ct);
 
-                if (payment.Status == PaymentStatus.Refunded && invoice.TenantSubscriptionId.HasValue)
+                EntitlementTerminationResult? entitlementResult = null;
+                if (invoice.TenantSubscriptionId.HasValue)
                 {
-                    await BillingEntitlementTerminationHelper.TerminateSubscriptionIfCurrentPeriodAsync(
+                    entitlementResult = await BillingEntitlementTerminationHelper.EvaluateAndTerminateOnConfirmedInvoiceRefundAsync(
                         context,
-                        invoice.TenantSubscriptionId.Value,
                         invoice,
+                        tenantId,
                         $"Terminated due to confirmed full refund ({refund.Id}).",
-                        ct);
+                        ct,
+                        triggerPaymentId: payment.Id,
+                        triggerRefundId: refund.Id,
+                        actorUserId: actorUserId);
                 }
 
-                await WriteRefundAuditAsync(refund, invoice.InvoiceNumber, payment.Status == PaymentStatus.Refunded, creditNote.CreditNoteNumber, ct);
+                await WriteRefundAuditAsync(
+                    refund,
+                    invoice.InvoiceNumber,
+                    payment.Status == PaymentStatus.Refunded,
+                    creditNote.CreditNoteNumber,
+                    entitlementResult,
+                    ct);
                 await context.SaveChangesAsync(ct);
                 await tx.CommitAsync(ct);
 
@@ -284,7 +319,7 @@ public sealed class ExecuteRefundCommandHandler(
 
             if (!isOnlinePayment)
             {
-                await WriteRefundAuditAsync(refund, invoice.InvoiceNumber, false, null, ct);
+                await WriteRefundAuditAsync(refund, invoice.InvoiceNumber, false, null, null, ct);
                 await context.SaveChangesAsync(ct);
                 await tx.CommitAsync(ct);
                 return BuildDto(refund, tenantName, invoiceNumber, null, null);
@@ -297,6 +332,7 @@ public sealed class ExecuteRefundCommandHandler(
 
         // Execute online gateway refund outside DB transaction
         GatewayRefundResult providerResult;
+        var wasCancelled = false;
         try
         {
             providerResult = await refundProvider!.ExecuteRefundAsync(
@@ -311,7 +347,16 @@ public sealed class ExecuteRefundCommandHandler(
                     refund.IdempotencyKey ?? refund.Id.ToString("N")),
                 ct);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (OperationCanceledException)
+        {
+            wasCancelled = true;
+            providerResult = new GatewayRefundResult(
+                RefundStatus.Unknown,
+                null,
+                "OPERATION_CANCELED",
+                "Gateway refund call was cancelled; outcome unknown and requires reconciliation.");
+        }
+        catch (Exception ex)
         {
             providerResult = new GatewayRefundResult(
                 RefundStatus.Unknown,
@@ -320,31 +365,33 @@ public sealed class ExecuteRefundCommandHandler(
                 $"Gateway refund call outcome unknown: {ex.GetType().Name}");
         }
 
+        var settleCt = wasCancelled ? CancellationToken.None : ct;
         string? evidenceMismatchError = null;
         Guid? issuedCreditNoteId = null;
         string? issuedCreditNoteNumber = null;
         BillingRefund trackedRefund;
 
-        await using (var settleTx = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct))
+        await using (var settleTx = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, settleCt))
         {
             await context.Tenants
                 .Where(t => t.Id == tenantId)
-                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdatedAt, t => t.UpdatedAt), ct);
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdatedAt, t => t.UpdatedAt), settleCt);
             if (invoice.TenantSubscriptionId.HasValue)
-                await BillingLockHelper.LockSubscriptionAsync(context, invoice.TenantSubscriptionId.Value, ct);
-            await BillingLockHelper.LockInvoiceAsync(context, targetInvoiceId, ct);
-            await BillingLockHelper.LockPaymentAsync(context, request.PaymentId, ct);
+                await BillingLockHelper.LockSubscriptionAsync(context, invoice.TenantSubscriptionId.Value, settleCt);
+            await BillingLockHelper.LockInvoiceAsync(context, targetInvoiceId, settleCt);
+            await BillingLockHelper.LockPaymentAsync(context, request.PaymentId, settleCt);
 
             trackedRefund = await context.BillingRefunds
-                .FirstAsync(r => r.Id == refund.Id, ct);
+                .FirstAsync(r => r.Id == refund.Id, settleCt);
             var trackedPayment = await context.BillingPayments
-                .FirstAsync(p => p.Id == request.PaymentId, ct);
+                .FirstAsync(p => p.Id == request.PaymentId, settleCt);
             var trackedInvoice = await context.BillingInvoices
-                .FirstAsync(i => i.Id == targetInvoiceId, ct);
+                .FirstAsync(i => i.Id == targetInvoiceId, settleCt);
             var gateway = await context.PaymentGateways
                 .AsNoTracking()
-                .FirstOrDefaultAsync(g => g.Key == trackedRefund.GatewayKey && g.Environment == trackedRefund.Environment, ct);
+                .FirstOrDefaultAsync(g => g.Key == trackedRefund.GatewayKey && g.Environment == trackedRefund.Environment, settleCt);
 
+            EntitlementTerminationResult? entitlementResult = null;
             switch (providerResult.Outcome)
             {
                 case RefundStatus.Confirmed:
@@ -360,7 +407,7 @@ public sealed class ExecuteRefundCommandHandler(
                         trackedPayment,
                         gateway,
                         providerResult,
-                        expectedExternalRefundId: trackedRefund.ExternalRefundId);
+                        recordedExternalRefundId: trackedRefund.ExternalRefundId);
 
                     if (!isValid)
                     {
@@ -375,7 +422,7 @@ public sealed class ExecuteRefundCommandHandler(
                         .AnyAsync(r => r.Id != trackedRefund.Id
                             && r.GatewayKey == trackedRefund.GatewayKey
                             && r.Environment == trackedRefund.Environment
-                            && r.ExternalRefundId == candidateExtId, ct);
+                            && r.ExternalRefundId == candidateExtId, settleCt);
                     if (duplicateRefExists)
                     {
                         evidenceMismatchError = "Authoritative confirmation failed: ExternalRefundId is already bound to another refund. Manual reconciliation required.";
@@ -384,7 +431,7 @@ public sealed class ExecuteRefundCommandHandler(
                     }
 
                     trackedRefund.Confirm(trackedPayment, actorUserId, candidateExtId);
-                    await context.SaveChangesAsync(ct);
+                    await context.SaveChangesAsync(settleCt);
 
                     var cn = await documentIssuanceService.IssueCreditNoteAsync(
                         trackedInvoice.Id,
@@ -392,18 +439,21 @@ public sealed class ExecuteRefundCommandHandler(
                         trackedRefund.Amount,
                         trackedRefund.Reason,
                         actorUserId,
-                        ct);
+                        settleCt);
                     issuedCreditNoteId = cn.Id;
                     issuedCreditNoteNumber = cn.CreditNoteNumber;
 
-                    if (trackedPayment.Status == PaymentStatus.Refunded && trackedInvoice.TenantSubscriptionId.HasValue)
+                    if (trackedInvoice.TenantSubscriptionId.HasValue)
                     {
-                        await BillingEntitlementTerminationHelper.TerminateSubscriptionIfCurrentPeriodAsync(
+                        entitlementResult = await BillingEntitlementTerminationHelper.EvaluateAndTerminateOnConfirmedInvoiceRefundAsync(
                             context,
-                            trackedInvoice.TenantSubscriptionId.Value,
                             trackedInvoice,
+                            trackedPayment.TenantId,
                             $"Terminated due to confirmed full refund ({trackedRefund.Id}).",
-                            ct);
+                            settleCt,
+                            triggerPaymentId: trackedPayment.Id,
+                            triggerRefundId: trackedRefund.Id,
+                            actorUserId: actorUserId);
                     }
                     break;
 
@@ -412,6 +462,36 @@ public sealed class ExecuteRefundCommandHandler(
                     break;
 
                 case RefundStatus.Failed:
+                    var (isFailValid, failMismatchReason) = BillingRefundEvidenceValidator.ValidateFailedEvidence(
+                        trackedRefund,
+                        trackedPayment,
+                        gateway,
+                        providerResult,
+                        recordedExternalRefundId: trackedRefund.ExternalRefundId);
+
+                    if (isFailValid && !string.IsNullOrWhiteSpace(providerResult.ExternalRefundId))
+                    {
+                        var candidateFailExtId = providerResult.ExternalRefundId.Trim();
+                        var duplicateFailRefExists = await context.BillingRefunds
+                            .AsNoTracking()
+                            .AnyAsync(r => r.Id != trackedRefund.Id
+                                && r.GatewayKey == trackedRefund.GatewayKey
+                                && r.Environment == trackedRefund.Environment
+                                && r.ExternalRefundId == candidateFailExtId, settleCt);
+                        if (duplicateFailRefExists)
+                        {
+                            isFailValid = false;
+                            failMismatchReason = "ExternalRefundId is already bound to another refund.";
+                        }
+                    }
+
+                    if (!isFailValid)
+                    {
+                        evidenceMismatchError = $"Authoritative failure verification failed: {failMismatchReason} Manual reconciliation required.";
+                        trackedRefund.MarkUnknown(actorUserId, null, evidenceMismatchError);
+                        break;
+                    }
+
                     trackedRefund.Fail(providerResult.FailureMessageSafe);
                     break;
 
@@ -425,11 +505,15 @@ public sealed class ExecuteRefundCommandHandler(
                 trackedInvoice.InvoiceNumber,
                 trackedPayment.Status == PaymentStatus.Refunded,
                 issuedCreditNoteNumber,
-                ct);
+                entitlementResult,
+                settleCt);
 
-            await context.SaveChangesAsync(ct);
-            await settleTx.CommitAsync(ct);
+            await context.SaveChangesAsync(settleCt);
+            await settleTx.CommitAsync(settleCt);
         }
+
+        if (wasCancelled)
+            ct.ThrowIfCancellationRequested();
 
         if (evidenceMismatchError is not null)
             throw AppException.Conflict(evidenceMismatchError);
@@ -442,6 +526,7 @@ public sealed class ExecuteRefundCommandHandler(
         string invoiceNumber,
         bool fullRefund,
         string? creditNoteNumber,
+        EntitlementTerminationResult? entitlementResult,
         CancellationToken ct)
         => auditLogService.WriteAsync(
             new AuditLogEntry(
@@ -457,7 +542,12 @@ public sealed class ExecuteRefundCommandHandler(
                     ["Status"] = refund.Status.ToString(),
                     ["FullRefund"] = fullRefund,
                     ["CreditNoteNumber"] = creditNoteNumber,
-                    ["Reason"] = refund.Reason
+                    ["Reason"] = refund.Reason,
+                    ["EntitlementTerminated"] = entitlementResult?.Terminated ?? false,
+                    ["EntitlementOutcome"] = entitlementResult?.Outcome,
+                    ["FundedEntitlementId"] = entitlementResult?.FundedEntitlementId,
+                    ["CurrentEntitlementId"] = entitlementResult?.CurrentEntitlementId,
+                    ["EntitlementDecisionReason"] = entitlementResult?.Reason
                 },
                 EventKey: HistoryEventKeys.BillingRefundExecuted,
                 ActionKey: HistoryActionKeys.Create,

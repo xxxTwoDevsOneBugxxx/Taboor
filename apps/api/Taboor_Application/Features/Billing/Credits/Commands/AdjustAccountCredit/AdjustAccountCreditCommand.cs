@@ -58,6 +58,10 @@ public sealed class AdjustAccountCreditCommandHandler(
         if (!tenantExists)
             throw AppException.NotFound("Tenant was not found.");
 
+        // Use the same tenant-first lock order as payment confirmation before creating a balance row.
+        await context.Tenants.Where(t => t.Id == request.TenantId)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdatedAt, t => t.UpdatedAt), ct);
+
         var balance = await context.TenantAccountCreditBalances
             .FirstOrDefaultAsync(b => b.TenantId == request.TenantId && b.Environment == env && b.Currency == currency, ct);
 
@@ -87,8 +91,28 @@ public sealed class AdjustAccountCreditCommandHandler(
                     && e.IdempotencyKey == trimmedIdempotencyKey, ct);
             if (existingEntry is not null)
             {
-                if (!string.Equals(existingEntry.RequestFingerprint, fingerprint, StringComparison.Ordinal))
+                if (!BillingEntitlementTerminationHelper.MatchesRequestFingerprint(
+                        existingEntry.RequestFingerprint,
+                        request.TenantId, request.Amount, request.SourceType, request.Reason, currency, env))
+                {
                     throw AppException.Conflict("Idempotency key was already used with different credit adjustment parameters.");
+                }
+
+                if (!BillingEntitlementTerminationHelper.IsV2RequestFingerprint(existingEntry.RequestFingerprint))
+                {
+                    var sameFields = existingEntry.TenantId == request.TenantId
+                        && existingEntry.AmountDelta == BillingMoney.Round(request.Amount)
+                        && existingEntry.SourceType == request.SourceType
+                        && string.Equals(existingEntry.Reason, request.Reason.Trim(), StringComparison.Ordinal)
+                        && string.Equals(existingEntry.Currency, currency, StringComparison.OrdinalIgnoreCase)
+                        && existingEntry.Environment == env;
+
+                    if (!sameFields)
+                    {
+                        throw AppException.Conflict(
+                            "Legacy idempotency fingerprint mismatch; manual reconciliation required.");
+                    }
+                }
 
                 await tx.CommitAsync(ct);
                 return await sender.Send(new GetTenantAccountCreditsQuery(request.TenantId, env, currency), ct);

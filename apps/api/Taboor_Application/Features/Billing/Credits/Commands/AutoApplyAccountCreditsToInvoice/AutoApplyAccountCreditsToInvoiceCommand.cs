@@ -33,7 +33,7 @@ public sealed class AutoApplyAccountCreditsToInvoiceCommandHandler(
         var invoiceMeta = await context.BillingInvoices
             .AsNoTracking()
             .Where(i => i.Id == request.InvoiceId)
-            .Select(i => new { i.TenantId, i.Environment, i.Currency, i.Status, i.OutstandingBalance })
+            .Select(i => new { i.TenantId, i.Environment, i.Currency, i.Status, i.OutstandingBalance, i.TenantSubscriptionId })
             .FirstOrDefaultAsync(ct)
             ?? throw AppException.NotFound("Invoice was not found.");
 
@@ -46,6 +46,10 @@ public sealed class AutoApplyAccountCreditsToInvoiceCommandHandler(
         await context.Tenants
             .Where(t => t.Id == invoiceMeta.TenantId)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdatedAt, t => t.UpdatedAt), ct);
+        if (invoiceMeta.TenantSubscriptionId.HasValue)
+        {
+            await BillingLockHelper.LockSubscriptionAsync(context, invoiceMeta.TenantSubscriptionId.Value, ct);
+        }
         await BillingLockHelper.LockInvoiceAsync(context, request.InvoiceId, ct);
 
         var balanceId = await context.TenantAccountCreditBalances
@@ -84,6 +88,16 @@ public sealed class AutoApplyAccountCreditsToInvoiceCommandHandler(
         context.TenantAccountCreditLedgerEntries.Add(entry);
 
         invoice.ApplyAllocation(applyAmount, DateTime.UtcNow);
+        if (invoice.Status == InvoiceStatus.Paid && invoice.TenantSubscriptionId.HasValue)
+        {
+            await BillingEntitlementTerminationHelper.BindSubscriptionEntitlementOnInvoicePaidAsync(
+                context,
+                invoice,
+                currentUserService.UserId ?? "system",
+                ct,
+                paymentId: null,
+                providerKey: "account-credit");
+        }
 
         await auditLogService.WriteAsync(
             new AuditLogEntry(

@@ -65,6 +65,8 @@ public sealed class ConfirmRefundCommandHandler(
                 PaymentTenantId = r.Payment.TenantId,
                 PaymentEnv = r.Payment.Environment,
                 PaymentCurrency = r.Payment.Currency,
+                PaymentWorkflowType = r.Payment.WorkflowType,
+                PaymentGatewayKey = r.Payment.GatewayKey,
                 PaymentExternalId = r.Payment.ExternalPaymentId,
                 PaymentSubId = r.Payment.TenantSubscriptionId
             })
@@ -105,7 +107,10 @@ public sealed class ConfirmRefundCommandHandler(
         if (!meta.InvoiceId.HasValue)
             throw AppException.Conflict("Refund confirmation requires a target invoice with allocation evidence.");
 
-        var isOnline = !string.Equals(meta.GatewayKey, "manual", StringComparison.OrdinalIgnoreCase);
+        if (!string.Equals(meta.GatewayKey, meta.PaymentGatewayKey, StringComparison.OrdinalIgnoreCase))
+            throw AppException.Conflict("Refund gateway key does not match underlying payment gateway key.");
+
+        var isOnline = BillingRefundEvidenceValidator.ClassifyRefundPayment(meta.PaymentWorkflowType, meta.PaymentGatewayKey);
         var requestedExtRef = string.IsNullOrWhiteSpace(request.ExternalRefundId) ? null : request.ExternalRefundId.Trim();
         var recordedExtRef = string.IsNullOrWhiteSpace(meta.ExternalRefundId) ? null : meta.ExternalRefundId.Trim();
         string? effectiveExternalRef = recordedExtRef ?? requestedExtRef;
@@ -129,6 +134,7 @@ public sealed class ConfirmRefundCommandHandler(
             if (gatewayPre is null
                 || !gatewayPre.IsEnabled
                 || !gatewayPre.SupportsRefunds
+                || string.IsNullOrWhiteSpace(gatewayPre.MerchantId)
                 || provider is not IRefundCapablePaymentGatewayProvider refundProvider
                 || !refundProvider.Capabilities.SupportsRefunds
                 || string.IsNullOrWhiteSpace(meta.PaymentExternalId))
@@ -167,7 +173,7 @@ public sealed class ConfirmRefundCommandHandler(
             {
                 verifiedOnlineResult = new GatewayRefundResult(
                     RefundStatus.Unknown,
-                    effectiveExternalRef,
+                    null,
                     ex.GetType().Name,
                     $"Gateway refund verification outcome unknown: {ex.GetType().Name}");
             }
@@ -249,15 +255,65 @@ public sealed class ConfirmRefundCommandHandler(
 
                 if (verifiedOnlineResult!.Outcome == RefundStatus.Failed)
                 {
-                    refund.Fail(verifiedOnlineResult.FailureMessageSafe);
-                    postCommitConflictError = verifiedOnlineResult.FailureMessageSafe ?? "Provider reported refund failed.";
+                    var (isFailValid, failMismatchReason) = BillingRefundEvidenceValidator.ValidateFailedEvidence(
+                        refund,
+                        payment,
+                        gateway,
+                        verifiedOnlineResult,
+                        recordedExternalRefundId: recordedExtRef);
+
+                    if (isFailValid
+                        && recordedExtRef is null
+                        && requestedExtRef is not null
+                        && !string.IsNullOrWhiteSpace(verifiedOnlineResult.ExternalRefundId)
+                        && !string.Equals(verifiedOnlineResult.ExternalRefundId.Trim(), requestedExtRef, StringComparison.Ordinal))
+                    {
+                        isFailValid = false;
+                        failMismatchReason = "Provider ExternalRefundId does not match the requested ExternalRefundId.";
+                    }
+
+                    if (isFailValid && !string.IsNullOrWhiteSpace(verifiedOnlineResult.ExternalRefundId))
+                    {
+                        var verifiedFailExtId = verifiedOnlineResult.ExternalRefundId.Trim();
+                        var dupFailExt = await context.BillingRefunds
+                            .AsNoTracking()
+                            .AnyAsync(r => r.Id != refund.Id
+                                && r.GatewayKey == refund.GatewayKey
+                                && r.Environment == refund.Environment
+                                && r.ExternalRefundId == verifiedFailExtId, ct);
+                        if (dupFailExt)
+                        {
+                            isFailValid = false;
+                            failMismatchReason = "ExternalRefundId is already bound to another refund.";
+                        }
+                    }
+
+                    if (!isFailValid)
+                    {
+                        var reasonSafe = $"Authoritative failure verification failed: {failMismatchReason} Manual reconciliation required.";
+                        refund.MarkUnknown(actorUserId, null, reasonSafe);
+                        postCommitConflictError = reasonSafe;
+                    }
+                    else
+                    {
+                        refund.Fail(verifiedOnlineResult.FailureMessageSafe);
+                        postCommitConflictError = verifiedOnlineResult.FailureMessageSafe ?? "Provider reported refund failed.";
+                    }
                 }
                 else if (verifiedOnlineResult.Outcome != RefundStatus.Confirmed)
                 {
+                    // Never promote an unverified caller-supplied reference into BillingRefund.ExternalRefundId.
+                    var nonConfirmedExternalRef = string.IsNullOrWhiteSpace(verifiedOnlineResult.ExternalRefundId)
+                        || (recordedExtRef is null
+                            && requestedExtRef is not null
+                            && string.Equals(verifiedOnlineResult.ExternalRefundId.Trim(), requestedExtRef, StringComparison.Ordinal))
+                        ? null
+                        : verifiedOnlineResult.ExternalRefundId;
+
                     if (verifiedOnlineResult.Outcome == RefundStatus.Pending)
-                        refund.MarkPending(actorUserId, verifiedOnlineResult.ExternalRefundId);
+                        refund.MarkPending(actorUserId, nonConfirmedExternalRef);
                     else
-                        refund.MarkUnknown(actorUserId, verifiedOnlineResult.ExternalRefundId, verifiedOnlineResult.FailureMessageSafe);
+                        refund.MarkUnknown(actorUserId, nonConfirmedExternalRef, verifiedOnlineResult.FailureMessageSafe);
 
                     postCommitConflictError = $"Online refund is still '{verifiedOnlineResult.Outcome}' at provider.";
                 }
@@ -270,7 +326,16 @@ public sealed class ConfirmRefundCommandHandler(
                             payment,
                             gateway,
                             verifiedOnlineResult,
-                            expectedExternalRefundId: effectiveExternalRef);
+                            recordedExternalRefundId: recordedExtRef);
+
+                    if (isValid
+                        && recordedExtRef is null
+                        && requestedExtRef is not null
+                        && !string.Equals(verifiedOnlineResult.ExternalRefundId!.Trim(), requestedExtRef, StringComparison.Ordinal))
+                    {
+                        isValid = false;
+                        mismatchReason = "Provider ExternalRefundId does not match the requested ExternalRefundId.";
+                    }
 
                     if (!isValid)
                     {
@@ -338,14 +403,18 @@ public sealed class ConfirmRefundCommandHandler(
                 actorUserId,
                 ct);
 
-            if (payment.Status == PaymentStatus.Refunded && invoice.TenantSubscriptionId.HasValue)
+            EntitlementTerminationResult? entitlementResult = null;
+            if (invoice.TenantSubscriptionId.HasValue)
             {
-                await BillingEntitlementTerminationHelper.TerminateSubscriptionIfCurrentPeriodAsync(
+                entitlementResult = await BillingEntitlementTerminationHelper.EvaluateAndTerminateOnConfirmedInvoiceRefundAsync(
                     context,
-                    invoice.TenantSubscriptionId.Value,
                     invoice,
+                    payment.TenantId,
                     $"Terminated due to confirmed full refund ({refund.Id}).",
-                    ct);
+                    ct,
+                    triggerPaymentId: payment.Id,
+                    triggerRefundId: refund.Id,
+                    actorUserId: actorUserId);
             }
 
             await auditLogService.WriteAsync(
@@ -359,7 +428,12 @@ public sealed class ConfirmRefundCommandHandler(
                         ["InvoiceNumber"] = invoice.InvoiceNumber,
                         ["Amount"] = refund.Amount,
                         ["Status"] = refund.Status.ToString(),
-                        ["CreditNoteNumber"] = cn.CreditNoteNumber
+                        ["CreditNoteNumber"] = cn.CreditNoteNumber,
+                        ["EntitlementTerminated"] = entitlementResult?.Terminated ?? false,
+                        ["EntitlementOutcome"] = entitlementResult?.Outcome,
+                        ["FundedEntitlementId"] = entitlementResult?.FundedEntitlementId,
+                        ["CurrentEntitlementId"] = entitlementResult?.CurrentEntitlementId,
+                        ["EntitlementDecisionReason"] = entitlementResult?.Reason
                     },
                     EventKey: HistoryEventKeys.BillingRefundExecuted,
                     ActionKey: HistoryActionKeys.Update,

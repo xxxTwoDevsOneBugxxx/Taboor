@@ -32,13 +32,17 @@ public sealed class ApplyAccountCreditsToInvoiceCommandHandler(
         var invoiceMeta = await context.BillingInvoices
             .AsNoTracking()
             .Where(i => i.Id == request.InvoiceId)
-            .Select(i => new { i.TenantId, i.Environment, i.Currency })
+            .Select(i => new { i.TenantId, i.Environment, i.Currency, i.TenantSubscriptionId })
             .FirstOrDefaultAsync(ct)
             ?? throw AppException.NotFound("Invoice was not found.");
 
         await context.Tenants
             .Where(t => t.Id == invoiceMeta.TenantId)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdatedAt, t => t.UpdatedAt), ct);
+        if (invoiceMeta.TenantSubscriptionId.HasValue)
+        {
+            await BillingLockHelper.LockSubscriptionAsync(context, invoiceMeta.TenantSubscriptionId.Value, ct);
+        }
         await BillingLockHelper.LockInvoiceAsync(context, request.InvoiceId, ct);
 
         var balanceId = await context.TenantAccountCreditBalances
@@ -73,8 +77,26 @@ public sealed class ApplyAccountCreditsToInvoiceCommandHandler(
                     && e.IdempotencyKey == trimmedIdempotencyKey, ct);
             if (existingEntry is not null)
             {
-                if (!string.Equals(existingEntry.RequestFingerprint, fingerprint, StringComparison.Ordinal))
+                if (!BillingEntitlementTerminationHelper.MatchesRequestFingerprint(
+                        existingEntry.RequestFingerprint,
+                        request.InvoiceId, request.MaxAmountToApply))
+                {
                     throw AppException.Conflict("Idempotency key was already used with different credit application parameters.");
+                }
+
+                if (!BillingEntitlementTerminationHelper.IsV2RequestFingerprint(existingEntry.RequestFingerprint))
+                {
+                    var sameInvoice = existingEntry.ReferenceId == request.InvoiceId
+                        && existingEntry.SourceType == AccountCreditSourceType.InvoiceApplication;
+                    var maxCapVerifiable = !request.MaxAmountToApply.HasValue
+                        || Math.Abs(existingEntry.AmountDelta) == BillingMoney.Round(request.MaxAmountToApply.Value);
+
+                    if (!sameInvoice || !maxCapVerifiable)
+                    {
+                        throw AppException.Conflict(
+                            "Legacy idempotency fingerprint equivalence cannot be established; manual reconciliation required.");
+                    }
+                }
 
                 await tx.CommitAsync(ct);
                 return await sender.Send(new GetBillingInvoiceByIdQuery(request.InvoiceId), ct);
@@ -106,6 +128,17 @@ public sealed class ApplyAccountCreditsToInvoiceCommandHandler(
 
         // Internal credit application settles invoice balance without creating an external cash BillingPayment.
         invoice.ApplyAllocation(applyAmount, DateTime.UtcNow);
+        EntitlementBindingResult? bindingResult = null;
+        if (invoice.Status == InvoiceStatus.Paid && invoice.TenantSubscriptionId.HasValue)
+        {
+            bindingResult = await BillingEntitlementTerminationHelper.BindSubscriptionEntitlementOnInvoicePaidAsync(
+                context,
+                invoice,
+                currentUserService.UserId,
+                ct,
+                paymentId: null,
+                providerKey: "account-credit");
+        }
 
         await auditLogService.WriteAsync(
             new AuditLogEntry(
@@ -117,7 +150,11 @@ public sealed class ApplyAccountCreditsToInvoiceCommandHandler(
                     ["InvoiceNumber"] = invoice.InvoiceNumber,
                     ["AppliedAmount"] = applyAmount,
                     ["RemainingCreditBalance"] = balance.Balance,
-                    ["InvoiceOutstandingBalance"] = invoice.OutstandingBalance
+                    ["InvoiceOutstandingBalance"] = invoice.OutstandingBalance,
+                    ["EntitlementBound"] = bindingResult?.Bound ?? false,
+                    ["EntitlementBindingOutcome"] = bindingResult?.Outcome,
+                    ["RequiresReconciliation"] = bindingResult?.RequiresReconciliation ?? false,
+                    ["EntitlementBindingReason"] = bindingResult?.Reason
                 },
                 EventKey: HistoryEventKeys.BillingAccountCreditApplied,
                 ActionKey: HistoryActionKeys.Update,
