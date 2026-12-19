@@ -13,6 +13,7 @@ using Taboor_Application.Features.Billing.Invoices.DTOs;
 using Taboor_Application.Features.Billing.Invoices.Queries.DownloadBillingInvoicePdf;
 using Taboor_Application.Features.Billing.Invoices.Queries.GetBillingInvoiceById;
 using Taboor_Application.Features.Billing.Invoices.Queries.GetBillingInvoices;
+using Taboor_Application.Features.Billing.Invoices.Queries.GetBillingInvoicesSummary;
 using Taboor_Application.Features.Billing.ManualBilling.Commands.CreateOnlinePaymentLink;
 using Taboor_Application.Features.Billing.ManualBilling.Commands.MarkInvoiceComplimentary;
 using Taboor_Application.Features.Billing.ManualBilling.Commands.RecordManualPayment;
@@ -52,6 +53,16 @@ public sealed class PlatformBillingInvoicesController(ISender sender) : Controll
 
         return Ok(ApiResponse<IReadOnlyList<BillingInvoiceListItemDto>>.PagedSuccess(
             result.Items, result.PageNumber, result.PageSize, result.TotalCount));
+    }
+
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummary(
+        [FromQuery] BillingEnvironment? environment = null,
+        [FromQuery] string? currency = null,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetBillingInvoicesSummaryQuery(environment, currency), ct);
+        return Ok(ApiResponse<BillingInvoicesSummaryDto>.SuccessResponse(result));
     }
 
     [HttpGet("{id:guid}")]
@@ -189,7 +200,8 @@ public sealed class PlatformBillingInvoicesController(ISender sender) : Controll
                 id,
                 request?.ExpiresInHours ?? 72,
                 request?.GatewayKey,
-                request?.ReturnUrl),
+                request?.ReturnUrl,
+                request?.IdempotencyKey),
             ct);
 
         return Ok(ApiResponse<OnlinePaymentLinkDto>.SuccessResponse(result, "Online payment link created successfully."));
@@ -236,7 +248,8 @@ public sealed class PlatformBillingInvoicesController(ISender sender) : Controll
     public sealed record CreatePaymentLinkRequest(
         int ExpiresInHours = 72,
         string? GatewayKey = null,
-        string? ReturnUrl = null);
+        string? ReturnUrl = null,
+        string? IdempotencyKey = null);
 
     public sealed record MarkComplimentaryRequest(string Reason);
 }

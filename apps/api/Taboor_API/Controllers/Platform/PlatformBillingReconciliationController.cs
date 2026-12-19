@@ -7,6 +7,7 @@ using Taboor_Application.Features.Billing.Reconciliation.Commands.ResolveReconci
 using Taboor_Application.Features.Billing.Reconciliation.Commands.RunReconciliation;
 using Taboor_Application.Features.Billing.Reconciliation.DTOs;
 using Taboor_Application.Features.Billing.Reconciliation.Queries.GetReconciliationRuns;
+using Taboor_Application.Features.Billing.Reconciliation.Queries.GetReconciliationSummary;
 using Taboor_Domain.Entities.Billing;
 
 namespace Taboor_API.Controllers.Platform;
@@ -26,6 +27,15 @@ public sealed class PlatformBillingReconciliationController(ISender sender) : Co
         var result = await sender.Send(new GetReconciliationRunsQuery(pageNumber, pageSize, environment), ct);
         return Ok(ApiResponse<IReadOnlyList<ReconciliationRunDto>>.PagedSuccess(
             result.Items, result.PageNumber, result.PageSize, result.TotalCount));
+    }
+
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummary(
+        [FromQuery] BillingEnvironment? environment = null,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetReconciliationSummaryQuery(environment), ct);
+        return Ok(ApiResponse<ReconciliationSummaryDto>.SuccessResponse(result));
     }
 
     [HttpPost("run")]
@@ -48,11 +58,11 @@ public sealed class PlatformBillingReconciliationController(ISender sender) : Co
         CancellationToken ct = default)
     {
         var result = await sender.Send(
-            new ResolveReconciliationDiscrepancyCommand(id, request.Dismiss, request.ResolutionNotes),
+            new ResolveReconciliationDiscrepancyCommand(id, request.Dismiss, request.ResolutionNotes, request.CreditEntryId),
             ct);
         return Ok(ApiResponse<ReconciliationDiscrepancyDto>.SuccessResponse(result, "Discrepancy resolved."));
     }
 
     public sealed record RunReconciliationRequest(DateTime? PeriodStartUtc = null, DateTime? PeriodEndUtc = null, string? ProviderKey = null);
-    public sealed record ResolveDiscrepancyRequest(bool Dismiss, string ResolutionNotes);
+    public sealed record ResolveDiscrepancyRequest(bool Dismiss, string ResolutionNotes, Guid? CreditEntryId = null);
 }

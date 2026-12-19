@@ -8,6 +8,8 @@ using Taboor_Application.Features.Billing.Refunds.Commands.ConfirmRefund;
 using Taboor_Application.Features.Billing.Refunds.Commands.ExecuteRefund;
 using Taboor_Application.Features.Billing.Refunds.DTOs;
 using Taboor_Application.Features.Billing.Refunds.Queries.GetBillingRefunds;
+using Taboor_Application.Features.Billing.Refunds.Queries.GetBillingRefundsSummary;
+using Taboor_Application.Features.Billing.Refunds.Queries.GetPaymentUnresolvedRefunds;
 using Taboor_Domain.Entities.Billing;
 
 namespace Taboor_API.Controllers.Platform;
@@ -32,6 +34,26 @@ public sealed class PlatformBillingRefundsController(ISender sender) : Controlle
             ct);
         return Ok(ApiResponse<IReadOnlyList<BillingRefundDto>>.PagedSuccess(
             result.Items, result.PageNumber, result.PageSize, result.TotalCount));
+    }
+
+    [HttpGet("refunds/summary")]
+    public async Task<IActionResult> GetSummary(
+        [FromQuery] BillingEnvironment? environment = null,
+        [FromQuery] string? currency = null,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetBillingRefundsSummaryQuery(environment, currency), ct);
+        return Ok(ApiResponse<BillingRefundsSummaryDto>.SuccessResponse(result));
+    }
+
+    [HttpGet("payments/{paymentId:guid}/unresolved-refunds")]
+    public async Task<IActionResult> GetPaymentUnresolvedRefunds(
+        [FromRoute] Guid paymentId,
+        [FromQuery] string? idempotencyKey = null,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetPaymentUnresolvedRefundsQuery(paymentId, idempotencyKey), ct);
+        return Ok(ApiResponse<PaymentUnresolvedRefundsSummaryDto>.SuccessResponse(result));
     }
 
     [HttpPost("payments/{paymentId:guid}/refunds")]

@@ -8,6 +8,7 @@ using Taboor_Application.Features.Billing.Payments.Commands.VerifyBillingPayment
 using Taboor_Application.Features.Billing.Payments.DTOs;
 using Taboor_Application.Features.Billing.Payments.Queries.GetBillingPaymentById;
 using Taboor_Application.Features.Billing.Payments.Queries.GetBillingPayments;
+using Taboor_Application.Features.Billing.Payments.Queries.GetBillingPaymentsSummary;
 using Taboor_Application.Features.Billing.Payments.Queries.GetPaymentProof;
 using Taboor_Application.Features.Billing.Payments.Queries.GetPaymentResult;
 using Taboor_Domain.Entities.Billing;
@@ -43,6 +44,16 @@ public sealed class PlatformBillingPaymentsController(ISender sender) : Controll
 
         return Ok(ApiResponse<IReadOnlyList<BillingPaymentListItemDto>>.PagedSuccess(
             result.Items, result.PageNumber, result.PageSize, result.TotalCount));
+    }
+
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummary(
+        [FromQuery] BillingEnvironment? environment = null,
+        [FromQuery] string? currency = null,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetBillingPaymentsSummaryQuery(environment, currency), ct);
+        return Ok(ApiResponse<BillingPaymentsSummaryDto>.SuccessResponse(result));
     }
 
     [HttpGet("result")]
