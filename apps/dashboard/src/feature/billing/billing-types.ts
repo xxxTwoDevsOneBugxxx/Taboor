@@ -33,7 +33,8 @@ export interface BillingOverview {
 export interface BillingInvoiceListItem {
   id: string
   tenantId: string
-  tenantName: string
+  tenantName?: string
+  tenantNameSnapshot?: string
   invoiceNumber: string
   status: string
   environment: BillingEnvironment
@@ -88,6 +89,42 @@ export interface BillingRefundItem {
   creditNoteNumber: string | null
 }
 
+export interface UnresolvedRefundItem {
+  id: string
+  paymentId: string
+  invoiceId: string | null
+  status: 'Requested' | 'Pending' | 'Unknown' | string
+  currency: string
+  amount: number
+  reason: string
+  externalRefundId: string | null
+  idempotencyKey: string | null
+  requestedAtUtc: string
+}
+
+export interface PaymentUnresolvedRefundsSummary {
+  paymentId: string
+  tenantId: string
+  environment: BillingEnvironment
+  hasUnresolvedRefunds: boolean
+  unresolvedCount: number
+  unresolvedRefunds: UnresolvedRefundItem[]
+  checkedIdempotencyKey: string | null
+  checkedIdempotencyKeyStatus: string | null
+  checkedIdempotencyKeyRefundId: string | null
+}
+
+export type DisputeReversalAccountingMode =
+  | 'Unclassified'
+  | 'Independent'
+  | 'OverlapsExistingReversal'
+
+export type DisputeAccountingEvidenceSource =
+  | 'None'
+  | 'ProviderSettlementReport'
+  | 'BankChargebackNotice'
+  | 'AcquirerLedgerReference'
+
 export interface PaymentDisputeItem {
   id: string
   tenantId: string
@@ -104,6 +141,106 @@ export interface PaymentDisputeItem {
   adminNotes: string | null
   openedAtUtc: string
   resolvedAtUtc: string | null
+  concurrencyStamp: string
+  reversalAccountingMode?: DisputeReversalAccountingMode
+  overlappingRefundId?: string | null
+  overlappingDisputeId?: string | null
+  overlappingAmount?: number | null
+  accountingEvidenceSource?: DisputeAccountingEvidenceSource
+  accountingEvidenceReference?: string | null
+  accountingJustification?: string | null
+  accountingClassifiedAtUtc?: string | null
+}
+
+export interface DisputeRelatedInvoiceItem {
+  invoiceId: string
+  invoiceNumber: string
+  purpose: string
+  total: number
+  allocatedPaymentAmount: number
+  creditFundingAmount: number
+  subscriptionId: string | null
+  subscriptionStatus: string | null
+  fundedEntitlementId: string | null
+  currentEntitlementId: string | null
+  isEligibleForManualRestoration?: boolean
+  restorationIneligibilityReason?: string | null
+  subscriptionConcurrencyStamp?: string | null
+  subscriptionEndDateUtc?: string | null
+}
+
+export interface RestoreDisputeEntitlementResult {
+  disputeId: string
+  subscriptionId: string
+  invoiceId: string
+  subscriptionStatus: string
+  autoRenew: boolean
+  endDateUtc: string
+  remainingNetFunding: number
+  concurrencyStamp: string
+}
+
+export interface DisputeRelatedRefundItem {
+  refundId: string
+  invoiceId: string | null
+  amount: number
+  status: string
+  alreadyOverlappedAmount: number
+  remainingOverlappableAmount: number
+  confirmedAtUtc: string | null
+}
+
+export interface DisputeRelatedLostDisputeItem {
+  disputeId: string
+  providerDisputeId: string
+  disputedAmount: number
+  reversalAccountingMode: DisputeReversalAccountingMode
+  alreadyOverlappedAmount: number
+  remainingOverlappableAmount: number
+  isOverlapTargetEligible: boolean
+  resolvedAtUtc: string | null
+}
+
+export interface DisputeOpenDiscrepancyItem {
+  discrepancyId: string
+  discrepancyType: string
+  summary: string
+  expectedAmount: number | null
+  observedAmount: number | null
+  createdAtUtc: string
+}
+
+export interface DisputeAccountingHistoryItem {
+  historyId: string
+  previousMode: DisputeReversalAccountingMode
+  newMode: DisputeReversalAccountingMode
+  previousOverlappingRefundId: string | null
+  newOverlappingRefundId: string | null
+  previousOverlappingDisputeId: string | null
+  newOverlappingDisputeId: string | null
+  previousOverlappingAmount: number | null
+  newOverlappingAmount: number | null
+  evidenceSource: DisputeAccountingEvidenceSource
+  evidenceReference: string
+  justification: string
+  actorUserId: string
+  recordedAtUtc: string
+  entitlementTerminatedAfterEvaluation: boolean
+  entitlementEvaluationOutcome: string | null
+}
+
+export interface PaymentDisputeAccountingContext {
+  dispute: PaymentDisputeItem
+  paymentAmount: number
+  paymentStatus: string
+  paymentExternalReference: string | null
+  requiresEvidenceForClassification: boolean
+  hasAmbiguousReversal: boolean
+  relatedInvoices: DisputeRelatedInvoiceItem[]
+  confirmedRefunds: DisputeRelatedRefundItem[]
+  otherLostDisputes: DisputeRelatedLostDisputeItem[]
+  openDiscrepancies: DisputeOpenDiscrepancyItem[]
+  accountingHistory: DisputeAccountingHistoryItem[]
 }
 
 export interface ReconciliationDiscrepancyItem {
@@ -135,6 +272,50 @@ export interface ReconciliationRunItem {
   discrepancies: ReconciliationDiscrepancyItem[]
 }
 
+export interface BillingInvoicesSummary {
+  environment: BillingEnvironment
+  currency: string
+  totalCount: number
+  paidCount: number
+  unpaidOrPartialCount: number
+  outstandingTotal: number
+}
+
+export interface BillingPaymentsSummary {
+  environment: BillingEnvironment
+  currency: string
+  succeededCount: number
+  pendingOrUnknownCount: number
+  failedCount: number
+  grossCollected: number
+}
+
+export interface BillingRefundsSummary {
+  environment: BillingEnvironment
+  currency: string
+  confirmedCount: number
+  unresolvedCount: number
+  failedCount: number
+  confirmedAmount: number
+}
+
+export interface PaymentDisputesSummary {
+  environment: BillingEnvironment
+  currency: string
+  openCount: number
+  wonCount: number
+  lostCount: number
+  totalFees: number
+}
+
+export interface ReconciliationSummary {
+  environment: BillingEnvironment
+  totalRuns: number
+  openDiscrepancies: number
+  resolvedDiscrepancies: number
+  totalChecked: number
+}
+
 export interface PaymentGatewayItem {
   id: string
   key: string
@@ -153,6 +334,7 @@ export interface PaymentGatewayItem {
   merchantId: string | null
   integrationId: string | null
   iframeId: string | null
+  publicKey?: string | null
   hasApiKey: boolean
   hasSecretKey: boolean
   hasHmacSecret: boolean

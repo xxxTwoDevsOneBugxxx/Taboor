@@ -168,10 +168,10 @@ export const platformNavConfig: SidebarConfig = [
     ],
   },
   {
-    type: 'collapsible',
+    type: 'flat',
+    id: 'billing',
     labelKey: 'items.billing',
-    triggerKey: 'items.billing',
-    icon: CreditCardIcon,
+    collapsibleGroup: true,
     items: [
       {
         key: 'billingOverview',
