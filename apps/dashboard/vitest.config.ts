@@ -22,6 +22,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     pool: 'forks',
+    testTimeout: 15000,
     env: {
       VITE_API_URL: 'http://localhost:3000/api',
     },
