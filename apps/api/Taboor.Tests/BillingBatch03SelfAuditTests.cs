@@ -20,6 +20,7 @@ using Xunit;
 
 namespace Taboor.Tests;
 
+[Collection("SqlServerLocalDb")]
 public class BillingBatch03SelfAuditIntegrationTests : IAsyncLifetime
 {
     private readonly SqlServerLocalDbFactory _factory = new();

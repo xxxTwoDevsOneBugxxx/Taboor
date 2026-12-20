@@ -22,6 +22,7 @@ using Xunit;
 
 namespace Taboor.Tests;
 
+[Collection("SqlServerLocalDb")]
 public class BillingDisputesAndReconciliationIntegrationTests : IAsyncLifetime
 {
     private const string TestPaymobIntegrationId = "6052506";

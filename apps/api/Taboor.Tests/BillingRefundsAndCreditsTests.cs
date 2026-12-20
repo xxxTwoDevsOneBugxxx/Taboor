@@ -35,6 +35,7 @@ using Xunit;
 
 namespace Taboor.Tests;
 
+[Collection("SqlServerLocalDb")]
 public class BillingRefundsAndCreditsIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)

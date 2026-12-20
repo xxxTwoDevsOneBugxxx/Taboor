@@ -71,6 +71,7 @@ public class BillingPaymobUnitTests
     }
 }
 
+[Collection("SqlServerLocalDb")]
 public class BillingPaymobIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)

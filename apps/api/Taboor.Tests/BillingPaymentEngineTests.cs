@@ -79,6 +79,7 @@ public class BillingPaymentEngineUnitTests
     }
 }
 
+[Collection("SqlServerLocalDb")]
 public class BillingPaymentEngineIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)

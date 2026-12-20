@@ -32,6 +32,7 @@ public class BillingSubscriptionChangesUnitTests
     }
 }
 
+[Collection("SqlServerLocalDb")]
 public class BillingSubscriptionChangesIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -163,6 +164,13 @@ public class BillingSubscriptionChangesIntegrationTests : IAsyncLifetime
         using (var scope = _factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var paymobGw = await db.PaymentGateways.FirstAsync(g => g.Key == "paymob" && g.Environment == BillingEnvironment.Test);
+            if (string.IsNullOrWhiteSpace(paymobGw.IntegrationId))
+            {
+                paymobGw.UpdateConfiguration(paymobGw.DisplayNameEn, paymobGw.DisplayNameAr, "1255704", "6052506", "1096362", null, "card");
+            }
+            var integrationId = paymobGw.IntegrationId!;
+
             var payment = BillingPayment.CreatePending(
                 tenantId, "paymob", BillingEnvironment.Test, BillingWorkflowType.AutomaticOnline,
                 300m, "EGP", invoiceId: upgInv.Id, tenantSubscriptionId: subId);
@@ -170,7 +178,16 @@ public class BillingSubscriptionChangesIntegrationTests : IAsyncLifetime
             await db.SaveChangesAsync();
 
             var processor = scope.ServiceProvider.GetRequiredService<IPaymentConfirmationProcessor>();
-            await processor.ConfirmPaymentAsync(new PaymentConfirmationRequest(payment.Id, "TX-UPG-1", VerifiedAmount: 300m, VerifiedCurrency: "EGP"));
+            await processor.ConfirmPaymentAsync(new PaymentConfirmationRequest(
+                payment.Id,
+                ExternalPaymentId: "800201",
+                ExternalOrderId: "900201",
+                VerifiedAmount: 300m,
+                VerifiedCurrency: "EGP",
+                VerifiedMerchantOrderId: payment.Id.ToString("N"),
+                VerifiedIntegrationId: integrationId,
+                VerifiedEnvironment: BillingEnvironment.Test,
+                VerifiedOutcome: PaymentAttemptStatus.Succeeded));
 
             var updatedSub = await db.TenantSubscriptions.AsNoTracking().FirstAsync(s => s.Id == subId);
             Assert.Equal(proPlanId, updatedSub.PlanId);

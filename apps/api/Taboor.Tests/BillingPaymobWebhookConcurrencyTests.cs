@@ -22,6 +22,7 @@ using Xunit;
 
 namespace Taboor.Tests;
 
+[Collection("SqlServerLocalDb")]
 public sealed class BillingPaymobWebhookConcurrencyTests : IAsyncLifetime
 {
     private const string HmacSecret = "webhook_retry_test_hmac";

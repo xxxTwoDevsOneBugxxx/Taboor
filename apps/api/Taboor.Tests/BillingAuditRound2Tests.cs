@@ -597,19 +597,35 @@ public sealed class BillingAuditRound2Tests : IAsyncLifetime
                 var inv = BillingInvoice.CreateDraft(tenant.Id, "TEST-INV-2026-000042", tenant.Name, BillingEnvironment.Test, BillingWorkflowType.Manual, "EGP");
                 inv.AddLineItem("Pro Plan", "الباقة الاحترافية", 1, 500m);
                 inv.Issue(DateTime.UtcNow.AddDays(-5), DateTime.UtcNow.AddDays(2));
-                db1.BillingInvoices.Add(inv);
 
                 var pay = BillingPayment.CreatePending(tenant.Id, "paymob", BillingEnvironment.Test, BillingWorkflowType.Manual, 500m, "EGP",
                     invoiceId: inv.Id, paymentGatewayId: paymobTest.Id, manualPaymentMethod: ManualPaymentMethod.Cash);
                 pay.MarkSucceeded("EXT-LEGACY-1");
                 pay.RecordAttempt(PaymentAttemptStatus.Succeeded, "ATT-LEGACY-1");
                 pay.AllocateToInvoice(inv, 500m, "seed");
-                db1.BillingPayments.Add(pay);
 
                 var receipt = BillingReceipt.Create(inv, pay, "TEST-RCP-2026-000042", 500m, DateTime.UtcNow, "Taboor", "طابور");
-                db1.BillingReceipts.Add(receipt);
 
                 db1.AuditLogs.Add(AuditLog.Create(null, "seed@taboor.test", "Seed", "Legacy.Seed", "BillingInvoice", inv.Id.ToString()));
+                await db1.SaveChangesAsync();
+
+                await InsertLegacyBillingInvoiceAsync(db1, inv);
+                await InsertLegacyBillingPaymentAsync(db1, pay);
+                foreach (var att in pay.Attempts)
+                {
+                    await db1.Database.ExecuteSqlInterpolatedAsync($"""
+                        INSERT INTO [BillingPaymentAttempts] ([Id], [PaymentId], [TenantId], [AttemptNumber], [Status], [Currency], [Amount], [ExternalAttemptId], [AttemptedAtUtc])
+                        VALUES ({att.Id}, {att.PaymentId}, {att.TenantId}, {att.AttemptNumber}, {att.Status.ToString()}, {att.Currency}, {att.Amount}, {att.ExternalAttemptId}, {att.AttemptedAtUtc});
+                        """);
+                }
+                foreach (var alloc in pay.Allocations)
+                {
+                    await db1.Database.ExecuteSqlInterpolatedAsync($"""
+                        INSERT INTO [BillingPaymentAllocations] ([Id], [PaymentId], [InvoiceId], [TenantId], [Environment], [AllocatedAmount], [Currency], [AllocatedAtUtc], [AllocatedByUserId])
+                        VALUES ({alloc.Id}, {alloc.PaymentId}, {alloc.InvoiceId}, {alloc.TenantId}, {alloc.Environment.ToString()}, {alloc.AllocatedAmount}, {alloc.Currency}, {alloc.AllocatedAtUtc}, {alloc.AllocatedByUserId});
+                        """);
+                }
+                db1.BillingReceipts.Add(receipt);
                 await db1.SaveChangesAsync();
 
                 // Preflight passes on valid legacy DB, then MigrateAsync upgrades through Round 2 to latest
@@ -667,8 +683,7 @@ public sealed class BillingAuditRound2Tests : IAsyncLifetime
                 await db2.SaveChangesAsync();
 
                 var pay = BillingPayment.CreatePending(tenant.Id, "paymob", BillingEnvironment.Test, BillingWorkflowType.Manual, 100m, "EGP", manualPaymentMethod: ManualPaymentMethod.Cash);
-                db2.BillingPayments.Add(pay);
-                await db2.SaveChangesAsync();
+                await InsertLegacyBillingPaymentAsync(db2, pay);
 
                 await db2.Database.ExecuteSqlInterpolatedAsync(
                     $"INSERT INTO BillingPaymentAttempts (Id, PaymentId, TenantId, AttemptNumber, Status, Currency, Amount, AttemptedAtUtc) VALUES ({Guid.NewGuid()}, {pay.Id}, {tenant.Id}, 1, 'Pending', 'EGP', 0.00, {DateTime.UtcNow})");
@@ -932,21 +947,29 @@ public sealed class BillingAuditRound2Tests : IAsyncLifetime
                 var inv = BillingInvoice.CreateDraft(tenant.Id, "INV-DUP-1", tenant.Name, BillingEnvironment.Test, BillingWorkflowType.Manual, "EGP");
                 inv.AddLineItem("Plan", "باقة", 1, 100m);
                 inv.Issue(DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(6));
-                dbDup.BillingInvoices.Add(inv);
+                await InsertLegacyBillingInvoiceAsync(dbDup, inv);
+
                 var pay = BillingPayment.CreatePending(tenant.Id, "manual", BillingEnvironment.Test, BillingWorkflowType.Manual, 100m, "EGP", invoiceId: inv.Id, manualPaymentMethod: ManualPaymentMethod.Cash);
                 pay.MarkSucceeded();
-                dbDup.BillingPayments.Add(pay);
+                await InsertLegacyBillingPaymentAsync(dbDup, pay);
+
                 var refund = BillingRefund.CreateRequest(pay, 100m, "Dup CN test", "admin", inv.Id);
                 refund.Confirm(pay, "admin");
-                dbDup.BillingRefunds.Add(refund);
-                await dbDup.SaveChangesAsync();
+                await dbDup.Database.ExecuteSqlInterpolatedAsync($"""
+                    INSERT INTO [BillingRefunds] (
+                        [Id], [TenantId], [PaymentId], [InvoiceId], [GatewayKey], [Environment], [Amount], [Currency], [Status], [Reason],
+                        [RequestedByUserId], [ProcessedByUserId], [RequestedAtUtc], [ConfirmedAtUtc], [ConcurrencyStamp]
+                    ) VALUES (
+                        {refund.Id}, {refund.TenantId}, {refund.PaymentId}, {refund.InvoiceId}, {refund.GatewayKey}, {refund.Environment.ToString()}, {refund.Amount}, {refund.Currency}, {refund.Status.ToString()}, {refund.Reason},
+                        {refund.RequestedByUserId}, {refund.ProcessedByUserId}, {refund.RequestedAtUtc}, {refund.ConfirmedAtUtc}, {refund.ConcurrencyStamp}
+                    );
+                    """);
 
                 // Insert 2 BillingCreditNotes referencing the SAME RefundId
                 var inv2 = BillingInvoice.CreateDraft(tenant.Id, "INV-DUP-2", tenant.Name, BillingEnvironment.Test, BillingWorkflowType.Manual, "EGP");
                 inv2.AddLineItem("Plan", "باقة", 1, 100m);
                 inv2.Issue(DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(6));
-                dbDup.BillingInvoices.Add(inv2);
-                await dbDup.SaveChangesAsync();
+                await InsertLegacyBillingInvoiceAsync(dbDup, inv2);
 
                 dbDup.BillingCreditNotes.Add(BillingCreditNote.Create(inv, "CN-DUP-1", 50m, "Dup 1", refund.Id, "admin"));
                 dbDup.BillingCreditNotes.Add(BillingCreditNote.Create(inv2, "CN-DUP-2", 50m, "Dup 2", refund.Id, "admin"));
@@ -965,5 +988,41 @@ public sealed class BillingAuditRound2Tests : IAsyncLifetime
             await DropDisposableSqlDbAsync(builderClean.ConnectionString);
             await DropDisposableSqlDbAsync(builderDup.ConnectionString);
         }
+    }
+
+    private static async Task InsertLegacyBillingInvoiceAsync(ApplicationDbContext db, BillingInvoice inv)
+    {
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO [BillingInvoices] (
+                [Id], [TenantId], [TenantSubscriptionId], [InvoiceNumber], [Purpose], [Environment], [WorkflowType], [Status],
+                [Currency], [Subtotal], [DiscountTotal], [TaxableAmount], [TaxTotal], [Total], [AmountPaid], [OutstandingBalance],
+                [TaxRateSnapshot], [IsTaxInclusive], [PaymentTermsDaysSnapshot], [SettingsVersionSnapshot],
+                [PlanNameSnapshot], [TenantNameSnapshot], [IssuerNameEnSnapshot], [IssuerNameArSnapshot],
+                [IssuedAtUtc], [DueAtUtc], [PaidAtUtc], [CreatedAtUtc], [UpdatedAtUtc], [ConcurrencyStamp]
+            ) VALUES (
+                {inv.Id}, {inv.TenantId}, {inv.TenantSubscriptionId}, {inv.InvoiceNumber}, {inv.Purpose.ToString()}, {inv.Environment.ToString()}, {inv.WorkflowType.ToString()}, {inv.Status.ToString()},
+                {inv.Currency}, {inv.Subtotal}, {inv.DiscountTotal}, {inv.TaxableAmount}, {inv.TaxTotal}, {inv.Total}, {inv.AmountPaid}, {inv.OutstandingBalance},
+                {inv.TaxRateSnapshot}, {inv.IsTaxInclusive}, {inv.PaymentTermsDaysSnapshot}, {inv.SettingsVersionSnapshot},
+                {inv.PlanNameSnapshot}, {inv.TenantNameSnapshot}, {inv.IssuerNameEnSnapshot}, {inv.IssuerNameArSnapshot},
+                {inv.IssuedAtUtc}, {inv.DueAtUtc}, {inv.PaidAtUtc}, {inv.CreatedAtUtc}, {inv.UpdatedAtUtc}, {inv.ConcurrencyStamp}
+            );
+            """);
+    }
+
+    private static async Task InsertLegacyBillingPaymentAsync(ApplicationDbContext db, BillingPayment pay)
+    {
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO [BillingPayments] (
+                [Id], [TenantId], [InvoiceId], [TenantSubscriptionId], [PaymentGatewayId], [GatewayKey], [Environment], [WorkflowType],
+                [ManualPaymentMethod], [Status], [Currency], [Amount], [RefundedAmount], [InternalReference], [ExternalPaymentId],
+                [ExternalOrderId], [IdempotencyKey], [PaidAtUtc], [RecordedByUserId], [Notes], [ProofStoragePath],
+                [CreatedAtUtc], [UpdatedAtUtc], [ConcurrencyStamp]
+            ) VALUES (
+                {pay.Id}, {pay.TenantId}, {pay.InvoiceId}, {pay.TenantSubscriptionId}, {pay.PaymentGatewayId}, {pay.GatewayKey}, {pay.Environment.ToString()}, {pay.WorkflowType.ToString()},
+                {pay.ManualPaymentMethod?.ToString()}, {pay.Status.ToString()}, {pay.Currency}, {pay.Amount}, {pay.RefundedAmount}, {pay.InternalReference}, {pay.ExternalPaymentId},
+                {pay.ExternalOrderId}, {pay.IdempotencyKey}, {pay.PaidAtUtc}, {pay.RecordedByUserId}, {pay.Notes}, {pay.ProofStoragePath},
+                {pay.CreatedAtUtc}, {pay.UpdatedAtUtc}, {pay.ConcurrencyStamp}
+            );
+            """);
     }
 }

@@ -18,6 +18,7 @@ using Xunit;
 
 namespace Taboor.Tests;
 
+[Collection("SqlServerLocalDb")]
 public sealed class BillingPaymobInquiryEvidenceTests : IAsyncLifetime
 {
     private readonly SqlServerLocalDbFactory _factory = new();

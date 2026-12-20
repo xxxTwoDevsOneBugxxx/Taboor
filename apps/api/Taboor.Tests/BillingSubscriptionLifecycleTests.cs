@@ -54,6 +54,7 @@ public class BillingSubscriptionLifecycleUnitTests
     }
 }
 
+[Collection("SqlServerLocalDb")]
 public class BillingSubscriptionLifecycleIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -147,16 +148,34 @@ public class BillingSubscriptionLifecycleIntegrationTests : IAsyncLifetime
         using (var scope = _factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var paymobGw = await db.PaymentGateways.FirstAsync(g => g.Key == "paymob" && g.Environment == BillingEnvironment.Test);
+            if (string.IsNullOrWhiteSpace(paymobGw.IntegrationId))
+            {
+                paymobGw.UpdateConfiguration(paymobGw.DisplayNameEn, paymobGw.DisplayNameAr, "1255704", "6052506", "1096362", null, "card");
+            }
+            var integrationId = paymobGw.IntegrationId!;
+
             var payment = BillingPayment.CreatePending(
                 tenantId, "paymob", BillingEnvironment.Test, BillingWorkflowType.AutomaticOnline,
                 600m, "EGP", invoiceId: inv1.Id, tenantSubscriptionId: subId);
             db.BillingPayments.Add(payment);
             await db.SaveChangesAsync();
 
+            var confirmReq = new PaymentConfirmationRequest(
+                payment.Id,
+                ExternalPaymentId: "800101",
+                ExternalOrderId: "900101",
+                VerifiedAmount: 600m,
+                VerifiedCurrency: "EGP",
+                VerifiedMerchantOrderId: payment.Id.ToString("N"),
+                VerifiedIntegrationId: integrationId,
+                VerifiedEnvironment: BillingEnvironment.Test,
+                VerifiedOutcome: PaymentAttemptStatus.Succeeded);
+
             var processor = scope.ServiceProvider.GetRequiredService<IPaymentConfirmationProcessor>();
-            await processor.ConfirmPaymentAsync(new PaymentConfirmationRequest(payment.Id, "TX-REN-1", VerifiedAmount: 600m, VerifiedCurrency: "EGP"));
+            await processor.ConfirmPaymentAsync(confirmReq);
             // Repeat confirmation -> must NOT double-extend EndDate
-            await processor.ConfirmPaymentAsync(new PaymentConfirmationRequest(payment.Id, "TX-REN-1", VerifiedAmount: 600m, VerifiedCurrency: "EGP"));
+            await processor.ConfirmPaymentAsync(confirmReq);
 
             var updatedSub = await db.TenantSubscriptions.AsNoTracking().FirstAsync(s => s.Id == subId);
             Assert.Equal(SubscriptionStatus.Active, updatedSub.Status);

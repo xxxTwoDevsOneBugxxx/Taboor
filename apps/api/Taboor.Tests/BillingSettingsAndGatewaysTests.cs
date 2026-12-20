@@ -1003,13 +1003,13 @@ public class BillingSettingsAndGatewaysIntegrationTests : IAsyncLifetime
         {
             Assert.False(g.IsEnabled);
             Assert.False(g.IsDefault);
-            Assert.False(g.SupportsCheckout);
-            Assert.False(g.SupportsPaymentLinks);
-            Assert.False(g.SupportsWebhooks);
+            Assert.True(g.SupportsCheckout);
+            Assert.True(g.SupportsPaymentLinks);
+            Assert.True(g.SupportsWebhooks);
             Assert.False(g.SupportsTokenization);
             Assert.False(g.SupportsSavedCardCharge);
             Assert.False(g.SupportsRefunds);
-            Assert.False(g.SupportsReconciliation);
+            Assert.True(g.SupportsReconciliation);
         }
 
         // 2. GET query performs zero persistence writes
