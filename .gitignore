@@ -42,6 +42,7 @@ apps/api/Taboor_API/wwwroot/uploads/
 apps/api/Taboor_API/App_Data/exports/
 apps/api/Taboor_API/App_Data/SupportAttachments/
 apps/api/Taboor_API/App_Data/PlatformBranding/
+apps/api/Taboor_API/App_Data/BillingProofs/
 
 ## Dependencies & Vite cache
 node_modules/
