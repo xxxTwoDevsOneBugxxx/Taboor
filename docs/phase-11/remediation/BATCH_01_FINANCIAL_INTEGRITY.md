@@ -1,54 +1,57 @@
 # Phase 11 Remediation — Batch 01: Refund Integrity & Idempotency (`C1`, `M1`)
 
-**Status:** `READY FOR INDEPENDENT REVIEW` (NOT accepted or completed)  
-**Branch:** `feature/billing-system`  
-**Additive Migration:** `20261217163122_AddBillingBatch01RefundIntegrityHardeningPhase11` (and prior `AddBillingBatch01RemediationPhase11`)
+**Status:** `READY FOR INDEPENDENT RE-AUDIT` (NOT officially accepted)  
+**Branch:** `feature/billing-system` (Baseline commit: `30d8ac75b7f06c3f0ce3768acdc15c3d3a242be8`)  
+**Additive Migration:** `20261217163122_AddBillingBatch01RefundIntegrityHardeningPhase11`
 
-## 1. Root Causes Addressed
-- **`C1` (Authoritative Refund Confirmation):** Previously, `GatewayRefundResult` only returned `(Outcome, ExternalRefundId, FailureCode, FailureMessageSafe)` and `ConfirmRefundCommand` accepted a caller-supplied `ExternalRefundId` without verifying binding to the original payment, amount, currency, environment, or merchant account. An arbitrary or substituted reference could confirm a refund.
-- **`M1` (Durable Refund Idempotency & External Operation Recovery):** Previously, `IdempotencyKey` was optional for online refunds, only read from the request body (not `Idempotency-Key` header), and the frontend `BillingPaymentsPage` did not generate or preserve a logical `idempotencyKey` across transient retry attempts. Furthermore, `BillingCreditNotes` lacked a standalone unique index on `RefundId`.
+## 1. Round 02 Root Causes & Corrections
+1. **`HIGH-01` (Mandatory Merchant Identity):** `BillingRefundEvidenceValidator.ValidateConfirmedEvidence` previously skipped `VerifiedMerchantId` checks when `PaymentGateway.MerchantId` was empty. Now both `PaymentGateway.MerchantId` and `GatewayRefundResult.VerifiedMerchantId` are mandatory and must match ordinally for online refund execution and confirmation; missing/mismatched merchant identity blocks confirmation, marks `Unknown`, preserves reservation, and emits `409 Conflict`.
+2. **`HIGH-02` (Internal Refund Operation Binding):** Matching payment, amount, currency, merchant, and environment alone could confuse two refunds on the same payment when `BillingRefund.ExternalRefundId` was not yet recorded. Now `GatewayRefundResult` carries `VerifiedInternalRefundId` and `VerifiedIdempotencyKey`, and `ValidateConfirmedEvidence` requires authoritative internal operation correlation whenever no `ExternalRefundId` was previously recorded (and rejects mismatched correlation when one was).
+3. **`MEDIUM-01` (Canonical Request Fingerprint & Legacy Compatibility):** Replaced `|`-joined serialization in `BillingEntitlementTerminationHelper.ComputeRequestFingerprint` with versioned canonical JSON SHA-256 (`v2:...`) with explicit type tags, preventing delimiter injection and distinguishing `null` vs `""`. Preserved `ComputeLegacyV1RequestFingerprint` + `MatchesRequestFingerprint` for safe read-only replay of historical v1 records.
+4. **`MEDIUM-02` (Credit Note Migration Preflight):** Added `EnsureNoDuplicateCreditNoteRefundIdsAsync` in `BillingMigrationPreflight.EnsureSafeToMigrateAsync` (running independently of the `CK_BillingPaymentAttempts_PositiveAmount` check) AND a SQL `THROW 51001` guard inside `20261217163122_AddBillingBatch01RefundIntegrityHardeningPhase11.Up`. Both block unsafe upgrades cleanly while preserving all historical rows.
+   - **Audited Duplicate Credit Note Resolution Procedure:** If preflight detects duplicate non-null `RefundId` rows in `BillingCreditNotes`: (a) export and preserve the conflicting `BillingCreditNotes`, `BillingRefunds`, `BillingInvoices`, and `AuditLogs` rows; (b) verify with Finance/Owner which credit note represents the valid issued document and whether the duplicate was an erroneous repeat issuance; (c) record an owner-approved data remediation script (with audit log entry) before re-running migration. Never auto-delete or rewrite historical financial documents.
+5. **`MEDIUM-03` (Test Evidence Hardening & Owner Manual Policy):**
+   - Documented confirmed owner manual refund policy (`PD-14`) and enforced `BillingRefundEvidenceValidator.ClassifyRefundPayment` to reject inconsistent legacy `WorkflowType`/`GatewayKey` records.
+   - Handled `OperationCanceledException` during `ExecuteRefundAsync` by durably persisting `RefundStatus.Unknown` (`CancellationToken.None`) before rethrowing.
+   - Strengthened frontend `BillingPaymentsPage.tsx` to persist logical refund `idempotencyKey` in `sessionStorage` across dialog close/reopen/reload and clear on success.
+   - Upgraded concurrency tests to deterministic `TaskCompletionSource`/`CountdownEvent` barriers, restart tests to two distinct `WebApplicationFactory<Program>` hosts against the same LocalDB, and persistence-failure tests to a real EF Core `SaveChangesInterceptor` throwing `DbUpdateException` during Tx 2.
 
-## 2. Corrections & Financial Invariants
-- **Authoritative Binding (`BillingRefundEvidenceValidator`):** Online `Confirmed` outcomes in both `ExecuteRefundCommandHandler` and `ConfirmRefundCommandHandler` now require:
-  - `Outcome == RefundStatus.Confirmed`
-  - Non-empty `ExternalRefundId` matching any previously recorded `BillingRefund.ExternalRefundId` and not bound to any other refund
-  - `OriginalExternalTransactionId == BillingPayment.ExternalPaymentId`
-  - `VerifiedAmount == BillingRefund.Amount`
-  - `VerifiedCurrency == BillingRefund.Currency`
-  - `VerifiedEnvironment == BillingRefund.Environment`
-  - `VerifiedMerchantId == PaymentGateway.MerchantId` (when configured)
-  - Mismatch transitions the refund to `RefundStatus.Unknown`, preserves its balance reservation, writes an audit entry, and throws `409 Conflict` without issuing a credit note.
-- **No Arbitrary Reference Substitution:** `ConfirmRefundCommandHandler` rejects (`409 Conflict`) any attempt to supply a different `ExternalRefundId` when one is already recorded on the refund, or one already owned by another refund.
-- **Durable Idempotency & Recovery:**
-  - `PlatformBillingRefundsController.ExecuteRefund` accepts `Idempotency-Key` header or body `IdempotencyKey` (rejecting mismatched header/body with `400 Validation`).
-  - Online refunds require a non-empty `IdempotencyKey` (`400 Validation` if missing).
-  - Tx 1 persists `BillingRefund (Requested)` + `IdempotencyKey` + `RequestFingerprint` and commits BEFORE calling `IRefundCapablePaymentGatewayProvider.ExecuteRefundAsync` outside any DB transaction.
-  - On restart/retry after a Tx 2 failure, `ExecuteRefundCommand` returns the persisted refund without re-invoking `ExecuteRefundAsync`; recovery proceeds via `ConfirmRefundCommand` calling `VerifyRefundAsync(GatewayRefundVerificationRequest)` with stable `(RefundId, ExternalRefundId, OriginalExternalTransactionId, IdempotencyKey, Environment)`.
-- **One Credit Note Per Refund:** Added filtered unique index `UX_BillingCreditNotes_RefundId` (`[RefundId] IS NOT NULL`) in `BillingConfigurations.cs`.
-- **Frontend Retry Safety:** `BillingPaymentsPage.tsx` + `billing-api.ts` + `use-billing.ts` generate a logical `idempotencyKey` per refund submission, send it in both body and `Idempotency-Key` header, and preserve it across failed retries until success, cancel, or parameter change.
-
-## 3. Changed Files (Batch 01)
-- `apps/api/Taboor_Application/Common/Interfaces/Billing/IPaymentGatewayProvider.cs`
-- `apps/api/Taboor_Application/Features/Billing/Refunds/Common/BillingRefundEvidenceValidator.cs` (new)
-- `apps/api/Taboor_Application/Features/Billing/Refunds/Commands/ExecuteRefund/ExecuteRefundCommand.cs`
-- `apps/api/Taboor_Application/Features/Billing/Refunds/Commands/ConfirmRefund/ConfirmRefundCommand.cs`
-- `apps/api/Taboor_Domain/Entities/Billing/BillingRefund.cs`
-- `apps/api/Taboor_Infrastructure/Configurations/Billing/BillingConfigurations.cs`
-- `apps/api/Taboor_Infrastructure/DB/Migrations/20261217163122_AddBillingBatch01RefundIntegrityHardeningPhase11.cs` (new)
-- `apps/api/Taboor_API/Controllers/Platform/PlatformBillingRefundsController.cs`
-- `apps/api/Taboor.Tests/BillingRefundsAndCreditsTests.cs`
-- `apps/dashboard/src/feature/billing/api/billing-api.ts`
-- `apps/dashboard/src/feature/billing/hooks/use-billing.ts`
-- `apps/dashboard/src/feature/billing/components/BillingPaymentsPage.tsx`
-- `apps/dashboard/src/feature/billing/__tests__/billing-pages.test.tsx`
-
-## 4. Verification Evidence
+## 2. Verification Summary
 - `dotnet build Taboor.slnx --no-restore` -> 0 warnings, 0 errors.
-- `dotnet ef migrations has-pending-model-changes --project Taboor_Infrastructure --startup-project Taboor_API --no-build` -> No pending changes.
-- `dotnet test Taboor.slnx --no-build --filter "FullyQualifiedName~BillingRefundsAndCreditsIntegrationTests"` -> **10 passed, 0 failed, 0 skipped** (`T01`–`T19` covered with controlled `FakeRefundCapableGatewayProvider` & `FaultingAuditLogService`).
-- `dotnet test Taboor.slnx --no-build --filter "FullyQualifiedName~BillingDisputesAndReconciliationIntegrationTests|FullyQualifiedName~BillingInvoicesAndReceiptsIntegrationTests"` -> **8 passed, 0 failed, 0 skipped**.
-- `npx vitest run src/feature/billing/__tests__/billing-pages.test.tsx` -> **4 passed, 0 failed** (`T20` included).
+- `dotnet ef migrations has-pending-model-changes` -> No pending changes.
+- `BillingRefundsAndCreditsIntegrationTests` -> **17 passed, 0 failed, 0 skipped**.
+- `BillingInvoicesAndReceiptsIntegrationTests` -> **4 passed, 0 failed, 0 skipped**.
+- `CreditNoteMigrationPreflight_AllowsCleanDb_AndBlocksDuplicateRefundIds` -> **1 passed, 0 failed, 0 skipped**.
+- `npx vitest run src/feature/billing/__tests__/billing-pages.test.tsx` -> **4 passed, 0 failed**; `npx tsc --noEmit` & `npx eslint src/feature/billing` -> exit 0.
 
-## 5. Remaining Provider Limitations & Owner Decisions
-- **Paymob Refund Capability:** Paymob refund API support remains unverified and disabled (`PaymobPaymentGatewayProvider.Capabilities.SupportsRefunds == false`). Do not enable `SupportsRefunds` on Paymob without verified provider contracts and sandbox credentials.
-- **Pending Owner Decisions:** `PD-03`, `PD-04`, `PD-05`, `PD-06`, `PD-09`, `PD-13`, `S02-MED-002`.
+## 3. Remaining Provider Limitations
+- Actual Paymob refund API capability remains unverified and disabled (`PaymobPaymentGatewayProvider.Capabilities.SupportsRefunds == false`). Operational Paymob refund support is **not** claimed.
+
+### Round 03 Corrections (Latest)
+- **HIGH — Refund Operation Binding:** Removed the `string.IsNullOrWhiteSpace(recordedExternalRefundId)` exemption in `BillingRefundEvidenceValidator.cs:112`; authoritative internal correlation (`VerifiedInternalRefundId` or `VerifiedIdempotencyKey`) is now unconditionally required even when `ExternalRefundId` is already stored. Updated `ConfirmRefundCommand.cs` (`L174-178`, `L261-269`) so verification exceptions and non-confirmed outcomes never promote caller-supplied `ExternalRefundId` onto `BillingRefund.ExternalRefundId`.
+- **MEDIUM — Frontend Uncertain Outcome Idempotency:** Updated `BillingPaymentsPage.tsx` and `use-billing.ts` so HTTP 200 responses with `Requested`, `Pending`, or `Unknown` preserve the logical `idempotencyKey` and unresolved status in `sessionStorage` across retry, dialog reopen, and reload, display an unresolved status + reconciliation alert, disable duplicate Submit while unresolved, and clear `sessionStorage` only on terminal `Confirmed` or `Failed` outcomes while allowing separate refund operations.
+- **MEDIUM — Legacy V1 Fingerprint Safety:** Added `BillingEntitlementTerminationHelper.IsV2RequestFingerprint` and enforced semantic field equivalence verification on legacy v1 fingerprint matches in `ExecuteRefundCommand.cs`, `AdjustAccountCreditCommand.cs`, and `ApplyAccountCreditsToInvoiceCommand.cs` (rejecting collisions or unverifiable parameters with `409 Conflict`).
+- **Migration `20261217163122_AddBillingBatch01RefundIntegrityHardeningPhase11` History:** Committed in `af3e4c4` before Round 02 added `THROW 51001`; not present in local `TaboorDevVerify` `__EFMigrationsHistory`; external/hosted DBs were not accessed.
+- **Verification:** `BillingRefundsAndCreditsIntegrationTests` 20/20 passed (LocalDB, including genuine SQL Server `AFTER INSERT` trigger failure in Tx 2), `billing-pages.test.tsx` 6/6 passed, `tsc --noEmit` exit 0, `eslint src/feature/billing` exit 0.
+
+### Round 04 Corrections (Latest)
+- **HIGH — Authoritative Financial Outcome Validation (Shared Policy):** Extracted `BillingRefundEvidenceValidator.ValidateAuthoritativeBinding` shared by `ValidateConfirmedEvidence` and `ValidateFailedEvidence`. Both `ExecuteRefundCommand` and `ConfirmRefundCommand` now require authoritative operation correlation, original payment identity, merchant identity, environment isolation, amount/currency, and external reference consistency before accepting `RefundStatus.Failed` to release a reservation; uncorrelated, ambiguous, or mismatched failures preserve the reservation as `RefundStatus.Unknown`.
+- **MEDIUM — Payment-Level Unresolved Refund Safeguard & Accurate Verify Action:** Updated `BillingPaymentsPage.tsx`, `use-billing.ts`, and `billing-api.ts` to query authoritative backend refunds (`GET /platform/billing/refunds?paymentId=...`), enforce a payment-level unresolved-operation safeguard (`Requested`, `Pending`, `Unknown`) that cannot be bypassed by editing amount or reason, and connect the Verify button to `POST /platform/billing/refunds/{refundId}/confirm` (`confirmRefund`) rather than replaying `executeRefund`.
+- **Verification:** `BillingRefundsAndCreditsIntegrationTests` 21/21 passed (including `SqlException.Number == 51099` assertion on SQL Server trigger rollback and Round 04 scenarios #1–#10), `billing-pages.test.tsx` 6/6 passed (scenarios #11–#17), `tsc --noEmit` exit 0, `eslint src/feature/billing` exit 0.
+
+### Round 05 Corrections (Latest)
+- **HIGH-01 — Complete Unresolved Refund Detection:** Added `GetPaymentUnresolvedRefundsQuery` and `GET /api/platform/billing/payments/{paymentId}/unresolved-refunds` (`Permissions.Billing.View`) querying `Requested`/`Pending`/`Unknown` refunds across the complete payment dataset (no paginated history dependency) with tenant/environment isolation and optional `idempotencyKey` terminal-status lookup.
+- **HIGH-02 — Fail-Closed Query Lifecycle & Centralized Eligibility Predicate:** Added `canSubmitNewRefund` in `BillingPaymentsPage.tsx` (enforced in both `<Button type="submit">` and `handleRefund`) blocking submission during loading, fetching, error, stale/unavailable state, payment mismatch, any backend unresolved refund, or any local recovery record, with localized EN/AR messages and Refresh action.
+- **HIGH-03 & Multiple Unresolved Operations:** Persisted immutable `RefundRecoveryRecord` (`taboor:billing:refund-recovery:{paymentId}`) before `executeRefund`, preserving original `idempotencyKey` and payload across transport failures, edits, dialog reopen, and reload, supporting `Recover Original Submission` and multiple unresolved operations with per-item `Verify` (`confirmRefund`).
+- **Verification:** `Round5_GetPaymentUnresolvedRefunds` 1/1 passed (23s), `BillingRefundsAndCreditsIntegrationTests` 22/22 passed (5m 49s), `billing-pages.test.tsx` 7/7 passed, `tsc --noEmit` exit 0, `eslint src/feature/billing` exit 0.
+
+### Round 06 Corrections (Latest)
+- **HIGH-01 — Authoritative Query Consistency:** Wrapped `GetPaymentUnresolvedRefundsQueryHandler` in a single `IsolationLevel.Serializable` read transaction so `CountAsync`, bounded `Take(50)` items, and `IdempotencyKey` lookup read from one consistent snapshot (`HasUnresolvedRefunds = effectiveCount > 0`). Added `isAuthoritativeSummaryConsistent` in `BillingPaymentsPage.tsx` and included `unresolvedRefunds.length > 0` and consistency checks in `canSubmitNewRefund`.
+- **HIGH-02 — Fail-Closed Recovery Storage:** Replaced silent `try/catch` storage helpers in `BillingPaymentsPage.tsx` with explicit `readRecoveryRecord`, `persistRecoveryRecord` (including readback integrity verification and no-overwrite guard), and `removeRecoveryRecord`. Failures (`QuotaExceededError`, `SecurityError`, corrupted JSON) fail closed before `executeRefund`, release `submissionLockRef`, preserve existing recovery identity, and show localized EN/AR `payments.refundGuard.storageError` with a `Retry Check` button.
+- **Verification:** `Round6_GetPaymentUnresolvedRefunds` 1/1 passed (23s), `BillingRefundsAndCreditsIntegrationTests` 23/23 passed (6m 6s), `billing-pages.test.tsx` 9/9 passed, `tsc --noEmit` exit 0, `eslint src/feature/billing` exit 0.
+
+### Round 07 Corrections (Latest)
+- **Complete Recovery Payload Validation & Full-Payload Readback:** Extracted `apps/dashboard/src/feature/billing/utils/refund-recovery.ts` (`normalizeRefundAmount`, `validateRecoveryRecord`, `areRecoveryRecordsEquivalent`, `readValidatedRecoveryRecord`, `persistAndVerifyRecoveryRecord`, `removeRecoveryRecordFromStorage`). Both `handleRefund` and `handleRecoverOriginalSubmission` in `BillingPaymentsPage.tsx` now validate every field (`paymentId`, `idempotencyKey`, explicit `invoiceId: string | null`, finite positive 2-decimal `amount`, trimmed 5–500 char `reason`, `localState`, optional `refundId`), persist, read back, verify full-payload equivalence across all fields, and dispatch exclusively from the verified readback record.
+- **Same-QueryClient Reopen Refresh:** Added `useEffect` in `BillingPaymentsPage.tsx` to refetch `unresolvedQuery` when reopening the dialog for a payment with cached data (`dataUpdatedAt > 0`).
+- **Concurrency Test Synchronization Note:** The Round 06 `IsolationLevel.Serializable` query implementation was preserved unchanged; the Round 06 concurrent test uses a barrier around `ExecuteRefundCommand` + concurrent `GetPaymentUnresolvedRefundsQuery` calls rather than pausing inside SQL Server's `COUNT(*)` / `TOP(50)` boundary.
+- **Verification:** `billing-pages.test.tsx` 11/11 passed, `tsc --noEmit` exit 0, `eslint src/feature/billing` exit 0 (frontend-only changes; backend source untouched).
