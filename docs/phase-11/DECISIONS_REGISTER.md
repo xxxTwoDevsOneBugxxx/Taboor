@@ -53,6 +53,7 @@
 | **PD-11** | Maximum Payment Retry Attempts | `BillingSettings.MaxPaymentRetryAttempts` is `null` (unconfigured); `null` must never be treated as unlimited retries. Final maximum attempt count and provider compatibility remain open. | Blocker for Steps 08 & 12 |
 | **PD-12** | Financial Document Numbering & Due Days | **Application-level policies approved in Step 03:** Prefixes `INV`/`RCP`/`CN`/`RFN`, `IncludeYear = true`, `Padding = 6`, annual reset, independent per document type & environment (`TEST-` prefix in Test mode); Due dates: Automatic & OnlinePaymentLink = immediate, Manual = `7` days default (configurable), Complimentary = no amount due. Legal/tax accounting certification remains under `PD-04`. | Application policy approved (Legal review `PD-04` open) |
 | **PD-13** | Mandatory Notification Channel Policy (`S02-MED-002`) | Owner approval required for the 19-event notification catalog, mandatory vs. optional classification, default channels, and nullable channel semantics before Step 12 delivery. Null channels must never be treated as enabled. | Blocker for Step 12 |
+| **PD-14** | Manual Refund Confirmation Policy | **Approved in Batch 01 Round 02:** Manual refunds (`WorkflowType == Manual`, `GatewayKey == "manual"`) may continue immediate confirmation without mandatory uploaded receipt/proof, while enforcing permission, mandatory reason, allocation/amount limits, atomic audit, credit-note integrity, and tenant/env isolation. Online payments must never bypass provider verification. | **Approved** |
 
 ---
 

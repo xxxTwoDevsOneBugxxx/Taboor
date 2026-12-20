@@ -1,31 +1,31 @@
 # Taboor — Phase 11: Implementation Progress Tracker
 
-> **Current Phase Status:** `IN PROGRESS` (Steps 01–02 `READY FOR REVIEW` — Audit Remediation Round 2; Step 03 `READY FOR REVIEW`; Steps 04–15 `NOT STARTED`)  
-> **Working Branch:** `feature/billing-system`  
-> **Latest Verified Migration:** `20261217132402_AddBillingFoundationAuditRemediationRound2Phase11`  
-> **Supported Statuses:** `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `READY FOR REVIEW` | `COMPLETED`
+> **Current Phase Status:** `POST-ACCEPTANCE HARDENING COMPLETE` *(local verification complete; external production release dependencies pending; see [`PHASE_11_FINAL_CLOSURE_REPORT.md`](./PHASE_11_FINAL_CLOSURE_REPORT.md))*
+> **Working Branch:** `feature/billing-system`
+> **Latest Verified Migration:** `20261230165831_AddDataProtectionKeysTable`
+> **Supported Statuses:** `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `READY FOR REVIEW` | `COMPLETED` | `IMPLEMENTED & TESTED` | `POST-ACCEPTANCE HARDENING COMPLETE`
 
 ---
 
 ## 1. Step Progress Table
 
-| Step | Name | Status | Migration(s) | Notes / Blockers |
+| Step | Name | Status | Migration(s) / Verification | Notes / External Pending |
 |---|---|---|---|---|
-| 01 | Architecture & Foundation | `READY FOR REVIEW` *(Audit Remediation Round 2)* | `20261216230557_AddBillingArchitectureFoundationPhase11`, `20261217122119_AddBillingFoundationAuditRemediationPhase11`, `20261217132402_AddBillingFoundationAuditRemediationRound2Phase11` | `S01-MED-001` fixed; populated Step 03 upgrade & `BillingMigrationPreflight` verified; `S01-MED-002` deferred to Step 10 |
-| 02 | Billing Settings & Permissions | `READY FOR REVIEW` *(Audit Remediation Round 2)* | `20261216234511_AddBillingSettingsAndPermissionsPhase11`, `20261217122119_AddBillingFoundationAuditRemediationPhase11`, `20261217132402_AddBillingFoundationAuditRemediationRound2Phase11` | `RA-HIGH-001`, `RA-MED-001`, `RA-MED-002`, `RA-LOW-001`, `S02-INFO-002` (existing Paymob rows) & `R2-07..R2-11` fixed; `S02-MED-002` (pre-Step 12) & `S02-INFO-001` (pre-production) deferred |
-| 03 | Invoices & Receipts | `READY FOR REVIEW` | `20261217111735_AddBillingInvoicesAndReceiptsPhase11` | Approved numbering (`INV`/`RCP`/`CN`/`RFN` + `TEST-` isolation via `BillingDocumentSequences` + `sp_getapplock`), 7-day manual due date, `InvoiceFinancialCalculator`, allocation-backed `IssueReceiptAsync` & refund-backed `IssueCreditNoteAsync`, atomic audit logging, `SaveChangesAsync` immutability guard, `RequestFingerprint` idempotency, operational `TaxEnabled`/`!IsTaxInclusive` blocks (`PD-04`/`D-08`), and EN/AR `SkiaSharp.HarfBuzz` PDFs |
-| 04 | Payment Engine | `NOT STARTED` | — | — |
-| 05 | Manual Billing | `NOT STARTED` | — | — |
-| 06 | Paymob Integration | `NOT STARTED` | — | `PENDING PROVIDER CONFIRMATION` (recurring, MOTO, domain/webhooks `PD-09`) |
-| 07 | Payment Methods | `NOT STARTED` | — | `PENDING PROVIDER CONFIRMATION` (tokenization, card verification) |
-| 08 | Subscription Billing Lifecycle | `NOT STARTED` | — | `PENDING PROVIDER CONFIRMATION` (calendar billing, auto-retry); `PD-10` |
-| 09 | Subscription Changes | `NOT STARTED` | — | `PENDING DECISION` (`PD-01` Smart Upgrade formula, `PD-02`) |
-| 10 | Refunds & Account Credits | `NOT STARTED` | — | `PENDING DECISION` (`PD-03` historical refund edge case, `PD-06`) |
-| 11 | Disputes & Reconciliation | `NOT STARTED` | — | `PENDING PROVIDER CONFIRMATION` (dispute webhooks/API) |
-| 12 | Automation & Notifications | `NOT STARTED` | — | — |
-| 13 | Platform Admin UI | `NOT STARTED` | — | — |
-| 14 | Billing Dashboard & Reports | `NOT STARTED` | — | `PENDING DECISION` (`PD-05` metric formulas) |
-| 15 | Final Audit & Hardening | `NOT STARTED` | — | Production credential rotation & merchant onboarding |
+| 01 | Architecture & Foundation | `IMPLEMENTED & TESTED` | `20261216230557_*`, `20261217122119_*`, `20261217132402_*` | Independently reviewed; composite FKs/locks verified on LocalDB |
+| 02 | Billing Settings & Permissions | `IMPLEMENTED & TESTED` | `20261216234511_*`, `20261217122119_*`, `20261217132402_*` | Independently reviewed; `S02-MED-002` & `S02-INFO-001` external pending |
+| 03 | Invoices & Receipts | `IMPLEMENTED & TESTED` | `20261217111735_*` | Independently reviewed; `PD-04` tax/e-invoicing external pending |
+| 04 | Payment Engine | `IMPLEMENTED & TESTED` | `BillingPaymentEngine` + `P11-01`/`P11-02` LocalDB | Independently reviewed; deterministic concurrency verified |
+| 05 | Manual Billing | `IMPLEMENTED & TESTED` | `BillingManualBilling` (`4/4`) + cross-env collision test | Independently reviewed; cross-env idempotency returns controlled `409` |
+| 06 | Paymob Integration | `IMPLEMENTED & TESTED` | H2 + `F1`–`F4` LocalDB + Sandbox E2E (`6052506`) | Live credentials, refunds, tokenization & MIT external pending |
+| 07 | Payment Methods | `IMPLEMENTED & TESTED` | LocalDB unit/integration | Tokenization & saved-card charging disabled pending Paymob |
+| 08 | Subscription Billing Lifecycle | `IMPLEMENTED & TESTED` | Batch 02 `C3` LocalDB | Auto-charge deferred pending verified saved-card provider |
+| 09 | Subscription Changes | `IMPLEMENTED & TESTED` | LocalDB integration | Independently reviewed |
+| 10 | Refunds & Account Credits | `IMPLEMENTED & TESTED` | Batch 01 (`23/23` LocalDB) | Paymob refunds remain disabled (`SupportsRefunds: false`) |
+| 11 | Disputes & Reconciliation | `IMPLEMENTED & TESTED` | Batch 02 (`41/41` LocalDB) + `P11-01` | Notes-only/partial-credit excess closure blocked |
+| 12 | Automation & Notifications | `IMPLEMENTED & TESTED` | `BillingAutomationJobs` LocalDB | `PD-13` null retry guard active; `S02-MED-002` pending |
+| 13 | Platform Admin UI | `IMPLEMENTED & TESTED` | Vitest (`12/12`), `tsc`, `eslint` | Platform Admin only (Tenant Panel excluded) |
+| 14 | Billing Dashboard & Reports | `IMPLEMENTED & TESTED` | Batch 04 report & export tests | Independently reviewed |
+| 15 | Final Audit & Hardening | `POST-ACCEPTANCE HARDENING COMPLETE` | `BillingPhase11SqlServerIntegrationTests` + `24` migrations | Production release approval NOT claimed (external dependencies open) |
 
 ---
 
