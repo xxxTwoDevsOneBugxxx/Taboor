@@ -83,6 +83,7 @@ public class UpdateRolePermissionsCommandHandler(
             await ManagePermissionsRemovalLock.WaitAsync(ct);
         }
 
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         try
         {
             // Last-administrator lockout prevention:
@@ -175,6 +176,8 @@ public class UpdateRolePermissionsCommandHandler(
             }
 
             await context.SaveChangesAsync(ct);
+            await permissionService.IncrementVersionAsync(ct);
+            await transaction.CommitAsync(ct);
         }
         finally
         {
@@ -184,7 +187,7 @@ public class UpdateRolePermissionsCommandHandler(
             }
         }
 
-        permissionService.InvalidateAll();
+        permissionService.InvalidateLocalCache();
 
         var addedKeys = toAdd.Select(c => c.ClaimValue).ToList();
         var removedKeys = toRemove.Select(c => c.ClaimValue).ToList();

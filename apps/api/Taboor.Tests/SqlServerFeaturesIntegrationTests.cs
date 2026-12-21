@@ -242,9 +242,43 @@ public class SqlServerFeaturesIntegrationTests : IAsyncLifetime
                 tExpired.Id, plan.Id, priceId, 450m, "EGP", BillingCycle.Monthly,
                 plan.GetLimits(), DateTime.UtcNow.AddDays(-40), DateTime.UtcNow.AddDays(-10), planNameSnapshot: plan.Name);
             var expHistory = expiredSub.Expire(null);
-            db.TenantSubscriptions.AddRange(activeSub, expiredSub);
-            db.TenantSubscriptionTermHistories.Add(expHistory);
-            await db.SaveChangesAsync();
+
+            foreach (var sub in new[] { activeSub, expiredSub })
+            {
+                await db.Database.ExecuteSqlInterpolatedAsync($"""
+                    INSERT INTO [TenantSubscriptions] (
+                        [Id], [TenantId], [PlanId], [PlanPriceId], [AgreedPrice], [Currency], [PlanNameSnapshot],
+                        [BillingCycle], [MaxBranches], [MaxStaff], [MaxStaffPerBranch], [MaxServices], [MaxServicesPerBranch],
+                        [MaxCounters], [MaxCountersPerBranch], [MaxMonthlyTickets], [MaxMonthlyAppointments],
+                        [Status], [StartDate], [EndDate], [TrialEndsAt], [WasTrial], [AutoRenew],
+                        [ExternalSubscriptionId], [CancelAtPeriodEnd], [CreatedAt], [ConcurrencyStamp],
+                        [TermsCapturedAt]
+                    ) VALUES (
+                        {sub.Id}, {sub.TenantId}, {sub.PlanId}, {sub.PlanPriceId}, {sub.AgreedPrice}, {sub.Currency}, {sub.PlanNameSnapshot},
+                        {(int)sub.BillingCycle}, {sub.MaxBranches}, {sub.MaxStaff}, {sub.MaxStaffPerBranch}, {sub.MaxServices}, {sub.MaxServicesPerBranch},
+                        {sub.MaxCounters}, {sub.MaxCountersPerBranch}, {sub.MaxMonthlyTickets}, {sub.MaxMonthlyAppointments},
+                        {sub.Status.ToString()}, {sub.StartDate}, {sub.EndDate}, {sub.TrialEndsAt}, {sub.WasTrial}, {sub.AutoRenew},
+                        {sub.ExternalSubscriptionId}, {sub.CancelAtPeriodEnd}, {sub.CreatedAt}, {sub.ConcurrencyStamp},
+                        {sub.TermsCapturedAt}
+                    );
+                    """);
+            }
+
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                INSERT INTO [TenantSubscriptionTermHistories] (
+                    [Id], [TenantSubscriptionId], [TenantId], [PlanId], [PlanPriceId], [PlanNameSnapshot],
+                    [BillingCycle], [AgreedPrice], [Currency],
+                    [MaxBranches], [MaxStaff], [MaxStaffPerBranch], [MaxServices], [MaxServicesPerBranch],
+                    [MaxCounters], [MaxCountersPerBranch], [MaxMonthlyTickets], [MaxMonthlyAppointments],
+                    [PeriodStartDate], [PeriodEndDate], [ChangeType], [Reason], [ActorUserId], [TermsCapturedAt], [SupersededAt]
+                ) VALUES (
+                    {expHistory.Id}, {expHistory.TenantSubscriptionId}, {expHistory.TenantId}, {expHistory.PlanId}, {expHistory.PlanPriceId}, {expHistory.PlanNameSnapshot},
+                    {(int)expHistory.BillingCycle}, {expHistory.AgreedPrice}, {expHistory.Currency},
+                    {expHistory.MaxBranches}, {expHistory.MaxStaff}, {expHistory.MaxStaffPerBranch}, {expHistory.MaxServices}, {expHistory.MaxServicesPerBranch},
+                    {expHistory.MaxCounters}, {expHistory.MaxCountersPerBranch}, {expHistory.MaxMonthlyTickets}, {expHistory.MaxMonthlyAppointments},
+                    {expHistory.PeriodStartDate}, {expHistory.PeriodEndDate}, {expHistory.ChangeType}, {expHistory.Reason}, {expHistory.ActorUserId}, {expHistory.TermsCapturedAt}, {expHistory.SupersededAt}
+                );
+                """);
 
             // 3. Upgrade to Phase 7 migration
             await migrator.MigrateAsync();

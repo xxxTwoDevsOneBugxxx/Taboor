@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Billing.Common;
 using Taboor_Application.Features.Features.Common;
 using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.History.Registry;
@@ -61,6 +62,12 @@ public class RenewTenantSubscriptionCommandHandler(
             {
                 throw AppException.Conflict("Tenant does not have an existing subscription to renew. Please assign a plan first.");
             }
+
+            await BillingLockHelper.LockSubscriptionAsync(context, currentSub.Id, ct);
+            currentSub = await context.TenantSubscriptions
+                .Include(s => s.Plan)
+                    .ThenInclude(p => p.Prices)
+                .FirstAsync(s => s.Id == currentSub.Id, ct);
 
             if (string.IsNullOrWhiteSpace(request.ExpectedConcurrencyStamp))
             {

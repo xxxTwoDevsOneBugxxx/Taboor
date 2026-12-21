@@ -30,29 +30,11 @@ builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler
 builder.Services.AddExceptionHandler<Taboor_API.Middlewares.GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
-// Persist Data Protection keys so antiforgery/CSRF tokens survive restarts and deploys.
-// Defensive: on hosts where the key path isn't writable (e.g. IIS app pools), fall back
-// to default key storage instead of crashing at startup (HTTP 500.30).
-var dataProtectionKeyPath = builder.Configuration["DataProtection:KeyPath"];
-try
-{
-    if (string.IsNullOrEmpty(dataProtectionKeyPath))
-    {
-        dataProtectionKeyPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Taboor",
-            "DataProtection-Keys");
-    }
-    Directory.CreateDirectory(dataProtectionKeyPath);
-    builder.Services.AddDataProtection()
-        .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeyPath));
-}
-catch (Exception ex)
-{
-    // Unwritable key path on the host -> use default key storage so startup never fails.
-    builder.Services.AddDataProtection();
-    Console.Error.WriteLine($"DataProtection key path unavailable, using default key storage: {ex.Message}");
-}
+// Persist Data Protection keys in SQL Server so antiforgery/CSRF tokens and encrypted
+// billing credentials stay decryptable across restarts, redeploys, and local/prod environments.
+builder.Services.AddDataProtection()
+    .SetApplicationName("Taboor")
+    .PersistKeysToDbContext<ApplicationDbContext>();
 
 builder.Services.AddScoped<Taboor_API.Filters.AnalyticsActivityFilter>();
 builder.Services.AddControllers(options =>

@@ -15,6 +15,7 @@ public static class HistoryModuleKeys
     public const string Reports = "reports";
     public const string Support = "support";
     public const string Settings = "settings";
+    public const string Billing = "billing";
     public const string System = "system";
 
     public static readonly IReadOnlyList<string> PlatformModules =
@@ -28,7 +29,8 @@ public static class HistoryModuleKeys
         History,
         Reports,
         Support,
-        Settings
+        Settings,
+        Billing
     ];
 }
 
@@ -188,4 +190,49 @@ public static class HistoryEventKeys
     // Platform Settings
     public const string PlatformSettingsUpdated = "settings.section_updated";
     public const string PlatformSettingsReset = "settings.section_reset";
+
+    // Billing Settings & Gateways
+    public const string BillingSettingsUpdated = "billing.settings_updated";
+    public const string BillingGatewayUpdated = "billing.gateway_updated";
+    public const string BillingGatewayToggled = "billing.gateway_toggled";
+    public const string BillingGatewayDefaultChanged = "billing.gateway_default_changed";
+    public const string BillingGatewayCredentialsUpdated = "billing.gateway_credentials_updated";
+
+    // Billing Invoices, Receipts & Credit Notes
+    public const string BillingInvoiceDraftCreated = "billing.invoice_draft_created";
+    public const string BillingInvoiceDraftUpdated = "billing.invoice_draft_updated";
+    public const string BillingInvoiceDraftDeleted = "billing.invoice_draft_deleted";
+    public const string BillingInvoiceIssued = "billing.invoice_issued";
+    public const string BillingInvoiceVoided = "billing.invoice_voided";
+    public const string BillingReceiptIssued = "billing.receipt_issued";
+    public const string BillingCreditNoteIssued = "billing.credit_note_issued";
+
+    // Billing Payments
+    public const string BillingPaymentInitiated = "billing.payment_initiated";
+    public const string BillingPaymentConfirmed = "billing.payment_confirmed";
+    public const string BillingPaymentFailed = "billing.payment_failed";
+    public const string BillingPaymentOutcomeUnknown = "billing.payment_outcome_unknown";
+
+    // Billing Manual Operations & Overrides
+    public const string BillingManualPaymentRecorded = "billing.manual_payment_recorded";
+    public const string BillingPaymentLinkCreated = "billing.payment_link_created";
+    public const string BillingInvoiceComplimentarySettled = "billing.invoice_complimentary_settled";
+    public const string BillingSubscriptionActivationOverridden = "billing.subscription_activation_overridden";
+
+    // Billing Saved Payment Methods
+    public const string BillingPaymentMethodRegistered = "billing.payment_method_registered";
+    public const string BillingPaymentMethodDefaultChanged = "billing.payment_method_default_changed";
+    public const string BillingPaymentMethodBackupChanged = "billing.payment_method_backup_changed";
+    public const string BillingPaymentMethodRemoved = "billing.payment_method_removed";
+
+    // Billing Refunds & Account Credits
+    public const string BillingRefundExecuted = "billing.refund_executed";
+    public const string BillingAccountCreditAdjusted = "billing.account_credit_adjusted";
+    public const string BillingAccountCreditApplied = "billing.account_credit_applied";
+
+    // Billing Disputes & Reconciliation
+    public const string BillingDisputeOpened = "billing.dispute_opened";
+    public const string BillingDisputeResolved = "billing.dispute_resolved";
+    public const string BillingReconciliationRun = "billing.reconciliation_run";
+    public const string BillingReconciliationDiscrepancyResolved = "billing.reconciliation_discrepancy_resolved";
 }

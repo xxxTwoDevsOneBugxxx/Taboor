@@ -94,9 +94,6 @@ public class UpdateUserRolesCommandHandler(
                 context.UserRoles.AddRange(toAdd);
             }
 
-            await context.SaveChangesAsync(ct);
-            permissionService.InvalidateAll();
-
             await auditLogService.WriteAsync(new AuditLogEntry(
                 Action: "User.RolesUpdated",
                 EntityType: "User",
@@ -105,9 +102,13 @@ public class UpdateUserRolesCommandHandler(
                 NewValues: new Dictionary<string, object?>
                 {
                     ["roles"] = targetRoles.Select(r => r.Name).OrderBy(n => n).ToList()
-                }), saveChanges: true, ct: ct);
+                }), saveChanges: false, ct: ct);
 
+            await context.SaveChangesAsync(ct);
+            await permissionService.IncrementVersionAsync(ct);
             await transaction.CommitAsync(ct);
+
+            permissionService.InvalidateLocalCache();
 
             return targetRoles
                 .OrderBy(r => r.Name)

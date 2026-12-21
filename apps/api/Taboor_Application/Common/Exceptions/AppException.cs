@@ -42,6 +42,9 @@ public class AppException : Exception
     public static AppException TooManyRequests(string message, int retryAfterSeconds, string? errorCode = null)
         => new(message, ErrorType.TooManyRequests, errorCode, retryAfterSeconds);
 
+    public static AppException ServiceUnavailable(string message, string? errorCode = null)
+        => new(message, ErrorType.ServiceUnavailable, errorCode);
+
     public static AppException Validation(string message, string? errorCode = null)
         => new(message, ErrorType.Validation, errorCode);
 

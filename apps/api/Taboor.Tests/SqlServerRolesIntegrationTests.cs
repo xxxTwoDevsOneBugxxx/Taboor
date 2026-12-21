@@ -78,6 +78,7 @@ public sealed class SqlServerLocalDbFactory : WebApplicationFactory<Program>, IA
     public new async Task DisposeAsync()
     {
         await base.DisposeAsync();
+        SqlConnection.ClearAllPools();
         try
         {
             await using var conn = new SqlConnection("Server=(localdb)\\MSSQLLocalDB;Database=master;Trusted_Connection=True;TrustServerCertificate=True");
@@ -99,6 +100,7 @@ public sealed class SqlServerLocalDbFactory : WebApplicationFactory<Program>, IA
     }
 }
 
+[Collection("SqlServerLocalDb")]
 public class SqlServerRolesIntegrationTests : IClassFixture<SqlServerLocalDbFactory>
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Security;
 using Taboor_Domain.Entities;
+using Taboor_Domain.Entities.Billing;
 using Taboor_Domain.Entities.Support;
 
 namespace Taboor_Infrastructure.DB
@@ -28,19 +29,61 @@ namespace Taboor_Infrastructure.DB
       if (db.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true)
       {
         await db.Database.EnsureCreatedAsync();
+        await EnsureSystemCacheVersionsForSqliteAsync(db);
       }
-      else if (db.Database.GetPendingMigrations().Any())
+      else
       {
-        await db.Database.MigrateAsync();
+        await BillingMigrationPreflight.EnsureSafeToMigrateAsync(db);
+        if (db.Database.GetPendingMigrations().Any())
+        {
+          await db.Database.MigrateAsync();
+        }
       }
 
-      await SeedRolesAsync(roleManager);
-      await SeedUsersAsync(userManager);
-      await SeedSupportDataAsync(db, roleManager);
+      var permissionsChanged = false;
+      await using var tx = await db.Database.BeginTransactionAsync();
+      permissionsChanged |= await SeedRolesAsync(roleManager);
+      permissionsChanged |= await SeedUsersAsync(userManager);
+      permissionsChanged |= await SeedSupportDataAsync(db, roleManager);
+
+      if (permissionsChanged)
+      {
+        await db.SystemCacheVersions
+          .Where(x => x.CacheKey == SystemCacheVersion.PlatformPermissionsKey)
+          .ExecuteUpdateAsync(s => s
+            .SetProperty(x => x.Version, x => x.Version + 1)
+            .SetProperty(x => x.UpdatedAtUtc, _ => DateTime.UtcNow));
+      }
+
+      await tx.CommitAsync();
+
+      // 5. Seed default Paymob Test/Live gateway registry idempotently (unverified capabilities disabled)
+      await Taboor_Application.Features.Billing.Gateways.BillingGatewayRegistryInitializer.EnsureInitializedAsync(db);
     }
 
-    private static async Task SeedRolesAsync(RoleManager<ApplicationRole> roleManager)
+    private static async Task EnsureSystemCacheVersionsForSqliteAsync(ApplicationDbContext db)
     {
+      var existing = await db.SystemCacheVersions.AsNoTracking().Select(x => x.CacheKey).ToListAsync();
+      var added = false;
+      if (!existing.Contains(SystemCacheVersion.PlatformPermissionsKey, StringComparer.Ordinal))
+      {
+        db.SystemCacheVersions.Add(SystemCacheVersion.Create(SystemCacheVersion.PlatformPermissionsKey, 1));
+        added = true;
+      }
+      if (!existing.Contains(SystemCacheVersion.BillingSettingsKey, StringComparer.Ordinal))
+      {
+        db.SystemCacheVersions.Add(SystemCacheVersion.Create(SystemCacheVersion.BillingSettingsKey, 1));
+        added = true;
+      }
+      if (added)
+      {
+        await db.SaveChangesAsync();
+      }
+    }
+
+    private static async Task<bool> SeedRolesAsync(RoleManager<ApplicationRole> roleManager)
+    {
+      var changed = false;
       var systemRoleDefinitions = new (string Name, string Description)[]
       {
         (SD.PlatformAdmin, "Full platform administration access."),
@@ -54,18 +97,24 @@ namespace Taboor_Infrastructure.DB
         if (existing == null)
         {
           var role = ApplicationRole.CreateSystem(def.Name, def.Description);
-          await roleManager.CreateAsync(role);
+          if ((await roleManager.CreateAsync(role)).Succeeded)
+          {
+            changed = true;
+          }
           existing = role;
         }
         else if (!existing.IsSystemRole || !existing.IsActive || string.IsNullOrWhiteSpace(existing.Description))
         {
           existing.MarkAsSystemRole(def.Description);
-          await roleManager.UpdateAsync(existing);
+          if ((await roleManager.UpdateAsync(existing)).Succeeded)
+          {
+            changed = true;
+          }
         }
 
         if (SD.IsPlatformAdminRoleName(existing.Name))
         {
-          await EnsurePlatformAdminPermissionsAsync(roleManager, existing);
+          changed |= await EnsurePlatformAdminPermissionsAsync(roleManager, existing);
         }
       }
 
@@ -78,18 +127,24 @@ namespace Taboor_Infrastructure.DB
           if (!legacyRole.IsSystemRole || !legacyRole.IsActive)
           {
             legacyRole.MarkAsSystemRole("Legacy platform administrator role.");
-            await roleManager.UpdateAsync(legacyRole);
+            if ((await roleManager.UpdateAsync(legacyRole)).Succeeded)
+            {
+              changed = true;
+            }
           }
 
-          await EnsurePlatformAdminPermissionsAsync(roleManager, legacyRole);
+          changed |= await EnsurePlatformAdminPermissionsAsync(roleManager, legacyRole);
         }
       }
+
+      return changed;
     }
 
-    private static async Task EnsurePlatformAdminPermissionsAsync(
+    private static async Task<bool> EnsurePlatformAdminPermissionsAsync(
         RoleManager<ApplicationRole> roleManager,
         ApplicationRole adminRole)
     {
+      var changed = false;
       var existingClaims = await roleManager.GetClaimsAsync(adminRole);
       var existingPermissionValues = existingClaims
         .Where(c => c.Type == Permissions.ClaimType)
@@ -100,13 +155,19 @@ namespace Taboor_Infrastructure.DB
       {
         if (!existingPermissionValues.Contains(permissionKey))
         {
-          await roleManager.AddClaimAsync(adminRole, new Claim(Permissions.ClaimType, permissionKey));
+          if ((await roleManager.AddClaimAsync(adminRole, new Claim(Permissions.ClaimType, permissionKey))).Succeeded)
+          {
+            changed = true;
+          }
         }
       }
+
+      return changed;
     }
 
-    private static async Task SeedUsersAsync(UserManager<ApplicationUser> userManager)
+    private static async Task<bool> SeedUsersAsync(UserManager<ApplicationUser> userManager)
     {
+      var changed = false;
       var seedUsers = new (string Email, string Password, string FullName, string PhoneNumber, string Role)[]
       {
                 ("admin@taboor.com", "Admin@123", "Taboor Admin", "01000000001", SD.PlatformAdmin),
@@ -136,14 +197,18 @@ namespace Taboor_Infrastructure.DB
         if (result.Succeeded)
         {
           await userManager.AddToRoleAsync(user, seed.Role);
+          changed = true;
         }
       }
+
+      return changed;
     }
 
-    private static async Task SeedSupportDataAsync(
+    private static async Task<bool> SeedSupportDataAsync(
         ApplicationDbContext db,
         RoleManager<ApplicationRole> roleManager)
     {
+      var permissionsChanged = false;
       // 1. Seed 3 customizable Support Roles (only if they don't already exist)
       var supportRoleSpecs = new (string Name, string Description, string[] Permissions)[]
       {
@@ -209,6 +274,7 @@ namespace Taboor_Infrastructure.DB
         var createRes = await roleManager.CreateAsync(role);
         if (createRes.Succeeded)
         {
+          permissionsChanged = true;
           foreach (var pk in permKeys)
           {
             await roleManager.AddClaimAsync(role, new Claim(Permissions.ClaimType, pk));
@@ -270,6 +336,7 @@ namespace Taboor_Infrastructure.DB
       }
 
       await db.SaveChangesAsync();
+      return permissionsChanged;
     }
   }
 }

@@ -15,6 +15,8 @@ public class TenantSubscriptionTermHistoryConfiguration : IEntityTypeConfigurati
         builder.Property(h => h.TenantSubscriptionId)
             .IsRequired();
 
+        builder.Property(h => h.EntitlementId);
+
         builder.Property(h => h.TenantId)
             .IsRequired();
 

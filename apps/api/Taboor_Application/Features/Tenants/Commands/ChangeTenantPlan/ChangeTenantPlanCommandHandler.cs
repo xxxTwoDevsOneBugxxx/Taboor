@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Billing.Common;
 using Taboor_Application.Features.Features.Common;
 using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.History.Registry;
@@ -112,6 +113,14 @@ public class ChangeTenantPlanCommandHandler(
             DateTime effectiveEndDate;
             string eventKey = HistoryEventKeys.SubscriptionPlanChanged;
             string auditAction = "Subscription.PlanChanged";
+
+            if (currentSub is not null)
+            {
+                await BillingLockHelper.LockSubscriptionAsync(context, currentSub.Id, ct);
+                currentSub = await context.TenantSubscriptions
+                    .Include(s => s.Plan)
+                    .FirstAsync(s => s.Id == currentSub.Id, ct);
+            }
 
             if (currentSub is not null &&
                 currentSub.Status == SubscriptionStatus.Active &&

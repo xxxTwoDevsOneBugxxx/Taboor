@@ -10,5 +10,6 @@ public enum ErrorType
     Conflict,
     Forbidden,
     Unauthorized,
-    TooManyRequests
+    TooManyRequests,
+    ServiceUnavailable
 }

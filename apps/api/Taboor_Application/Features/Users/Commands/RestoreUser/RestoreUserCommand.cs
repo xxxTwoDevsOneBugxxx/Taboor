@@ -1,3 +1,4 @@
+using System.Data;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
@@ -28,12 +29,10 @@ public class RestoreUserCommandHandler(
             throw AppException.Conflict("This user account is not deleted.");
         }
 
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+
         // Preserve previous IsBlocked, BlockedUntil, and IsActivated states; never restore old sessions
         user.RestoreFromDeletion();
-        await context.SaveChangesAsync(ct);
-
-        sessionValidationService.InvalidateUser(user.Id);
-        permissionService.InvalidateAll();
 
         await auditLogService.WriteAsync(new AuditLogEntry(
             Action: "User.Restored",
@@ -45,7 +44,14 @@ public class RestoreUserCommandHandler(
                 ["email"] = user.Email,
                 ["isBlocked"] = user.IsCurrentlyBlocked,
                 ["isActivated"] = user.IsActivated
-            }), saveChanges: true, ct: ct);
+            }), saveChanges: false, ct: ct);
+
+        await context.SaveChangesAsync(ct);
+        await permissionService.IncrementVersionAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        sessionValidationService.InvalidateUser(user.Id);
+        permissionService.InvalidateLocalCache();
 
         return Unit.Value;
     }
