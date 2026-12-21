@@ -1,8 +1,23 @@
 # Taboor — Phase 12: Platform Dashboard Design
 
-> **Status:** Product design agreed in conversation. Implementation is deferred until Phase 11 — Billing & Payments has been completed, reviewed, and approved by the owner.
+> **Status:** `PHASE 12 — STEP 01 ACCEPTED FOR OWNER SIGN-OFF` | `STEP 02 — NOT STARTED`
+>
+> **Detailed Architecture Docs:** [`./phase-12/README.md`](./phase-12/README.md) · [`./phase-12/steps/01-architecture-dashboard-contracts.md`](./phase-12/steps/01-architecture-dashboard-contracts.md)
+>
+> **Phase 11 Dependency:** `PHASE 11 — FINAL LOCAL ACCEPTANCE COMPLETE` *(external production release dependencies remain separate from local acceptance)*.
+>
+> **Last Updated:** `2026-12-31` *(approved owner decisions `PD-12-01` through `PD-12-04` incorporated)*.
 >
 > This document serves as the Phase 12 product design record and implementation handoff for Antigravity. It does not authorize implementation at this time.
+
+### Approved Owner Decisions Record (`2026-12-31`)
+
+| Decision ID | Decision | Status |
+|---|---|---|
+| `PD-12-01` | `/platform-dashboard` | APPROVED |
+| `PD-12-02` | Strict workspace isolation | APPROVED |
+| `PD-12-03` | Reuse `Platform.Dashboard.View` | APPROVED |
+| `PD-12-04` | Authorized Test Preview, isolated from Live | APPROVED |
 
 ---
 
@@ -70,18 +85,20 @@ Detailed analysis, filtering, financial operations, and administrative mutations
 
 ## 3. Login and Workspace Routing
 
-### 3.1 Dashboard Routes
+### 3.1 Dashboard Routes (`PD-12-01`)
 
-Use the following target routes:
+Use the following approved target routes:
 
 | Workspace | Dashboard Route |
 |---|---|
-| Platform Admin | `/platform/dashboard` |
+| Platform Admin | `/platform-dashboard` |
 | Tenant / Business | `/dashboard` |
 
-The Platform Dashboard becomes the default landing page for the platform workspace, replacing the current `/plans` default.
+`/platform-dashboard` follows the existing pathless `_platformAdmin` routing convention and uses the existing `/platform-dashboard` sidebar placeholder (`apps/dashboard/src/components/layout/sidebarConfig.ts`).
 
-Before implementation, inspect the existing TanStack Router route structure and identify any conflicts with the proposed platform route.
+The Platform Dashboard becomes the default landing page for the platform workspace, replacing the current `/plans` default redirects according to the existing authorization flow.
+
+Preserve the Tenant `/dashboard` route independently.
 
 Do not introduce duplicate dashboard routes or unnecessary route aliases.
 
@@ -89,42 +106,43 @@ Do not introduce duplicate dashboard routes or unnecessary route aliases.
 
 A successful ordinary login into the platform workspace must land on:
 
-`/platform/dashboard`
+`/platform-dashboard`
 
 A successful ordinary login into the business workspace must land on:
 
 `/dashboard`
 
-### 3.3 Protected URL Return
+### 3.3 Protected URL Return (`PD-12-02`)
 
-If authentication was required for a specific protected URL, return the user to that URL after successful login, subject to current authorization.
+If authentication was required for a specific protected URL within the authenticated user's authorized workspace, return the user to that URL after successful login, subject to current authorization.
 
 The authorized return URL takes priority over the default dashboard destination.
 
 Validate return URLs to prevent:
 
 - Open redirects.
+- Cross-workspace redirects.
 - Unauthorized workspace access.
 - Invalid route navigation.
 - Redirect loops.
 
-### 3.4 Dual-Workspace Users
+Exact `returnTo` validation rules are marked `OPEN — STEP 01 ARCHITECTURE CONTRACT`.
 
-A user with access to both platform and business workspaces opens their last selected authorized workspace.
+### 3.4 Strict Binary Workspace Isolation (`PD-12-02`)
 
-On first login, default to the Platform Dashboard when the user is authorized to access the platform workspace.
+Taboor enforces **strict binary workspace isolation** between the Platform Admin workspace and the Tenant / Business workspace:
 
-If the saved workspace is no longer authorized or available, fall back to an authorized workspace.
+- Platform Admin users access only the Platform Admin workspace and cannot navigate into Tenant `/dashboard` routes.
+- Tenant / Business users access only the Tenant workspace and cannot navigate into Platform Admin routes.
+- Do **not** introduce a workspace switcher.
+- Do **not** add dual-workspace persistence or last-selected workspace tracking.
+- Do **not** relax existing route guards in `_authenticated/route.tsx`.
+- If a user attempts to access a route outside their authorized workspace, redirect safely to their authorized default dashboard (or display the appropriate access-denied/account-state experience if no authorized workspace is available).
+- Never enter a redirect loop.
 
-If no authorized workspace is available, display the appropriate access-denied or account-state experience.
+### 3.5 Workspace Boundary Enforcement
 
-Never enter a redirect loop.
-
-### 3.5 Workspace Persistence
-
-Remembering a workspace is a navigation preference, not an authorization mechanism.
-
-Workspace preferences must not grant access to any module or destination.
+Workspace isolation is strictly enforced by current server-backed authentication and route authorization — never by client-side navigation preferences.
 
 Every destination must independently enforce current authorization.
 
@@ -132,14 +150,12 @@ Review:
 
 - Login redirects.
 - Root redirects.
-- Workspace switcher.
 - Sidebar navigation.
 - Home navigation.
 - Protected route handling.
 - Logout behavior.
 - Session expiration.
 - Permission revocation.
-- Workspace preference persistence.
 
 Preserve existing authentication and authorization behavior outside the required routing changes.
 
@@ -375,9 +391,14 @@ Do not independently invent formulas for:
 
 Reuse the authoritative Billing reporting calculations.
 
-Exclude Test environment financial records from production commercial metrics.
+Per approved decision **`PD-12-04`** (Authorized Test Preview + Strict Live/Test Separation):
 
-If a reliable net collections dataset is unavailable, show a truthful unavailable state or omit the card until it exists.
+- Keep `Test` and `Live` financial records completely isolated; never combine Test and Live financial figures.
+- Authorized Platform Admin users may select `Test` Preview with a persistent, unmistakable `TEST MODE` indicator.
+- While the provider's `Live` configuration is disabled, `Live` financial metrics must display `Unavailable` with a clear explanation — never `0` / zero.
+- Test Preview access policy and audit requirements are marked `OPEN — STEP 01 ARCHITECTURE CONTRACT`.
+
+If a reliable net collections dataset is unavailable, show a truthful `Unavailable` state or omit the card until it exists.
 
 ### 7.7 Outstanding Balance
 
@@ -392,7 +413,7 @@ Do not include:
 - Draft invoices.
 - Void invoices.
 - Fabricated historical invoices.
-- Test-mode financial records in production metrics.
+- Test-mode financial records in Live metrics (keep `Test` and `Live` strictly separated per `PD-12-04`; display `Unavailable` rather than `0` when Live cannot legitimately be retrieved).
 
 Keep outstanding balances distinct from contracted recurring value and actual collections.
 
@@ -466,7 +487,7 @@ Requirements:
 - Reuse approved Phase 11 Billing reporting definitions.
 - Clearly identify whether the displayed series represents gross or net collections.
 - Exclude failed and pending payments from confirmed collections.
-- Exclude Test records from production commercial reporting.
+- Exclude Test records from Live commercial reporting; keep `Test` and `Live` strictly separated per `PD-12-04` and display `Unavailable` (never `0`) while Live configuration is disabled.
 - Apply approved refund and chargeback accounting rules.
 - Preserve currency separation.
 - Link to the Billing Dashboard or corresponding financial report.
@@ -754,15 +775,21 @@ Each affected section must display an honest state without exposing internal exc
 
 ## 14. Permissions and Privacy
 
-### 14.1 Independent Widget Authorization
+### 14.1 Independent Widget Authorization (`PD-12-03`)
+
+Reuse the existing registered permission identifier:
+
+`Platform.Dashboard.View`
+
+Do **not** create a duplicate Dashboard permission.
 
 Evaluate every widget independently against the same effective permissions that protect its source module.
 
-A general Dashboard permission, if introduced, must never grant access to underlying data by itself.
+`Platform.Dashboard.View` serves solely as the Dashboard entry/navigation gate and must **never** grant access to Billing, Support, Reports, Tenants, History, or System Health data automatically.
 
-Review whether a new Dashboard permission is necessary.
+Unauthorized widgets must be omitted server-side.
 
-Do not introduce unnecessary permission identifiers.
+The detailed per-widget authorization matrix is marked `OPEN — STEP 01 ARCHITECTURE CONTRACT`.
 
 ### 14.2 Financial Authorization
 
@@ -874,7 +901,24 @@ Candidate sections:
 - Recent Activity.
 - Operational Health.
 
-Exact endpoint contracts must be reviewed against the repository architecture before implementation.
+Exact endpoint contracts must be reviewed and locked during Step 01.
+
+### 15.2.1 Open Step 01 Architecture Contracts
+
+The following technical details remain intentionally deferred and are not yet approved:
+
+| Item | Status |
+|---|---|
+| Exact API endpoint paths | `OPEN — STEP 01 ARCHITECTURE CONTRACT` |
+| Request query parameters | `OPEN — STEP 01 ARCHITECTURE CONTRACT` |
+| Response DTO contracts | `OPEN — STEP 01 ARCHITECTURE CONTRACT` |
+| Metric source-of-truth definitions | `OPEN — STEP 01 ARCHITECTURE CONTRACT` |
+| Stale thresholds and refresh intervals | `OPEN — STEP 01 ARCHITECTURE CONTRACT` |
+| Partial failure behavior | `OPEN — STEP 01 ARCHITECTURE CONTRACT` |
+| Cache key and invalidation contracts | `OPEN — STEP 01 ARCHITECTURE CONTRACT` |
+| Safe `returnTo` validation rules | `OPEN — STEP 01 ARCHITECTURE CONTRACT` |
+| Detailed per-widget authorization matrix | `OPEN — STEP 01 ARCHITECTURE CONTRACT` |
+| Test Preview access policy and audit requirements | `OPEN — STEP 01 ARCHITECTURE CONTRACT` |
 
 Related lightweight queries may be grouped where appropriate.
 
@@ -1180,15 +1224,13 @@ No unnecessary frontend implementation during this step.
 
 Implement:
 
-- `/platform/dashboard` routing.
-- Platform default landing page.
-- Tenant dashboard route preservation.
-- Protected URL return.
-- Workspace preference persistence.
-- Dual-workspace routing.
-- Authorized fallback behavior.
+- `/platform-dashboard` routing (pathless `_platformAdmin` convention, reusing existing sidebar placeholder).
+- Platform default landing page replacing `/plans` redirects.
+- Tenant `/dashboard` route preservation.
+- Safe protected URL `returnTo` restoration strictly within the authenticated user's authorized workspace.
+- Strict binary workspace isolation (no workspace switcher, no dual-workspace persistence, existing route guards preserved).
+- Authorized fallback and redirect-loop protection.
 - Sidebar and Home navigation updates.
-- Redirect-loop protection.
 - Routing regression tests.
 
 ### Step 03 — Dashboard Metrics & Aggregations
@@ -1374,11 +1416,11 @@ Phase 12 is acceptable only when all applicable requirements below have been ver
 
 ### Routing and Workspace
 
-1. Ordinary platform login lands on `/platform/dashboard`.
+1. Ordinary platform login lands on `/platform-dashboard`.
 2. Ordinary business login lands on `/dashboard`.
-3. Authorized protected URLs are restored after login.
-4. Dual-workspace users return to their last authorized workspace.
-5. First-login workspace selection follows the approved rules.
+3. Authorized protected URLs are restored after login strictly within the authenticated user's authorized workspace.
+4. Strict binary workspace isolation is enforced (no workspace switcher, no dual-workspace persistence, and no cross-workspace redirects).
+5. First-login routing automatically selects the user's sole authorized workspace default (`/platform-dashboard` or `/dashboard`) — no manual workspace selection or workspace switcher is permitted.
 6. Revoked workspace access falls back safely.
 7. Logout and subsequent login behave correctly.
 8. No redirect loops or unauthorized redirects occur.
@@ -1399,7 +1441,7 @@ Phase 12 is acceptable only when all applicable requirements below have been ver
 17. Net collections use the final approved Phase 11 calculation.
 18. Outstanding balances use authoritative financial records.
 19. Trials remain distinct from paid subscriptions.
-20. Test financial records do not contaminate production metrics.
+20. Test financial records remain strictly separated from Live metrics; Live shows `Unavailable` (never `0`) while disabled, and authorized Test Preview displays a persistent `TEST MODE` indicator (`PD-12-04`).
 21. Different currencies are not combined without approved conversion.
 22. Current-state metrics remain independent of the reporting period.
 23. Period-based metrics use consistent timezone boundaries.
@@ -1476,12 +1518,12 @@ Antigravity must preserve this document as the Phase 12 Platform Dashboard desig
 
 Before Phase 12 implementation begins:
 
-1. Phase 11 must be completed and approved by the owner.
+1. Phase 11 local acceptance is complete (`PHASE 11 — FINAL LOCAL ACCEPTANCE COMPLETE`); external production release dependencies remain separate.
 2. The final Phase 11 Billing contracts must be reviewed.
 3. All dashboard metric definitions must be reconciled with authoritative source modules.
 4. Existing route and workspace behavior must be inspected.
 5. Any conflicts with the current repository must be reported.
-6. Remaining business decisions must be identified.
+6. Remaining Step 01 architecture contracts (`OPEN — STEP 01 ARCHITECTURE CONTRACT`) must be finalized.
 7. The detailed Phase 12 documentation must be prepared.
 8. The owner must explicitly authorize Step 01.
 
@@ -1500,8 +1542,8 @@ Execute Phase 12 incrementally, with verification and owner approval between ste
 | Phase | Status |
 |---|---|
 | Phase 01–10 | COMPLETED |
-| Phase 11 — Billing & Payments | IN PROGRESS |
-| Phase 12 — Platform Dashboard | DESIGN PREPARED — IMPLEMENTATION DEFERRED |
+| Phase 11 — Billing & Payments | `PHASE 11 — FINAL LOCAL ACCEPTANCE COMPLETE` *(external production release dependencies separate)* |
+| Phase 12 — Platform Dashboard | `PHASE 12 PLAN — OWNER DECISIONS INCORPORATED` |
 | Remaining Tenant Panel Development | DEFERRED UNTIL PLATFORM PHASES ARE COMPLETED |
 
 ### Phase 12 Implementation Progress
@@ -1519,6 +1561,6 @@ Execute Phase 12 incrementally, with verification and owner approval between ste
 
 **Approved Implementation Progress: 0/8 — 0%**
 
-**Final Status: PHASE 12 DESIGN PREPARED — AWAITING PHASE 11 COMPLETION AND EXPLICIT OWNER AUTHORIZATION.**
+**Final Status: `PHASE 12 PLAN — OWNER DECISIONS INCORPORATED` | `STEP 01 — NOT STARTED`**
 
 # END OF PHASE 12 PLATFORM DASHBOARD DESIGN
