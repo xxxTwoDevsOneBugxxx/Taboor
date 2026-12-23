@@ -235,4 +235,7 @@ public static class HistoryEventKeys
     public const string BillingDisputeResolved = "billing.dispute_resolved";
     public const string BillingReconciliationRun = "billing.reconciliation_run";
     public const string BillingReconciliationDiscrepancyResolved = "billing.reconciliation_discrepancy_resolved";
+
+    // Platform Dashboard
+    public const string DashboardTestPreviewAccessed = "Dashboard.TestPreviewAccessed";
 }
