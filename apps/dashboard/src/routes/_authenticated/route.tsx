@@ -5,8 +5,14 @@ import { DashboardShell } from '#/components/layout/DashboardShell'
 import {
   tenantNavConfig,
   platformNavConfig,
-  PLATFORM_PATHS,
 } from '#/components/layout/sidebarConfig'
+import {
+  fetchPlatformPermissionsSafe,
+  getDefaultPlatformRoute,
+  isPlatformPath,
+  isTenantPath,
+  sanitizeRelativeReturnTo,
+} from '#/lib/auth-routing'
 import { isPlatformAdmin, isEndUser } from '#/lib/isPlatformAdmin'
 
 export const Route = createFileRoute('/_authenticated')({
@@ -16,8 +22,10 @@ export const Route = createFileRoute('/_authenticated')({
     const { isAuthenticated, user } = useAuthStore.getState()
 
     if (!isAuthenticated) {
+      const safeReturnTo = sanitizeRelativeReturnTo(location.href)
       throw redirect({
         to: '/login',
+        search: safeReturnTo ? { returnTo: safeReturnTo } : undefined,
       })
     }
 
@@ -27,18 +35,17 @@ export const Route = createFileRoute('/_authenticated')({
       throw redirect({ to: '/login' })
     }
 
-    const isPlatformRoute = PLATFORM_PATHS.some(
-      (p) => location.pathname === p || location.pathname.startsWith(`${p}/`),
-    )
-    const isTenantRoute = location.pathname.startsWith('/dashboard')
+    const isPlatformRoute = isPlatformPath(location.pathname)
+    const isTenantRoute = isTenantPath(location.pathname)
     const isAdmin = isPlatformAdmin(user)
 
-    // Strict isolation: Admin ONLY on platform layout, Customer ONLY on tenant layout
+    // Strict binary workspace isolation: Admin ONLY on platform layout, Business Tenant ONLY on tenant layout
     if (isAdmin && isTenantRoute) {
-      throw redirect({ to: '/plans' })
+      const permissions = await fetchPlatformPermissionsSafe(user)
+      throw redirect({ to: getDefaultPlatformRoute(permissions) })
     }
     if (!isAdmin && isPlatformRoute) {
-      // At this point isAdmin==false means Customer (User already handled above)
+      // At this point isAdmin==false means Business Tenant (End-User already handled above)
       throw redirect({ to: '/dashboard' })
     }
   },
@@ -51,9 +58,7 @@ function AuthenticatedLayout() {
     select: (location) => location.pathname,
   })
 
-  const isPlatformRoute = PLATFORM_PATHS.some(
-    (p) => pathname === p || pathname.startsWith(`${p}/`),
-  )
+  const isPlatformRoute = isPlatformPath(pathname)
 
   const navConfig = isPlatformRoute ? platformNavConfig : tenantNavConfig
 

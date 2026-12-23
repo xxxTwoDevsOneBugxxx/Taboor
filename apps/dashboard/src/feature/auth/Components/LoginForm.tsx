@@ -18,15 +18,24 @@ import { createLoginSchema } from '../auth-schema'
 import type { LoginFormValues } from '../auth-schema'
 import { Spinner } from '#/components/ui/spinner'
 import { useTranslation } from 'react-i18next'
-import { isPlatformAdmin, isEndUser } from '#/lib/isPlatformAdmin'
+import {
+  fetchPlatformPermissionsSafe,
+  resolveSafeReturnTo,
+} from '#/lib/auth-routing'
+import { isEndUser, isPlatformAdmin } from '#/lib/isPlatformAdmin'
 import { usePublicPlatformConfig } from '#/feature/settings/hooks/use-platform-settings'
 
 interface LoginFormProps {
   initialEmail?: string
   status?: 'password-set' | 'password-reset'
+  returnTo?: string
 }
 
-export default function LoginForm({ initialEmail, status }: LoginFormProps) {
+export default function LoginForm({
+  initialEmail,
+  status,
+  returnTo,
+}: LoginFormProps) {
   const navigate = useNavigate()
   const login = useLogin()
   const [showPassword, setShowPassword] = useState(false)
@@ -65,12 +74,11 @@ export default function LoginForm({ initialEmail, status }: LoginFormProps) {
           return
         }
 
-        if (isPlatformAdmin(data.user)) {
-          navigate({ to: '/plans' })
-        } else {
-          // Business tenant
-          navigate({ to: '/dashboard' })
-        }
+        const permissions = isPlatformAdmin(data.user)
+          ? await fetchPlatformPermissionsSafe(data.user)
+          : null
+        const target = resolveSafeReturnTo(returnTo, data.user, permissions)
+        navigate({ href: target })
       },
     })
   }

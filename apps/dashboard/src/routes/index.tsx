@@ -1,5 +1,9 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useAuthStore } from '#/feature/auth/auth-store'
+import {
+  fetchPlatformPermissionsSafe,
+  getDefaultAuthenticatedRoute,
+} from '#/lib/auth-routing'
 import { ensureAuthInitialized } from '#/lib/client'
 import { isEndUser, isPlatformAdmin } from '#/lib/isPlatformAdmin'
 
@@ -13,11 +17,13 @@ export const Route = createFileRoute('/')({
       throw redirect({ to: '/login' })
     }
 
-    if (isPlatformAdmin(user)) {
-      throw redirect({ to: '/plans' })
-    }
+    const permissions = isPlatformAdmin(user)
+      ? await fetchPlatformPermissionsSafe(user)
+      : null
 
-    throw redirect({ to: '/dashboard' })
+    throw redirect({
+      to: getDefaultAuthenticatedRoute(user, permissions),
+    })
   },
   component: () => null,
 })
