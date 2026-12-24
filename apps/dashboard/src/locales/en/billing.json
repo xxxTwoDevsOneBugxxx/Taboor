@@ -418,6 +418,7 @@
     "settingsSaveFailed": "Failed to save billing settings."
   },
   "common": {
+    "currencySummaryOnlyNotice": "Summary filtered by {{currency}} · List shows all currencies",
     "empty": "No records found.",
     "loading": "Loading...",
     "previous": "Previous",
