@@ -22,6 +22,7 @@ import { Route as AuthenticatedPlatformAdminAuditLogsRouteImport } from './route
 import { Route as AuthenticatedPlatformAdminFeaturesRouteImport } from './routes/_authenticated/_platformAdmin/features'
 import { Route as AuthenticatedPlatformAdminHistoryRouteImport } from './routes/_authenticated/_platformAdmin/history'
 import { Route as AuthenticatedPlatformAdminPlansRouteImport } from './routes/_authenticated/_platformAdmin/plans'
+import { Route as AuthenticatedPlatformAdminPlatformDashboardRouteImport } from './routes/_authenticated/_platformAdmin/platform-dashboard'
 import { Route as AuthenticatedPlatformAdminPlatformSettingsRouteImport } from './routes/_authenticated/_platformAdmin/platform-settings'
 import { Route as AuthenticatedPlatformAdminRolesRouteImport } from './routes/_authenticated/_platformAdmin/roles'
 import { Route as AuthenticatedPlatformAdminSubscriptionsRouteImport } from './routes/_authenticated/_platformAdmin/subscriptions'
@@ -126,6 +127,12 @@ const AuthenticatedPlatformAdminPlansRoute =
   AuthenticatedPlatformAdminPlansRouteImport.update({
     id: '/plans',
     path: '/plans',
+    getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
+  } as any)
+const AuthenticatedPlatformAdminPlatformDashboardRoute =
+  AuthenticatedPlatformAdminPlatformDashboardRouteImport.update({
+    id: '/platform-dashboard',
+    path: '/platform-dashboard',
     getParentRoute: () => AuthenticatedPlatformAdminRouteRoute,
   } as any)
 const AuthenticatedPlatformAdminPlatformSettingsRoute =
@@ -357,6 +364,7 @@ export interface FileRoutesByFullPath {
   '/features': typeof AuthenticatedPlatformAdminFeaturesRoute
   '/history': typeof AuthenticatedPlatformAdminHistoryRoute
   '/plans': typeof AuthenticatedPlatformAdminPlansRoute
+  '/platform-dashboard': typeof AuthenticatedPlatformAdminPlatformDashboardRoute
   '/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
   '/roles': typeof AuthenticatedPlatformAdminRolesRoute
   '/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
@@ -406,6 +414,7 @@ export interface FileRoutesByTo {
   '/features': typeof AuthenticatedPlatformAdminFeaturesRoute
   '/history': typeof AuthenticatedPlatformAdminHistoryRoute
   '/plans': typeof AuthenticatedPlatformAdminPlansRoute
+  '/platform-dashboard': typeof AuthenticatedPlatformAdminPlatformDashboardRoute
   '/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
   '/roles': typeof AuthenticatedPlatformAdminRolesRoute
   '/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
@@ -458,6 +467,7 @@ export interface FileRoutesById {
   '/_authenticated/_platformAdmin/features': typeof AuthenticatedPlatformAdminFeaturesRoute
   '/_authenticated/_platformAdmin/history': typeof AuthenticatedPlatformAdminHistoryRoute
   '/_authenticated/_platformAdmin/plans': typeof AuthenticatedPlatformAdminPlansRoute
+  '/_authenticated/_platformAdmin/platform-dashboard': typeof AuthenticatedPlatformAdminPlatformDashboardRoute
   '/_authenticated/_platformAdmin/platform-settings': typeof AuthenticatedPlatformAdminPlatformSettingsRoute
   '/_authenticated/_platformAdmin/roles': typeof AuthenticatedPlatformAdminRolesRoute
   '/_authenticated/_platformAdmin/subscriptions': typeof AuthenticatedPlatformAdminSubscriptionsRoute
@@ -509,6 +519,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/history'
     | '/plans'
+    | '/platform-dashboard'
     | '/platform-settings'
     | '/roles'
     | '/subscriptions'
@@ -558,6 +569,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/history'
     | '/plans'
+    | '/platform-dashboard'
     | '/platform-settings'
     | '/roles'
     | '/subscriptions'
@@ -609,6 +621,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_platformAdmin/features'
     | '/_authenticated/_platformAdmin/history'
     | '/_authenticated/_platformAdmin/plans'
+    | '/_authenticated/_platformAdmin/platform-dashboard'
     | '/_authenticated/_platformAdmin/platform-settings'
     | '/_authenticated/_platformAdmin/roles'
     | '/_authenticated/_platformAdmin/subscriptions'
@@ -748,6 +761,13 @@ declare module '@tanstack/react-router' {
       path: '/plans'
       fullPath: '/plans'
       preLoaderRoute: typeof AuthenticatedPlatformAdminPlansRouteImport
+      parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
+    }
+    '/_authenticated/_platformAdmin/platform-dashboard': {
+      id: '/_authenticated/_platformAdmin/platform-dashboard'
+      path: '/platform-dashboard'
+      fullPath: '/platform-dashboard'
+      preLoaderRoute: typeof AuthenticatedPlatformAdminPlatformDashboardRouteImport
       parentRoute: typeof AuthenticatedPlatformAdminRouteRoute
     }
     '/_authenticated/_platformAdmin/platform-settings': {
@@ -1011,6 +1031,7 @@ interface AuthenticatedPlatformAdminRouteRouteChildren {
   AuthenticatedPlatformAdminFeaturesRoute: typeof AuthenticatedPlatformAdminFeaturesRoute
   AuthenticatedPlatformAdminHistoryRoute: typeof AuthenticatedPlatformAdminHistoryRoute
   AuthenticatedPlatformAdminPlansRoute: typeof AuthenticatedPlatformAdminPlansRoute
+  AuthenticatedPlatformAdminPlatformDashboardRoute: typeof AuthenticatedPlatformAdminPlatformDashboardRoute
   AuthenticatedPlatformAdminPlatformSettingsRoute: typeof AuthenticatedPlatformAdminPlatformSettingsRoute
   AuthenticatedPlatformAdminRolesRoute: typeof AuthenticatedPlatformAdminRolesRoute
   AuthenticatedPlatformAdminSubscriptionsRoute: typeof AuthenticatedPlatformAdminSubscriptionsRoute
@@ -1048,6 +1069,8 @@ const AuthenticatedPlatformAdminRouteRouteChildren: AuthenticatedPlatformAdminRo
     AuthenticatedPlatformAdminHistoryRoute:
       AuthenticatedPlatformAdminHistoryRoute,
     AuthenticatedPlatformAdminPlansRoute: AuthenticatedPlatformAdminPlansRoute,
+    AuthenticatedPlatformAdminPlatformDashboardRoute:
+      AuthenticatedPlatformAdminPlatformDashboardRoute,
     AuthenticatedPlatformAdminPlatformSettingsRoute:
       AuthenticatedPlatformAdminPlatformSettingsRoute,
     AuthenticatedPlatformAdminRolesRoute: AuthenticatedPlatformAdminRolesRoute,
