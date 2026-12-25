@@ -155,6 +155,7 @@ export function useActivateRole() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ROLES_QUERY_KEY })
       queryClient.invalidateQueries({ queryKey: MY_PERMISSIONS_QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: ['platform-dashboard'] })
       toast.add({ title: t('toasts.activated'), type: 'success' })
     },
     onError: (error) => {
@@ -176,6 +177,7 @@ export function useDeactivateRole() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ROLES_QUERY_KEY })
       queryClient.invalidateQueries({ queryKey: MY_PERMISSIONS_QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: ['platform-dashboard'] })
       toast.add({ title: t('toasts.deactivated'), type: 'success' })
     },
     onError: (error) => {
@@ -221,6 +223,7 @@ export function useUpdateRolePermissions() {
         queryKey: [...ROLES_QUERY_KEY, 'detail', variables.id],
       })
       queryClient.invalidateQueries({ queryKey: MY_PERMISSIONS_QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: ['platform-dashboard'] })
       toast.add({ title: t('toasts.permissionsUpdated'), type: 'success' })
     },
     onError: (error) => {

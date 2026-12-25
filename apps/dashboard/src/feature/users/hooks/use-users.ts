@@ -141,6 +141,8 @@ export function useUpdateUserRoles() {
       usersApi.updateUserRoles(id, roleIds),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: USERS_QUERY_KEY })
+      void queryClient.invalidateQueries({ queryKey: ['my-platform-permissions'] })
+      void queryClient.invalidateQueries({ queryKey: ['platform-dashboard'] })
       toast.add({ title: t('toasts.rolesUpdated'), type: 'success' })
     },
     onError: (err) => {
