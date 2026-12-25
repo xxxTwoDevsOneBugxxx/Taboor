@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { RotateCcwIcon, ShieldAlertIcon, CheckCircle2Icon, CreditCardIcon, SearchIcon, ClockIcon, XCircleIcon, WalletIcon } from 'lucide-react'
 import PageHeader from '#/components/layout/PageHeader'
@@ -23,13 +24,43 @@ import {
   validateRecoveryRecord,
 } from '../utils/refund-recovery'
 import type { RefundRecoveryRecord } from '../utils/refund-recovery'
+import { validateBillingPaymentsSearch } from '../utils/billing-route-search'
 
 export function BillingPaymentsPage() {
   const { t } = useTranslation('billing')
+  const navigate = useNavigate()
+  const rawSearch = useSearch({ strict: false })
+  const validatedSearch = React.useMemo(
+    () => validateBillingPaymentsSearch(rawSearch),
+    [rawSearch],
+  )
+  const statusFilter = validatedSearch.status
+  const environmentFilter = validatedSearch.environment
+  const currencyFilter = validatedSearch.currency
+  const setStatusFilter = (next: string | undefined) => {
+    void navigate({
+      search: ((prev: Record<string, unknown>) => ({ ...prev, status: next })) as never,
+    })
+  }
+  const setEnvironmentFilter = (next: 'Live' | 'Test' | undefined) => {
+    void navigate({
+      search: ((prev: Record<string, unknown>) => ({ ...prev, environment: next })) as never,
+    })
+  }
   const [pageNumber, setPageNumber] = React.useState(1)
   const [search, setSearch] = React.useState('')
-  const { data, isLoading } = useBillingPayments({ pageNumber, pageSize: 15, search: search || undefined })
-  const { data: paymentsSummary, isLoading: summaryLoading, isError: summaryError } = useBillingPaymentsSummary()
+  const { data, isLoading } = useBillingPayments({
+    pageNumber,
+    pageSize: 15,
+    search: search || undefined,
+    status: statusFilter,
+    environment: environmentFilter,
+  })
+  const { data: paymentsSummary, isLoading: summaryLoading, isError: summaryError } = useBillingPaymentsSummary(
+    environmentFilter || currencyFilter
+      ? { environment: environmentFilter, currency: currencyFilter }
+      : undefined,
+  )
   const { verifyPayment, executeRefund, confirmRefund, openDispute } = useBillingMutations()
 
   const [refundTarget, setRefundTarget] = React.useState<BillingPaymentListItem | null>(null)
@@ -384,6 +415,48 @@ export function BillingPaymentsPage() {
             onChange={(e) => { setSearch(e.target.value); setPageNumber(1) }}
           />
         </div>
+        {environmentFilter && (
+          <Badge
+            variant="outline"
+            data-testid="payments-environment-filter"
+            className={
+              environmentFilter === 'Test'
+                ? 'gap-1.5 border-amber-500/50 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                : 'gap-1.5'
+            }
+          >
+            {environmentFilter}
+            <button
+              type="button"
+              aria-label={t('invoices.cancel')}
+              onClick={() => { setEnvironmentFilter(undefined); setPageNumber(1) }}
+              className="ms-1 opacity-70 hover:opacity-100"
+            >
+              ×
+            </button>
+          </Badge>
+        )}
+        {statusFilter && (
+          <Badge variant="secondary" data-testid="payments-status-filter" className="gap-1.5">
+            {t(`payments.statuses.${statusFilter}`, { defaultValue: statusFilter })}
+            <button
+              type="button"
+              aria-label={t('invoices.cancel')}
+              onClick={() => { setStatusFilter(undefined); setPageNumber(1) }}
+              className="ms-1 opacity-70 hover:opacity-100"
+            >
+              ×
+            </button>
+          </Badge>
+        )}
+        {currencyFilter && (
+          <Badge variant="outline" data-testid="payments-currency-scope-notice" className="text-xs text-muted-foreground">
+            {t('common.currencySummaryOnlyNotice', {
+              defaultValue: `Summary filtered by ${currencyFilter} · List shows all currencies`,
+              currency: currencyFilter,
+            })}
+          </Badge>
+        )}
       </div>
 
       <div className="@container/table min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-xs">

@@ -53,49 +53,62 @@ export function useBillingOverview(
   })
 }
 
-export function useBillingInvoicesSummary() {
+export function useBillingInvoicesSummary(params?: { environment?: BillingEnvironment; currency?: string }) {
   return useQuery({
-    queryKey: billingKeys.invoicesSummary(),
-    queryFn: () => billingApi.getInvoicesSummary(),
+    queryKey: [...billingKeys.invoicesSummary(), params?.environment ?? 'default', params?.currency ?? 'default'],
+    queryFn: () => billingApi.getInvoicesSummary(params),
   })
 }
 
-export function useBillingInvoices(params: { pageNumber?: number; pageSize?: number; search?: string; status?: string }) {
+export function useBillingInvoices(params: {
+  pageNumber?: number
+  pageSize?: number
+  search?: string
+  status?: string
+  environment?: BillingEnvironment
+  currency?: string
+}) {
   return useQuery({
     queryKey: billingKeys.invoices(params),
     queryFn: () => billingApi.getInvoices(params),
   })
 }
 
-export function useBillingPaymentsSummary() {
+export function useBillingPaymentsSummary(params?: { environment?: BillingEnvironment; currency?: string }) {
   return useQuery({
-    queryKey: billingKeys.paymentsSummary(),
-    queryFn: () => billingApi.getPaymentsSummary(),
+    queryKey: [...billingKeys.paymentsSummary(), params?.environment ?? 'default', params?.currency ?? 'default'],
+    queryFn: () => billingApi.getPaymentsSummary(params),
   })
 }
 
-export function useBillingRefundsSummary() {
+export function useBillingRefundsSummary(params?: { environment?: BillingEnvironment; currency?: string }) {
   return useQuery({
-    queryKey: billingKeys.refundsSummary(),
-    queryFn: () => billingApi.getRefundsSummary(),
+    queryKey: [...billingKeys.refundsSummary(), params?.environment ?? 'default', params?.currency ?? 'default'],
+    queryFn: () => billingApi.getRefundsSummary(params),
   })
 }
 
-export function useBillingDisputesSummary() {
+export function useBillingDisputesSummary(params?: { environment?: BillingEnvironment; currency?: string }) {
   return useQuery({
-    queryKey: billingKeys.disputesSummary(),
-    queryFn: () => billingApi.getDisputesSummary(),
+    queryKey: [...billingKeys.disputesSummary(), params?.environment ?? 'default', params?.currency ?? 'default'],
+    queryFn: () => billingApi.getDisputesSummary(params),
   })
 }
 
-export function useReconciliationSummary() {
+export function useReconciliationSummary(params?: { environment?: BillingEnvironment }) {
   return useQuery({
-    queryKey: billingKeys.reconciliationSummary(),
-    queryFn: () => billingApi.getReconciliationSummary(),
+    queryKey: [...billingKeys.reconciliationSummary(), params?.environment ?? 'default'],
+    queryFn: () => billingApi.getReconciliationSummary(params),
   })
 }
 
-export function useBillingPayments(params: { pageNumber?: number; pageSize?: number; search?: string; status?: string }) {
+export function useBillingPayments(params: {
+  pageNumber?: number
+  pageSize?: number
+  search?: string
+  status?: string
+  environment?: BillingEnvironment
+}) {
   return useQuery({
     queryKey: billingKeys.payments(params),
     queryFn: () => billingApi.getPayments(params),
@@ -103,7 +116,13 @@ export function useBillingPayments(params: { pageNumber?: number; pageSize?: num
 }
 
 export function useBillingRefunds(
-  params: { pageNumber?: number; pageSize?: number; paymentId?: string; status?: string },
+  params: {
+    pageNumber?: number
+    pageSize?: number
+    paymentId?: string
+    status?: string
+    environment?: BillingEnvironment
+  },
   options?: { enabled?: boolean },
 ) {
   return useQuery({
@@ -128,7 +147,12 @@ export function usePaymentUnresolvedRefunds(
   })
 }
 
-export function useBillingDisputes(params: { pageNumber?: number; pageSize?: number }) {
+export function useBillingDisputes(params: {
+  pageNumber?: number
+  pageSize?: number
+  status?: string
+  environment?: BillingEnvironment
+}) {
   return useQuery({
     queryKey: billingKeys.disputes(params),
     queryFn: () => billingApi.getDisputes(params),
@@ -144,7 +168,11 @@ export function useBillingDisputeAccountingContext(disputeId: string | null) {
   })
 }
 
-export function useReconciliationRuns(params: { pageNumber?: number; pageSize?: number }) {
+export function useReconciliationRuns(params: {
+  pageNumber?: number
+  pageSize?: number
+  environment?: BillingEnvironment
+}) {
   return useQuery({
     queryKey: billingKeys.reconciliation(params),
     queryFn: () => billingApi.getReconciliationRuns(params),
@@ -158,17 +186,22 @@ export function usePaymentGateways() {
   })
 }
 
-export function useBillingJobs(params: { pageNumber?: number; pageSize?: number; status?: string }) {
+export function useBillingJobs(params: {
+  pageNumber?: number
+  pageSize?: number
+  status?: string
+  environment?: BillingEnvironment
+}) {
   return useQuery({
     queryKey: billingKeys.jobs(params),
     queryFn: () => billingApi.getJobs(params),
   })
 }
 
-export function useBillingJobsSummary() {
+export function useBillingJobsSummary(params?: { environment?: BillingEnvironment }) {
   return useQuery({
-    queryKey: billingKeys.jobsSummary(),
-    queryFn: () => billingApi.getJobsSummary(),
+    queryKey: [...billingKeys.jobsSummary(), params?.environment ?? 'default'],
+    queryFn: () => billingApi.getJobsSummary(params),
   })
 }
 
@@ -360,7 +393,12 @@ export function useBillingMutations() {
   })
 
   const runReconciliation = useMutation({
-    mutationFn: (providerKey?: string) => billingApi.runReconciliation(providerKey),
+    mutationFn: (input?: string | { providerKey?: string; environment?: BillingEnvironment }) => {
+      if (typeof input === 'string' || input === undefined) {
+        return billingApi.runReconciliation(input)
+      }
+      return billingApi.runReconciliation(input.providerKey, input.environment)
+    },
     onSuccess: () => {
       notifySuccess(t('toasts.reconciliationCompleted'))
       invalidateAll()

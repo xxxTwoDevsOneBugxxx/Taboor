@@ -52,13 +52,20 @@ export const billingApi = {
     return res.data.data
   },
 
-  getInvoices: async (params?: { pageNumber?: number; pageSize?: number; search?: string; status?: string }) => {
+  getInvoices: async (params?: {
+    pageNumber?: number
+    pageSize?: number
+    search?: string
+    status?: string
+    environment?: BillingEnvironment
+    currency?: string
+  }) => {
     const res = await apiClient.get<ApiResponse<BillingInvoiceListItem[]>>('/platform/billing/invoices', { params })
     return toPagedResult(res.data, params?.pageNumber, params?.pageSize)
   },
 
-  getInvoicesSummary: async () => {
-    const res = await apiClient.get<ApiResponse<BillingInvoicesSummary>>('/platform/billing/invoices/summary')
+  getInvoicesSummary: async (params?: { environment?: BillingEnvironment; currency?: string }) => {
+    const res = await apiClient.get<ApiResponse<BillingInvoicesSummary>>('/platform/billing/invoices/summary', { params })
     return res.data.data
   },
 
@@ -125,13 +132,19 @@ export const billingApi = {
     return res.data.data
   },
 
-  getPayments: async (params?: { pageNumber?: number; pageSize?: number; search?: string; status?: string }) => {
+  getPayments: async (params?: {
+    pageNumber?: number
+    pageSize?: number
+    search?: string
+    status?: string
+    environment?: BillingEnvironment
+  }) => {
     const res = await apiClient.get<ApiResponse<BillingPaymentListItem[]>>('/platform/billing/payments', { params })
     return toPagedResult(res.data, params?.pageNumber, params?.pageSize)
   },
 
-  getPaymentsSummary: async () => {
-    const res = await apiClient.get<ApiResponse<BillingPaymentsSummary>>('/platform/billing/payments/summary')
+  getPaymentsSummary: async (params?: { environment?: BillingEnvironment; currency?: string }) => {
+    const res = await apiClient.get<ApiResponse<BillingPaymentsSummary>>('/platform/billing/payments/summary', { params })
     return res.data.data
   },
 
@@ -154,13 +167,19 @@ export const billingApi = {
     return res.data.data
   },
 
-  getRefunds: async (params?: { pageNumber?: number; pageSize?: number; paymentId?: string; status?: string }) => {
+  getRefunds: async (params?: {
+    pageNumber?: number
+    pageSize?: number
+    paymentId?: string
+    status?: string
+    environment?: BillingEnvironment
+  }) => {
     const res = await apiClient.get<ApiResponse<BillingRefundItem[]>>('/platform/billing/refunds', { params })
     return toPagedResult(res.data, params?.pageNumber, params?.pageSize)
   },
 
-  getRefundsSummary: async () => {
-    const res = await apiClient.get<ApiResponse<BillingRefundsSummary>>('/platform/billing/refunds/summary')
+  getRefundsSummary: async (params?: { environment?: BillingEnvironment; currency?: string }) => {
+    const res = await apiClient.get<ApiResponse<BillingRefundsSummary>>('/platform/billing/refunds/summary', { params })
     return res.data.data
   },
 
@@ -180,18 +199,23 @@ export const billingApi = {
     return res.data.data
   },
 
-  getDisputes: async (params?: { pageNumber?: number; pageSize?: number }) => {
+  getDisputes: async (params?: {
+    pageNumber?: number
+    pageSize?: number
+    status?: string
+    environment?: BillingEnvironment
+  }) => {
     const res = await apiClient.get<ApiResponse<PaymentDisputeItem[]>>('/platform/billing/disputes', { params })
     return toPagedResult(res.data, params?.pageNumber, params?.pageSize)
   },
 
-  getDisputesSummary: async () => {
-    const res = await apiClient.get<ApiResponse<PaymentDisputesSummary>>('/platform/billing/disputes/summary')
+  getDisputesSummary: async (params?: { environment?: BillingEnvironment; currency?: string }) => {
+    const res = await apiClient.get<ApiResponse<PaymentDisputesSummary>>('/platform/billing/disputes/summary', { params })
     return res.data.data
   },
 
-  getReconciliationSummary: async () => {
-    const res = await apiClient.get<ApiResponse<ReconciliationSummary>>('/platform/billing/reconciliation/summary')
+  getReconciliationSummary: async (params?: { environment?: BillingEnvironment }) => {
+    const res = await apiClient.get<ApiResponse<ReconciliationSummary>>('/platform/billing/reconciliation/summary', { params })
     return res.data.data
   },
 
@@ -262,13 +286,20 @@ export const billingApi = {
     return res.data.data
   },
 
-  getReconciliationRuns: async (params?: { pageNumber?: number; pageSize?: number }) => {
+  getReconciliationRuns: async (params?: {
+    pageNumber?: number
+    pageSize?: number
+    environment?: BillingEnvironment
+  }) => {
     const res = await apiClient.get<ApiResponse<ReconciliationRunItem[]>>('/platform/billing/reconciliation/runs', { params })
     return toPagedResult(res.data, params?.pageNumber, params?.pageSize)
   },
 
-  runReconciliation: async (providerKey = 'paymob') => {
-    const res = await apiClient.post<ApiResponse<ReconciliationRunItem>>('/platform/billing/reconciliation/run', { providerKey })
+  runReconciliation: async (providerKey = 'paymob', environment?: BillingEnvironment) => {
+    const res = await apiClient.post<ApiResponse<ReconciliationRunItem>>('/platform/billing/reconciliation/run', {
+      providerKey,
+      ...(environment ? { environment } : {}),
+    })
     return res.data.data
   },
 
@@ -343,13 +374,18 @@ export const billingApi = {
     return res.data.data
   },
 
-  getJobs: async (params?: { pageNumber?: number; pageSize?: number; status?: string }) => {
+  getJobs: async (params?: {
+    pageNumber?: number
+    pageSize?: number
+    status?: string
+    environment?: BillingEnvironment
+  }) => {
     const res = await apiClient.get<ApiResponse<BillingScheduledJobItem[]>>('/platform/billing/jobs', { params })
     return toPagedResult(res.data, params?.pageNumber, params?.pageSize)
   },
 
-  getJobsSummary: async () => {
-    const res = await apiClient.get<ApiResponse<BillingJobsSummary>>('/platform/billing/jobs/summary')
+  getJobsSummary: async (params?: { environment?: BillingEnvironment }) => {
+    const res = await apiClient.get<ApiResponse<BillingJobsSummary>>('/platform/billing/jobs/summary', { params })
     return res.data.data
   },
 
@@ -358,8 +394,11 @@ export const billingApi = {
     return res.data.data
   },
 
-  getSettings: async () => {
-    const res = await apiClient.get<ApiResponse<BillingSettingsData>>('/platform/billing/settings')
+  getSettings: async (signal?: AbortSignal) => {
+    const res = await apiClient.get<ApiResponse<BillingSettingsData>>(
+      '/platform/billing/settings',
+      { signal },
+    )
     return res.data.data
   },
 

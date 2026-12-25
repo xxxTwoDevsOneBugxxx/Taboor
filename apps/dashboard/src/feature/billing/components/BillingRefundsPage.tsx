@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CheckCircle2Icon, ClockIcon, RotateCcwIcon, WalletIcon, XCircleIcon } from 'lucide-react'
 import PageHeader from '#/components/layout/PageHeader'
@@ -7,16 +8,75 @@ import { SummaryCards } from '#/components/ui/summary-cards'
 import { Skeleton } from '#/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#/components/ui/table'
 import { useBillingRefunds, useBillingRefundsSummary } from '../hooks/use-billing'
+import { validateBillingRefundsSearch } from '../utils/billing-route-search'
 
 export function BillingRefundsPage() {
   const { t } = useTranslation('billing')
+  const navigate = useNavigate()
+  const rawSearch = useSearch({ strict: false })
+  const validatedSearch = React.useMemo(
+    () => validateBillingRefundsSearch(rawSearch),
+    [rawSearch],
+  )
+  const environmentFilter = validatedSearch.environment
+  const statusFilter = validatedSearch.status
+  const currencyFilter = validatedSearch.currency
   const [pageNumber] = React.useState(1)
-  const { data, isLoading } = useBillingRefunds({ pageNumber, pageSize: 20 })
-  const { data: summary, isLoading: summaryLoading, isError: summaryError } = useBillingRefundsSummary()
+  const { data, isLoading } = useBillingRefunds({
+    pageNumber,
+    pageSize: 20,
+    status: statusFilter,
+    environment: environmentFilter,
+  })
+  const { data: summary, isLoading: summaryLoading, isError: summaryError } = useBillingRefundsSummary(
+    environmentFilter || currencyFilter
+      ? { environment: environmentFilter, currency: currencyFilter }
+      : undefined,
+  )
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('refunds.title')} description={t('refunds.subtitle')} />
+      <PageHeader
+        title={t('refunds.title')}
+        description={t('refunds.subtitle')}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {currencyFilter && (
+              <Badge variant="outline" data-testid="refunds-currency-scope-notice" className="text-xs text-muted-foreground">
+                {t('common.currencySummaryOnlyNotice', {
+                  defaultValue: `Summary filtered by ${currencyFilter} · List shows all currencies`,
+                  currency: currencyFilter,
+                })}
+              </Badge>
+            )}
+            {environmentFilter && (
+              <Badge
+                variant="outline"
+                data-testid="refunds-environment-filter"
+                className={
+                  environmentFilter === 'Test'
+                    ? 'gap-1.5 border-amber-500/50 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                    : 'gap-1.5'
+                }
+              >
+                {environmentFilter}
+                <button
+                  type="button"
+                  aria-label={t('invoices.cancel')}
+                  onClick={() =>
+                    void navigate({
+                      search: ((prev: Record<string, unknown>) => ({ ...prev, environment: undefined })) as never,
+                    })
+                  }
+                  className="ms-1 opacity-70 hover:opacity-100"
+                >
+                  ×
+                </button>
+              </Badge>
+            )}
+          </div>
+        }
+      />
 
       <SummaryCards
         isLoading={summaryLoading}
