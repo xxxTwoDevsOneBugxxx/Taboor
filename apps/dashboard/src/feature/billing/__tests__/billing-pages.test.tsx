@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type * as ReactRouterModule from '@tanstack/react-router'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BillingOverviewPage } from '../components/BillingOverviewPage'
@@ -8,6 +9,20 @@ import { BillingPaymentsPage } from '../components/BillingPaymentsPage'
 import { BillingDisputesPage } from '../components/BillingDisputesPage'
 import { billingApi } from '../api/billing-api'
 import { persistAndVerifyRecoveryRecord, validateRecoveryRecord } from '../utils/refund-recovery'
+
+const routerState = {
+  search: {} as Record<string, unknown>,
+  navigate: vi.fn(),
+}
+
+vi.mock('@tanstack/react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof ReactRouterModule>()
+  return {
+    ...actual,
+    useSearch: () => routerState.search,
+    useNavigate: () => routerState.navigate,
+  }
+})
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
