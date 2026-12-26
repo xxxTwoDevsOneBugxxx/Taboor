@@ -131,7 +131,7 @@ export const platformNavConfig: SidebarConfig = [
         key: 'dashboard',
         url: '/platform-dashboard',
         icon: LayoutDashboardIcon,
-        isFuture: true,
+        requiredPermission: 'Platform.Dashboard.View',
       },
       {
         key: 'platformReports',

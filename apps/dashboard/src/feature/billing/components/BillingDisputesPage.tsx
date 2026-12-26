@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CheckCircle2Icon, ScaleIcon, ShieldAlertIcon, WalletIcon, XCircleIcon } from 'lucide-react'
 import PageHeader from '#/components/layout/PageHeader'
@@ -31,14 +32,32 @@ import type {
   DisputeReversalAccountingMode,
   PaymentDisputeItem,
 } from '../billing-types'
+import { validateBillingDisputesSearch } from '../utils/billing-route-search'
 
 type DialogMode = 'resolveLost' | 'correctAccounting'
 
 export function BillingDisputesPage() {
   const { t } = useTranslation('billing')
+  const rawSearch = useSearch({ strict: false })
+  const validatedSearch = React.useMemo(
+    () => validateBillingDisputesSearch(rawSearch),
+    [rawSearch],
+  )
+  const environmentFilter = validatedSearch.environment
+  const statusFilter = validatedSearch.status
+  const currencyFilter = validatedSearch.currency
   const [pageNumber] = React.useState(1)
-  const { data, isLoading } = useBillingDisputes({ pageNumber, pageSize: 20 })
-  const { data: summary, isLoading: summaryLoading, isError: summaryError } = useBillingDisputesSummary()
+  const { data, isLoading } = useBillingDisputes({
+    pageNumber,
+    pageSize: 20,
+    status: statusFilter,
+    environment: environmentFilter,
+  })
+  const { data: summary, isLoading: summaryLoading, isError: summaryError } = useBillingDisputesSummary(
+    environmentFilter || currencyFilter
+      ? { environment: environmentFilter, currency: currencyFilter }
+      : undefined,
+  )
   const { resolveDispute, correctDisputeAccounting, restoreDisputeEntitlement } = useBillingMutations()
 
   const [activeDispute, setActiveDispute] = React.useState<PaymentDisputeItem | null>(null)
@@ -202,7 +221,37 @@ export function BillingDisputesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('disputes.title')} description={t('disputes.subtitle')} />
+      <PageHeader
+        title={t('disputes.title')}
+        description={t('disputes.subtitle')}
+        actions={
+          currencyFilter || environmentFilter ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {currencyFilter && (
+                <Badge variant="outline" data-testid="disputes-currency-scope-notice" className="text-xs text-muted-foreground">
+                  {t('common.currencySummaryOnlyNotice', {
+                    defaultValue: `Summary filtered by ${currencyFilter} · List shows all currencies`,
+                    currency: currencyFilter,
+                  })}
+                </Badge>
+              )}
+              {environmentFilter && (
+                <Badge
+                  variant="outline"
+                  data-testid="disputes-environment-filter"
+                  className={
+                    environmentFilter === 'Test'
+                      ? 'border-amber-500/50 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                      : ''
+                  }
+                >
+                  {environmentFilter}
+                </Badge>
+              )}
+            </div>
+          ) : undefined
+        }
+      />
 
       <SummaryCards
         isLoading={summaryLoading}

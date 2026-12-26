@@ -1,3 +1,5 @@
+import * as React from 'react'
+import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   AlertCircleIcon,
@@ -14,11 +16,26 @@ import { SummaryCards } from '#/components/ui/summary-cards'
 import { Skeleton } from '#/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#/components/ui/table'
 import { useBillingJobs, useBillingJobsSummary, useBillingMutations } from '../hooks/use-billing'
+import { validateBillingJobsSearch } from '../utils/billing-route-search'
 
 export function BillingJobsPage() {
   const { t } = useTranslation('billing')
-  const { data: summary, isLoading: summaryLoading, isError: summaryError } = useBillingJobsSummary()
-  const { data: jobs, isLoading } = useBillingJobs({ pageNumber: 1, pageSize: 20 })
+  const rawSearch = useSearch({ strict: false })
+  const validatedSearch = React.useMemo(
+    () => validateBillingJobsSearch(rawSearch),
+    [rawSearch],
+  )
+  const environmentFilter = validatedSearch.environment
+  const statusFilter = validatedSearch.status
+  const { data: summary, isLoading: summaryLoading, isError: summaryError } = useBillingJobsSummary(
+    environmentFilter ? { environment: environmentFilter } : undefined,
+  )
+  const { data: jobs, isLoading } = useBillingJobs({
+    pageNumber: 1,
+    pageSize: 20,
+    status: statusFilter,
+    environment: environmentFilter,
+  })
   const { retryJob } = useBillingMutations()
 
   return (

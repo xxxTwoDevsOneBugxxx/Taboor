@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Interfaces.Billing;
 using Taboor_Application.Features.Billing.Reconciliation.DTOs;
@@ -16,11 +17,11 @@ public sealed record RunReconciliationCommand(
     string? ProviderKey = null,
     int PageSize = 100,
     Guid? AfterPaymentId = null,
-    string? Currency = null) : IRequest<ReconciliationRunDto>;
+    string? Currency = null,
+    BillingEnvironment? Environment = null) : IRequest<ReconciliationRunDto>;
 
 public sealed class RunReconciliationCommandHandler(
     IApplicationDbContext context,
-    IBillingSettingsService billingSettingsService,
     IPaymentGatewayRegistry gatewayRegistry,
     ICurrentUserService currentUserService,
     IAuditLogService auditLogService)
@@ -28,8 +29,36 @@ public sealed class RunReconciliationCommandHandler(
 {
     public async Task<ReconciliationRunDto> Handle(RunReconciliationCommand request, CancellationToken ct)
     {
-        var settings = await billingSettingsService.GetAuthoritativeAsync(ct);
-        var env = settings.ActiveEnvironment;
+        // R-01: Validate explicit environment strictly BEFORE any initialization-capable settings load.
+        if (request.Environment.HasValue && !Enum.IsDefined(request.Environment.Value))
+        {
+            throw AppException.Validation("Environment must be either Test or Live.");
+        }
+
+        var persistedEnv = await context.BillingSettings
+                .AsNoTracking()
+                .Select(s => (BillingEnvironment?)s.ActiveEnvironment)
+                .FirstOrDefaultAsync(ct);
+
+        if (!persistedEnv.HasValue)
+        {
+            throw AppException.Conflict(
+                "Billing settings are not initialized. Reconciliation cannot run until billing settings exist.");
+        }
+
+        if (!Enum.IsDefined(persistedEnv.Value))
+        {
+            throw AppException.Conflict("The active billing environment is invalid.");
+        }
+
+        if (request.Environment.HasValue && request.Environment.Value != persistedEnv.Value)
+        {
+            throw AppException.Conflict(
+                $"Reconciliation environment mismatch: requested '{request.Environment.Value}' while active billing environment is '{persistedEnv.Value}'.");
+        }
+
+        // Bind the complete run to the environment validated by this single read.
+        var env = persistedEnv.Value;
         var endUtc = request.PeriodEndUtc ?? DateTime.UtcNow;
         var startUtc = request.PeriodStartUtc ?? endUtc.AddDays(-7);
         var providerKey = string.IsNullOrWhiteSpace(request.ProviderKey) ? "paymob" : request.ProviderKey.Trim().ToLowerInvariant();

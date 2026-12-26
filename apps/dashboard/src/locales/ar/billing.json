@@ -418,6 +418,7 @@
     "settingsSaveFailed": "تعذّر حفظ إعدادات الفوترة."
   },
   "common": {
+    "currencySummaryOnlyNotice": "الملخص بعملة {{currency}} · القائمة تعرض كل العملات",
     "empty": "لا توجد سجلات.",
     "loading": "جاري التحميل...",
     "previous": "السابق",

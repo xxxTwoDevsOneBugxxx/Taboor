@@ -1,0 +1,150 @@
+{
+  "title": "لوحة تحكم المنصة",
+  "subtitle": "نظرة تشغيلية شاملة على المستأجرين والاشتراكات وفوترة المنصة.",
+  "testModeBadge": "وضع الاختبار",
+  "testModeBanner": "أنت تعرض بيانات فوترة تجريبية معزولة (Test). لا يتم دمج أرقام الاختبار مع التشغيل الفعلي أبداً.",
+  "accessDeniedTitle": "غير مصرح بالوصول",
+  "accessDeniedDescription": "ليس لديك صلاحية عرض لوحة تحكم المنصة.",
+  "noWidgetsTitle": "لا توجد بطاقات ملخص متاحة",
+  "noWidgetsDescription": "يمتلك دورك صلاحية فتح لوحة التحكم، لكنه لا يتضمن صلاحيات عرض لأي من مؤشرات الملخص.",
+  "refresh": "تحديث",
+  "refreshing": "جارٍ التحديث...",
+  "loadErrorTitle": "تعذّر تحميل ملخص لوحة التحكم",
+  "loadErrorDescription": "يرجى المحاولة مرة أخرى. تظل الوحدات المصرح بها الأخرى متاحة.",
+  "retry": "إعادة المحاولة",
+  "lastUpdated": "آخر تحديث {{time}}",
+  "controls": {
+    "period": "الفترة",
+    "periodLast7Days": "آخر 7 أيام",
+    "periodLast30Days": "آخر 30 يوماً",
+    "periodLast90Days": "آخر 90 يوماً",
+    "environment": "البيئة",
+    "envLive": "التشغيل الفعلي",
+    "envTest": "معاينة الاختبار",
+    "currency": "العملة",
+    "currencyLoading": "جارٍ التحميل...",
+    "currencyError": "خطأ بالإعدادات",
+    "currencyUnavailable": "غير متاح"
+  },
+  "scope": {
+    "now": "الحالي",
+    "period": "الفترة المحددة"
+  },
+  "states": {
+    "unavailable": "غير متاح",
+    "error": "خطأ",
+    "stale": "بيانات قديمة",
+    "empty": "لا توجد بيانات"
+  },
+  "reasons": {
+    "LIVE_MODE_DISABLED": "بوابة الدفع في الوضع الفعلي معطّلة.",
+    "AUDIT_PERSISTENCE_FAILED": "تعذّر حفظ سجل تدقيق معاينة الاختبار. تم حجب البيانات المالية.",
+    "UNSUPPORTED_CURRENCY": "العملة المحددة غير مدعومة.",
+    "SOURCE_ERROR": "تعذّر تحميل المؤشر من الوحدة المصدر.",
+    "FORBIDDEN": "مطلوب صلاحية لعرض هذا المؤشر."
+  },
+  "cards": {
+    "activeTenants": {
+      "label": "المستأجرون النشطون",
+      "description": "المستأجرون النشطون غير المحذوفين حالياً"
+    },
+    "activePaidSubscriptions": {
+      "label": "الاشتراكات المدفوعة النشطة",
+      "description": "اشتراكات مدفوعة نشطة دون المجانية والتجريبية"
+    },
+    "activeTrials": {
+      "label": "الفترات التجريبية النشطة",
+      "description": "اشتراكات تجريبية سارية حالياً"
+    },
+    "mrcv": {
+      "label": "القيمة المتعاقدة الشهرية المتكررة",
+      "description": "قيمة متعاقدة لكل عملة (ليست تحصيلاً نقدياً)"
+    },
+    "netCollections": {
+      "label": "صافي التحصيلات",
+      "description": "إجمالي التحصيلات ناقص المبالغ المستردة المؤكدة"
+    },
+    "outstandingBalance": {
+      "label": "الرصيد المستحق",
+      "description": "الفواتير غير المدفوعة والجزئية والمتأخرة"
+    }
+  },
+  "actions": {
+    "title": "إجراءات مطلوبة",
+    "subtitle": "عناصر تشغيلية تتطلب المتابعة ضمن صلاحياتك.",
+    "assignedToMe": "مسندة إليّ",
+    "platformWide": "على مستوى المنصة",
+    "empty": "لا توجد إجراءات معلّقة حالياً.",
+    "partialWarning": "تعذّر تحميل بعض مصادر الإجراءات. يتم عرض نتائج جزئية.",
+    "priorityHigh": "عالية",
+    "priorityMedium": "متوسطة",
+    "priorityLow": "منخفضة",
+    "labels": {
+      "urgentAssignedTickets": "تذاكر عاجلة مسندة إليّ",
+      "openAssignedTickets": "تذاكر مفتوحة مسندة إليّ",
+      "unassignedTickets": "تذاكر دعم غير مسندة",
+      "failedPayments": "مدفوعات فاشلة",
+      "overdueInvoices": "فواتير متأخرة السداد",
+      "pendingRefunds": "استردادات معلّقة أو غير محسومة",
+      "openDisputes": "نزاعات دفع مفتوحة",
+      "openDiscrepancies": "اختلافات مطابقة مفتوحة",
+      "failedJobs": "مهام فوترة فاشلة"
+    }
+  },
+  "trends": {
+    "title": "الاتجاهات",
+    "subtitle": "نمو المستأجرين، صافي التحصيلات المعزول، وتوزيع الاشتراكات الحالي.",
+    "tenantGrowth": "نمو المستأجرين",
+    "collectionsTrend": "اتجاه التحصيلات",
+    "subscriptionDistribution": "توزيع الاشتراكات",
+    "empty": "لا توجد بيانات اتجاه للفترة المحددة.",
+    "emptyRange": "الفترة: {{start}} – {{end}}",
+    "emptySnapshot": "لا توجد اشتراكات في اللقطة الحالية.",
+    "subscriptionStatus": {
+      "Active": "نشط",
+      "Trialing": "تجريبي",
+      "PastDue": "متأخر السداد",
+      "Canceled": "ملغى",
+      "Cancelled": "ملغى",
+      "Expired": "منتهي",
+      "Pending": "معلّق",
+      "Suspended": "موقوف",
+      "Draft": "مسودة"
+    }
+  },
+  "activity": {
+    "title": "آخر الأنشطة المهمة",
+    "subtitle": "حتى 5 أحداث منصّة مصرح بها.",
+    "empty": "لا توجد أنشطة حديثة مصرح بها.",
+    "scopeGlobal": "عام",
+    "scopeLive": "فعلي",
+    "scopeTest": "اختبار",
+    "systemActor": "النظام"
+  },
+  "health": {
+    "title": "سلامة التشغيل",
+    "subtitle": "لقطة فحص قراءة فقط دون اختبارات كتابة.",
+    "empty": "لا توجد مكونات صحة متاحة.",
+    "overall": "الحالة العامة",
+    "warningsDetected": "تم رصد تحذيرات",
+    "allHealthy": "جميع المكونات المفحوصة سليمة",
+    "status": {
+      "Healthy": "سليم",
+      "Degraded": "منخفض الأداء",
+      "Unhealthy": "غير سليم",
+      "Unknown": "غير معروف",
+      "Unavailable": "غير متاح",
+      "Error": "خطأ",
+      "Warnings": "تحذيرات"
+    }
+  },
+  "quickActions": {
+    "title": "إجراءات سريعة",
+    "subtitle": "اختصارات مباشرة إلى مساحات العمل المصرح لك بها.",
+    "tenants": "إدارة المستأجرين",
+    "subscriptions": "إدارة الاشتراكات",
+    "support": "فتح الدعم الفني",
+    "billing": "عرض الفوترة",
+    "failedPayments": "مراجعة المدفوعات الفاشلة"
+  }
+}

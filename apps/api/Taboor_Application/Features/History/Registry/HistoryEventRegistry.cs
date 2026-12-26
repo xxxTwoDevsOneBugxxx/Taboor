@@ -247,6 +247,9 @@ public sealed class HistoryEventRegistry : IHistoryEventRegistry
         new(HistoryEventKeys.BillingDisputeOpened, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "PaymentDispute", Permissions.Billing.View, false),
         new(HistoryEventKeys.BillingDisputeResolved, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "PaymentDispute", Permissions.Billing.View, false),
         new(HistoryEventKeys.BillingReconciliationRun, HistoryActionKeys.Create, HistoryModuleKeys.Billing, HistoryScope.Platform, "ReconciliationRun", Permissions.Billing.View, false),
-        new(HistoryEventKeys.BillingReconciliationDiscrepancyResolved, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "ReconciliationDiscrepancy", Permissions.Billing.View, false)
+        new(HistoryEventKeys.BillingReconciliationDiscrepancyResolved, HistoryActionKeys.Update, HistoryModuleKeys.Billing, HistoryScope.Platform, "ReconciliationDiscrepancy", Permissions.Billing.View, false),
+
+        // ── Platform Dashboard ────────────────────────────────────────────────
+        new(HistoryEventKeys.DashboardTestPreviewAccessed, HistoryActionKeys.View, HistoryModuleKeys.Billing, HistoryScope.Platform, "PlatformDashboard", Permissions.Billing.View, true)
     ];
 }

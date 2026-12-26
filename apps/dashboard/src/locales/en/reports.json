@@ -56,6 +56,7 @@
     "empty": "No matching records found.",
     "unavailable": "Unavailable",
     "noChartData": "No chart data for this period.",
+    "lineChart": "Line chart",
     "errorLoading": "Failed to load report data.",
     "noAuthorizedReports": "No reports are available for your current permissions.",
     "unauthorizedTitle": "You do not have permission to view reports",

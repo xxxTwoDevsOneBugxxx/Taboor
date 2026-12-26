@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
+import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
 import {
   AlertTriangleIcon,
   DownloadIcon,
@@ -67,9 +67,45 @@ import type {
   TicketStatus,
 } from '#/feature/support/types/support-types'
 
+export interface SupportTicketsSearch {
+  status?: TicketStatus
+  priority?: TicketPriority
+  categoryId?: string
+  source?: TicketSource
+  assignedTeamId?: string
+  assignee?: 'me'
+  assigned?: 'unassigned'
+}
+
+export function validateSupportTicketsSearch(
+  search: Record<string, unknown>,
+): SupportTicketsSearch {
+  const result: SupportTicketsSearch = {}
+  const str = (k: string) => (typeof search[k] === 'string' ? search[k].trim() : undefined)
+  const validStatuses = ['Open', 'InProgress', 'WaitingForCustomer', 'WaitingForInternalTeam', 'Resolved', 'Closed', 'Reopened']
+  const validPriorities = ['Low', 'Medium', 'High', 'Urgent']
+  const validSources = ['MobileApp', 'BusinessDashboard', 'PlatformAdmin']
+  const status = str('status')
+  const priority = str('priority')
+  const source = str('source')
+  const categoryId = str('categoryId')
+  const assignedTeamId = str('assignedTeamId')
+  const assignee = str('assignee')
+  const assigned = str('assigned')
+  if (status && validStatuses.includes(status)) result.status = status as TicketStatus
+  if (priority && validPriorities.includes(priority)) result.priority = priority as TicketPriority
+  if (source && validSources.includes(source)) result.source = source as TicketSource
+  if (categoryId) result.categoryId = categoryId
+  if (assignedTeamId) result.assignedTeamId = assignedTeamId
+  if (assignee === 'me') result.assignee = 'me'
+  if (assigned === 'unassigned') result.assigned = 'unassigned'
+  return result
+}
+
 export const Route = createFileRoute(
   '/_authenticated/_platformAdmin/support-tickets/',
 )({
+  validateSearch: validateSupportTicketsSearch,
   component: SupportTicketsPage,
 })
 
@@ -90,29 +126,9 @@ function getInitialViewMode(): 'inbox' | 'table' {
   return 'inbox'
 }
 
-function getInitialDrillFilter(): Partial<SupportTicketsFilter> {
-  if (typeof window === 'undefined') return {}
-  try {
-    const params = new URLSearchParams(window.location.search)
-    const next: Partial<SupportTicketsFilter> = {}
-    const status = params.get('status')
-    const priority = params.get('priority')
-    const categoryId = params.get('categoryId')
-    const source = params.get('source')
-    const assignedTeamId = params.get('assignedTeamId')
-    if (status) next.status = status as TicketStatus
-    if (priority) next.priority = priority as TicketPriority
-    if (categoryId) next.categoryId = categoryId
-    if (source) next.source = source as TicketSource
-    if (assignedTeamId) next.assignedTeamId = assignedTeamId
-    return next
-  } catch {
-    return {}
-  }
-}
-
 export function SupportTicketsPage() {
   const { t } = useTranslation('support')
+  const navigate = useNavigate()
   const { isLoading: permsLoading } = useMyPlatformPermissions()
   const canViewAll = useHasPlatformPermission('Platform.Support.ViewAll')
   const canViewAssigned = useHasPlatformPermission(
@@ -127,8 +143,11 @@ export function SupportTicketsPage() {
   )
   const canExport = useHasPlatformPermission('Platform.Support.Export')
 
-  const initialDrill = getInitialDrillFilter()
-  const hasInitialDrill = Object.keys(initialDrill).length > 0
+  const rawSearch = useSearch({ strict: false })
+  const routeDrill = validateSupportTicketsSearch(rawSearch)
+  const routeDrillKey = JSON.stringify(routeDrill)
+
+  const hasInitialDrill = Object.keys(routeDrill).length > 0
 
   const [viewMode, setViewModeState] = useState<'inbox' | 'table'>(() =>
     hasInitialDrill ? 'table' : getInitialViewMode(),
@@ -147,11 +166,47 @@ export function SupportTicketsPage() {
     }
   }
   const [filter, setFilter] = useState<SupportTicketsFilter>(() => ({
-    quickView: 'All',
+    quickView:
+      routeDrill.assignee === 'me'
+        ? 'MyTickets'
+        : routeDrill.assigned === 'unassigned'
+          ? 'Unassigned'
+          : 'All',
     pageNumber: 1,
     pageSize: 20,
-    ...initialDrill,
+    ...(routeDrill.status ? { status: routeDrill.status } : {}),
+    ...(routeDrill.priority ? { priority: routeDrill.priority } : {}),
+    ...(routeDrill.categoryId ? { categoryId: routeDrill.categoryId } : {}),
+    ...(routeDrill.source ? { source: routeDrill.source } : {}),
+    ...(routeDrill.assignedTeamId ? { assignedTeamId: routeDrill.assignedTeamId } : {}),
   }))
+
+  const hasMountedRef = useRef(false)
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true
+      return
+    }
+    const parsed = JSON.parse(routeDrillKey) as SupportTicketsSearch
+    setFilter((prev) => ({
+      ...prev,
+      quickView:
+        parsed.assignee === 'me'
+          ? 'MyTickets'
+          : parsed.assigned === 'unassigned'
+            ? 'Unassigned'
+            : 'All',
+      status: parsed.status,
+      priority: parsed.priority,
+      categoryId: parsed.categoryId,
+      source: parsed.source,
+      assignedTeamId: parsed.assignedTeamId,
+      pageNumber: 1,
+    }))
+    if (Object.keys(parsed).length > 0) {
+      setViewModeState('table')
+    }
+  }, [routeDrillKey])
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null)
   const [sheetTicketId, setSheetTicketId] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
@@ -232,6 +287,7 @@ export function SupportTicketsPage() {
     (filter.quickView && filter.quickView !== 'All' ? 1 : 0)
 
   const handleResetTableFilters = () => {
+    void navigate({ search: {} as never })
     setFilter((prev) => ({
       ...prev,
       search: undefined,

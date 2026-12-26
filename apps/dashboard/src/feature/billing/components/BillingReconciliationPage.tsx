@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangleIcon, CheckCircle2Icon, ChevronDownIcon, PlayIcon, RefreshCwIcon, ScaleIcon } from 'lucide-react'
 import PageHeader from '#/components/layout/PageHeader'
@@ -12,14 +13,36 @@ import { Label } from '#/components/ui/label'
 import { Skeleton } from '#/components/ui/skeleton'
 import { Spinner } from '#/components/ui/spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#/components/ui/table'
-import { useBillingMutations, useReconciliationRuns, useReconciliationSummary } from '../hooks/use-billing'
+import { useBillingMutations, useBillingSettings, useReconciliationRuns, useReconciliationSummary } from '../hooks/use-billing'
 import type { ReconciliationDiscrepancyItem } from '../billing-types'
+import { validateBillingReconciliationSearch } from '../utils/billing-route-search'
 
 export function BillingReconciliationPage() {
   const { t } = useTranslation('billing')
-  const { data, isLoading } = useReconciliationRuns({ pageNumber: 1, pageSize: 15 })
-  const { data: summary, isLoading: summaryLoading, isError: summaryError } = useReconciliationSummary()
+  const rawSearch = useSearch({ strict: false })
+  const validatedSearch = React.useMemo(
+    () => validateBillingReconciliationSearch(rawSearch),
+    [rawSearch],
+  )
+  const environmentFilter = validatedSearch.environment
+  const { data, isLoading } = useReconciliationRuns({
+    pageNumber: 1,
+    pageSize: 15,
+    environment: environmentFilter,
+  })
+  const { data: summary, isLoading: summaryLoading, isError: summaryError } = useReconciliationSummary(
+    environmentFilter ? { environment: environmentFilter } : undefined,
+  )
   const { runReconciliation, resolveDiscrepancy } = useBillingMutations()
+  const { data: billingSettings, isLoading: settingsLoading, isError: settingsError } = useBillingSettings()
+  const activeEnvironment = billingSettings?.activeEnvironment
+  const hasEnvironmentMismatch = Boolean(
+    environmentFilter && activeEnvironment && environmentFilter !== activeEnvironment,
+  )
+  const cannotRunReconciliation =
+    runReconciliation.isPending ||
+    Boolean(environmentFilter && (settingsLoading || settingsError || !activeEnvironment || hasEnvironmentMismatch))
+  const effectiveRunEnvironment = environmentFilter ?? activeEnvironment
 
   const [selectedDisc, setSelectedDisc] = React.useState<ReconciliationDiscrepancyItem | null>(null)
   const [notes, setNotes] = React.useState('')
@@ -38,16 +61,56 @@ export function BillingReconciliationPage() {
         title={t('reconciliation.title')}
         description={t('reconciliation.subtitle')}
         actions={
-          <Button onClick={() => runReconciliation.mutate('paymob')} disabled={runReconciliation.isPending}>
-            {runReconciliation.isPending ? (
-              <Spinner className="me-1.5 size-4" />
-            ) : (
-              <PlayIcon className="me-1.5 size-4" />
+          <div className="flex flex-wrap items-center gap-2">
+            {environmentFilter && (
+              <Badge
+                variant="outline"
+                data-testid="reconciliation-environment-badge"
+                className={
+                  environmentFilter === 'Test'
+                    ? 'border-amber-500/50 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                    : ''
+                }
+              >
+                {environmentFilter}
+              </Badge>
             )}
-            {t('reconciliation.runNow')}
-          </Button>
+            <Button
+              onClick={() =>
+                runReconciliation.mutate({
+                  providerKey: 'paymob',
+                  environment: effectiveRunEnvironment,
+                })
+              }
+              disabled={cannotRunReconciliation}
+            >
+              {runReconciliation.isPending ? (
+                <Spinner className="me-1.5 size-4" />
+              ) : (
+                <PlayIcon className="me-1.5 size-4" />
+              )}
+              {t('reconciliation.runNow')}
+            </Button>
+          </div>
         }
       />
+
+      {hasEnvironmentMismatch && (
+        <div
+          role="alert"
+          data-testid="reconciliation-environment-mismatch"
+          className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-900 dark:text-amber-200"
+        >
+          <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
+          <span>
+            {t('reconciliation.environmentMismatch', {
+              defaultValue: `Viewing ${environmentFilter} records while active billing environment is ${activeEnvironment}. Run Now is disabled to prevent cross-environment reconciliation.`,
+              viewEnv: environmentFilter,
+              activeEnv: activeEnvironment,
+            })}
+          </span>
+        </div>
+      )}
 
       <SummaryCards
         isLoading={summaryLoading}

@@ -14,6 +14,7 @@ import reportsEn from '../../locales/en/reports.json'
 import supportEn from '../../locales/en/support.json'
 import platformSettingsEn from '../../locales/en/platformSettings.json'
 import billingEn from '../../locales/en/billing.json'
+import platformDashboardEn from '../../locales/en/platformDashboard.json'
 import commonAr from '../../locales/ar/common.json'
 import authAr from '../../locales/ar/auth.json'
 import navbarAr from '../../locales/ar/navbar.json'
@@ -30,6 +31,7 @@ import reportsAr from '../../locales/ar/reports.json'
 import supportAr from '../../locales/ar/support.json'
 import platformSettingsAr from '../../locales/ar/platformSettings.json'
 import billingAr from '../../locales/ar/billing.json'
+import platformDashboardAr from '../../locales/ar/platformDashboard.json'
 
 const resources = {
   en: {
@@ -49,6 +51,7 @@ const resources = {
     support: supportEn,
     platformSettings: platformSettingsEn,
     billing: billingEn,
+    platformDashboard: platformDashboardEn,
   },
   ar: {
     common: commonAr,
@@ -67,6 +70,7 @@ const resources = {
     support: supportAr,
     platformSettings: platformSettingsAr,
     billing: billingAr,
+    platformDashboard: platformDashboardAr,
   },
 } as const
 

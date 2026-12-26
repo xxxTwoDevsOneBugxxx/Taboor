@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CheckCircle2Icon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, CopyIcon, ExternalLinkIcon, FileDownIcon, Link2Icon, PlusCircleIcon, GiftIcon, FileTextIcon, PlusIcon, SearchIcon, WalletIcon } from 'lucide-react'
 import PageHeader from '#/components/layout/PageHeader'
@@ -17,20 +18,43 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#
 import { billingApi } from '../api/billing-api'
 import { useBillingInvoices, useBillingInvoicesSummary, useBillingMutations, useBillingSettings } from '../hooks/use-billing'
 import type { BillingInvoiceListItem } from '../billing-types'
+import { validateBillingInvoicesSearch } from '../utils/billing-route-search'
 
 export function BillingInvoicesPage() {
   const { t } = useTranslation(['billing', 'common'])
+  const navigate = useNavigate()
+  const rawSearch = useSearch({ strict: false })
+  const validatedSearch = React.useMemo(
+    () => validateBillingInvoicesSearch(rawSearch),
+    [rawSearch],
+  )
+  const environmentFilter = validatedSearch.environment
+  const currencyFilter = validatedSearch.currency
+  const statusFilter = validatedSearch.status ?? 'ALL'
+  const setStatusFilter = (next: string) => {
+    void navigate({
+      search: ((prev: Record<string, unknown>) => ({
+        ...prev,
+        status: next === 'ALL' ? undefined : next,
+      })) as never,
+    })
+  }
   const [pageNumber, setPageNumber] = React.useState(1)
   const [pageSize, setPageSize] = React.useState(10)
   const [search, setSearch] = React.useState('')
-  const [statusFilter, setStatusFilter] = React.useState<string>('ALL')
   const { data, isLoading } = useBillingInvoices({
     pageNumber,
     pageSize,
     search: search || undefined,
     status: statusFilter === 'ALL' ? undefined : statusFilter,
+    environment: environmentFilter,
+    currency: currencyFilter,
   })
-  const { data: invoicesSummary, isLoading: summaryLoading, isError: summaryError } = useBillingInvoicesSummary()
+  const { data: invoicesSummary, isLoading: summaryLoading, isError: summaryError } = useBillingInvoicesSummary(
+    environmentFilter || currencyFilter
+      ? { environment: environmentFilter, currency: currencyFilter }
+      : undefined,
+  )
   const { data: billingSettings } = useBillingSettings()
   const activeCurrency = billingSettings?.defaultCurrency || invoicesSummary?.currency || 'EGP'
   const totalCount = data?.totalCount ?? 0

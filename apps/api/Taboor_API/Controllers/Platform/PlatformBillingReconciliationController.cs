@@ -45,7 +45,11 @@ public sealed class PlatformBillingReconciliationController(ISender sender) : Co
         CancellationToken ct = default)
     {
         var result = await sender.Send(
-            new RunReconciliationCommand(request?.PeriodStartUtc, request?.PeriodEndUtc, request?.ProviderKey),
+            new RunReconciliationCommand(
+                request?.PeriodStartUtc,
+                request?.PeriodEndUtc,
+                request?.ProviderKey,
+                Environment: request?.Environment),
             ct);
         return Ok(ApiResponse<ReconciliationRunDto>.SuccessResponse(result, "Reconciliation completed."));
     }
@@ -63,6 +67,10 @@ public sealed class PlatformBillingReconciliationController(ISender sender) : Co
         return Ok(ApiResponse<ReconciliationDiscrepancyDto>.SuccessResponse(result, "Discrepancy resolved."));
     }
 
-    public sealed record RunReconciliationRequest(DateTime? PeriodStartUtc = null, DateTime? PeriodEndUtc = null, string? ProviderKey = null);
+    public sealed record RunReconciliationRequest(
+        DateTime? PeriodStartUtc = null,
+        DateTime? PeriodEndUtc = null,
+        string? ProviderKey = null,
+        BillingEnvironment? Environment = null);
     public sealed record ResolveDiscrepancyRequest(bool Dismiss, string ResolutionNotes, Guid? CreditEntryId = null);
 }

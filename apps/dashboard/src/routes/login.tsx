@@ -3,12 +3,18 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import BrandPanel from '#/feature/auth/Components/BrandPanel'
 import LoginForm from '#/feature/auth/Components/LoginForm'
 import { useAuthStore } from '#/feature/auth/auth-store'
+import {
+  fetchPlatformPermissionsSafe,
+  resolveSafeReturnTo,
+  sanitizeRelativeReturnTo,
+} from '#/lib/auth-routing'
 import { ensureAuthInitialized } from '#/lib/client'
-import { isPlatformAdmin, isEndUser } from '#/lib/isPlatformAdmin'
+import { isEndUser, isPlatformAdmin } from '#/lib/isPlatformAdmin'
 
 interface LoginSearch {
   email?: string
   status?: 'password-set' | 'password-reset'
+  returnTo?: string
 }
 
 export const Route = createFileRoute('/login')({
@@ -21,9 +27,10 @@ export const Route = createFileRoute('/login')({
       search.status === 'password-set' || search.status === 'password-reset'
         ? search.status
         : undefined,
+    returnTo: sanitizeRelativeReturnTo(search.returnTo),
   }),
 
-  beforeLoad: async () => {
+  beforeLoad: async ({ search }) => {
     await ensureAuthInitialized()
 
     const { isAuthenticated, user } = useAuthStore.getState()
@@ -33,8 +40,11 @@ export const Route = createFileRoute('/login')({
         useAuthStore.getState().clearAuth()
         return
       }
+      const permissions = isPlatformAdmin(user)
+        ? await fetchPlatformPermissionsSafe(user)
+        : null
       throw redirect({
-        to: isPlatformAdmin(user) ? '/plans' : '/dashboard',
+        href: resolveSafeReturnTo(search.returnTo, user, permissions),
       })
     }
   },
@@ -43,12 +53,12 @@ export const Route = createFileRoute('/login')({
 })
 
 function LoginPage() {
-  const { email, status } = Route.useSearch()
+  const { email, status, returnTo } = Route.useSearch()
 
   return (
     <div className="flex h-dvh overflow-hidden">
       <BrandPanel />
-      <LoginForm initialEmail={email} status={status} />
+      <LoginForm initialEmail={email} status={status} returnTo={returnTo} />
     </div>
   )
 }

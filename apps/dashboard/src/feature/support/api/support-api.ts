@@ -29,12 +29,21 @@ export const supportApi = {
     summary: SupportSummaryDto
     tickets: SupportPagedResult<SupportTicketListItemDto>
   }> => {
+    const normalizedQuickView =
+      filter.quickView === 'MyTickets'
+        ? 'my'
+        : filter.quickView === 'Unassigned'
+          ? 'unassigned'
+          : filter.quickView
+    const params: SupportTicketsFilter = normalizedQuickView
+      ? { ...filter, quickView: normalizedQuickView }
+      : filter
     const res = await apiClient.get<
       ApiResponse<{
         summary: SupportSummaryDto
         tickets: SupportPagedResult<SupportTicketListItemDto>
       }>
-    >('/platform/support/tickets', { params: filter })
+    >('/platform/support/tickets', { params })
     return res.data.data
   },
 
