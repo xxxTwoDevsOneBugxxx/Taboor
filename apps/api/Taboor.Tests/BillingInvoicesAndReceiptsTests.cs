@@ -136,7 +136,8 @@ public class BillingInvoicesAndReceiptsUnitTests
     }
 }
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard3")]
+[Trait("RequiresSqlServer", "true")]
 public class BillingInvoicesAndReceiptsIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -144,9 +145,9 @@ public class BillingInvoicesAndReceiptsIntegrationTests : IAsyncLifetime
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private const string SampleOutputDir = @"D:\Programming\MonoRepo Porjects\Taboor\artifacts\phase-11-step-03-pdf-samples-final";
+    private static readonly string SampleOutputDir = Path.Combine(Path.GetTempPath(), "taboor-billing-pdf-samples");
 
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(3);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();

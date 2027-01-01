@@ -24,18 +24,16 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class SqlServerFeaturesIntegrationTests : IAsyncLifetime
 {
-    private const string LocalDbConnectionBase =
-        @"Server=(localdb)\mssqllocaldb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
-
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _baseFactory = new();
+    private readonly SqlServerLocalDbFactory _baseFactory = new(4);
     private WebApplicationFactory<Program> _factory = null!;
 
     public async Task InitializeAsync()
@@ -54,7 +52,7 @@ public class SqlServerFeaturesIntegrationTests : IAsyncLifetime
     public async Task Fresh_SqlServer_Migration_And_Legacy_Phase6_Backfill_Work_Conservatively()
     {
         var dbName = $"Taboor_Phase7_Mig_{Guid.NewGuid():N}";
-        var connStr = $"{LocalDbConnectionBase};Database={dbName}";
+        var connStr = SqlServerTestcontainerFixture.BuildConnectionString(dbName, multipleActiveResultSets: true);
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseSqlServer(connStr)
             .Options;
@@ -210,7 +208,7 @@ public class SqlServerFeaturesIntegrationTests : IAsyncLifetime
     public async Task Phase6_To_Phase7_SqlServer_Upgrade_Backfills_Conservatively_And_Preserves_Legacy_Renewals()
     {
         var dbName = $"Taboor_Phase6To7_Upg_{Guid.NewGuid():N}";
-        var connStr = $"{LocalDbConnectionBase};Database={dbName}";
+        var connStr = SqlServerTestcontainerFixture.BuildConnectionString(dbName, multipleActiveResultSets: true);
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseSqlServer(connStr)
             .Options;

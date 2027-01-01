@@ -68,7 +68,8 @@ public class BillingPaymobUnitTests
     }
 }
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard3")]
+[Trait("RequiresSqlServer", "true")]
 public class BillingPaymobIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -76,7 +77,7 @@ public class BillingPaymobIntegrationTests : IAsyncLifetime
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(3);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();

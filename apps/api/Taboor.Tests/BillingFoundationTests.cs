@@ -251,10 +251,11 @@ public class BillingFoundationDomainTests
     }
 }
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard3")]
+[Trait("RequiresSqlServer", "true")]
 public class SqlServerBillingFoundationIntegrationTests : IAsyncLifetime
 {
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(3);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();

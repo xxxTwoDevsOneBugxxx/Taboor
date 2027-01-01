@@ -244,7 +244,8 @@ public class BillingSettingsAndGatewaysUnitTests
             ConcurrencyStamp: concurrencyStamp);
 }
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard2")]
+[Trait("RequiresSqlServer", "true")]
 public class BillingSettingsAndGatewaysIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -252,7 +253,7 @@ public class BillingSettingsAndGatewaysIntegrationTests : IAsyncLifetime
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(2);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();

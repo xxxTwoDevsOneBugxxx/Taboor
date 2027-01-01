@@ -6,7 +6,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -27,7 +26,8 @@ using MsOptions = Microsoft.Extensions.Options.Options;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class SqlServerSubscriptionsIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -35,7 +35,7 @@ public class SqlServerSubscriptionsIntegrationTests : IAsyncLifetime
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _baseFactory = new();
+    private readonly SqlServerLocalDbFactory _baseFactory = new(4);
     private WebApplicationFactory<Program> _factory = null!;
 
     public async Task InitializeAsync()
@@ -67,16 +67,9 @@ public class SqlServerSubscriptionsIntegrationTests : IAsyncLifetime
     public async Task Fresh_And_Legacy_Migrations_Backfill_PlanNameSnapshot_And_WasTrial_Safely()
     {
         var legacyDbName = $"Taboor_Legacy_Sub_{Guid.NewGuid():N}";
-        var masterCs = "Server=(localdb)\\MSSQLLocalDB;Database=master;Trusted_Connection=True;TrustServerCertificate=True;";
-        var legacyCs = $"Server=(localdb)\\MSSQLLocalDB;Database={legacyDbName};Trusted_Connection=True;TrustServerCertificate=True;";
+        var legacyCs = SqlServerTestcontainerFixture.BuildConnectionString(legacyDbName, multipleActiveResultSets: false);
 
-        await using var conn = new SqlConnection(masterCs);
-        await conn.OpenAsync();
-        await using (var createCmd = conn.CreateCommand())
-        {
-            createCmd.CommandText = $"CREATE DATABASE [{legacyDbName}]";
-            await createCmd.ExecuteNonQueryAsync();
-        }
+        await SqlServerTestcontainerFixture.CreateDatabaseAsync(legacyDbName);
 
         try
         {
@@ -111,9 +104,7 @@ public class SqlServerSubscriptionsIntegrationTests : IAsyncLifetime
         }
         finally
         {
-            await using var dropCmd = conn.CreateCommand();
-            dropCmd.CommandText = $"ALTER DATABASE [{legacyDbName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{legacyDbName}];";
-            await dropCmd.ExecuteNonQueryAsync();
+            await SqlServerTestcontainerFixture.DropDatabaseAsync(legacyDbName);
         }
     }
 

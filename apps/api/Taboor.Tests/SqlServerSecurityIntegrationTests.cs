@@ -20,7 +20,8 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class SqlServerSecurityIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -39,7 +40,7 @@ public class SqlServerSecurityIntegrationTests : IAsyncLifetime
         }
     }
 
-    private readonly SqlServerLocalDbFactory _baseFactory = new();
+    private readonly SqlServerLocalDbFactory _baseFactory = new(4);
     private readonly CapturingEmailSender _emailCapture = new();
     private WebApplicationFactory<Program> _factory = null!;
 

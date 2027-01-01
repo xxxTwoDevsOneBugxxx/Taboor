@@ -32,7 +32,8 @@ using Xunit.Abstractions;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class SqlServerTenantsIntegrationTests(ITestOutputHelper output) : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -40,7 +41,7 @@ public class SqlServerTenantsIntegrationTests(ITestOutputHelper output) : IAsync
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _baseFactory = new();
+    private readonly SqlServerLocalDbFactory _baseFactory = new(4);
     private readonly CapturingEmailSender _emailSender = new();
     private WebApplicationFactory<Program> _factory = null!;
 
@@ -66,8 +67,7 @@ public class SqlServerTenantsIntegrationTests(ITestOutputHelper output) : IAsync
     public async Task Legacy_Migration_Backfills_TenantDefaults_ConcurrencyStamp_And_BranchServices_TenantId()
     {
         var dbName = $"taboor_p5_mig_{Guid.NewGuid():N}";
-        var masterConn = "Server=(localdb)\\MSSQLLocalDB;Database=master;Trusted_Connection=True;TrustServerCertificate=True;";
-        var targetConn = $"Server=(localdb)\\MSSQLLocalDB;Database={dbName};Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True;";
+        var targetConn = SqlServerTestcontainerFixture.BuildConnectionString(dbName, multipleActiveResultSets: true);
         var options = new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlServer(targetConn).Options;
 
         var legacyTenantId = Guid.NewGuid();
@@ -124,17 +124,7 @@ public class SqlServerTenantsIntegrationTests(ITestOutputHelper output) : IAsync
         }
         finally
         {
-            await using var master = new SqlConnection(masterConn);
-            await master.OpenAsync();
-            await using var dropCmd = master.CreateCommand();
-            dropCmd.CommandText = $"""
-                IF DB_ID('{dbName}') IS NOT NULL
-                BEGIN
-                    ALTER DATABASE [{dbName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-                    DROP DATABASE [{dbName}];
-                END
-                """;
-            await dropCmd.ExecuteNonQueryAsync();
+            await SqlServerTestcontainerFixture.DropDatabaseAsync(dbName);
         }
     }
 

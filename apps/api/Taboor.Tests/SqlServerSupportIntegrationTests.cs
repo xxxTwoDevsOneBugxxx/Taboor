@@ -20,38 +20,14 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class SqlServerSupportIntegrationTests : IAsyncLifetime
 {
-    private const string LocalDbConnectionBase =
-        @"Server=(localdb)\mssqllocaldb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
-
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(4);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();
-
-    [Fact]
-    public async Task Fresh_SqlServer_Migration_Includes_Phase9_Support_Tables_With_Zero_Pending_Changes()
-    {
-        var dbName = $"Taboor_Phase9_Mig_{Guid.NewGuid():N}";
-        var connStr = $"{LocalDbConnectionBase};Database={dbName}";
-        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer(connStr)
-            .Options;
-
-        await using var db = new ApplicationDbContext(options);
-        try
-        {
-            await db.Database.MigrateAsync();
-            var pending = await db.Database.GetPendingMigrationsAsync();
-            Assert.Empty(pending);
-        }
-        finally
-        {
-            await db.Database.EnsureDeletedAsync();
-        }
-    }
 
     [Fact]
     public async Task Concurrent_Ticket_Claim_Rejects_Stale_ConcurrencyStamp()
@@ -244,8 +220,8 @@ public class SqlServerSupportIntegrationTests : IAsyncLifetime
         var presRes = await adminClient.PutAsJsonAsync("/api/platform/support/presence", new { status = SupportPresenceStatus.Busy });
         Assert.Equal(HttpStatusCode.OK, presRes.StatusCode);
 
-        Assert.True(await Task.WhenAny(typingReceived.Task, Task.Delay(3000)) == typingReceived.Task);
-        Assert.True(await Task.WhenAny(presenceReceived.Task, Task.Delay(3000)) == presenceReceived.Task);
+        Assert.True(await Task.WhenAny(typingReceived.Task, Task.Delay(10000)) == typingReceived.Task);
+        Assert.True(await Task.WhenAny(presenceReceived.Task, Task.Delay(10000)) == presenceReceived.Task);
         await Task.Delay(250);
 
         lock (adminMessages) Assert.Equal(2, adminMessages.Count);

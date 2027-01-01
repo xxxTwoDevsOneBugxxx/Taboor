@@ -262,9 +262,14 @@ builder.Services.AddOpenApi(options =>
 
 var app = builder.Build();
 
-// Seed database (apply migrations + roles)
-using (var scope = app.Services.CreateScope())
+var skipStartupDbInit =
+    app.Environment.IsEnvironment("Testing")
+    && app.Configuration.GetValue<bool>("Testing:SkipStartupDbInitialization");
+
+if (!skipStartupDbInit)
 {
+    // Seed database (apply migrations + roles)
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();

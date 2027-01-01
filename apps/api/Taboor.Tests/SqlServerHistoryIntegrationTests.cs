@@ -24,7 +24,8 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class SqlServerHistoryIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -32,7 +33,7 @@ public class SqlServerHistoryIntegrationTests : IAsyncLifetime
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _baseFactory = new();
+    private readonly SqlServerLocalDbFactory _baseFactory = new(4);
     private WebApplicationFactory<Program> _factory = null!;
 
     public async Task InitializeAsync()
@@ -280,7 +281,7 @@ public class SqlServerHistoryIntegrationTests : IAsyncLifetime
     public async Task SqlServer_Legacy_Migration_Preserves_Payloads_And_Enforces_Strict_Scope_Provenance()
     {
         var dbName = $"Taboor_LegacyHist_{Guid.NewGuid():N}";
-        var connStr = $"Server=(localdb)\\mssqllocaldb;Database={dbName};Trusted_Connection=True;MultipleActiveResultSets=true";
+        var connStr = SqlServerTestcontainerFixture.BuildConnectionString(dbName, multipleActiveResultSets: true);
 
         try
         {
@@ -333,11 +334,7 @@ VALUES
         }
         finally
         {
-            await using var dropConn = new SqlConnection("Server=(localdb)\\mssqllocaldb;Database=master;Trusted_Connection=True;");
-            await dropConn.OpenAsync();
-            await using var cmd = dropConn.CreateCommand();
-            cmd.CommandText = $"IF DB_ID('{dbName}') IS NOT NULL BEGIN ALTER DATABASE [{dbName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{dbName}]; END";
-            await cmd.ExecuteNonQueryAsync();
+            await SqlServerTestcontainerFixture.DropDatabaseAsync(dbName);
         }
     }
 

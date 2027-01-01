@@ -1,9 +1,9 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,17 +16,33 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-public sealed class SqlServerLocalDbFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public sealed class SqlServerLocalDbFactory(int shardId = 1) : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly string _databaseName = $"Taboor_Test_{Guid.NewGuid():N}";
-    public string ConnectionString =>
-        $"Server=(localdb)\\MSSQLLocalDB;Database={_databaseName};Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
+    private SqlServerShardRuntime Shard => SqlServerTestcontainerFixture.GetShard(shardId);
+
+    public string ConnectionString => Shard.ConnectionString;
+
+    public override IServiceProvider Services => Shard.SharedHost.Services;
+
+    public new Microsoft.AspNetCore.TestHost.TestServer Server => Shard.SharedHost.Server;
+
+    public new HttpClient CreateClient() => Shard.SharedHost.CreateClient();
+
+    public new HttpClient CreateClient(WebApplicationFactoryClientOptions options) =>
+        Shard.SharedHost.CreateClient(options);
+
+    public new WebApplicationFactory<Program> WithWebHostBuilder(Action<IWebHostBuilder> configuration) =>
+        Shard.SharedHost.WithWebHostBuilder(configuration);
 
     public async Task InitializeAsync()
     {
-        // Trigger host build + Program.cs DbInitializer migration & seeding on isolated LocalDB
-        using var _ = CreateClient();
-        await Task.CompletedTask;
+        var resetSw = Stopwatch.StartNew();
+        await SqlServerTestcontainerFixture.ResetShardDatabaseAsync(shardId);
+        SqlServerTestcontainerFixture.ResetShardHostCaches(shardId);
+        resetSw.Stop();
+
+        Console.WriteLine(
+            $"[SqlServerLocalDbFactory] {Shard.DatabaseName}: ResetDatabaseAndCache={resetSw.ElapsedMilliseconds}ms");
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -38,6 +54,7 @@ public sealed class SqlServerLocalDbFactory : WebApplicationFactory<Program>, IA
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:DefaultConnection"] = ConnectionString,
+                ["Testing:SkipStartupDbInitialization"] = "true",
                 ["JWT:Key"] = "IntegrationTestSuperSecretJwtKey_1234567890_Taboor!",
                 ["JWT:Issuer"] = "https://taboor.test",
                 ["JWT:Audience"] = "https://taboor.test",
@@ -75,45 +92,22 @@ public sealed class SqlServerLocalDbFactory : WebApplicationFactory<Program>, IA
 
     public Task<HttpClient> CreateAdminClientAsync() => CreateClientForEmailAsync("admin@taboor.com");
 
-    public new async Task DisposeAsync()
-    {
-        await base.DisposeAsync();
-        SqlConnection.ClearAllPools();
-        try
-        {
-            await using var conn = new SqlConnection("Server=(localdb)\\MSSQLLocalDB;Database=master;Trusted_Connection=True;TrustServerCertificate=True");
-            await conn.OpenAsync();
-            await using var cmd = conn.CreateCommand();
-            cmd.CommandText = $"""
-                IF DB_ID(N'{_databaseName}') IS NOT NULL
-                BEGIN
-                    ALTER DATABASE [{_databaseName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-                    DROP DATABASE [{_databaseName}];
-                END
-                """;
-            await cmd.ExecuteNonQueryAsync();
-        }
-        catch
-        {
-            // Best-effort cleanup of ephemeral LocalDB test database
-        }
-    }
+    public new Task DisposeAsync() => Task.CompletedTask;
 }
 
-[Collection("SqlServerLocalDb")]
-public class SqlServerRolesIntegrationTests : IClassFixture<SqlServerLocalDbFactory>
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
+public class SqlServerRolesIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _factory;
+    private readonly SqlServerLocalDbFactory _factory = new(4);
 
-    public SqlServerRolesIntegrationTests(SqlServerLocalDbFactory factory)
-    {
-        _factory = factory;
-    }
+    public Task InitializeAsync() => _factory.InitializeAsync();
+    public Task DisposeAsync() => _factory.DisposeAsync();
 
     [Fact]
     public async Task SqlServerLocalDb_AtomicPermissionReplacement_AndRollbackOnFailure()
@@ -198,9 +192,7 @@ public class SqlServerRolesIntegrationTests : IClassFixture<SqlServerLocalDbFact
     [Fact]
     public async Task SqlServerLocalDb_ConcurrentMutualLastAdminRemoval_AllowsOnlyOneAndBlocksSecond()
     {
-        using var isolatedFactory = new SqlServerLocalDbFactory();
-        await isolatedFactory.InitializeAsync();
-        using var setupClient = await isolatedFactory.CreateAdminClientAsync();
+        using var setupClient = await _factory.CreateAdminClientAsync();
 
         var roleAResp = await setupClient.PostAsJsonAsync("/api/platform/roles", new
         {
@@ -216,7 +208,7 @@ public class SqlServerRolesIntegrationTests : IClassFixture<SqlServerLocalDbFact
         });
         var roleBId = (await roleBResp.Content.ReadFromJsonAsync<ApiResponse<RoleDetailDto>>(JsonOptions))!.Data!.Id;
 
-        using (var scope = isolatedFactory.Services.CreateScope())
+        using (var scope = _factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var userManager = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<Taboor_Domain.Entities.ApplicationUser>>();
@@ -252,8 +244,8 @@ public class SqlServerRolesIntegrationTests : IClassFixture<SqlServerLocalDbFact
             await db.SaveChangesAsync();
         }
 
-        using var clientA = await isolatedFactory.CreateClientForEmailAsync("peera@taboor.test");
-        using var clientB = await isolatedFactory.CreateClientForEmailAsync("peerb@taboor.test");
+        using var clientA = await _factory.CreateClientForEmailAsync("peera@taboor.test");
+        using var clientB = await _factory.CreateClientForEmailAsync("peerb@taboor.test");
 
         // Admin A tries to strip ManagePermissions from Admin B while Admin B simultaneously strips it from Admin A
         var taskA = clientA.PutAsJsonAsync($"/api/platform/roles/{roleBId}/permissions", new

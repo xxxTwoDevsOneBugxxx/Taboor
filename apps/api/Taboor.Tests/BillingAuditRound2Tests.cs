@@ -37,10 +37,11 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard3")]
+[Trait("RequiresSqlServer", "true")]
 public sealed class BillingAuditRound2Tests : IAsyncLifetime
 {
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(3);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();
@@ -917,8 +918,10 @@ public sealed class BillingAuditRound2Tests : IAsyncLifetime
         const string PreHardeningMigrationId = "20261217153644_AddBillingBatch03RemediationPhase11";
         const string HardeningMigrationId = "20261217163122_AddBillingBatch01RefundIntegrityHardeningPhase11";
 
-        var builderClean = new SqlConnectionStringBuilder($"Server=(localdb)\\MSSQLLocalDB;Database=Taboor_CNPreClean_{Guid.NewGuid():N};Trusted_Connection=True;TrustServerCertificate=True");
-        var builderDup = new SqlConnectionStringBuilder($"Server=(localdb)\\MSSQLLocalDB;Database=Taboor_CNPreDup_{Guid.NewGuid():N};Trusted_Connection=True;TrustServerCertificate=True");
+        var builderClean = new SqlConnectionStringBuilder(
+            SqlServerTestcontainerFixture.BuildConnectionString($"Taboor_CNPreClean_{Guid.NewGuid():N}", multipleActiveResultSets: false));
+        var builderDup = new SqlConnectionStringBuilder(
+            SqlServerTestcontainerFixture.BuildConnectionString($"Taboor_CNPreDup_{Guid.NewGuid():N}", multipleActiveResultSets: false));
 
         try
         {
