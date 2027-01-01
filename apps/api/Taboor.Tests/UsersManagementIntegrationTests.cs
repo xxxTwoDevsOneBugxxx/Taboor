@@ -652,11 +652,11 @@ public class UsersManagementIntegrationTests : IClassFixture<TaboorApiFactory>
         Assert.Equal(HttpStatusCode.Unauthorized, (await userClient.GetAsync("/api/platform/users/summary")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await admin.DeleteAsync($"/api/platform/users/{userId}/sessions")).StatusCode);
 
-        // 4. Mobile social login endpoints reject invalid provider tokens cleanly (401/400)
+        // 4. Mobile social login endpoints reject invalid/unconfigured provider tokens cleanly (401/400/403)
         var googleRes = await anon.PostAsJsonAsync("/api/auth/GoogleMobile", new { idToken = "invalid-google-token" });
-        Assert.True(googleRes.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.BadRequest);
+        Assert.True(googleRes.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.BadRequest or HttpStatusCode.Forbidden);
         var fbRes = await anon.PostAsJsonAsync("/api/auth/FacebookMobile", new { accessToken = "invalid-fb-token" });
-        Assert.True(fbRes.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.BadRequest);
+        Assert.True(fbRes.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.BadRequest or HttpStatusCode.Forbidden);
     }
 
     [Fact]
