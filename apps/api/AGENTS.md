@@ -37,4 +37,4 @@ All development in `apps/api` must strictly follow the root guidelines defined i
   dotnet restore apps/api/Taboor.slnx --force-evaluate
   ```
   Then re-run `pwsh ./apps/api/scripts/Verify.ps1` and commit all updated `packages.lock.json` files (one per project: `Taboor_Domain`, `Taboor_Application`, `Taboor_Infrastructure`, `Taboor_API`, `Taboor_Seeder`, `Taboor.Tests`).
-* **CI workflow:** `.github/workflows/verify-api.yml` runs `./apps/api/scripts/Verify.ps1 -IncludeSqlServer` (full suite incl. 4-shard SQL Server Testcontainers) on pull requests and pushes to `main` using `ubuntu-latest`. Production deployment remains separate in `.github/workflows/deploy-api.yml`.
+* **CI workflow:** `.github/workflows/verify-api.yml` runs `./apps/api/scripts/Verify.ps1 -IncludeSqlServer` (full suite incl. 4-shard SQL Server Testcontainers) and a parallel `secret-scan` job (`gitleaks` with `.gitleaks.toml`) on pull requests and pushes to `main` using `ubuntu-latest`. Production deployment remains separate in `.github/workflows/deploy-api.yml`.

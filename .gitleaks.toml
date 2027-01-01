@@ -1,0 +1,27 @@
+title = "Taboor Secret Scanning Policy"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "taboor-paymob-live-key"
+description = "Paymob live secret or public key"
+regex = '''egy_(?:sk|pk)_live_[A-Za-z0-9]{16,}'''
+keywords = ["egy_sk_live_", "egy_pk_live_"]
+
+[[rules]]
+id = "taboor-sql-connection-password"
+description = "SQL Server connection string with hardcoded password"
+regex = '''(?i)(?:Server|Data Source)\s*=[^;"'\r\n]+;[^"'\r\n]*(?:Password|Pwd)\s*=\s*(?!YOUR_)[^;"'\r\n]{6,}'''
+keywords = ["password=", "pwd="]
+
+[allowlist]
+description = "Allow test fixtures, lockfiles, and YOUR_* placeholders"
+paths = [
+    '''apps/api/Taboor\.Tests/.*''',
+    '''packages\.lock\.json$''',
+    '''pnpm-lock\.yaml$''',
+]
+regexes = [
+    '''YOUR_[A-Z0-9_]+''',
+]
