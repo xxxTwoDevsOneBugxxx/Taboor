@@ -1,0 +1,18 @@
+name: Verify API
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: apps/api/global.json
+      - name: Run API verification
+        shell: pwsh
+        run: ./apps/api/scripts/Verify.ps1 -IncludeSqlServer
