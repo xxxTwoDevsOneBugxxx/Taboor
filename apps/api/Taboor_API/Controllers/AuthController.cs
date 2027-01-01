@@ -426,7 +426,7 @@ public class AuthController : ControllerBase
             return Redirect($"{returnUrl}?error=external_login_failed");
         }
 
-        var separator = returnUrl!.Contains("?") ? "&" : "?";
+        var separator = returnUrl!.Contains('?') ? "&" : "?";
         var url = $"{returnUrl}{separator}email={Uri.EscapeDataString(result.Email)}&isNewUser={result.IsNewUser.ToString().ToLower()}";
         if (!string.IsNullOrEmpty(result.Token))
         {

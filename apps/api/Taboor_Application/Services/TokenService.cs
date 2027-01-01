@@ -52,8 +52,7 @@ public class TokenService : ITokenService
     {
         try
         {
-            if (user == null)
-                throw new ArgumentNullException(nameof(user));
+            ArgumentNullException.ThrowIfNull(user);
 
             var jwtKey = _config["JWT:Key"];
             var jwtAudience = _config["JWT:Audience"];
@@ -182,8 +181,8 @@ public class TokenService : ITokenService
         }
 
         var headerAlg = jwtSecurityToken.Header.Alg;
-        var isValidAlg = headerAlg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase)
-                      || headerAlg.Equals("HS256", StringComparison.InvariantCultureIgnoreCase);
+        var isValidAlg = headerAlg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.OrdinalIgnoreCase)
+                      || headerAlg.Equals("HS256", StringComparison.OrdinalIgnoreCase);
 
         if (!isValidAlg)
         {

@@ -9,13 +9,15 @@ public sealed record SlaTargetMinutes(int FirstResponseMinutes, int ResolutionMi
 
 public static class SupportSlaCalculator
 {
+    private static readonly JsonSerializerOptions WebJsonOptions = new(JsonSerializerDefaults.Web);
+
     public static SlaTargetMinutes GetTargets(TicketPriority priority, string slaTargetsJson)
     {
         try
         {
             var dict = JsonSerializer.Deserialize<Dictionary<string, SlaTargetMinutes>>(
                 slaTargetsJson,
-                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                WebJsonOptions);
             if (dict != null && dict.TryGetValue(priority.ToString(), out var target))
             {
                 return new SlaTargetMinutes(
@@ -156,7 +158,7 @@ public static class SupportSlaCalculator
         {
             var dict = JsonSerializer.Deserialize<Dictionary<string, SupportWorkingDaySchedule>>(
                 json,
-                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                WebJsonOptions);
             if (dict != null && dict.Count > 0)
             {
                 return new Dictionary<string, SupportWorkingDaySchedule>(dict, StringComparer.OrdinalIgnoreCase);

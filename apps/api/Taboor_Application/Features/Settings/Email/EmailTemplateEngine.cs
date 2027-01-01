@@ -561,7 +561,7 @@ public sealed partial class EmailTemplateEngine(
     {
         if (string.IsNullOrWhiteSpace(url)) return false;
         var trimmed = url.Trim();
-        if (trimmed.StartsWith("/", StringComparison.Ordinal) && !trimmed.StartsWith("//", StringComparison.Ordinal))
+        if (trimmed.StartsWith('/') && !trimmed.StartsWith("//", StringComparison.Ordinal))
         {
             return true;
         }

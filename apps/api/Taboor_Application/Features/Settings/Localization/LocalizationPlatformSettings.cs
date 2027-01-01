@@ -154,7 +154,7 @@ public sealed record LocalizationPlatformSettings(
             return platDef;
         }
 
-        return EnabledLanguages.FirstOrDefault() ?? LocalizationSettingsDefaults.DefaultLanguage;
+        return EnabledLanguages.Count > 0 ? EnabledLanguages[0] : LocalizationSettingsDefaults.DefaultLanguage;
     }
 }
 
