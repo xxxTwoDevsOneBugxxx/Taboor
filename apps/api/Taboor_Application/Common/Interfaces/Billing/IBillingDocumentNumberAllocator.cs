@@ -1,4 +1,3 @@
-using Taboor_Application.Common.Interfaces.Billing;
 using Taboor_Domain.Entities.Billing;
 
 namespace Taboor_Application.Common.Interfaces.Billing;

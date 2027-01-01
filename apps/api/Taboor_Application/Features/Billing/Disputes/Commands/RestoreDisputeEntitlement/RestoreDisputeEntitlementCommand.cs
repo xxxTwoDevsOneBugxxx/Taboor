@@ -9,7 +9,6 @@ using Taboor_Application.Features.Billing.Disputes.DTOs;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
-using Taboor_Domain.Entities.Billing;
 
 namespace Taboor_Application.Features.Billing.Disputes.Commands.RestoreDisputeEntitlement;
 

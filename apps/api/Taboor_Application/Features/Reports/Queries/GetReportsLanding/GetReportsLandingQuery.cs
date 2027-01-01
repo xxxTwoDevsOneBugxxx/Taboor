@@ -6,9 +6,9 @@ using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.Reports.Common;
 using Taboor_Application.Features.Reports.DTOs;
+using Taboor_Application.Features.Reports.Queries.GetCommercialReport;
 using Taboor_Application.Features.Settings.Localization;
 using Taboor_Application.Features.Settings.Services;
-using Taboor_Application.Features.Reports.Queries.GetCommercialReport;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Reports.Queries.GetReportsLanding;

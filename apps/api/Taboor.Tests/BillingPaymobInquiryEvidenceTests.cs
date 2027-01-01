@@ -8,7 +8,6 @@ using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces.Billing;
 using Taboor_Application.Features.Billing.Invoices.Commands.CreateDraftInvoice;
 using Taboor_Application.Features.Billing.Invoices.Commands.IssueInvoice;
-using Taboor_Application.Features.Billing.Invoices.DTOs;
 using Taboor_Application.Features.Billing.Payments.Commands.InitiateBillingPayment;
 using Taboor_Application.Features.Billing.Payments.Commands.VerifyBillingPayment;
 using Taboor_Domain.Entities;
@@ -171,9 +170,14 @@ public sealed class BillingPaymobInquiryEvidenceTests : IAsyncLifetime
     {
         var root = new JsonObject
         {
-            ["id"] = 998877, ["success"] = true, ["pending"] = false,
-            ["is_voided"] = false, ["is_refunded"] = false,
-            ["amount_cents"] = 50000, ["currency"] = "EGP", ["is_live"] = false,
+            ["id"] = 998877,
+            ["success"] = true,
+            ["pending"] = false,
+            ["is_voided"] = false,
+            ["is_refunded"] = false,
+            ["amount_cents"] = 50000,
+            ["currency"] = "EGP",
+            ["is_live"] = false,
             ["integration_id"] = 6052506,
             ["order"] = new JsonObject { ["id"] = 778899, ["merchant_order_id"] = paymentId.ToString("N") }
         };

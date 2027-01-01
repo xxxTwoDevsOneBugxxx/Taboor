@@ -1,10 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore.Query;
 using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore.Query;
 
-namespace Taboor_Domain.Specifications
+namespace Taboor_Domain.Specifications;
+
+public class BaseSpecification<T> : ISpecification<T> where T : class
 {
-  public class BaseSpecification<T> : ISpecification<T> where T : class
-  {
     public Expression<Func<T, bool>>? Criteria { get; private set; }
 
     public List<Func<IQueryable<T>, IIncludableQueryable<T, object>>> IncludeExpressions { get; } = new();
@@ -36,12 +36,11 @@ namespace Taboor_Domain.Specifications
 
     protected void ApplyPaging(int skip, int take)
     {
-      Skip = skip;
-      Take = take;
-      IsPagingEnabled = true;
+        Skip = skip;
+        Take = take;
+        IsPagingEnabled = true;
     }
 
     protected void ApplyNoTracking()
       => AsNoTracking = true;
-  }
 }

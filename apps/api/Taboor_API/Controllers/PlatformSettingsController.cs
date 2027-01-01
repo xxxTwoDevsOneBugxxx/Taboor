@@ -10,8 +10,8 @@ using Taboor_Application.Features.Settings.General;
 using Taboor_Application.Features.Settings.Notifications;
 using Taboor_Application.Features.Settings.Queries.GetAuthenticationSettingsStatus;
 using Taboor_Application.Features.Settings.Queries.GetNotificationSettingsStatus;
-using Taboor_Application.Features.Settings.Queries.GetPlatformSettingsOverview;
 using Taboor_Application.Features.Settings.Queries.GetPlatformSettingSection;
+using Taboor_Application.Features.Settings.Queries.GetPlatformSettingsOverview;
 using Taboor_Application.Features.Settings.Queries.GetPublicPlatformConfig;
 using Taboor_Application.Features.Settings.Services;
 

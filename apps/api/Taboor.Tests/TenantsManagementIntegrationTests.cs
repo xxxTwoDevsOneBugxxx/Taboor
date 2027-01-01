@@ -11,7 +11,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Taboor.Tests.TestInfrastructure;
 using Taboor_Application.Common;
 using Taboor_Application.Common.Constants;
-using Taboor_Application.Common.Models;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Branches.Commands.CreateBranch;
 using Taboor_Application.Features.Branches.DTOs;
@@ -23,7 +22,6 @@ using Taboor_Application.Features.Tenants.Queries.GetTenantActivity;
 using Taboor_Application.Features.Tenants.Queries.GetTenantPermanentDeleteEligibility;
 using Taboor_Application.Features.Tenants.Requests;
 using Taboor_Application.Features.Users.Commands.AcceptInvitation;
-using Taboor_Application.Features.Users.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using Taboor_Infrastructure.DB;
@@ -656,9 +654,13 @@ public class TenantsManagementIntegrationTests : IClassFixture<TaboorApiFactory>
             var pEmail = $"plain-{Guid.NewGuid():N}@taboor.com";
             plainUser = new ApplicationUser
             {
-                UserName = pEmail, Email = pEmail, FullName = "Plain User",
+                UserName = pEmail,
+                Email = pEmail,
+                FullName = "Plain User",
                 PhoneNumber = $"010{Random.Shared.Next(10000000, 99999999)}",
-                EmailConfirmed = true, IsActivated = true, CreatedAt = DateTime.UtcNow
+                EmailConfirmed = true,
+                IsActivated = true,
+                CreatedAt = DateTime.UtcNow
             };
             Assert.True((await um.CreateAsync(plainUser, "User@12345")).Succeeded);
         }

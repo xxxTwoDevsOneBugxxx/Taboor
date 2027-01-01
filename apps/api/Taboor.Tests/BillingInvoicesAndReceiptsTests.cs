@@ -21,7 +21,6 @@ using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Billing;
 using Taboor_Infrastructure.DB;
-using Taboor_Infrastructure.Services.Billing;
 using Xunit;
 
 namespace Taboor.Tests;

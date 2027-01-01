@@ -8,7 +8,6 @@ using Taboor_Application.Features.Settings.DTOs;
 using Taboor_Application.Features.Settings.Registry;
 using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Resources;
-using Taboor_Application.ServiceInterfaces;
 
 namespace Taboor_Application.Features.Settings.Commands.ResetPlatformSettingSection;
 

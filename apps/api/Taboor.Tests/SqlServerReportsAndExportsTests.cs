@@ -4,18 +4,13 @@ using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Taboor.Tests.TestInfrastructure;
-using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
-using Taboor_Application.Features.Exports.Commands;
 using Taboor_Application.Features.Exports.Common;
 using Taboor_Application.Features.Reports.Common;
 using Taboor_Application.Features.Reports.Queries.GetTenantsReport;
 using Taboor_Application.Features.Reports.Queries.GetUsersReport;
 using Taboor_Domain.Entities;
 using Taboor_Infrastructure.DB;
-using Taboor_Infrastructure.Services.Exports;
 using Xunit;
 using Xunit.Abstractions;
 

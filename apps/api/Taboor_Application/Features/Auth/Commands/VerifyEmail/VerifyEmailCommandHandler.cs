@@ -17,7 +17,7 @@ namespace Taboor_Application.Features.Auth.Commands.VerifyEmail;
 public class VerifyEmailCommandHandler(
     IApplicationDbContext context,
     IPlatformSettingsService? platformSettingsService = null,
-    IStringLocalizer<SettingsResources>? settingsLocalizer = null) 
+    IStringLocalizer<SettingsResources>? settingsLocalizer = null)
     : IRequestHandler<VerifyEmailCommand>
 {
     public async Task Handle(VerifyEmailCommand request, CancellationToken cancellationToken)

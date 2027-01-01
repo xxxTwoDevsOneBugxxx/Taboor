@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -8,9 +7,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
-using Taboor.Tests.TestInfrastructure;
 using Taboor_Application.Common;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
@@ -25,7 +22,6 @@ using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Billing;
 using Taboor_Infrastructure.DB;
-using Taboor_Infrastructure.Services;
 using Taboor_Infrastructure.Services.Billing;
 using Xunit;
 

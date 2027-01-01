@@ -73,16 +73,16 @@ public sealed class BillingPaymobConfigurationTests
         string? apiKey = "api_test_local",
         string? secretKey = "sk_test_local",
         string? hmacSecret = "hmac_test_local") => new()
-    {
-        Environment = environment,
-        MerchantId = merchantId,
-        IntegrationId = integrationId,
-        IframeId = iframeId,
-        PublicKey = publicKey,
-        ApiKey = apiKey,
-        SecretKey = secretKey,
-        HmacSecret = hmacSecret
-    };
+        {
+            Environment = environment,
+            MerchantId = merchantId,
+            IntegrationId = integrationId,
+            IframeId = iframeId,
+            PublicKey = publicKey,
+            ApiKey = apiKey,
+            SecretKey = secretKey,
+            HmacSecret = hmacSecret
+        };
 
     private static string SignWebhookPayload(string rawJson, string hmacSecret)
     {

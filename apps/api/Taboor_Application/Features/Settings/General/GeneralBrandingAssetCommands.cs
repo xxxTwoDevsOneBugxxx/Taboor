@@ -5,7 +5,6 @@ using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Resources;
-using Taboor_Application.ServiceInterfaces;
 
 namespace Taboor_Application.Features.Settings.General;
 

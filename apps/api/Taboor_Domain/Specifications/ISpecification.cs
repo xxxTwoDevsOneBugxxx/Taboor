@@ -1,10 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore.Query;
 using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore.Query;
 
-namespace Taboor_Domain.Specifications
+namespace Taboor_Domain.Specifications;
+
+public interface ISpecification<T> where T : class
 {
-  public interface ISpecification<T> where T : class
-  {
     Expression<Func<T, bool>>? Criteria { get; }
     List<Func<IQueryable<T>, IIncludableQueryable<T, object>>> IncludeExpressions { get; }
 
@@ -16,5 +16,4 @@ namespace Taboor_Domain.Specifications
     bool IsPagingEnabled { get; }
 
     bool AsNoTracking { get; }
-  }
 }

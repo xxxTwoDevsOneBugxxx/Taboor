@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
-using Taboor_Application.Common.Models;
 using Taboor_Application.Features.Support.Commands;
 using Taboor_Application.Features.Support.Common;
 using Taboor_Application.Features.Support.DTOs;

@@ -29,7 +29,7 @@ public class SendVerificationCodeCommandHandler(
     IEmailTemplateService emailTemplateService,
     IPlatformSettingsService? platformSettingsService = null,
     IStringLocalizer<SettingsResources>? settingsLocalizer = null,
-    IEmailManagementService? emailManagementService = null) 
+    IEmailManagementService? emailManagementService = null)
     : IRequestHandler<SendVerificationCodeCommand>
 {
     public async Task Handle(SendVerificationCodeCommand request, CancellationToken cancellationToken)

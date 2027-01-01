@@ -19,7 +19,6 @@ using Taboor_Application.Features.Settings.Maintenance;
 using Taboor_Application.Features.Settings.MobileApp;
 using Taboor_Application.Features.Settings.Notifications;
 using Taboor_Application.Features.Support.Common;
-using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Notifications;
 using Taboor_Domain.Entities.Settings;

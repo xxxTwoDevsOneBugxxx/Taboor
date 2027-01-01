@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Taboor.Tests.TestInfrastructure;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Billing.Common;
 using Taboor_Domain.Entities;

@@ -1,11 +1,10 @@
-namespace Taboor_Domain.Entities
+namespace Taboor_Domain.Entities;
+
+/// <summary>
+/// Represents the purpose of an OTP code.
+/// </summary>
+public enum OtpPurpose
 {
-    /// <summary>
-    /// Represents the purpose of an OTP code.
-    /// </summary>
-    public enum OtpPurpose
-    {
-        EmailVerification = 1,
-        PasswordReset = 2
-    }
+    EmailVerification = 1,
+    PasswordReset = 2
 }

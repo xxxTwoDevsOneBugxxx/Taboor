@@ -1,15 +1,10 @@
 using System.Globalization;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Exports.Commands;
 using Taboor_Application.Features.Exports.Common;
 using Taboor_Application.Features.Exports.DTOs;
-using Taboor_Application.Features.History.Registry;
-using Taboor_Application.Features.Reports.Common;
-using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Exports.Queries;

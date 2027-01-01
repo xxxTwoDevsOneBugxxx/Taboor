@@ -11,7 +11,6 @@ using Taboor_Application.Common;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Settings.Legal;
 using Taboor_Domain.Entities;
-using Taboor_Domain.Entities.Settings;
 using Xunit;
 
 namespace Taboor.Tests;

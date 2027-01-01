@@ -14,7 +14,6 @@ using Taboor_Application.Features.Settings.General;
 using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Resources;
 using Taboor_Application.ServiceInterfaces;
-using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Settings;
 
 namespace Taboor_Application.Features.Settings.Email;

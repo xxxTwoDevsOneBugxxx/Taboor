@@ -8,7 +8,7 @@ namespace Taboor_Application.Features.Auth.Commands.LogoutWeb;
 /// <summary>
 /// Handler for web logout, revoking refresh token by hash without requiring access token or claims.
 /// </summary>
-public class LogoutWebCommandHandler(IApplicationDbContext context) 
+public class LogoutWebCommandHandler(IApplicationDbContext context)
     : IRequestHandler<LogoutWebCommand>
 {
     public async Task Handle(LogoutWebCommand request, CancellationToken cancellationToken)

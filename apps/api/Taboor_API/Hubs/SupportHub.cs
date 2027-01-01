@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Support.Common;
-using Taboor_Domain.Entities.Support;
 
 namespace Taboor_API.Hubs;
 

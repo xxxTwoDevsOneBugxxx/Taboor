@@ -7,7 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Taboor.Tests.TestInfrastructure;
 using Taboor_Application.Common;
 using Taboor_Application.Common.Constants;
-using Taboor_Application.Common.Models;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Roles.DTOs;
 using Taboor_Domain.Entities;

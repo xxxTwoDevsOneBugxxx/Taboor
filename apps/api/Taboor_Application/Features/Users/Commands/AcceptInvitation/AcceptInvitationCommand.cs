@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
-using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Settings.Security;
 using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Features.Tenants.Common;

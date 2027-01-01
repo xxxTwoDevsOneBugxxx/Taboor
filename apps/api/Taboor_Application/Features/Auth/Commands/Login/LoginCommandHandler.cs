@@ -28,7 +28,7 @@ public class LoginCommandHandler(
     IAuthenticationPolicyService? authenticationPolicyService = null,
     IStringLocalizer<SettingsResources>? settingsLocalizer = null,
     ISecurityRuntimeService? securityRuntimeService = null,
-    IAuditLogService? auditLogService = null) 
+    IAuditLogService? auditLogService = null)
     : IRequestHandler<LoginCommand, LoginResponseDto>
 {
     public async Task<LoginResponseDto> Handle(LoginCommand request, CancellationToken cancellationToken)

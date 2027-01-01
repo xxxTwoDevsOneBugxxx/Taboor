@@ -195,7 +195,7 @@ public class BillingPaymentEngineIntegrationTests : IAsyncLifetime
             var processor = scope.ServiceProvider.GetRequiredService<IPaymentConfirmationProcessor>();
             return await processor.ConfirmPaymentAsync(CompletePaymobEvidence(
                 paymentId, 750m, "887701", "887702") with
-                { ExternalAttemptId = $"ATT-{idx}", Source = "ConcurrencyTest" });
+            { ExternalAttemptId = $"ATT-{idx}", Source = "ConcurrencyTest" });
         });
 
         var results = await Task.WhenAll(tasks);

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -10,7 +11,6 @@ using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using Taboor_Infrastructure.DB;
 using Taboor_Infrastructure.Services;
-using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace Taboor.Tests;

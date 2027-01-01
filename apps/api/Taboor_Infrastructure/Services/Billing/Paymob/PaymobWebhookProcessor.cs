@@ -129,214 +129,214 @@ public sealed class PaymobWebhookProcessor(
             try
             {
 
-            var existingEvent = await context.WebhookEventLogs
-                .FirstOrDefaultAsync(
-                    w => w.ProviderKey == "paymob"
-                        && w.Environment == environment
-                        && w.ExternalEventId == externalEventId,
-                    ct);
+                var existingEvent = await context.WebhookEventLogs
+                    .FirstOrDefaultAsync(
+                        w => w.ProviderKey == "paymob"
+                            && w.Environment == environment
+                            && w.ExternalEventId == externalEventId,
+                        ct);
 
-            if (existingEvent is not null && !MatchesStoredPayloadHash(existingEvent.PayloadHash, rawPayloadHash, canonicalPayloadHash))
-            {
-                await RecordPayloadConflictAsync(existingEvent, environment, externalEventId, canonicalPayloadHash, ct);
-                throw AppException.Conflict("Webhook event identity is already associated with a different payload.");
-            }
-
-            if (existingEvent is not null && existingEvent.Status == WebhookProcessingStatus.Processed)
-            {
-                return new PaymobWebhookProcessResult(
-                    Duplicate: true,
-                    Status: "DuplicateIgnored",
-                    PaymentId: existingEvent.RelatedPaymentId ?? payment?.Id,
-                    Message: "Duplicate webhook ignored idempotently.");
-            }
-
-            var summary = JsonSerializer.Serialize(new
-            {
-                type = eventType,
-                txId,
-                orderId,
-                merchantOrderId,
-                success,
-                pending,
-                isVoided,
-                isRefunded,
-                environment = environment.ToString()
-            });
-
-            webhookLog = existingEvent ?? WebhookEventLog.CreateReceived(
-                providerKey: "paymob",
-                environment: environment,
-                externalEventId: externalEventId,
-                eventType: eventType,
-                payloadHash: canonicalPayloadHash,
-                sanitizedPayloadSummary: summary,
-                externalTransactionId: txId,
-                externalOrderId: orderId);
-
-            if (existingEvent is null)
-            {
-                context.WebhookEventLogs.Add(webhookLog);
-                try
+                if (existingEvent is not null && !MatchesStoredPayloadHash(existingEvent.PayloadHash, rawPayloadHash, canonicalPayloadHash))
                 {
-                    await context.SaveChangesAsync(ct);
+                    await RecordPayloadConflictAsync(existingEvent, environment, externalEventId, canonicalPayloadHash, ct);
+                    throw AppException.Conflict("Webhook event identity is already associated with a different payload.");
                 }
-                catch (DbUpdateException ex) when (BillingSqlExceptionClassifier.IsUniqueConstraintViolation(
-                    ex, "UX_WebhookEventLogs_Provider_Env_ExternalEventId"))
+
+                if (existingEvent is not null && existingEvent.Status == WebhookProcessingStatus.Processed)
                 {
-                    return await ResolveConcurrentEventAsync(
-                        environment, externalEventId, rawPayloadHash, canonicalPayloadHash, payment?.Id, ct);
+                    return new PaymobWebhookProcessResult(
+                        Duplicate: true,
+                        Status: "DuplicateIgnored",
+                        PaymentId: existingEvent.RelatedPaymentId ?? payment?.Id,
+                        Message: "Duplicate webhook ignored idempotently.");
                 }
-            }
 
-            if (payment is null)
-            {
-                webhookLog.MarkFailed("No matching internal payment found for webhook.");
-                await context.SaveChangesAsync(ct);
-                throw AppException.Conflict("No matching payment found; retry webhook delivery.");
-            }
-
-            if (string.IsNullOrWhiteSpace(txId) || string.IsNullOrWhiteSpace(orderId) || !hasIsLive)
-            {
-                webhookLog.MarkFailed("Webhook missing required transaction, order, or environment fields.", payment.Id);
-                await context.SaveChangesAsync(ct);
-                throw AppException.Validation(new Dictionary<string, string[]>
+                var summary = JsonSerializer.Serialize(new
                 {
-                    ["obj"] = ["Webhook payload missing required binding fields (id, order.id, is_live)."]
+                    type = eventType,
+                    txId,
+                    orderId,
+                    merchantOrderId,
+                    success,
+                    pending,
+                    isVoided,
+                    isRefunded,
+                    environment = environment.ToString()
                 });
-            }
 
-            var webhookEnvironment = isLive ? BillingEnvironment.Live : BillingEnvironment.Test;
-            if (payment.Environment != environment || payment.Environment != webhookEnvironment)
-            {
-                webhookLog.MarkFailed("Environment mismatch between webhook and payment.", payment.Id);
-                await context.SaveChangesAsync(ct);
-                throw AppException.Conflict("Webhook environment mismatch.");
-            }
+                webhookLog = existingEvent ?? WebhookEventLog.CreateReceived(
+                    providerKey: "paymob",
+                    environment: environment,
+                    externalEventId: externalEventId,
+                    eventType: eventType,
+                    payloadHash: canonicalPayloadHash,
+                    sanitizedPayloadSummary: summary,
+                    externalTransactionId: txId,
+                    externalOrderId: orderId);
 
-            if (string.IsNullOrWhiteSpace(gateway.IntegrationId)
-                || string.IsNullOrWhiteSpace(integrationId)
-                || !string.Equals(integrationId, gateway.IntegrationId, StringComparison.Ordinal))
-            {
-                webhookLog.MarkFailed("IntegrationId missing or mismatch between webhook and gateway.", payment.Id);
-                await context.SaveChangesAsync(ct);
-                throw AppException.Conflict("Webhook integration ID mismatch.");
-            }
-
-            if (!string.IsNullOrWhiteSpace(merchantOrderId))
-            {
-                var matchesMerchantOrder =
-                    (Guid.TryParseExact(merchantOrderId, "N", out var moGuid) || Guid.TryParse(merchantOrderId, out moGuid))
-                    && moGuid == payment.Id;
-                if (!matchesMerchantOrder)
+                if (existingEvent is null)
                 {
-                    webhookLog.MarkFailed("MerchantOrderId mismatch between webhook and payment.", payment.Id);
+                    context.WebhookEventLogs.Add(webhookLog);
+                    try
+                    {
+                        await context.SaveChangesAsync(ct);
+                    }
+                    catch (DbUpdateException ex) when (BillingSqlExceptionClassifier.IsUniqueConstraintViolation(
+                        ex, "UX_WebhookEventLogs_Provider_Env_ExternalEventId"))
+                    {
+                        return await ResolveConcurrentEventAsync(
+                            environment, externalEventId, rawPayloadHash, canonicalPayloadHash, payment?.Id, ct);
+                    }
+                }
+
+                if (payment is null)
+                {
+                    webhookLog.MarkFailed("No matching internal payment found for webhook.");
                     await context.SaveChangesAsync(ct);
-                    throw AppException.Conflict("Webhook merchant order ID mismatch.");
+                    throw AppException.Conflict("No matching payment found; retry webhook delivery.");
                 }
-            }
 
-            if (!string.IsNullOrWhiteSpace(payment.ExternalOrderId))
-            {
-                if (!string.Equals(payment.ExternalOrderId, orderId, StringComparison.Ordinal))
+                if (string.IsNullOrWhiteSpace(txId) || string.IsNullOrWhiteSpace(orderId) || !hasIsLive)
                 {
-                    webhookLog.MarkFailed("OrderId mismatch between webhook and payment.", payment.Id);
+                    webhookLog.MarkFailed("Webhook missing required transaction, order, or environment fields.", payment.Id);
                     await context.SaveChangesAsync(ct);
-                    throw AppException.Conflict("Webhook order ID mismatch.");
+                    throw AppException.Validation(new Dictionary<string, string[]>
+                    {
+                        ["obj"] = ["Webhook payload missing required binding fields (id, order.id, is_live)."]
+                    });
                 }
-            }
-            else if (string.IsNullOrWhiteSpace(merchantOrderId))
-            {
-                webhookLog.MarkFailed("Payment has no persisted ExternalOrderId and webhook lacks merchant_order_id binding.", payment.Id);
-                await context.SaveChangesAsync(ct);
-                throw AppException.Conflict("Webhook missing order binding.");
-            }
-            else
-            {
-                // Fail closed if the webhook's order.id is already bound to a different payment in this gateway/environment.
-                var orderOwnedByAnotherPayment = await context.BillingPayments
-                    .AsNoTracking()
-                    .AnyAsync(
-                        p => p.GatewayKey == "paymob"
-                            && p.Environment == environment
-                            && p.ExternalOrderId == orderId
-                            && p.Id != payment.Id,
-                        ct);
 
-                if (orderOwnedByAnotherPayment)
+                var webhookEnvironment = isLive ? BillingEnvironment.Live : BillingEnvironment.Test;
+                if (payment.Environment != environment || payment.Environment != webhookEnvironment)
                 {
-                    webhookLog.MarkFailed("OrderId is already bound to a different payment.", payment.Id);
+                    webhookLog.MarkFailed("Environment mismatch between webhook and payment.", payment.Id);
                     await context.SaveChangesAsync(ct);
-                    throw AppException.Conflict("Webhook order ID is already bound to a different payment.");
+                    throw AppException.Conflict("Webhook environment mismatch.");
                 }
-            }
 
-            decimal? amount = obj.TryGetProperty("amount_cents", out var amtEl) && amtEl.TryGetInt64(out var cents)
-                ? BillingMoney.Round(cents / 100m)
-                : null;
-            var currency = obj.TryGetProperty("currency", out var curEl) ? curEl.GetString() : null;
-
-            if (!amount.HasValue || amount.Value <= 0m || string.IsNullOrWhiteSpace(currency)
-                || amount.Value != payment.Amount
-                || !string.Equals(currency, payment.Currency, StringComparison.OrdinalIgnoreCase))
-            {
-                webhookLog.MarkFailed("Amount or currency mismatch between webhook and payment.", payment.Id);
-                await context.SaveChangesAsync(ct);
-                throw AppException.Conflict("Webhook amount or currency mismatch.");
-            }
-
-            try
-            {
-                if (pending)
+                if (string.IsNullOrWhiteSpace(gateway.IntegrationId)
+                    || string.IsNullOrWhiteSpace(integrationId)
+                    || !string.Equals(integrationId, gateway.IntegrationId, StringComparison.Ordinal))
                 {
-                    await confirmationProcessor.RecordNonSuccessOutcomeAsync(
-                        new PaymentOutcomeRequest(
-                            PaymentId: payment.Id,
-                            AttemptOutcome: PaymentAttemptStatus.Pending,
-                            ExternalAttemptId: txId),
-                        ct);
+                    webhookLog.MarkFailed("IntegrationId missing or mismatch between webhook and gateway.", payment.Id);
+                    await context.SaveChangesAsync(ct);
+                    throw AppException.Conflict("Webhook integration ID mismatch.");
                 }
-                else if (success && !isVoided && !isRefunded)
+
+                if (!string.IsNullOrWhiteSpace(merchantOrderId))
                 {
-                    await confirmationProcessor.ConfirmPaymentAsync(
-                        new PaymentConfirmationRequest(
-                            PaymentId: payment.Id,
-                            ExternalPaymentId: txId,
-                            ExternalOrderId: orderId,
-                            VerifiedAmount: amount,
-                            VerifiedCurrency: currency,
-                            PaidAtUtc: DateTime.UtcNow,
-                            ExternalAttemptId: txId,
-                            Source: "PaymobWebhook",
-                            VerifiedMerchantOrderId: merchantOrderId,
-                            VerifiedEnvironment: webhookEnvironment,
-                            VerifiedIntegrationId: integrationId,
-                            VerifiedOutcome: PaymentAttemptStatus.Succeeded),
-                        ct);
+                    var matchesMerchantOrder =
+                        (Guid.TryParseExact(merchantOrderId, "N", out var moGuid) || Guid.TryParse(merchantOrderId, out moGuid))
+                        && moGuid == payment.Id;
+                    if (!matchesMerchantOrder)
+                    {
+                        webhookLog.MarkFailed("MerchantOrderId mismatch between webhook and payment.", payment.Id);
+                        await context.SaveChangesAsync(ct);
+                        throw AppException.Conflict("Webhook merchant order ID mismatch.");
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(payment.ExternalOrderId))
+                {
+                    if (!string.Equals(payment.ExternalOrderId, orderId, StringComparison.Ordinal))
+                    {
+                        webhookLog.MarkFailed("OrderId mismatch between webhook and payment.", payment.Id);
+                        await context.SaveChangesAsync(ct);
+                        throw AppException.Conflict("Webhook order ID mismatch.");
+                    }
+                }
+                else if (string.IsNullOrWhiteSpace(merchantOrderId))
+                {
+                    webhookLog.MarkFailed("Payment has no persisted ExternalOrderId and webhook lacks merchant_order_id binding.", payment.Id);
+                    await context.SaveChangesAsync(ct);
+                    throw AppException.Conflict("Webhook missing order binding.");
                 }
                 else
                 {
-                    await confirmationProcessor.RecordNonSuccessOutcomeAsync(
-                        new PaymentOutcomeRequest(
-                            PaymentId: payment.Id,
-                            AttemptOutcome: PaymentAttemptStatus.Failed,
-                            ExternalAttemptId: txId,
-                            FailureCode: isVoided ? "VOIDED" : isRefunded ? "REFUNDED" : "DECLINED",
-                            FailureMessageSafe: "Paymob reported transaction as unsuccessful."),
-                        ct);
+                    // Fail closed if the webhook's order.id is already bound to a different payment in this gateway/environment.
+                    var orderOwnedByAnotherPayment = await context.BillingPayments
+                        .AsNoTracking()
+                        .AnyAsync(
+                            p => p.GatewayKey == "paymob"
+                                && p.Environment == environment
+                                && p.ExternalOrderId == orderId
+                                && p.Id != payment.Id,
+                            ct);
+
+                    if (orderOwnedByAnotherPayment)
+                    {
+                        webhookLog.MarkFailed("OrderId is already bound to a different payment.", payment.Id);
+                        await context.SaveChangesAsync(ct);
+                        throw AppException.Conflict("Webhook order ID is already bound to a different payment.");
+                    }
                 }
 
-                webhookLog.MarkProcessed(payment.Id, txId, orderId);
-                await context.SaveChangesAsync(ct);
+                decimal? amount = obj.TryGetProperty("amount_cents", out var amtEl) && amtEl.TryGetInt64(out var cents)
+                    ? BillingMoney.Round(cents / 100m)
+                    : null;
+                var currency = obj.TryGetProperty("currency", out var curEl) ? curEl.GetString() : null;
 
-                return new PaymobWebhookProcessResult(false, "Processed", payment.Id, "Webhook processed.");
-            }
-            catch (Exception ex) when (ex is AppException or InvalidOperationException)
-            {
-                webhookLog.MarkFailed(ex.Message, payment.Id);
-                await context.SaveChangesAsync(ct);
-                throw;
-            }
+                if (!amount.HasValue || amount.Value <= 0m || string.IsNullOrWhiteSpace(currency)
+                    || amount.Value != payment.Amount
+                    || !string.Equals(currency, payment.Currency, StringComparison.OrdinalIgnoreCase))
+                {
+                    webhookLog.MarkFailed("Amount or currency mismatch between webhook and payment.", payment.Id);
+                    await context.SaveChangesAsync(ct);
+                    throw AppException.Conflict("Webhook amount or currency mismatch.");
+                }
+
+                try
+                {
+                    if (pending)
+                    {
+                        await confirmationProcessor.RecordNonSuccessOutcomeAsync(
+                            new PaymentOutcomeRequest(
+                                PaymentId: payment.Id,
+                                AttemptOutcome: PaymentAttemptStatus.Pending,
+                                ExternalAttemptId: txId),
+                            ct);
+                    }
+                    else if (success && !isVoided && !isRefunded)
+                    {
+                        await confirmationProcessor.ConfirmPaymentAsync(
+                            new PaymentConfirmationRequest(
+                                PaymentId: payment.Id,
+                                ExternalPaymentId: txId,
+                                ExternalOrderId: orderId,
+                                VerifiedAmount: amount,
+                                VerifiedCurrency: currency,
+                                PaidAtUtc: DateTime.UtcNow,
+                                ExternalAttemptId: txId,
+                                Source: "PaymobWebhook",
+                                VerifiedMerchantOrderId: merchantOrderId,
+                                VerifiedEnvironment: webhookEnvironment,
+                                VerifiedIntegrationId: integrationId,
+                                VerifiedOutcome: PaymentAttemptStatus.Succeeded),
+                            ct);
+                    }
+                    else
+                    {
+                        await confirmationProcessor.RecordNonSuccessOutcomeAsync(
+                            new PaymentOutcomeRequest(
+                                PaymentId: payment.Id,
+                                AttemptOutcome: PaymentAttemptStatus.Failed,
+                                ExternalAttemptId: txId,
+                                FailureCode: isVoided ? "VOIDED" : isRefunded ? "REFUNDED" : "DECLINED",
+                                FailureMessageSafe: "Paymob reported transaction as unsuccessful."),
+                            ct);
+                    }
+
+                    webhookLog.MarkProcessed(payment.Id, txId, orderId);
+                    await context.SaveChangesAsync(ct);
+
+                    return new PaymobWebhookProcessResult(false, "Processed", payment.Id, "Webhook processed.");
+                }
+                catch (Exception ex) when (ex is AppException or InvalidOperationException)
+                {
+                    webhookLog.MarkFailed(ex.Message, payment.Id);
+                    await context.SaveChangesAsync(ct);
+                    throw;
+                }
             }
             catch (DbUpdateConcurrencyException ex) when (webhookLog is not null
                 && ex.Entries.Count > 0

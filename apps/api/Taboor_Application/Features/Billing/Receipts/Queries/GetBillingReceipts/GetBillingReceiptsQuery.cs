@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Taboor_Application.Common.Models;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Common.Models;
 using Taboor_Application.Features.Billing.Receipts.DTOs;
 using Taboor_Domain.Entities.Billing;
 

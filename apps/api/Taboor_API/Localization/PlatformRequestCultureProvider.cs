@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Localization;
-using Microsoft.Extensions.DependencyInjection;
 using Taboor_Application.Features.Settings.Localization;
 using Taboor_Application.Features.Settings.Services;
 

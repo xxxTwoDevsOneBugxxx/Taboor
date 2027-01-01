@@ -36,7 +36,7 @@ public class FacebookMobileLoginCommandHandler(
     IPlatformSettingsService? platformSettingsService = null,
     IAuthenticationPolicyService? authenticationPolicyService = null,
     IStringLocalizer<SettingsResources>? settingsLocalizer = null,
-    ISecurityRuntimeService? securityRuntimeService = null) 
+    ISecurityRuntimeService? securityRuntimeService = null)
     : IRequestHandler<FacebookMobileLoginCommand, ExternalAuthResponseDto>
 {
     private static readonly ConfigurationManager<OpenIdConnectConfiguration> _facebookConfigManager =

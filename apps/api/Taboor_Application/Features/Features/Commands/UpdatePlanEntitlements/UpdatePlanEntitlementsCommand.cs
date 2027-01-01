@@ -4,7 +4,6 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
-using Taboor_Application.Features.Features.Common;
 using Taboor_Application.Features.Features.DTOs;
 using Taboor_Application.Features.Features.Queries.GetPlanEntitlements;
 using Taboor_Application.Features.Features.Registry;

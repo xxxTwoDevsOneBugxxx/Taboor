@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
-using Taboor.Tests.TestInfrastructure;
 using Taboor_API.Controllers;
 using Taboor_Application.Common;
 using Taboor_Application.Common.Constants;

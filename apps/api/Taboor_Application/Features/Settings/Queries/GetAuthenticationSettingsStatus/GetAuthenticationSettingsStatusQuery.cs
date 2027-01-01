@@ -7,7 +7,6 @@ using Taboor_Application.Features.Settings.Authentication;
 using Taboor_Application.Features.Settings.DTOs;
 using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Resources;
-using Taboor_Application.ServiceInterfaces;
 
 namespace Taboor_Application.Features.Settings.Queries.GetAuthenticationSettingsStatus;
 
