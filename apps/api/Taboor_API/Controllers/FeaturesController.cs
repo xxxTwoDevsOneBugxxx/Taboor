@@ -12,6 +12,7 @@ using Taboor_Application.Features.Features.DTOs;
 using Taboor_Application.Features.Features.Queries.GetFeatureActivity;
 using Taboor_Application.Features.Features.Queries.GetFeatureBranchesLookup;
 using Taboor_Application.Features.Features.Queries.GetFeatureOverrides;
+using Taboor_Application.Features.Features.Queries.GetFeatureOverrideScope;
 using Taboor_Application.Features.Features.Queries.GetFeaturesRegistry;
 using Taboor_Application.Features.Features.Queries.GetFeaturesSummary;
 using Taboor_Application.Features.Features.Queries.GetGlobalFeatureImpact;
@@ -217,13 +218,10 @@ public class FeaturesController(ISender sender) : ControllerBase
         [FromBody] RevokeFeatureOverrideRequest request,
         CancellationToken ct = default)
     {
-        // Determine scope from DB before authorizing specific scope permission
-        var existing = await HttpContext.RequestServices
-            .GetRequiredService<Taboor_Application.Common.Interfaces.IApplicationDbContext>()
-            .FeatureOverrides
-            .FindAsync([id], ct);
+        // Determine scope via MediatR before authorizing specific scope permission
+        var scope = await sender.Send(new GetFeatureOverrideScopeQuery(id), ct);
 
-        var requiredPolicy = existing?.Scope == FeatureOverrideScope.Branch
+        var requiredPolicy = scope == FeatureOverrideScope.Branch
             ? Permissions.Features.ManageBranchOverrides
             : Permissions.Features.ManageTenantOverrides;
 

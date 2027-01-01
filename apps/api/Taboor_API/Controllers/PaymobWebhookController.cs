@@ -2,7 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Taboor_Application.Common;
-using Taboor_Infrastructure.Services.Billing.Paymob;
+using Taboor_Application.Common.Interfaces.Billing;
 
 namespace Taboor_API.Controllers;
 

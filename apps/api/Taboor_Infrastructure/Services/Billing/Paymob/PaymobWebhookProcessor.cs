@@ -14,20 +14,6 @@ using Taboor_Domain.Entities.Billing;
 
 namespace Taboor_Infrastructure.Services.Billing.Paymob;
 
-public sealed record PaymobWebhookProcessResult(
-    bool Duplicate,
-    string Status,
-    Guid? PaymentId,
-    string? Message);
-
-public interface IPaymobWebhookProcessor
-{
-    Task<PaymobWebhookProcessResult> ProcessAsync(
-        string rawPayload,
-        string? hmacQueryOrHeader,
-        CancellationToken ct = default);
-}
-
 public sealed class PaymobWebhookProcessor(
     IApplicationDbContext context,
     IBillingCredentialProtector credentialProtector,

@@ -95,7 +95,7 @@ public static class InfrastructureContainer
         services.AddScoped<Taboor_Infrastructure.Services.Billing.Paymob.IPaymobConfigurationResolver, Taboor_Infrastructure.Services.Billing.Paymob.PaymobConfigurationResolver>();
         services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IPaymentGatewayProvider, Taboor_Infrastructure.Services.Billing.Paymob.PaymobPaymentGatewayProvider>();
         services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IPaymentGatewayConnectionTester, Taboor_Infrastructure.Services.Billing.Paymob.PaymobPaymentGatewayProvider>();
-        services.AddScoped<Taboor_Infrastructure.Services.Billing.Paymob.IPaymobWebhookProcessor, Taboor_Infrastructure.Services.Billing.Paymob.PaymobWebhookProcessor>();
+        services.AddScoped<Taboor_Application.Common.Interfaces.Billing.IPaymobWebhookProcessor, Taboor_Infrastructure.Services.Billing.Paymob.PaymobWebhookProcessor>();
         services.AddHttpClient(Taboor_Infrastructure.Services.Billing.Paymob.PaymobPaymentGatewayProvider.HttpClientName, client =>
         {
             client.BaseAddress = new Uri("https://accept.paymob.com/api/");
