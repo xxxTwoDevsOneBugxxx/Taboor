@@ -1,20 +1,29 @@
+using System.Data;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.Services.DTOs;
+using Taboor_Application.Features.Tenants.Common;
 
 namespace Taboor_Application.Features.Services.Commands.UpdateService;
 
 public class UpdateServiceCommandHandler(
     ITenantContext tenantContext,
-    IApplicationDbContext context) : IRequestHandler<UpdateServiceCommand, ServiceDto>
+    IApplicationDbContext context,
+    IFeatureResolutionService featureResolution) : IRequestHandler<UpdateServiceCommand, ServiceDto>
 {
     public async Task<ServiceDto> Handle(UpdateServiceCommand request, CancellationToken ct)
     {
         var ctx = await tenantContext.GetRequiredActiveTenantAsync(
             ServiceSliceHelper.ServiceManagerRoles,
             ct);
+        await featureResolution.EnsureFeatureAccessAsync(FeatureKeys.ServiceManagement, ctx.TenantId, FeatureOperationType.ManageExisting, ct: ct);
+
+        await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+        await TenantMembershipRules.LockTenantAsync(context, ctx.TenantId, ct);
 
         var service = await context.Services
             .Include(s => s.BranchServices)
@@ -90,9 +99,9 @@ public class UpdateServiceCommandHandler(
                 .Where(id => !currentlyActiveBranchIds.Contains(id))
                 .ToList();
 
-            if (service.IsActive && newlyEnabledBranchIds.Count > 0)
+            var maxPerBranch = ctx.ActiveSubscription.MaxServicesPerBranch;
+            if (service.IsActive && newlyEnabledBranchIds.Count > 0 && maxPerBranch.HasValue)
             {
-                var maxPerBranch = ctx.ActiveSubscription.Plan.MaxServicesPerBranch;
                 var activeCountsByBranch = await context.BranchServices
                     .AsNoTracking()
                     .Where(bs =>
@@ -106,11 +115,13 @@ public class UpdateServiceCommandHandler(
 
                 foreach (var branchId in newlyEnabledBranchIds)
                 {
-                    if (activeCountsByBranch.GetValueOrDefault(branchId) >= maxPerBranch)
+                    if (activeCountsByBranch.GetValueOrDefault(branchId) >= maxPerBranch.Value)
                     {
                         var branchName = branchesById.GetValueOrDefault(branchId).Name ?? branchId.ToString();
                         throw AppException.Conflict(
-                            $"Branch '{branchName}' has reached the maximum of {maxPerBranch} active services allowed by your plan.");
+                            maxPerBranch.Value == 0
+                                ? $"Branch '{branchName}' does not permit active services under your current subscription."
+                                : $"Branch '{branchName}' has reached the maximum of {maxPerBranch.Value} active services allowed by your subscription.");
                     }
                 }
             }
@@ -130,6 +141,7 @@ public class UpdateServiceCommandHandler(
         }
 
         await context.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         return ServiceSliceHelper.ToDto(service, branchesById);
     }

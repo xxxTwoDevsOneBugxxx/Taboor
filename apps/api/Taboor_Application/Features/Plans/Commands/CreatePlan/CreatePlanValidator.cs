@@ -1,11 +1,25 @@
 using FluentValidation;
+using Taboor_Application.Features.Plans.Common;
+using Taboor_Application.Features.Plans.DTOs;
 
 namespace Taboor_Application.Features.Plans.Commands.CreatePlan;
 
-/// <summary>
-/// Validates input data for CreatePlanCommand before the handler executes.
-/// Any failure throws an AppException.Validation handled by GlobalExceptionHandler.
-/// </summary>
+public class PlanPriceInputValidator : AbstractValidator<PlanPriceInput>
+{
+    public PlanPriceInputValidator()
+    {
+        PlanMappingAndValidationHelper.ConfigurePriceItemRules(this);
+    }
+}
+
+public class PlanLimitsInputValidator : AbstractValidator<PlanLimitsInput>
+{
+    public PlanLimitsInputValidator()
+    {
+        PlanMappingAndValidationHelper.ConfigureLimitsRules(this);
+    }
+}
+
 public class CreatePlanValidator : AbstractValidator<CreatePlanCommand>
 {
     public CreatePlanValidator()
@@ -17,19 +31,20 @@ public class CreatePlanValidator : AbstractValidator<CreatePlanCommand>
         RuleFor(x => x.Description)
             .MaximumLength(500).WithMessage("Description cannot exceed 500 characters.");
 
-        RuleFor(x => x.Price)
-            .GreaterThanOrEqualTo(0).WithMessage("Price must be greater than or equal to 0.");
+        RuleFor(x => x.Prices)
+            .NotNull().WithMessage("Pricing options are required.")
+            .NotEmpty().WithMessage("At least one pricing option is required.")
+            .Must(prices => prices != null && prices.Select(p => (p.BillingCycle, (p.Currency ?? string.Empty).Trim().ToUpperInvariant())).Distinct().Count() == prices.Count)
+            .WithMessage("Duplicate pricing options for the same billing cycle and currency are not allowed.");
 
-        RuleFor(x => x.BillingCycle)
-            .IsInEnum().WithMessage("Invalid billing cycle.");
+        RuleForEach(x => x.Prices).SetValidator(new PlanPriceInputValidator());
 
-        RuleFor(x => x.MaxBranches)
-            .GreaterThan(0).WithMessage("MaxBranches must be at least 1.");
+        RuleFor(x => x)
+            .Must(x => !x.IsActive || (x.Prices != null && x.Prices.Any(p => p.IsActive)))
+            .WithMessage("An active plan must have at least one active pricing option.");
 
-        RuleFor(x => x.MaxServices)
-            .GreaterThan(0).WithMessage("MaxServices must be at least 1.");
-
-        RuleFor(x => x.MaxServicesPerBranch)
-            .GreaterThan(0).WithMessage("MaxServicesPerBranch must be at least 1.");
+        RuleFor(x => x.Limits)
+            .NotNull().WithMessage("Resource limits are required.")
+            .SetValidator(new PlanLimitsInputValidator());
     }
 }

@@ -22,7 +22,12 @@ public enum AppConstants {
 
         /// Master switch: When true, loads seeded JSON mock data with simulated server delay.
         /// When false, sends real HTTP requests to the backend API.
-        public static var useMockData: Bool = true
+        public static var useMockData: Bool = {
+            guard let value = Bundle.main.object(forInfoDictionaryKey: "UseMockData") as? String else {
+                return _isDebugAssertConfiguration()
+            }
+            return value.caseInsensitiveCompare("YES") == .orderedSame || value == "1"
+        }()
 
         public static let timeoutInterval: TimeInterval = 25.0
 

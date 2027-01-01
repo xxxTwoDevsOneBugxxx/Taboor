@@ -43,7 +43,7 @@ public struct AlertsTabView: View {
                         if filteredAlerts.isEmpty {
                             emptyAlertsCard
                         } else {
-                            VStack(spacing: 12) {
+                            LazyVStack(spacing: 12) {
                                 ForEach(filteredAlerts) { alert in
                                     alertCard(alert: alert)
                                 }
@@ -113,7 +113,7 @@ public struct AlertsTabView: View {
 
                     if dataService.unreadAlertsCount > 0 {
                         Text("\(dataService.unreadAlertsCount)")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.scaledSystem(size: 11, weight: .bold))
                             .foregroundColor(.white)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
@@ -125,7 +125,7 @@ public struct AlertsTabView: View {
                 Text(localization.isArabic ? "إشعارات دورك وتحديثات الأماكن" : "Turn updates & place notifications")
                     .font(.app(12, .medium, isArabic: localization.isArabic))
                     .foregroundColor(AppColors.textSecondary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer()
@@ -166,10 +166,12 @@ public struct AlertsTabView: View {
                         Image(systemName: "trash")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(AppColors.accentRed)
-                            .frame(width: 24, height: 24)
+                            .frame(minWidth: 44, minHeight: 44)
                     }
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)
+                    .accessibilityLabel(localization.isArabic ? "مسح جميع التنبيهات" : "Clear all alerts")
+                    .accessibilityHint(localization.isArabic ? "يفتح تأكيد المسح" : "Opens a confirmation")
                 }
             }
         }
@@ -210,6 +212,7 @@ public struct AlertsTabView: View {
                 .shadow(color: isSelected ? AppColors.ink.opacity(0.18) : Color.black.opacity(0.02), radius: 4, y: 2)
         }
         .buttonStyle(ScaleButtonStyle(scale: 0.95, pressedOpacity: 0.85))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     // MARK: - 3. Alert Card

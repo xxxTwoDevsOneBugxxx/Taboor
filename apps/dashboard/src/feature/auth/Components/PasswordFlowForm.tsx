@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { isAxiosError } from 'axios'
 import type { AxiosError } from 'axios'
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { ArrowLeft, CheckCircle2, Eye, EyeOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Logo } from '#/components/brand/logo'
+import { PasswordPolicyChecklist } from './PasswordPolicyChecklist'
 import { Button } from '#/components/ui/button'
 import {
   Field,
@@ -39,6 +41,7 @@ import {
   useResetPassword,
   useVerifyResetCode,
 } from '../hooks/use-password-flow'
+import { usePublicPlatformConfig } from '#/feature/settings/hooks/use-platform-settings'
 
 interface PasswordFlowFormProps {
   mode: 'set' | 'reset'
@@ -82,6 +85,32 @@ export default function PasswordFlowForm({
   const [infoMessage, setInfoMessage] = useState<string | null>(null)
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [cooldownRemaining, setCooldownRemaining] = useState(0)
+
+  const { data: publicConfig } = usePublicPlatformConfig()
+  const configuredCooldown =
+    publicConfig?.authentication?.otpResendCooldownSeconds ?? 0
+
+  useEffect(() => {
+    if (cooldownRemaining <= 0) return
+    const timer = window.setInterval(() => {
+      setCooldownRemaining((prev) => (prev > 1 ? prev - 1 : 0))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [cooldownRemaining])
+
+  const applyCooldownFromError = (err: unknown) => {
+    if (isAxiosError(err) && err.response?.status === 429) {
+      const retryHeader = Number(err.response.headers['retry-after'])
+      if (Number.isFinite(retryHeader) && retryHeader > 0) {
+        setCooldownRemaining(Math.ceil(retryHeader))
+        return
+      }
+      if (configuredCooldown > 0) {
+        setCooldownRemaining(configuredCooldown)
+      }
+    }
+  }
 
   const forgotPassword = useForgotPassword()
   const verifyResetCode = useVerifyResetCode()
@@ -96,8 +125,8 @@ export default function PasswordFlowForm({
     [t],
   )
   const newPasswordResolver = useMemo(
-    () => zodResolver(createNewPasswordSchema(t)),
-    [t],
+    () => zodResolver(createNewPasswordSchema(t, publicConfig?.security)),
+    [publicConfig?.security, t],
   )
 
   const emailForm = useForm<RequestCodeFormValues>({
@@ -133,8 +162,12 @@ export default function PasswordFlowForm({
           setEmail(normalizedEmail)
           verifyForm.setValue('email', normalizedEmail)
           setStep('verify')
+          if (configuredCooldown > 0) {
+            setCooldownRemaining(configuredCooldown)
+          }
         },
         onError: (err) => {
+          applyCooldownFromError(err)
           setErrorMessage(extractApiErrorMessage(err, t('form.genericError')))
         },
       },
@@ -180,8 +213,12 @@ export default function PasswordFlowForm({
           setEmail(targetEmail)
           setIsEditingEmail(false)
           setInfoMessage(t(`${ns}.codeResent`))
+          if (configuredCooldown > 0) {
+            setCooldownRemaining(configuredCooldown)
+          }
         },
         onError: (err) => {
+          applyCooldownFromError(err)
           setErrorMessage(extractApiErrorMessage(err, t('form.genericError')))
         },
       },
@@ -451,13 +488,15 @@ export default function PasswordFlowForm({
             <div className="text-center">
               <button
                 type="button"
-                disabled={forgotPassword.isPending}
+                disabled={forgotPassword.isPending || cooldownRemaining > 0}
                 onClick={handleResendCode}
                 className="text-sm font-medium text-teal transition-colors hover:text-ink disabled:opacity-50"
               >
-                {mode === 'set'
-                  ? t('setPassword.expiredResend')
-                  : t('resetPassword.resendCode')}
+                {cooldownRemaining > 0
+                  ? t('form.resendCooldown', { seconds: cooldownRemaining })
+                  : mode === 'set'
+                    ? t('setPassword.expiredResend')
+                    : t('resetPassword.resendCode')}
               </button>
             </div>
           </form>
@@ -504,9 +543,10 @@ export default function PasswordFlowForm({
                         )}
                       </button>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {t('form.passwordHint')}
-                    </p>
+                    <PasswordPolicyChecklist
+                      password={field.value}
+                      policy={publicConfig?.security}
+                    />
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
                     )}

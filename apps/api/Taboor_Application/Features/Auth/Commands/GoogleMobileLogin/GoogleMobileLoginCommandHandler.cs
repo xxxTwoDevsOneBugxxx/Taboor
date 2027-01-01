@@ -3,11 +3,16 @@ using Google.Apis.Auth;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Localization;
 using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Auth.DTOs;
+using Taboor_Application.Features.Settings.Authentication;
+using Taboor_Application.Features.Settings.Security;
+using Taboor_Application.Features.Settings.Services;
+using Taboor_Application.Resources;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using RefreshTokenEntity = Taboor_Domain.Entities.RefreshToken;
@@ -23,11 +28,28 @@ public class GoogleMobileLoginCommandHandler(
     RoleManager<ApplicationRole> roleManager,
     ITokenService tokenService,
     IApplicationDbContext context,
-    IConfiguration configuration) 
+    IConfiguration configuration,
+    IPlatformSettingsService? platformSettingsService = null,
+    IAuthenticationPolicyService? authenticationPolicyService = null,
+    IStringLocalizer<SettingsResources>? settingsLocalizer = null,
+    ISecurityRuntimeService? securityRuntimeService = null) 
     : IRequestHandler<GoogleMobileLoginCommand, ExternalAuthResponseDto>
 {
     public async Task<ExternalAuthResponseDto> Handle(GoogleMobileLoginCommand request, CancellationToken cancellationToken)
     {
+        var authSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetAuthenticationSettingsAsync(cancellationToken)
+            : null;
+        var providerStatus = authenticationPolicyService?.GetProviderStatus();
+
+        if (authSettings is not null &&
+            (!authSettings.GoogleEnabled || (providerStatus is not null && !providerStatus.GoogleMobileConfigured)))
+        {
+            var msg = settingsLocalizer?["Authentication.Runtime.GoogleDisabled"].Value
+                ?? "Google sign-in is currently unavailable.";
+            throw AppException.Forbidden(msg, "GOOGLE_AUTH_DISABLED");
+        }
+
         GoogleJsonWebSignature.Payload payload;
 
         try
@@ -90,6 +112,13 @@ public class GoogleMobileLoginCommandHandler(
         }
 
         // 3. Create new user
+        if (authSettings is { CustomerRegistrationEnabled: false })
+        {
+            var msg = settingsLocalizer?["Authentication.Runtime.CustomerRegistrationDisabled"].Value
+                ?? "Public customer registration is currently disabled.";
+            throw AppException.Forbidden(msg, "CUSTOMER_REGISTRATION_DISABLED");
+        }
+
         var newUser = new ApplicationUser
         {
             FullName = name ?? string.Empty,
@@ -124,13 +153,60 @@ public class GoogleMobileLoginCommandHandler(
         bool isNewUser,
         CancellationToken cancellationToken)
     {
-        var accessToken = await tokenService.GenerateAccessToken(user);
-        var refreshToken = tokenService.GenerateRefreshToken();
-        var refreshTokenExpiry = DateTime.UtcNow.AddDays(7);
+        if (user.IsDeleted)
+        {
+            throw AppException.Forbidden("This account has been deleted.");
+        }
 
-        var refreshTokenEntity = RefreshTokenEntity.Create(user.Id, TokenHasher.Hash(refreshToken), refreshTokenExpiry);
+        if (user.IsCurrentlyBlocked)
+        {
+            throw AppException.Forbidden("This account has been blocked. Please contact support.");
+        }
+
+        if (!user.IsActivated)
+        {
+            throw AppException.Forbidden("Account is pending invitation acceptance.");
+        }
+
+        var secSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetSecuritySettingsAsync(cancellationToken)
+            : null;
+        var sessionId = Guid.NewGuid();
+        var accessToken = await tokenService.GenerateAccessToken(user, sessionId);
+        var refreshToken = tokenService.GenerateRefreshToken();
+        var expiryDays = secSettings?.RefreshTokenExpiryDays ?? 7;
+        var refreshTokenExpiry = DateTime.UtcNow.AddDays(expiryDays);
+
+        if (securityRuntimeService is not null && secSettings is not null)
+        {
+            await securityRuntimeService.EnsureSessionCapacityAsync(user.Id, secSettings.MaxConcurrentSessions, cancellationToken);
+        }
+
+        user.RecordLogin();
+        var refreshTokenEntity = RefreshTokenEntity.CreateSession(
+            user.Id,
+            TokenHasher.Hash(refreshToken),
+            refreshTokenExpiry,
+            sessionId,
+            "mobile",
+            "Google Sign-In",
+            null,
+            null,
+            null);
         context.RefreshTokens.Add(refreshTokenEntity);
         await context.SaveChangesAsync(cancellationToken);
+
+        if (securityRuntimeService is not null && secSettings is not null)
+        {
+            await securityRuntimeService.NotifyNewSessionAsync(
+                user,
+                sessionId,
+                "mobile",
+                "Google Sign-In",
+                null,
+                secSettings,
+                cancellationToken);
+        }
 
         var hasPassword = await userManager.HasPasswordAsync(user);
 

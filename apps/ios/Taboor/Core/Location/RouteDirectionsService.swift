@@ -50,28 +50,73 @@ public struct CalculatedRouteInfo: Equatable {
 
 // MARK: - Route Directions Service (Apple MKDirections Integration)
 
-public final class RouteDirectionsService: ObservableObject {
+public actor RouteDirectionsService {
     public static let shared = RouteDirectionsService()
 
-    private var cache: [String: (route: CalculatedRouteInfo, timestamp: Date)] = [:]
-    private let cacheTtl: TimeInterval = 120.0 // Cache valid for 2 minutes
+    private struct CacheEntry {
+        let route: CalculatedRouteInfo
+        let timestamp: Date
+        var lastAccessed: Date
+    }
 
-    private init() {}
+    private var cache: [String: CacheEntry] = [:]
+    private var inFlight: [String: Task<CalculatedRouteInfo?, Never>] = [:]
+    private let cacheTtl: TimeInterval = 120.0 // Cache valid for 2 minutes
+    private let maximumCacheEntries = 64
+    private let routeCalculator: ((CLLocationCoordinate2D, CLLocationCoordinate2D) async -> CalculatedRouteInfo?)?
+
+    init(routeCalculator: ((CLLocationCoordinate2D, CLLocationCoordinate2D) async -> CalculatedRouteInfo?)? = nil) {
+        self.routeCalculator = routeCalculator
+    }
 
     /// Calculates real driving directions along streets & bridges using Apple Maps
     public func fetchRoute(
         from start: CLLocationCoordinate2D,
         to destination: CLLocationCoordinate2D
     ) async -> CalculatedRouteInfo? {
+        guard !Task.isCancelled else { return nil }
         let key = "\(String(format: "%.4f", start.latitude)),\(String(format: "%.4f", start.longitude))->\(String(format: "%.4f", destination.latitude)),\(String(format: "%.4f", destination.longitude))"
 
-        if let cached = cache[key], Date().timeIntervalSince(cached.timestamp) < cacheTtl {
+        let now = Date()
+        cache = cache.filter { now.timeIntervalSince($0.value.timestamp) < cacheTtl }
+
+        if var cached = cache[key] {
+            cached.lastAccessed = now
+            cache[key] = cached
             return cached.route
         }
 
+        if let task = inFlight[key] {
+            let route = await task.value
+            return Task.isCancelled ? nil : route
+        }
+
+        let task = Task {
+            if let routeCalculator = self.routeCalculator {
+                return await routeCalculator(start, destination)
+            }
+            return await self.calculateAndCacheRoute(from: start, to: destination, key: key)
+        }
+        inFlight[key] = task
+        let route = await task.value
+        inFlight[key] = nil
+        return Task.isCancelled ? nil : route
+    }
+
+    private func calculateAndCacheRoute(
+        from start: CLLocationCoordinate2D,
+        to destination: CLLocationCoordinate2D,
+        key: String
+    ) async -> CalculatedRouteInfo? {
         let request = MKDirections.Request()
-        request.source = MKMapItem(placemark: MKPlacemark(coordinate: start))
-        request.destination = MKMapItem(placemark: MKPlacemark(coordinate: destination))
+        request.source = MKMapItem(
+            location: CLLocation(latitude: start.latitude, longitude: start.longitude),
+            address: nil
+        )
+        request.destination = MKMapItem(
+            location: CLLocation(latitude: destination.latitude, longitude: destination.longitude),
+            address: nil
+        )
         request.transportType = .automobile
 
         let directions = MKDirections(request: request)
@@ -100,15 +145,27 @@ public final class RouteDirectionsService: ObservableObject {
                     stepDistanceMeters: firstStepDist
                 )
 
-                self.cache[key] = (info, Date())
+                store(info, for: key)
                 return info
             }
         } catch {
+            if Task.isCancelled { return nil }
             print("[RouteDirectionsService] MKDirections error: \(error.localizedDescription)")
         }
 
         // Fallback: If network/Apple Maps fails, return a smooth fallback route
-        return fallbackRoute(from: start, to: destination)
+        let fallback = fallbackRoute(from: start, to: destination)
+        store(fallback, for: key)
+        return fallback
+    }
+
+    private func store(_ route: CalculatedRouteInfo, for key: String) {
+        let now = Date()
+        if cache[key] == nil, cache.count >= maximumCacheEntries,
+           let oldestKey = cache.min(by: { $0.value.lastAccessed < $1.value.lastAccessed })?.key {
+            cache[oldestKey] = nil
+        }
+        cache[key] = CacheEntry(route: route, timestamp: now, lastAccessed: now)
     }
 
     private func fallbackRoute(

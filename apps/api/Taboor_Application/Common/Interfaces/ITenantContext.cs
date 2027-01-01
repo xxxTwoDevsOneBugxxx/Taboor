@@ -35,6 +35,15 @@ public interface ITenantContext
     Task<ReadOnlyTenantContext> GetRequiredTenantForReadAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// Resolves the current user's active tenant membership for operations permitted in both Normal
+    /// and Restricted subscription modes (e.g., completing or canceling existing obligations, viewing reports),
+    /// while still blocking Deleted, Pending, or Suspended tenants (Denied mode).
+    /// </summary>
+    Task<ResolvedTenantContext> GetRequiredRestrictedOrActiveTenantAsync(
+        IReadOnlyCollection<TenantRole>? allowedRoles = null,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Resolves the current user's active tenant membership, ensuring the tenant is Active,
     /// has an operational subscription (Active or Trialing), and optionally satisfies the required role.
     /// </summary>

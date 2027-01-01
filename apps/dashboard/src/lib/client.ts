@@ -1,5 +1,6 @@
 import { useAuthStore } from '#/feature/auth/auth-store'
 import { useTenantStore } from '#/feature/my-tenant/tenant-store'
+import i18n from '#/lib/i18n'
 import { isEndUser } from '#/lib/isPlatformAdmin'
 import axios from 'axios'
 
@@ -158,6 +159,10 @@ apiClient.interceptors.request.use(
     if (activeTenantId) {
       config.headers['X-Tenant-Id'] = activeTenantId
     }
+
+    config.headers['Accept-Language'] = i18n.language.startsWith('ar')
+      ? 'ar'
+      : 'en'
 
     // State-changing requests must carry the double-submit CSRF token (web flow).
     const method = config.method?.toUpperCase()

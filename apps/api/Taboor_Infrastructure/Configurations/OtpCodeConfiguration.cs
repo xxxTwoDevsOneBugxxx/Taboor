@@ -16,6 +16,9 @@ namespace Taboor_Infrastructure.Configurations
                 .IsRequired()
                 .HasMaxLength(10);
 
+            builder.Property(o => o.FailedAttempts)
+                .HasDefaultValue(0);
+
             builder.HasIndex(o => new { o.Email, o.Purpose });
         }
     }

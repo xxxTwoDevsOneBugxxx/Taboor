@@ -11,5 +11,8 @@ public record RenewTenantSubscriptionCommand(
     Guid TenantId,
     BillingCycle? BillingCycle = null,
     int? CustomDays = null,
-    string? ExternalPaymentId = null
+    string? ExternalPaymentId = null,
+    RenewalMode RenewalMode = RenewalMode.KeepExistingTerms,
+    Guid? PlanPriceId = null,
+    string? ExpectedConcurrencyStamp = null
 ) : IRequest;

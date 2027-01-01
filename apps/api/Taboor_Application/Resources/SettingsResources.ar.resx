@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="Sections.General.Title" xml:space="preserve"><value>الإعدادات العامة</value></data>
+  <data name="Sections.General.Description" xml:space="preserve"><value>هوية المنصة وبيانات العلامة التجارية ومعلومات التواصل والافتراضات الأساسية.</value></data>
+  <data name="Sections.Localization.Title" xml:space="preserve"><value>اللغة والتوطين</value></data>
+  <data name="Sections.Localization.Description" xml:space="preserve"><value>اللغة الافتراضية واللغات المدعومة والتنسيقات الإقليمية والمنطقة الزمنية.</value></data>
+  <data name="Sections.Authentication.Title" xml:space="preserve"><value>المصادقة</value></data>
+  <data name="Sections.Authentication.Description" xml:space="preserve"><value>طرق تسجيل الدخول وسياسات رمز التحقق ومزودو OAuth ومدة الجلسات.</value></data>
+  <data name="Sections.Security.Title" xml:space="preserve"><value>الأمان</value></data>
+  <data name="Sections.Security.Description" xml:space="preserve"><value>سياسات كلمات المرور وحدود قفل الحساب وضوابط الحماية من الإساءة.</value></data>
+  <data name="Sections.Email.Title" xml:space="preserve"><value>البريد والقوالب</value></data>
+  <data name="Sections.Email.Description" xml:space="preserve"><value>هوية المرسل وسلوك الإرسال وقوالب رسائل البريد الإلكتروني.</value></data>
+  <data name="Sections.Notifications.Title" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="Sections.Notifications.Description" xml:space="preserve"><value>قنوات الإشعارات على مستوى المنصة وفترات إعادة المحاولة وتفضيلات التسليم.</value></data>
+  <data name="Sections.Announcements.Title" xml:space="preserve"><value>إعلانات المنصة</value></data>
+  <data name="Sections.Announcements.Description" xml:space="preserve"><value>لافتات النظام المجدولة والتنبيهات الموجهة للمشرفين أو الشركات.</value></data>
+  <data name="Sections.Maintenance.Title" xml:space="preserve"><value>وضع الصيانة</value></data>
+  <data name="Sections.Maintenance.Description" xml:space="preserve"><value>نوافذ التوقف المخطط ورسائل الصيانة وقيود الوصول.</value></data>
+  <data name="Sections.Legal.Title" xml:space="preserve"><value>الوثائق القانونية</value></data>
+  <data name="Sections.Legal.Description" xml:space="preserve"><value>شروط الاستخدام وإصدارات سياسة الخصوصية وتتبع الموافقات.</value></data>
+  <data name="Sections.SystemHealth.Title" xml:space="preserve"><value>صحة النظام</value></data>
+  <data name="Sections.SystemHealth.Description" xml:space="preserve"><value>مؤشرات التشخيص وجداول الاحتفاظ بالبيانات وفحوصات جاهزية التشغيل.</value></data>
+  <data name="Sections.MobileApp.Title" xml:space="preserve"><value>إعدادات تطبيق الجوال</value></data>
+  <data name="Sections.MobileApp.Description" xml:space="preserve"><value>الحد الأدنى لإصدارات iOS وAndroid وتنبيهات التحديث وروابط المتاجر.</value></data>
+
+  <data name="Errors.SectionNotFound" xml:space="preserve"><value>تعذر العثور على قسم الإعدادات '{0}'.</value></data>
+  <data name="Errors.Unauthorized" xml:space="preserve"><value>المصادقة مطلوبة للوصول إلى إعدادات المنصة.</value></data>
+  <data name="Errors.ForbiddenView" xml:space="preserve"><value>ليست لديك صلاحية عرض قسم إعدادات المنصة هذا.</value></data>
+  <data name="Errors.ForbiddenManage" xml:space="preserve"><value>ليست لديك صلاحية تعديل قسم إعدادات المنصة هذا.</value></data>
+  <data name="Errors.ForbiddenRestore" xml:space="preserve"><value>ليست لديك صلاحية استعادة الإعدادات الافتراضية للمنصة.</value></data>
+  <data name="Errors.ConcurrencyConflict" xml:space="preserve"><value>تم تعديل هذه الإعدادات بواسطة مشرف آخر. يرجى تحديث القيم وإعادة المحاولة.</value></data>
+  <data name="Errors.ValidationFailed" xml:space="preserve"><value>فشل التحقق من صحة واحد أو أكثر من إعدادات المنصة.</value></data>
+
+  <data name="Validation.SectionNotImplemented" xml:space="preserve"><value>قسم الإعدادات '{0}' مسجل لمرحلة لاحقة ولا يمكن تعديله بعد.</value></data>
+  <data name="Validation.UnknownSettingKey" xml:space="preserve"><value>مفتاح الإعداد '{0}' غير مسجل في السجل المركزي للإعدادات.</value></data>
+  <data name="Validation.SettingReadOnly" xml:space="preserve"><value>الإعداد '{0}' للقراءة فقط ولا يمكن تعديله.</value></data>
+  <data name="Validation.Required" xml:space="preserve"><value>الإعداد '{0}' مطلوب.</value></data>
+  <data name="Validation.InvalidType" xml:space="preserve"><value>قيمة الإعداد '{0}' غير صالحة للنوع '{1}'.</value></data>
+  <data name="Validation.MinLength" xml:space="preserve"><value>يجب ألا يقل طول الإعداد '{0}' عن {1} أحرف.</value></data>
+  <data name="Validation.MaxLength" xml:space="preserve"><value>يجب ألا يتجاوز طول الإعداد '{0}' {1} حرفًا.</value></data>
+  <data name="Validation.MinValue" xml:space="preserve"><value>يجب ألا تقل قيمة الإعداد '{0}' عن {1}.</value></data>
+  <data name="Validation.MaxValue" xml:space="preserve"><value>يجب ألا تتجاوز قيمة الإعداد '{0}' {1}.</value></data>
+  <data name="Validation.InvalidEnumValue" xml:space="preserve"><value>يحتوي الإعداد '{0}' على قيمة خيار غير مدعومة.</value></data>
+  <data name="Validation.InvalidUrl" xml:space="preserve"><value>يجب أن يكون الإعداد '{0}' رابط HTTP أو HTTPS صالحًا.</value></data>
+  <data name="Validation.RequireHttpsUrl" xml:space="preserve"><value>يجب أن يستخدم الإعداد '{0}' بروتوكول HTTPS.</value></data>
+  <data name="Validation.InvalidEmail" xml:space="preserve"><value>يجب أن يكون الإعداد '{0}' عنوان بريد إلكتروني صالحًا.</value></data>
+  <data name="Validation.ConcurrencyStampRequired" xml:space="preserve"><value>رمز التزامن مطلوب لتحديث الإعدادات أو استعادتها.</value></data>
+  <data name="Validation.HtmlNotAllowed" xml:space="preserve"><value>غير مسموح بوسوم HTML أو روابط البرامج النصية في حقول النص العادي.</value></data>
+  <data name="Validation.InvalidPhoneNumber" xml:space="preserve"><value>يرجى إدخال رقم هاتف مصري أو دولي صالح.</value></data>
+
+  <data name="Assets.EmptyFile" xml:space="preserve"><value>يرجى اختيار ملف صورة غير فارغ.</value></data>
+  <data name="Assets.FileTooLarge" xml:space="preserve"><value>يجب ألا يتجاوز حجم الملف {0} كيلوبايت.</value></data>
+  <data name="Assets.SvgNotAllowed" xml:space="preserve"><value>ملفات SVG غير مسموح بها لدواعٍ أمنية. يرجى رفع PNG أو WebP أو ICO.</value></data>
+  <data name="Assets.UnsupportedFileType" xml:space="preserve"><value>نوع الملف غير مدعوم. الصيغ المسموح بها: PNG وWebP (وICO للأيقونة المفضلة).</value></data>
+  <data name="Assets.InvalidImageContent" xml:space="preserve"><value>الملف المرفوع ليس صورة صالحة أو قابلة للقراءة.</value></data>
+  <data name="Assets.InvalidDimensions" xml:space="preserve"><value>يجب أن تتراوح أبعاد الصورة بين {0} و{1} بكسل.</value></data>
+  <data name="Assets.InvalidAssetReference" xml:space="preserve"><value>معرف أصل العلامة التجارية غير صالح.</value></data>
+  <data name="Assets.StagedAssetExpired" xml:space="preserve"><value>انتهت صلاحية معاينة الملف المرفوع. يرجى رفع الملف مرة أخرى.</value></data>
+
+  <data name="General.PlatformNameEn.Title" xml:space="preserve"><value>اسم المنصة (بالإنجليزية)</value></data>
+  <data name="General.PlatformNameEn.Description" xml:space="preserve"><value>الاسم الأساسي للمنصة في الواجهات الإنجليزية ورسائل البريد والتقارير.</value></data>
+  <data name="General.PlatformNameAr.Title" xml:space="preserve"><value>اسم المنصة (بالعربية)</value></data>
+  <data name="General.PlatformNameAr.Description" xml:space="preserve"><value>الاسم الأساسي للمنصة في الواجهات العربية ورسائل البريد والتقارير.</value></data>
+  <data name="General.PlatformDescriptionEn.Title" xml:space="preserve"><value>وصف المنصة (بالإنجليزية)</value></data>
+  <data name="General.PlatformDescriptionEn.Description" xml:space="preserve"><value>وصف تعريفي مختصر للمنصة باللغة الإنجليزية.</value></data>
+  <data name="General.PlatformDescriptionAr.Title" xml:space="preserve"><value>وصف المنصة (بالعربية)</value></data>
+  <data name="General.PlatformDescriptionAr.Description" xml:space="preserve"><value>وصف تعريفي مختصر للمنصة باللغة العربية.</value></data>
+  <data name="General.LightLogoAsset.Title" xml:space="preserve"><value>شعار الوضع الفاتح</value></data>
+  <data name="General.LightLogoAsset.Description" xml:space="preserve"><value>الشعار المعروض على الخلفيات الفاتحة (PNG أو WebP، بحد أقصى 2 ميجابايت).</value></data>
+  <data name="General.DarkLogoAsset.Title" xml:space="preserve"><value>شعار الوضع الداكن</value></data>
+  <data name="General.DarkLogoAsset.Description" xml:space="preserve"><value>الشعار المعروض على اللوحات الداكنة وصفحات المصادقة (PNG أو WebP، بحد أقصى 2 ميجابايت).</value></data>
+  <data name="General.FaviconAsset.Title" xml:space="preserve"><value>الأيقونة المفضلة (Favicon)</value></data>
+  <data name="General.FaviconAsset.Description" xml:space="preserve"><value>أيقونة تبويب المتصفح (PNG أو WebP أو ICO، بحد أقصى 512 كيلوبايت).</value></data>
+  <data name="General.SupportEmail.Title" xml:space="preserve"><value>بريد الدعم الفني</value></data>
+  <data name="General.SupportEmail.Description" xml:space="preserve"><value>عنوان بريد الدعم الفني العام المضمن في مراسلات العملاء.</value></data>
+  <data name="General.BusinessEmail.Title" xml:space="preserve"><value>البريد التجاري</value></data>
+  <data name="General.BusinessEmail.Description" xml:space="preserve"><value>البريد الرسمي للتواصل التجاري والشراكات.</value></data>
+  <data name="General.ContactPhone.Title" xml:space="preserve"><value>رقم هاتف التواصل</value></data>
+  <data name="General.ContactPhone.Description" xml:space="preserve"><value>رقم الهاتف الأساسي المصري أو الدولي للتواصل.</value></data>
+  <data name="General.WhatsappNumber.Title" xml:space="preserve"><value>رقم واتساب</value></data>
+  <data name="General.WhatsappNumber.Description" xml:space="preserve"><value>رقم واتساب الرسمي للدعم أو التواصل.</value></data>
+  <data name="General.OfficialWebsite.Title" xml:space="preserve"><value>الموقع الرسمي</value></data>
+  <data name="General.OfficialWebsite.Description" xml:space="preserve"><value>رابط الموقع الإلكتروني الرسمي للمنصة.</value></data>
+  <data name="General.FacebookUrl.Title" xml:space="preserve"><value>فيسبوك</value></data>
+  <data name="General.FacebookUrl.Description" xml:space="preserve"><value>رابط صفحة فيسبوك الرسمية.</value></data>
+  <data name="General.InstagramUrl.Title" xml:space="preserve"><value>إنستغرام</value></data>
+  <data name="General.InstagramUrl.Description" xml:space="preserve"><value>رابط حساب إنستغرام الرسمي.</value></data>
+  <data name="General.LinkedinUrl.Title" xml:space="preserve"><value>لينكدإن</value></data>
+  <data name="General.LinkedinUrl.Description" xml:space="preserve"><value>رابط صفحة الشركة الرسمية على لينكدإن.</value></data>
+  <data name="General.XUrl.Title" xml:space="preserve"><value>إكس (تويتر)</value></data>
+  <data name="General.XUrl.Description" xml:space="preserve"><value>رابط الحساب الرسمي على منصة X.</value></data>
+  <data name="General.YoutubeUrl.Title" xml:space="preserve"><value>يوتيوب</value></data>
+  <data name="General.YoutubeUrl.Description" xml:space="preserve"><value>رابط قناة يوتيوب الرسمية.</value></data>
+  <data name="General.TiktokUrl.Title" xml:space="preserve"><value>تيك توك</value></data>
+  <data name="General.TiktokUrl.Description" xml:space="preserve"><value>رابط حساب تيك توك الرسمي.</value></data>
+  <data name="General.CompanyAddressEn.Title" xml:space="preserve"><value>عنوان الشركة (بالإنجليزية)</value></data>
+  <data name="General.CompanyAddressEn.Description" xml:space="preserve"><value>عنوان الشركة العام باللغة الإنجليزية.</value></data>
+  <data name="General.CompanyAddressAr.Title" xml:space="preserve"><value>عنوان الشركة (بالعربية)</value></data>
+  <data name="General.CompanyAddressAr.Description" xml:space="preserve"><value>عنوان الشركة العام باللغة العربية.</value></data>
+  <data name="General.CopyrightTextEn.Title" xml:space="preserve"><value>نص حقوق النشر (بالإنجليزية)</value></data>
+  <data name="General.CopyrightTextEn.Description" xml:space="preserve"><value>عبارة حقوق النشر المعروضة في التذييل والرسائل الإنجليزية.</value></data>
+  <data name="General.CopyrightTextAr.Title" xml:space="preserve"><value>نص حقوق النشر (بالعربية)</value></data>
+  <data name="General.CopyrightTextAr.Description" xml:space="preserve"><value>عبارة حقوق النشر المعروضة في التذييل والرسائل العربية.</value></data>
+
+  <data name="Localization.DefaultLanguage.Title" xml:space="preserve"><value>اللغة الافتراضية للمنصة</value></data>
+  <data name="Localization.DefaultLanguage.Description" xml:space="preserve"><value>اللغة الاحتياطية للجلسات المجهولة والمستخدمين دون تفضيل محفوظ.</value></data>
+  <data name="Localization.EnabledLanguages.Title" xml:space="preserve"><value>اللغات المفعلة</value></data>
+  <data name="Localization.EnabledLanguages.Description" xml:space="preserve"><value>اللغات التي تمتلك ملفات ترجمة معتمدة ومتاحة للمستخدمين.</value></data>
+  <data name="Localization.DefaultCountry.Title" xml:space="preserve"><value>الدولة الافتراضية</value></data>
+  <data name="Localization.DefaultCountry.Description" xml:space="preserve"><value>رمز الدولة القياسي (ISO 3166-1 alpha-2) المستخدم كافتراضي.</value></data>
+  <data name="Localization.DefaultTimeZone.Title" xml:space="preserve"><value>المنطقة الزمنية الافتراضية</value></data>
+  <data name="Localization.DefaultTimeZone.Description" xml:space="preserve"><value>معرف IANA المستخدم لعرض التواريخ في التقارير والسجلات.</value></data>
+  <data name="Localization.DefaultCurrency.Title" xml:space="preserve"><value>العملة الافتراضية</value></data>
+  <data name="Localization.DefaultCurrency.Description" xml:space="preserve"><value>العملة التشغيلية المدعومة حاليًا للفوترة والتقارير (EGP).</value></data>
+  <data name="Localization.DateFormat.Title" xml:space="preserve"><value>تنسيق التاريخ</value></data>
+  <data name="Localization.DateFormat.Description" xml:space="preserve"><value>نمط عرض التاريخ الميلادي عبر لوحات التحكم والتصديرات.</value></data>
+  <data name="Localization.TimeFormat.Title" xml:space="preserve"><value>تنسيق الوقت</value></data>
+  <data name="Localization.TimeFormat.Description" xml:space="preserve"><value>نظام العرض 12 ساعة أو 24 ساعة لأوقات اليوم.</value></data>
+  <data name="Localization.FirstDayOfWeek.Title" xml:space="preserve"><value>أول أيام الأسبوع</value></data>
+  <data name="Localization.FirstDayOfWeek.Description" xml:space="preserve"><value>يوم بداية الأسبوع لعرض الجداول والتقويم.</value></data>
+  <data name="Localization.NumeralSystem.Title" xml:space="preserve"><value>نظام الأرقام</value></data>
+  <data name="Localization.NumeralSystem.Description" xml:space="preserve"><value>الأرقام الغربية (0–9) أو العربية المشرقية (٠–٩) لقيم العرض.</value></data>
+  <data name="Localization.Validation.AtLeastOneLanguage" xml:space="preserve"><value>يجب أن تبقى لغة مدعومة واحدة على الأقل مفعلة.</value></data>
+  <data name="Localization.Validation.UnsupportedLanguage" xml:space="preserve"><value>يمكن تفعيل اللغات التي تمتلك ترجمة معتمدة فقط (ar، en).</value></data>
+  <data name="Localization.Validation.DefaultMustBeEnabled" xml:space="preserve"><value>يجب أن تكون اللغة الافتراضية ضمن اللغات المفعلة.</value></data>
+  <data name="Localization.Validation.InvalidCountryCode" xml:space="preserve"><value>يرجى اختيار رمز دولة صالح وفق ISO 3166-1 alpha-2.</value></data>
+  <data name="Localization.Validation.InvalidTimeZone" xml:space="preserve"><value>يرجى اختيار معرف منطقة زمنية صالح.</value></data>
+  <data name="Authentication.CustomerRegistrationEnabled.Title" xml:space="preserve"><value>التسجيل العام للعملاء</value></data>
+  <data name="Authentication.CustomerRegistrationEnabled.Description" xml:space="preserve"><value>السماح بإنشاء حسابات عملاء جديدة عبر التسجيل العام أو التسجيل عبر مزودي الهوية.</value></data>
+  <data name="Authentication.BusinessRegistrationEnabled.Title" xml:space="preserve"><value>التسجيل العام للأعمال</value></data>
+  <data name="Authentication.BusinessRegistrationEnabled.Description" xml:space="preserve"><value>السماح بالتسجيل الذاتي للشركات عند توفر مسار تسجيل عام (يبقى إنشاء الشركات من لوحة الإدارة متاحاً).</value></data>
+  <data name="Authentication.InvitationRegistrationEnabled.Title" xml:space="preserve"><value>التسجيل عبر الدعوات</value></data>
+  <data name="Authentication.InvitationRegistrationEnabled.Description" xml:space="preserve"><value>السماح بإصدار دعوات حسابات جديدة للمستخدمين وأعضاء الشركات (تبقى الدعوات المعلقة صالحة حتى انتهاء صلاحيتها).</value></data>
+  <data name="Authentication.EmailPasswordEnabled.Title" xml:space="preserve"><value>تسجيل الدخول بالبريد وكلمة المرور</value></data>
+  <data name="Authentication.EmailPasswordEnabled.Description" xml:space="preserve"><value>السماح بتسجيل الدخول بالبريد الإلكتروني وكلمة المرور (تبقى حماية استرداد المشرفين مفعلة).</value></data>
+  <data name="Authentication.GoogleEnabled.Title" xml:space="preserve"><value>تسجيل الدخول عبر Google</value></data>
+  <data name="Authentication.GoogleEnabled.Description" xml:space="preserve"><value>السماح بتسجيل الدخول باستخدام Google عند توفر إعدادات الربط المطلوبة.</value></data>
+  <data name="Authentication.FacebookEnabled.Title" xml:space="preserve"><value>تسجيل الدخول عبر Facebook</value></data>
+  <data name="Authentication.FacebookEnabled.Description" xml:space="preserve"><value>السماح بتسجيل الدخول باستخدام Facebook عند توفر إعدادات التطبيق المطلوبة.</value></data>
+  <data name="Authentication.EmailVerificationRequired.Title" xml:space="preserve"><value>إلزام التحقق من البريد الإلكتروني</value></data>
+  <data name="Authentication.EmailVerificationRequired.Description" xml:space="preserve"><value>اشتراط التحقق من البريد الإلكتروني برمز OTP عند التسجيل العام وتسجيل الدخول.</value></data>
+  <data name="Authentication.OtpExpiryMinutes.Title" xml:space="preserve"><value>مدة صلاحية رمز OTP (بالدقائق)</value></data>
+  <data name="Authentication.OtpExpiryMinutes.Description" xml:space="preserve"><value>مدة صلاحية رموز التحقق وإعادة التعيين الجديدة المكونة من 6 أرقام (الموصى به: 5 دقائق).</value></data>
+  <data name="Authentication.OtpResendCooldownSeconds.Title" xml:space="preserve"><value>فترة الانتظار لإعادة إرسال OTP (بالثواني)</value></data>
+  <data name="Authentication.OtpResendCooldownSeconds.Description" xml:space="preserve"><value>الحد الأدنى للانتظار بين طلبات إعادة إرسال الرمز؛ 0 يعطل الانتظار (الموصى به: 60 ثانية).</value></data>
+  <data name="Authentication.OtpMaxVerificationAttempts.Title" xml:space="preserve"><value>الحد الأقصى لمحاولات التحقق من OTP</value></data>
+  <data name="Authentication.OtpMaxVerificationAttempts.Description" xml:space="preserve"><value>الحد الأقصى للمحاولات الفاشلة قبل إبطال الرمز؛ 0 يسمح بمحاولات غير محدودة (الموصى به: 5 محاولات).</value></data>
+  <data name="Authentication.OtpVerifiedWindowMinutes.Title" xml:space="preserve"><value>نافذة صلاحية OTP بعد التحقق (بالدقائق)</value></data>
+  <data name="Authentication.OtpVerifiedWindowMinutes.Description" xml:space="preserve"><value>المدة المسموحة لإكمال التسجيل أو إعادة تعيين كلمة المرور بعد تأكيد الرمز.</value></data>
+  <data name="Authentication.InvitationExpiryHours.Title" xml:space="preserve"><value>مدة صلاحية الدعوات (بالساعات)</value></data>
+  <data name="Authentication.InvitationExpiryHours.Description" xml:space="preserve"><value>مدة صلاحية دعوات الحسابات الجديدة والمعاد إرسالها للمستخدمين وأعضاء الشركات.</value></data>
+  <data name="Authentication.PasswordResetExpiryMinutes.Title" xml:space="preserve"><value>مدة صلاحية إعادة تعيين كلمة المرور الإدارية (بالدقائق)</value></data>
+  <data name="Authentication.PasswordResetExpiryMinutes.Description" xml:space="preserve"><value>مدة صلاحية رموز إعادة تعيين كلمة المرور الصادرة من المشرف.</value></data>
+  <data name="Authentication.EmailChangeExpiryHours.Title" xml:space="preserve"><value>مدة صلاحية رابط تغيير البريد (بالساعات)</value></data>
+  <data name="Authentication.EmailChangeExpiryHours.Description" xml:space="preserve"><value>مدة صلاحية طلبات التحقق من تغيير البريد الإلكتروني المعلقة.</value></data>
+  <data name="Authentication.Validation.AdminLockoutProtection" xml:space="preserve"><value>لا يمكن حفظ إعدادات مصادقة تترك المشرفين النشطين بدون أي طريقة تسجيل دخول مهيأة وصالحة.</value></data>
+  <data name="Authentication.Runtime.CustomerRegistrationDisabled" xml:space="preserve"><value>التسجيل العام للعملاء معطل حالياً.</value></data>
+  <data name="Authentication.Runtime.InvitationRegistrationDisabled" xml:space="preserve"><value>إصدار دعوات الحسابات الجديدة معطل حالياً.</value></data>
+  <data name="Authentication.Runtime.EmailPasswordDisabled" xml:space="preserve"><value>تسجيل الدخول بالبريد الإلكتروني وكلمة المرور معطل حالياً.</value></data>
+  <data name="Authentication.Runtime.EmailVerificationRequired" xml:space="preserve"><value>يرجى التحقق من بريدك الإلكتروني قبل تسجيل الدخول.</value></data>
+  <data name="Authentication.Runtime.GoogleDisabled" xml:space="preserve"><value>تسجيل الدخول عبر Google غير متاح حالياً.</value></data>
+  <data name="Authentication.Runtime.FacebookDisabled" xml:space="preserve"><value>تسجيل الدخول عبر Facebook غير متاح حالياً.</value></data>
+  <data name="Authentication.Runtime.OtpResendCooldown" xml:space="preserve"><value>يرجى الانتظار {0} ثانية قبل طلب رمز تحقق جديد.</value></data>
+  <data name="Authentication.Runtime.OtpInvalidOrExpired" xml:space="preserve"><value>رمز التحقق غير صالح أو منتهي الصلاحية.</value></data>
+  <data name="Security.PasswordMinLength.Title" xml:space="preserve"><value>الحد الأدنى لطول كلمة المرور</value></data>
+  <data name="Security.PasswordMinLength.Description" xml:space="preserve"><value>أقل عدد أحرف مطلوب لكلمات المرور الجديدة أو المعاد تعيينها (6–64؛ الافتراضي المتوافق: 8).</value></data>
+  <data name="Security.PasswordMaxLength.Title" xml:space="preserve"><value>الحد الأقصى لطول كلمة المرور</value></data>
+  <data name="Security.PasswordMaxLength.Description" xml:space="preserve"><value>أقصى عدد أحرف مسموح به لكلمات المرور الجديدة أو المعاد تعيينها (16–256؛ الافتراضي المتوافق: 128).</value></data>
+  <data name="Security.PasswordRequireUppercase.Title" xml:space="preserve"><value>اشتراط حرف كبير</value></data>
+  <data name="Security.PasswordRequireUppercase.Description" xml:space="preserve"><value>اشتراط وجود حرف إنجليزي كبير واحد على الأقل (A–Z) في كلمات المرور الجديدة.</value></data>
+  <data name="Security.PasswordRequireLowercase.Title" xml:space="preserve"><value>اشتراط حرف صغير</value></data>
+  <data name="Security.PasswordRequireLowercase.Description" xml:space="preserve"><value>اشتراط وجود حرف إنجليزي صغير واحد على الأقل (a–z) في كلمات المرور الجديدة.</value></data>
+  <data name="Security.PasswordRequireDigit.Title" xml:space="preserve"><value>اشتراط رقم</value></data>
+  <data name="Security.PasswordRequireDigit.Description" xml:space="preserve"><value>اشتراط وجود رقم واحد على الأقل (0–9) في كلمات المرور الجديدة.</value></data>
+  <data name="Security.PasswordRequireNonAlphanumeric.Title" xml:space="preserve"><value>اشتراط رمز خاص</value></data>
+  <data name="Security.PasswordRequireNonAlphanumeric.Description" xml:space="preserve"><value>اشتراط وجود رمز خاص واحد على الأقل في كلمات المرور الجديدة.</value></data>
+  <data name="Security.PasswordRejectCommonPasswords.Title" xml:space="preserve"><value>رفض كلمات المرور الشائعة</value></data>
+  <data name="Security.PasswordRejectCommonPasswords.Description" xml:space="preserve"><value>رفض كلمات المرور الضعيفة والشائعة باستخدام القاموس المحلي المدمج دون إرسال أي بيانات خارجياً.</value></data>
+  <data name="Security.PasswordHistoryCount.Title" xml:space="preserve"><value>عدد كلمات المرور المحفوظة لمنع التكرار</value></data>
+  <data name="Security.PasswordHistoryCount.Description" xml:space="preserve"><value>عدد التجزئات السابقة المحفوظة لمنع إعادة استخدامها؛ 0 يعطل فحص السجل (0–24).</value></data>
+  <data name="Security.AccountLockoutEnabled.Title" xml:space="preserve"><value>تفعيل قفل الحساب التلقائي</value></data>
+  <data name="Security.AccountLockoutEnabled.Description" xml:space="preserve"><value>قفل الحساب مؤقتاً تلقائياً بعد تكرار محاولات تسجيل الدخول الفاشلة بكلمة المرور.</value></data>
+  <data name="Security.MaxFailedLoginAttempts.Title" xml:space="preserve"><value>الحد الأقصى لمحاولات الدخول الفاشلة</value></data>
+  <data name="Security.MaxFailedLoginAttempts.Description" xml:space="preserve"><value>عدد محاولات الدخول الفاشلة قبل قفل الحساب مؤقتاً (3–20؛ الافتراضي المتوافق: 10).</value></data>
+  <data name="Security.AccountLockoutMinutes.Title" xml:space="preserve"><value>مدة قفل الحساب (بالدقائق)</value></data>
+  <data name="Security.AccountLockoutMinutes.Description" xml:space="preserve"><value>مدة القفل التلقائي بعد تجاوز الحد الأقصى للمحاولات الفاشلة (1–1440؛ الافتراضي المتوافق: 120).</value></data>
+  <data name="Security.AccessTokenExpiryMinutes.Title" xml:space="preserve"><value>مدة صلاحية رمز الوصول (بالدقائق)</value></data>
+  <data name="Security.AccessTokenExpiryMinutes.Description" xml:space="preserve"><value>مدة صلاحية رموز JWT الصادرة حديثاً (5–120؛ الافتراضي المتوافق: 15).</value></data>
+  <data name="Security.RefreshTokenExpiryDays.Title" xml:space="preserve"><value>مدة صلاحية رمز التحديث (بالأيام)</value></data>
+  <data name="Security.RefreshTokenExpiryDays.Description" xml:space="preserve"><value>مدة صلاحية الجلسات القياسية دون تفعيل تذكرني (1–90؛ الافتراضي المتوافق: 7).</value></data>
+  <data name="Security.RememberMeExpiryDays.Title" xml:space="preserve"><value>مدة صلاحية تذكرني (بالأيام)</value></data>
+  <data name="Security.RememberMeExpiryDays.Description" xml:space="preserve"><value>مدة الجلسة الممتدة عند تحديد خيار تذكرني (1–180؛ الافتراضي المتوافق: 30).</value></data>
+  <data name="Security.MaxConcurrentSessions.Title" xml:space="preserve"><value>الحد الأقصى للجلسات النشطة المتزامنة</value></data>
+  <data name="Security.MaxConcurrentSessions.Description" xml:space="preserve"><value>أقصى عدد جلسات نشطة لكل مستخدم قبل إنهاء أقدم جلسة؛ اتركه فارغاً لعدد غير محدود (1–50).</value></data>
+  <data name="Security.NotifyNewSession.Title" xml:space="preserve"><value>إشعار عند بدء جلسة جديدة</value></data>
+  <data name="Security.NotifyNewSession.Description" xml:space="preserve"><value>إرسال تنبيه أمني عند تسجيل الدخول وإنشاء جلسة جديدة للحساب.</value></data>
+  <data name="Security.NotifyPasswordChanged.Title" xml:space="preserve"><value>إشعار عند تغيير كلمة المرور</value></data>
+  <data name="Security.NotifyPasswordChanged.Description" xml:space="preserve"><value>إرسال تنبيه أمني عند تعيين أو إعادة تعيين كلمة مرور الحساب.</value></data>
+  <data name="Security.NotifyAccountLockout.Title" xml:space="preserve"><value>إشعار عند قفل الحساب</value></data>
+  <data name="Security.NotifyAccountLockout.Description" xml:space="preserve"><value>إرسال تنبيه أمني عند قفل الحساب بسبب محاولات الدخول الفاشلة.</value></data>
+  <data name="Security.NotifySessionRevoked.Title" xml:space="preserve"><value>إشعار عند إلغاء الجلسة</value></data>
+  <data name="Security.NotifySessionRevoked.Description" xml:space="preserve"><value>إرسال تنبيه أمني عند إلغاء المشرف لإحدى جلسات المستخدم النشطة.</value></data>
+  <data name="Security.Validation.MinGreaterThanMax" xml:space="preserve"><value>لا يمكن أن يتجاوز الحد الأدنى لطول كلمة المرور الحد الأقصى.</value></data>
+  <data name="Security.Validation.RememberMeShorterThanRefresh" xml:space="preserve"><value>لا يمكن أن تكون مدة تذكرني أقصر من مدة رمز التحديث القياسية.</value></data>
+  <data name="Security.Validation.ReasonRequiredForHighImpact" xml:space="preserve"><value>يجب إدخال سبب للتدقيق عند تقليل قيود كلمة المرور أو قفل الحساب أو زيادة مدة صلاحية الرموز.</value></data>
+  <data name="Security.Password.Required" xml:space="preserve"><value>كلمة المرور مطلوبة.</value></data>
+  <data name="Security.Password.TooShort" xml:space="preserve"><value>يجب أن تتكون كلمة المرور من {0} أحرف على الأقل.</value></data>
+  <data name="Security.Password.TooLong" xml:space="preserve"><value>لا يمكن أن تتجاوز كلمة المرور {0} حرفاً.</value></data>
+  <data name="Security.Password.RequiresUpper" xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على حرف إنجليزي كبير واحد على الأقل ('A'-'Z').</value></data>
+  <data name="Security.Password.RequiresLower" xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على حرف إنجليزي صغير واحد على الأقل ('a'-'z').</value></data>
+  <data name="Security.Password.RequiresDigit" xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على رقم واحد على الأقل ('0'-'9').</value></data>
+  <data name="Security.Password.RequiresNonAlphanumeric" xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على رمز خاص واحد على الأقل.</value></data>
+  <data name="Security.Password.TooCommon" xml:space="preserve"><value>كلمة المرور هذه شائعة جداً ويسهل تخمينها. يرجى اختيار كلمة مرور أقوى.</value></data>
+  <data name="Security.Password.Reused" xml:space="preserve"><value>لا يمكنك إعادة استخدام أي من آخر {0} كلمات مرور سابقة.</value></data>
+  <data name="Security.Runtime.MaxSessionsReached" xml:space="preserve"><value>تم الوصول إلى الحد الأقصى للجلسات النشطة المتزامنة ({0}). يرجى تسجيل الخروج من جلسة أخرى أولاً.</value></data>
+  <data name="Validation.CrlfNotAllowed" xml:space="preserve"><value>غير مسموح بفواصل الأسطر أو أحرف حقن الترويسات.</value></data>
+  <data name="Email.SenderNameEn.Title" xml:space="preserve"><value>اسم المرسل (بالإنجليزية)</value></data>
+  <data name="Email.SenderNameEn.Description" xml:space="preserve"><value>الاسم الظاهر في رسائل البريد الإنجليزية؛ يستخدم اسم المنصة افتراضياً عند تركه فارغاً.</value></data>
+  <data name="Email.SenderNameAr.Title" xml:space="preserve"><value>اسم المرسل (بالعربية)</value></data>
+  <data name="Email.SenderNameAr.Description" xml:space="preserve"><value>الاسم الظاهر في رسائل البريد العربية؛ يستخدم اسم المنصة العربي افتراضياً عند تركه فارغاً.</value></data>
+  <data name="Email.SenderEmail.Title" xml:space="preserve"><value>عنوان البريد للمرسل</value></data>
+  <data name="Email.SenderEmail.Description" xml:space="preserve"><value>عنوان الإرسال الظاهر في رسائل البريد؛ يجب أن يكون مصرحاً به من مزود SMTP.</value></data>
+  <data name="Email.ReplyToEmail.Title" xml:space="preserve"><value>عنوان الرد (Reply-To)</value></data>
+  <data name="Email.ReplyToEmail.Description" xml:space="preserve"><value>عنوان اختياري لاستقبال ردود المستلمين دون تغيير هوية مصادقة SMTP.</value></data>
+  <data name="Email.Connection.NotConfigured" xml:space="preserve"><value>بيانات اعتماد SMTP غير مهيأة في إعدادات الخادم.</value></data>
+  <data name="Email.Connection.Success" xml:space="preserve"><value>تم الاتصال والمصادقة مع خادم SMTP بنجاح.</value></data>
+  <data name="Email.Connection.AuthFailed" xml:space="preserve"><value>فشلت مصادقة SMTP. يرجى التحقق من بيانات الاعتماد على الخادم.</value></data>
+  <data name="Email.Connection.Failed" xml:space="preserve"><value>تعذر الاتصال بخادم SMTP المهيأ.</value></data>
+  <data name="Email.Template.NotFound" xml:space="preserve"><value>قالب البريد غير موجود في السجل المعتمد.</value></data>
+  <data name="Email.Template.VersionNotFound" xml:space="preserve"><value>إصدار قالب البريد غير موجود.</value></data>
+  <data name="Email.Test.RateLimited" xml:space="preserve"><value>تم تجاوز الحد المسموح لاختبار البريد. يرجى الانتظار بضع دقائق قبل إعادة المحاولة.</value></data>
+  <data name="Email.Delivery.GenericFailure" xml:space="preserve"><value>فشل إرسال الرسالة عبر SMTP. يرجى مراجعة حالة الخدمة وإعدادات الخادم.</value></data>
+  <data name="Email.Validation.NoDraftToPublish" xml:space="preserve"><value>يرجى حفظ مسودة قبل نشر هذا القالب.</value></data>
+  <data name="Email.Validation.SubjectRequired" xml:space="preserve"><value>عنوان الرسالة مطلوب.</value></data>
+  <data name="Email.Validation.SubjectCrlf" xml:space="preserve"><value>لا يمكن أن يحتوي عنوان الرسالة على فواصل أسطر.</value></data>
+  <data name="Email.Validation.SubjectTooLong" xml:space="preserve"><value>لا يمكن أن يتجاوز عنوان الرسالة 200 حرف.</value></data>
+  <data name="Email.Warning.LongSubject" xml:space="preserve"><value>يتجاوز العنوان 78 حرفاً وقد يتم اقتطاعه في بعض تطبيقات البريد على الجوال.</value></data>
+  <data name="Email.Validation.HtmlRequired" xml:space="preserve"><value>محتوى HTML للقالب مطلوب.</value></data>
+  <data name="Email.Validation.TemplateTooLarge" xml:space="preserve"><value>يتجاوز حجم محتوى HTML الحد الأقصى البالغ 256 كيلوبايت.</value></data>
+  <data name="Email.Validation.MalformedPlaceholder" xml:space="preserve"><value>صيغة متغير غير صالحة بالقرب من '{0}'.</value></data>
+  <data name="Email.Validation.UnknownVariable" xml:space="preserve"><value>المتغير '{{{{{0}}}}}' غير معروف ولا ينتمي لعقد هذا القالب.</value></data>
+  <data name="Email.Validation.MissingRequiredVariable" xml:space="preserve"><value>المتغير الإلزامي '{{{{{0}}}}}' مفقود من المحتوى الظاهر.</value></data>
+  <data name="Email.Validation.RequiredActionLinkMissing" xml:space="preserve"><value>يجب استخدام الرابط الإلزامي '{{{{{0}}}}}' داخل وسم &lt;a href="..."&gt; ظاهر.</value></data>
+  <data name="Email.Validation.HiddenRequiredVariable" xml:space="preserve"><value>لا يجوز وضع المتغير الإلزامي '{{{{{0}}}}}' داخل عناصر مخفية فقط.</value></data>
+  <data name="Email.Validation.UnsafeHtmlTag" xml:space="preserve"><value>الوسم غير الآمن '&lt;{0}&gt;' غير مسموح به في قوالب البريد.</value></data>
+  <data name="Email.Validation.UnsafeHtmlAttribute" xml:space="preserve"><value>السمة غير الآمنة '{0}' غير مسموح بها.</value></data>
+  <data name="Email.Validation.UnsafeUrl" xml:space="preserve"><value>بروتوكول الرابط غير الآمن '{0}' غير مسموح به.</value></data>
+  <data name="Email.Validation.UnsafeCss" xml:space="preserve"><value>تنسيقات CSS أو الروابط غير الآمنة غير مسموح بها.</value></data>
+  <data name="Email.Warning.MissingImageAlt" xml:space="preserve"><value>يوجد عنصر &lt;img&gt; بدون نص بديل (alt) لإتاحة الوصول.</value></data>
+  <data name="Email.Warning.WideLayout" xml:space="preserve"><value>يتجاوز عرض العنصر 640px وقد يسبب تمرير أفقياً في برامج البريد.</value></data>
+  <data name="Email.Warning.LimitedCssSupport" xml:space="preserve"><value>الميزة '{0}' غير مدعومة بشكل متسق في Outlook وبعض برامج البريد القديمة.</value></data>
+  <data name="Email.Template.EmailVerificationOtp.Title" xml:space="preserve"><value>رمز التحقق من البريد الإلكتروني</value></data>
+  <data name="Email.Template.EmailVerificationOtp.Description" xml:space="preserve"><value>رمز تحقق من 6 أرقام يرسل لتأكيد البريد الإلكتروني عند التسجيل.</value></data>
+  <data name="Email.Template.PasswordResetOtp.Title" xml:space="preserve"><value>رمز إعادة تعيين كلمة المرور</value></data>
+  <data name="Email.Template.PasswordResetOtp.Description" xml:space="preserve"><value>رمز تحقق من 6 أرقام لإعادة تعيين كلمة المرور ذاتياً أو بواسطة المشرف.</value></data>
+  <data name="Email.Template.PasswordResetConfirmation.Title" xml:space="preserve"><value>تأكيد تغيير كلمة المرور</value></data>
+  <data name="Email.Template.PasswordResetConfirmation.Description" xml:space="preserve"><value>رسالة تأكيد أمني ترسل بعد إعادة تعيين كلمة مرور الحساب.</value></data>
+  <data name="Email.Template.UserInvitation.Title" xml:space="preserve"><value>دعوة مستخدم وموظف</value></data>
+  <data name="Email.Template.UserInvitation.Description" xml:space="preserve"><value>رابط دعوة لمرة واحدة لتفعيل حسابات المستخدمين وملاك الشركات والموظفين.</value></data>
+  <data name="Email.Template.TenantOwnerWelcome.Title" xml:space="preserve"><value>ترحيب بمالك المنشأة</value></data>
+  <data name="Email.Template.TenantOwnerWelcome.Description" xml:space="preserve"><value>رسالة ترحيب ترسل عند إنشاء شركة جديدة وربطها بحساب مالك قائم.</value></data>
+  <data name="Email.Template.EmailChangeVerification.Title" xml:space="preserve"><value>تأكيد تغيير البريد الإلكتروني</value></data>
+  <data name="Email.Template.EmailChangeVerification.Description" xml:space="preserve"><value>رابط تحقق لتأكيد طلب تغيير البريد الإلكتروني المعلق.</value></data>
+  <data name="Email.Template.EmailChangeNotification.Title" xml:space="preserve"><value>تنبيه طلب تغيير البريد</value></data>
+  <data name="Email.Template.EmailChangeNotification.Description" xml:space="preserve"><value>تنبيه أمني يرسل إلى البريد القديم عند طلب تغيير البريد الإلكتروني.</value></data>
+  <data name="Email.Template.SupportTicketNotification.Title" xml:space="preserve"><value>إشعار تذكرة الدعم</value></data>
+  <data name="Email.Template.SupportTicketNotification.Description" xml:space="preserve"><value>قالب البريد الموحد لإشعارات إنشاء التذاكر والردود وتحديث الحالة.</value></data>
+  <data name="Email.Template.SecurityNotificationAlert.Title" xml:space="preserve"><value>تنبيه الأمان</value></data>
+  <data name="Email.Template.SecurityNotificationAlert.Description" xml:space="preserve"><value>قالب البريد الموحد لتنبيهات الجلسات الجديدة وتغيير كلمة المرور والقفل وإلغاء الجلسات.</value></data>
+  <data name="Email.Var.PlatformName" xml:space="preserve"><value>اسم المنصة المهيأ باللغة الفعالة.</value></data>
+  <data name="Email.Var.PlatformLogoUrl" xml:space="preserve"><value>الرابط العام الموثوق لشعار المنصة.</value></data>
+  <data name="Email.Var.SupportEmail" xml:space="preserve"><value>بريد الدعم الفني المهيأ في الإعدادات العامة.</value></data>
+  <data name="Email.Var.OfficialWebsite" xml:space="preserve"><value>رابط الموقع الرسمي للمنصة.</value></data>
+  <data name="Email.Var.CopyrightText" xml:space="preserve"><value>نص حقوق النشر المترجم.</value></data>
+  <data name="Email.Var.OtpCode" xml:space="preserve"><value>رمز التحقق السري المكون من 6 أرقام.</value></data>
+  <data name="Email.Var.ExpiryMinutes" xml:space="preserve"><value>مدة صلاحية الرمز بالدقائق.</value></data>
+  <data name="Email.Var.UserName" xml:space="preserve"><value>الاسم الكامل للمستخدم المستلم.</value></data>
+  <data name="Email.Var.InvitationUrl" xml:space="preserve"><value>رابط الدعوة السري لتفعيل الحساب لمرة واحدة.</value></data>
+  <data name="Email.Var.ExpiryHours" xml:space="preserve"><value>مدة صلاحية الرابط بالساعات.</value></data>
+  <data name="Email.Var.TenantName" xml:space="preserve"><value>اسم الشركة أو المنشأة.</value></data>
+  <data name="Email.Var.OwnerName" xml:space="preserve"><value>اسم مالك المنشأة.</value></data>
+  <data name="Email.Var.SetupCode" xml:space="preserve"><value>رمز التفعيل السري أو حالة التفعيل.</value></data>
+  <data name="Email.Var.SetupUrl" xml:space="preserve"><value>رابط البوابة الموثوق لإكمال الإعداد.</value></data>
+  <data name="Email.Var.NewEmail" xml:space="preserve"><value>عنوان البريد الإلكتروني الجديد المطلوب.</value></data>
+  <data name="Email.Var.VerifyUrl" xml:space="preserve"><value>رابط التحقق السري لتغيير البريد لمرة واحدة.</value></data>
+  <data name="Email.Var.NotificationTitle" xml:space="preserve"><value>عنوان الإشعار المترجم.</value></data>
+  <data name="Email.Var.NotificationMessage" xml:space="preserve"><value>نص الإشعار المترجم.</value></data>
+  <data name="Email.Var.ActionUrl" xml:space="preserve"><value>رابط موثوق اختياري للصفحة المعنية.</value></data>
+  <data name="Notifications.InAppEnabled.Title" xml:space="preserve"><value>الإشعارات الاختيارية داخل التطبيق</value></data>
+  <data name="Notifications.InAppEnabled.Description" xml:space="preserve"><value>يتحكم في التوفر العام للإشعارات الاختيارية داخل التطبيق، بينما تظل تنبيهات الأمان الإلزامية فعّالة.</value></data>
+  <data name="Notifications.EmailEnabled.Title" xml:space="preserve"><value>إشعارات البريد الإلكتروني الاختيارية</value></data>
+  <data name="Notifications.EmailEnabled.Description" xml:space="preserve"><value>يتحكم في التوفر العام لإشعارات البريد الاختيارية، بينما تظل رسائل التحقق والأمان الأساسية فعّالة.</value></data>
+  <data name="Notifications.EventPoliciesJson.Title" xml:space="preserve"><value>سياسات القنوات لكل حدث</value></data>
+  <data name="Notifications.EventPoliciesJson.Description" xml:space="preserve"><value>تخصيص قنوات التسليم لكل حدث إشعار اختياري مدعوم.</value></data>
+  <data name="Notifications.Validation.InvalidEventPolicies" xml:space="preserve"><value>يجب أن تكون سياسات أحداث الإشعارات بصيغة JSON صالحة.</value></data>
+  <data name="Notifications.Validation.UnknownEventType" xml:space="preserve"><value>تشير سياسة الإشعارات إلى نوع حدث غير مدعوم.</value></data>
+  <data name="Notifications.Validation.CannotDisableMandatoryEvent" xml:space="preserve"><value>لا يمكن تعطيل أحداث الإشعارات الأمنية الإلزامية.</value></data>
+  <data name="Notifications.Reason.Enabled" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Notifications.Reason.Mandatory" xml:space="preserve"><value>سياسة أمنية إلزامية</value></data>
+  <data name="Notifications.Reason.GlobalChannelDisabled" xml:space="preserve"><value>معطّل عبر المفتاح العام للقناة</value></data>
+  <data name="Notifications.Reason.EventChannelDisabled" xml:space="preserve"><value>معطّل على مستوى سياسة الحدث</value></data>
+  <data name="Notifications.Reason.SmtpNotConfigured" xml:space="preserve"><value>بيانات SMTP غير مُهيّأة</value></data>
+  <data name="Notifications.Reason.PushDeferred" xml:space="preserve"><value>إشعارات الدفع مؤجلة لحين تكامل تطبيقات الجوال</value></data>
+  <data name="Notifications.MandatoryFlow.Otp" xml:space="preserve"><value>رموز التحقق (OTP)</value></data>
+  <data name="Notifications.MandatoryFlow.PasswordRecovery" xml:space="preserve"><value>رموز وتأكيدات استعادة كلمة المرور</value></data>
+  <data name="Notifications.MandatoryFlow.InvitationsAndEmailChange" xml:space="preserve"><value>دعوات الحسابات والتحقق من تغيير البريد الإلكتروني</value></data>
+  <data name="Notifications.MandatoryFlow.SecurityAlerts" xml:space="preserve"><value>تنبيهات أمان الحساب (جلسة جديدة، تغيير كلمة المرور، قفل الحساب، إنهاء الجلسة)</value></data>
+  <data name="Notifications.Producer.SecurityRuntime" xml:space="preserve"><value>خدمة تشغيل الأمان</value></data>
+  <data name="Notifications.Producer.SupportCommands" xml:space="preserve"><value>سير عمل تذاكر الدعم</value></data>
+  <data name="Notifications.Audience.AffectedUser" xml:space="preserve"><value>صاحب الحساب المعني</value></data>
+  <data name="Notifications.Audience.TicketParticipants" xml:space="preserve"><value>المشاركون في التذكرة والوكيل المسؤول</value></data>
+  <data name="Notifications.Audience.TenantOwner" xml:space="preserve"><value>مالك المنشأة</value></data>
+  <data name="Notifications.Audience.SupportAgent" xml:space="preserve"><value>موظف الدعم</value></data>
+  <data name="Notifications.Audience.TicketOwner" xml:space="preserve"><value>صاحب التذكرة</value></data>
+  <data name="Notifications.Audience.SupportTeam" xml:space="preserve"><value>أعضاء فريق الدعم</value></data>
+  <data name="Notifications.Event.SecurityNewSession.Title" xml:space="preserve"><value>رصد جلسة تسجيل دخول جديدة</value></data>
+  <data name="Notifications.Event.SecurityNewSession.Description" xml:space="preserve"><value>ينبه المستخدم عند بدء جلسة تسجيل دخول جديدة.</value></data>
+  <data name="Notifications.Event.SecurityPasswordChanged.Title" xml:space="preserve"><value>تحديث كلمة مرور الحساب</value></data>
+  <data name="Notifications.Event.SecurityPasswordChanged.Description" xml:space="preserve"><value>ينبه المستخدم عند تغيير كلمة المرور أو إعادة تعيينها.</value></data>
+  <data name="Notifications.Event.SecurityAccountLockout.Title" xml:space="preserve"><value>قفل مؤقت للحساب</value></data>
+  <data name="Notifications.Event.SecurityAccountLockout.Description" xml:space="preserve"><value>ينبه المستخدم عند تجاوز محاولات الدخول الفاشلة وحدوث قفل مؤقت.</value></data>
+  <data name="Notifications.Event.SecuritySessionRevoked.Title" xml:space="preserve"><value>إنهاء جلسة الحساب</value></data>
+  <data name="Notifications.Event.SecuritySessionRevoked.Description" xml:space="preserve"><value>ينبه المستخدم عند قيام المسؤول بإنهاء الجلسات النشطة.</value></data>
+  <data name="Notifications.Event.SupportTicketCreated.Title" xml:space="preserve"><value>فتح تذكرة دعم</value></data>
+  <data name="Notifications.Event.SupportTicketCreated.Description" xml:space="preserve"><value>يُشعر الأطراف المعنية عند إنشاء تذكرة دعم جديدة.</value></data>
+  <data name="Notifications.Event.SupportTicketReplied.Title" xml:space="preserve"><value>رد جديد على تذكرة دعم</value></data>
+  <data name="Notifications.Event.SupportTicketReplied.Description" xml:space="preserve"><value>يُشعر المشاركين عند إضافة رد عام على التذكرة.</value></data>
+  <data name="Notifications.Event.SupportTempAccessRequested.Title" xml:space="preserve"><value>طلب وصول دعم مؤقت</value></data>
+  <data name="Notifications.Event.SupportTempAccessRequested.Description" xml:space="preserve"><value>يُشعر مالك المنشأة عند طلب الدعم الفني وصولاً مؤقتاً للقراءة فقط.</value></data>
+  <data name="Notifications.Event.SupportTempAccessDecided.Title" xml:space="preserve"><value>قرار طلب الوصول المؤقت</value></data>
+  <data name="Notifications.Event.SupportTempAccessDecided.Description" xml:space="preserve"><value>يُشعر موظف الدعم عند الموافقة على الوصول المؤقت أو رفضه.</value></data>
+  <data name="Notifications.Event.SupportTicketResolved.Title" xml:space="preserve"><value>حل تذكرة دعم</value></data>
+  <data name="Notifications.Event.SupportTicketResolved.Description" xml:space="preserve"><value>يُشعر صاحب التذكرة عند تحديدها كمحلولة.</value></data>
+  <data name="Notifications.Event.SupportTicketClosed.Title" xml:space="preserve"><value>إغلاق تذكرة دعم</value></data>
+  <data name="Notifications.Event.SupportTicketClosed.Description" xml:space="preserve"><value>يُشعر صاحب التذكرة عند إغلاقها.</value></data>
+  <data name="Notifications.Event.SupportTicketAssigned.Title" xml:space="preserve"><value>إسناد تذكرة دعم</value></data>
+  <data name="Notifications.Event.SupportTicketAssigned.Description" xml:space="preserve"><value>يُشعر موظف الدعم عند إسناد تذكرة إليه.</value></data>
+  <data name="Notifications.Event.SupportTicketEscalated.Title" xml:space="preserve"><value>تصعيد تذكرة دعم</value></data>
+  <data name="Notifications.Event.SupportTicketEscalated.Description" xml:space="preserve"><value>يُشعر أعضاء فريق الدعم المستهدف عند تصعيد التذكرة.</value></data>
+  <data name="Notifications.Producer.AnnouncementService" xml:space="preserve"><value>إعلانات المنصة</value></data>
+  <data name="Notifications.Audience.TargetedRecipients" xml:space="preserve"><value>المستلمون المستهدفون بالإعلان</value></data>
+  <data name="Notifications.Event.PlatformAnnouncement.Title" xml:space="preserve"><value>إعلان المنصة</value></data>
+  <data name="Notifications.Event.PlatformAnnouncement.Description" xml:space="preserve"><value>إرسال إعلانات إدارية على مستوى المنصة أو لفئات مستهدفة.</value></data>
+  <data name="Announcements.NotFound" xml:space="preserve"><value>الإعلان غير موجود.</value></data>
+  <data name="Announcements.EstimateNote" xml:space="preserve"><value>عدد تقديري للمستلمين النشطين بناءً على الحالة الحالية للحسابات والاشتراكات، ويتم حسم القائمة النهائية وقت النشر.</value></data>
+  <data name="Announcements.SchedulingGuarantee" xml:space="preserve"><value>يعمل النشر المجدول عبر دفعات خلفية محدودة؛ وفي استضافة IIS قد يؤخر وضع السكون التنفيذ حتى الطلب التالي أو إعادة التشغيل.</value></data>
+  <data name="Announcements.Validation.TitleRequired" xml:space="preserve"><value>عنوان الإعلان مطلوب (بحد أقصى 200 حرف).</value></data>
+  <data name="Announcements.Validation.ContentRequired" xml:space="preserve"><value>محتوى الإعلان مطلوب (بحد أقصى 4000 حرف).</value></data>
+  <data name="Announcements.Validation.ChannelRequired" xml:space="preserve"><value>يجب اختيار قناة تسليم واحدة على الأقل (داخل التطبيق أو البريد).</value></data>
+  <data name="Announcements.Validation.CompaniesRequired" xml:space="preserve"><value>اختر شركة واحدة على الأقل عند استهداف شركات محددة.</value></data>
+  <data name="Announcements.Validation.PlansRequired" xml:space="preserve"><value>اختر باقة واحدة على الأقل عند استهداف مشتركي الباقات.</value></data>
+  <data name="Announcements.Validation.OnlyDraftOrScheduledEditable" xml:space="preserve"><value>يمكن تعديل المسودات أو الإعلانات المجدولة فقط.</value></data>
+  <data name="Announcements.Validation.CannotPublishCanceledOrExpired" xml:space="preserve"><value>لا يمكن نشر الإعلانات الملغاة أو المنتهية.</value></data>
+  <data name="Announcements.Validation.AlreadyExpired" xml:space="preserve"><value>انتهت صلاحية وقت انتهاء الإعلان بالفعل.</value></data>
+  <data name="Announcements.Validation.ScheduleMustBeFuture" xml:space="preserve"><value>يجب أن يكون وقت الجدولة في المستقبل.</value></data>
+  <data name="Announcements.Validation.ExpiryMustBeAfterSchedule" xml:space="preserve"><value>يجب أن يكون وقت الانتهاء بعد وقت النشر المجدول.</value></data>
+  <data name="Maintenance.Mode.Title" xml:space="preserve"><value>وضع الصيانة</value></data>
+  <data name="Maintenance.Mode.Description" xml:space="preserve"><value>اختر التشغيل العادي أو الصيانة الكاملة أو الجوال فقط (يحظر مسارات الجوال المخصصة وقد تبقى المسارات المشتركة متاحة) أو لوحة المنشآت فقط (يحظر مسارات المنشآت المخصصة وقد تبقى المسارات المشتركة متاحة) أو وضع القراءة فقط.</value></data>
+  <data name="Maintenance.ScheduledStartUtc.Title" xml:space="preserve"><value>بداية الجدولة (UTC)</value></data>
+  <data name="Maintenance.ScheduledStartUtc.Description" xml:space="preserve"><value>توقيت UTC اختياري لبدء تفعيل الصيانة تلقائياً.</value></data>
+  <data name="Maintenance.ScheduledEndUtc.Title" xml:space="preserve"><value>نهاية الجدولة (UTC)</value></data>
+  <data name="Maintenance.ScheduledEndUtc.Description" xml:space="preserve"><value>توقيت UTC اختياري لانتهاء الصيانة تلقائياً.</value></data>
+  <data name="Maintenance.MessageEn.Title" xml:space="preserve"><value>رسالة المستخدمين (إنجليزي)</value></data>
+  <data name="Maintenance.MessageEn.Description" xml:space="preserve"><value>رسالة الصيانة الظاهرة للمستخدمين باللغة الإنجليزية.</value></data>
+  <data name="Maintenance.MessageAr.Title" xml:space="preserve"><value>رسالة المستخدمين (عربي)</value></data>
+  <data name="Maintenance.MessageAr.Description" xml:space="preserve"><value>رسالة الصيانة الظاهرة للمستخدمين باللغة العربية.</value></data>
+  <data name="Maintenance.Reason.Title" xml:space="preserve"><value>السبب الإداري الداخلي</value></data>
+  <data name="Maintenance.Reason.Description" xml:space="preserve"><value>سبب داخلي خاص بالمشرفين وسجل التدقيق ولا يظهر للجمهور.</value></data>
+  <data name="Maintenance.NotifyBeforeMinutes.Title" xml:space="preserve"><value>إشعار ما قبل الصيانة (بالدقائق)</value></data>
+  <data name="Maintenance.NotifyBeforeMinutes.Description" xml:space="preserve"><value>المدة الاختيارية قبل الصيانة المجدولة لإشعار المستخدمين.</value></data>
+  <data name="Maintenance.Validation.InvalidUtcTimestamp" xml:space="preserve"><value>يجب إدخال تاريخ ووقت UTC صالح بصيغة ISO-8601.</value></data>
+  <data name="Maintenance.Validation.EndBeforeStart" xml:space="preserve"><value>يجب أن يكون وقت النهاية بعد وقت البداية.</value></data>
+  <data name="Legal.ReviewNotice" xml:space="preserve"><value>يجب صياغة الوثائق القانونية ومراجعتها من المالك أو المستشار القانوني قبل النشر؛ ولا يتم اعتماد المسودات تلقائياً.</value></data>
+  <data name="Legal.NotFound" xml:space="preserve"><value>الوثيقة القانونية غير موجودة.</value></data>
+  <data name="Legal.VersionNotFound" xml:space="preserve"><value>إصدار الوثيقة القانونية غير موجود.</value></data>
+  <data name="Legal.NotPublished" xml:space="preserve"><value>لم يتم نشر هذه الوثيقة القانونية بعد.</value></data>
+  <data name="Legal.Validation.DraftRequired" xml:space="preserve"><value>العنوان والمحتوى باللغتين العربية والإنجليزية مطلوبان قبل النشر.</value></data>
+  <data name="Legal.Validation.TitleRequired" xml:space="preserve"><value>عنوان الوثيقة مطلوب (بحد أقصى 200 حرف).</value></data>
+  <data name="Legal.Validation.ContentRequired" xml:space="preserve"><value>محتوى الوثيقة مطلوب.</value></data>
+  <data name="Health.Component.Database" xml:space="preserve"><value>قاعدة البيانات</value></data>
+  <data name="Health.Component.Email" xml:space="preserve"><value>خدمة البريد (SMTP)</value></data>
+  <data name="Health.Component.Notifications" xml:space="preserve"><value>تسليم الإشعارات</value></data>
+  <data name="Health.Component.BackgroundJobs" xml:space="preserve"><value>المهام الخلفية</value></data>
+  <data name="Health.Component.Storage" xml:space="preserve"><value>التخزين المحلي</value></data>
+  <data name="Health.Component.ExternalServices" xml:space="preserve"><value>مزودو المصادقة الخارجيون</value></data>
+  <data name="Health.Component.SignalR" xml:space="preserve"><value>خدمة SignalR الفورية</value></data>
+  <data name="Health.SignalR.UnknownSummary" xml:space="preserve"><value>لا يتم قياس عدد الاتصالات عبر إعادة التشغيل في استضافة IIS أحادية النسخة.</value></data>
+  <data name="Health.Background.NotRunYet" xml:space="preserve"><value>لم تُسجّل دورة مهام خلفية في عمر هذه العملية بعد.</value></data>
+  <data name="Health.HostingNotice" xml:space="preserve"><value>تعكس القياسات عملية خادم IIS الحالية، وقد تقيد الاستضافة المشتركة بعض العدادات (تظهر كغير معروف بدلاً من قيم مصطنعة).</value></data>
+  <data name="Health.Database.Connected" xml:space="preserve"><value>متصل ({0} مللي ثانية)</value></data>
+  <data name="Health.Database.Unreachable" xml:space="preserve"><value>تعذر الوصول إلى قاعدة البيانات</value></data>
+  <data name="Health.Background.LastSweep" xml:space="preserve"><value>آخر دورة فحص منذ {0} دقيقة</value></data>
+  <data name="Health.Storage.ProbeOk" xml:space="preserve"><value>فحص القراءة والكتابة سليم ({0} مللي ثانية)</value></data>
+  <data name="Health.Storage.ProbeMismatch" xml:space="preserve"><value>عدم تطابق بيانات الفحص</value></data>
+  <data name="Health.OAuth.Summary" xml:space="preserve"><value>Google OAuth: {0}، Facebook OAuth: {1}</value></data>
+  <data name="Health.OAuth.Configured" xml:space="preserve"><value>مُعدّ</value></data>
+  <data name="Health.OAuth.NotConfigured" xml:space="preserve"><value>غير مُعدّ</value></data>
+  <data name="Health.Email.Summary" xml:space="preserve"><value>{0} (إخفاقات آخر 24 ساعة: {1})</value></data>
+  <data name="Health.Email.Status.Configured" xml:space="preserve"><value>مُعدّ</value></data>
+  <data name="Health.Email.Status.NotConfigured" xml:space="preserve"><value>غير مُعدّ</value></data>
+  <data name="Health.Email.Status.ConnectionVerified" xml:space="preserve"><value>تم التحقق من الاتصال</value></data>
+  <data name="Health.Email.Status.AuthenticationFailed" xml:space="preserve"><value>فشلت المصادقة</value></data>
+  <data name="Health.Email.Status.TemporarilyUnavailable" xml:space="preserve"><value>غير متاح مؤقتاً</value></data>
+  <data name="Health.Email.Status.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Health.Notifications.Summary" xml:space="preserve"><value>إخفاقات آخر 24 ساعة: {0}، قيد الانتظار: {1}</value></data>
+  <data name="Health.Storage.PresentNoProbe" xml:space="preserve"><value>مجلد App_Data موجود (لم يتم تشغيل الفحص)</value></data>
+  <data name="Health.Storage.NotCreated" xml:space="preserve"><value>مجلد App_Data غير منشأ بعد</value></data>
+  <data name="Validation.ConcurrencyConflict" xml:space="preserve"><value>تم تعديل هذا السجل بواسطة مشرف آخر. يرجى إعادة التحميل والمحاولة مرة أخرى.</value></data>
+  <data name="MobileApp.NotFound" xml:space="preserve"><value>سياسة إصدار الجوال غير موجودة.</value></data>
+  <data name="MobileApp.SchedulingNotice" xml:space="preserve"><value>يتم تقييم السياسات المجدولة وقت الطلب للعملاء، وقد يتأخر التفعيل الخلفي بسبب وضع السكون في IIS.</value></data>
+  <data name="MobileApp.StoreWorkflowNotice" xml:space="preserve"><value>ارفع التطبيق وتحقق من توفره في Google Play Console / App Store Connect يدوياً أولاً، ثم أكّد التوفر قبل التفعيل.</value></data>
+  <data name="MobileApp.Validation.InvalidVersion" xml:space="preserve"><value>يجب أن يكون الإصدار بصيغة دلالية صالحة (مثل 1.2.0).</value></data>
+  <data name="MobileApp.Validation.MinGreaterThanLatest" xml:space="preserve"><value>لا يمكن أن يتجاوز الحد الأدنى للإصدار المدعوم أحدث إصدار.</value></data>
+  <data name="MobileApp.Validation.InvalidBuildNumber" xml:space="preserve"><value>يجب أن يكون رقم البناء عدداً صحيحاً موجباً.</value></data>
+  <data name="MobileApp.Validation.InvalidStoreUrl" xml:space="preserve"><value>يجب أن يكون رابط المتجر رابط HTTPS صالحاً.</value></data>
+  <data name="MobileApp.Validation.CannotDowngrade" xml:space="preserve"><value>لا يمكن تفعيل أو إنشاء سياسة بإصدار أقل من الإصدار النشط حالياً.</value></data>
+  <data name="MobileApp.Validation.InvalidStatusTransition" xml:space="preserve"><value>حالة السياسة لا تسمح بهذا الانتقال.</value></data>
+  <data name="MobileApp.Validation.StoreConfirmationRequired" xml:space="preserve"><value>يلزم تأكيد صريح من المسؤول لتوفر التطبيق في المتجر قبل التفعيل أو الجدولة.</value></data>
+  <data name="MobileApp.Validation.ScheduleMustBeFuture" xml:space="preserve"><value>يجب أن يكون وقت التفعيل المجدول في المستقبل.</value></data>
+</root>

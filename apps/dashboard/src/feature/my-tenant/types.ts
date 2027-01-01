@@ -23,9 +23,9 @@ export interface MyTenantSubscription {
   trialEndsAt?: string | null
   autoRenew: boolean
   isOperational: boolean
-  maxBranches: number
-  maxServices: number
-  maxServicesPerBranch: number
+  maxBranches: number | null
+  maxServices: number | null
+  maxServicesPerBranch: number | null
 }
 
 export interface MyTenantUsage {

@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Taboor_Application.Common;
 using Taboor_Application.Common.Constants;
+using Taboor_Application.Features.Features.DTOs;
+using Taboor_Application.Features.Features.Queries.GetMyTenantFeatures;
 using Taboor_Application.Features.Tenants.Commands.UpdateMyTenant;
 using Taboor_Application.Features.Tenants.DTOs;
 using Taboor_Application.Features.Tenants.Queries.GetMyTenants;
@@ -40,5 +42,17 @@ public class MyTenantController(ISender sender) : ControllerBase
         return Ok(ApiResponse<MyTenantDto>.SuccessResponse(
             tenant,
             "Business profile updated successfully."));
+    }
+
+    /// <summary>
+    /// Returns effective feature availability for the currently active tenant (and optional branch).
+    /// </summary>
+    [HttpGet("features")]
+    public async Task<IActionResult> GetMyFeatures(
+        [FromQuery] Guid? branchId = null,
+        CancellationToken ct = default)
+    {
+        var result = await sender.Send(new GetMyTenantFeaturesQuery(branchId), ct);
+        return Ok(ApiResponse<BusinessFeaturesContractDto>.SuccessResponse(result));
     }
 }

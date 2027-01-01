@@ -53,12 +53,12 @@ public struct ServiceCardView: View {
                                         .foregroundColor(AppColors.amber)
 
                                     Text(String(format: "%.1f", place.starRating))
-                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .font(.scaledSystem(size: 12, weight: .bold, design: .rounded))
                                         .foregroundColor(AppColors.textPrimary)
                                 }
 
                                 Text("•")
-                                    .font(.system(size: 10))
+                                    .font(.scaledSystem(size: 10))
                                     .foregroundColor(AppColors.textTertiary)
 
                                 Text(branch.localizedLabel(isArabic: localization.isArabic))
@@ -67,7 +67,7 @@ public struct ServiceCardView: View {
                                     .lineLimit(1)
 
                                 Text("•")
-                                    .font(.system(size: 10))
+                                    .font(.scaledSystem(size: 10))
                                     .foregroundColor(AppColors.textTertiary)
 
                                 Text(branch.realDistanceFormatted(isArabic: localization.isArabic))
@@ -96,7 +96,7 @@ public struct ServiceCardView: View {
 
                         if let branch = place.primaryBranch {
                             Text("•")
-                                .font(.system(size: 10))
+                                .font(.scaledSystem(size: 10))
                                 .foregroundColor(Color(UIColor.tertiaryLabel))
 
                             Text(localization.isArabic

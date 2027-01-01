@@ -1,4 +1,4 @@
-import * as React from 'react'
+import type * as React from 'react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { XIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -58,8 +58,8 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                size="icon-xs"
-                className="absolute end-4 top-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:outline-hidden"
+                size="icon-sm"
+                className="absolute end-4 top-4 rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-hidden"
               >
                 <XIcon className="size-4" />
                 <span className="sr-only">Close</span>
@@ -79,7 +79,7 @@ function DialogHeader({
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-1.5 text-center sm:text-start', className)}
+      className={cn('flex flex-col gap-1.5 pe-10 text-center sm:text-start', className)}
       {...props}
     />
   )

@@ -61,7 +61,7 @@ public class TenantMember
     /// <summary>
     /// Static Factory Method to add a new staff or admin member to an existing tenant.
     /// </summary>
-    public static TenantMember Create(Guid tenantId, string userId, TenantRole role, string? jobTitle = null)
+    public static TenantMember Create(Guid tenantId, string userId, TenantRole role, string? jobTitle = null, bool isActive = true)
     {
         return new TenantMember
         {
@@ -70,7 +70,7 @@ public class TenantMember
             UserId = userId,
             Role = role,
             JobTitle = jobTitle?.Trim(),
-            IsActive = true,
+            IsActive = isActive,
             JoinedAt = DateTime.UtcNow
         };
     }

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		00748A678B73A6E1FC8CC9FD /* TabsExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = D64493375221EB6E137C3435 /* TabsExample.swift */; };
 		054CDB00D324ED4ADE7AD499 /* NavigationLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3132E6AF08AAB370AD25442D /* NavigationLauncher.swift */; };
+		06C4185B111113482E3F2F7E /* RouteDirectionsServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 756CBDFD175823ED7F85E430 /* RouteDirectionsServiceTests.swift */; };
 		0BEF9A5C7E49E441D4D7527F /* FavoritePlacesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A42836881F5633B2AC727D4 /* FavoritePlacesView.swift */; };
 		0EA1529E8781E0B2CDE11817 /* Tajawal-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2B034B226E5BC21266ED744B /* Tajawal-Bold.ttf */; };
 		11B300BCA659D0E3F7A88DFA /* AppleCalendarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E39A56F88A9C312DC20A060E /* AppleCalendarManager.swift */; };
@@ -28,11 +29,14 @@
 		2CA72BC8912DC7E4620FE06F /* user_profile_seed.json in Resources */ = {isa = PBXBuildFile; fileRef = AF050FC01E1E7176CB9B00CB /* user_profile_seed.json */; };
 		2F0C4FF8C11BAB3576B4062E /* AlertsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C704D8657929CBF14E396E4 /* AlertsTabView.swift */; };
 		319FBB5ADE168EF03C77D620 /* ForgotPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E9978BBB958EA9CC4C95CAC /* ForgotPasswordView.swift */; };
+		3372319AF6EC840E35424A56 /* HomeTabView+DiscoverySections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ADFC775DF8E1C72416B48B1 /* HomeTabView+DiscoverySections.swift */; };
 		33F1CE58465711936B6374C1 /* places_seed.json in Resources */ = {isa = PBXBuildFile; fileRef = D223F45A1BC3777FCE445929 /* places_seed.json */; };
+		3421A5A5C7382FB3093A3BB8 /* BranchMapAnnotationPin.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE06684F7D564756C15B1D43 /* BranchMapAnnotationPin.swift */; };
 		347353EB9A5F704F9960A5D5 /* GalleryLaunchConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00F9F62B809EDA388C5FA3C /* GalleryLaunchConfiguration.swift */; };
 		3594B767DA1B0FF12B991DDD /* Tajawal-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 06318A75B8B8998F5E342B1E /* Tajawal-ExtraBold.ttf */; };
 		35EF32D6FD9E8D04C6AE5D36 /* TaboorIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F69E7FB7BA0837EEE56F85 /* TaboorIntents.swift */; };
 		37CC2468760CFC04D4105A6F /* BusinessPartnerSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A974020D828B566B4C447E24 /* BusinessPartnerSheetView.swift */; };
+		387EE3F05B0807F1E6EB2708 /* ProfileSubscreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE376A8826863A48FF95B5FF /* ProfileSubscreens.swift */; };
 		3BF96369551B0F73AC06E0F9 /* CustomNavigationExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 612C79FBFDEA2F29FC698088 /* CustomNavigationExample.swift */; };
 		3C6B531B427F0E7D61754E39 /* Tajawal-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B4A2F3828A493F68BC236D55 /* Tajawal-Regular.ttf */; };
 		3D27769B3BA545F087D2948C /* ServiceDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83214E6494FDAB0A00DB3606 /* ServiceDTOs.swift */; };
@@ -41,6 +45,7 @@
 		457D9334F4903CEBCBFD28E1 /* ExpandablePlayerExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4FC377EBF829439E2CD8183 /* ExpandablePlayerExample.swift */; };
 		46A47459B70C95F497669B67 /* RouteDirectionsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 116BF6BAA66CB93EBFC5C78D /* RouteDirectionsService.swift */; };
 		471CB2588CAB79D3799D006E /* SearchExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D91706731F3A451D85484B /* SearchExample.swift */; };
+		47C8D48B534512F1DB208B8D /* AppLaunchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F29CAD75B86DB9F4FB9E194 /* AppLaunchUITests.swift */; };
 		4BE1B6EC0C520EDD151F5F4D /* TintedInteractiveExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = D49D1950D5995F6327CC53BE /* TintedInteractiveExample.swift */; };
 		4CBCF8507356491EEC00FAFA /* SymbolReplacementExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC90E54D42544F99E520684B /* SymbolReplacementExample.swift */; };
 		4D9B5527A54854AD041F274A /* AccessibilityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B111C4D18F61B796338E845 /* AccessibilityExample.swift */; };
@@ -87,6 +92,8 @@
 		9B9EBDE8BDB7FBC16B777C2B /* taboor_success_chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D2E00CEF880182C7F00A17 /* taboor_success_chime.wav */; };
 		9F086B6DEC493F10F221CB65 /* taboor_soft_chime.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0015B2D618A809C135B3EAA6 /* taboor_soft_chime.caf */; };
 		9F7DFEBAB0C790F3BB001F57 /* active_tickets_seed.json in Resources */ = {isa = PBXBuildFile; fileRef = 796DE1FCE8FE8A23E0415618 /* active_tickets_seed.json */; };
+		9FFF2BF269A0E7140F747F28 /* FavoritePlacesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8591FA5BFC04C77900C9DC4C /* FavoritePlacesStore.swift */; };
+		A0094E9BCF5E972413AC76CB /* ServiceDetailsBookingSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C819035971389ABD07143CD /* ServiceDetailsBookingSections.swift */; };
 		A051AA95EF0F7F0DD1C7F682 /* DelayQueueLiveActivityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B86DF7E31299BD378A0E3FC /* DelayQueueLiveActivityIntent.swift */; };
 		A1F8420C1BFB2F417237D0EE /* taboor_soft_chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 85EB693C1FEB6AF4C9CEC24C /* taboor_soft_chime.wav */; };
 		A276D84A8AB5C4FC31D5D296 /* LiquidGlassGalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F4D6F7B914EFC9E0838318 /* LiquidGlassGalleryView.swift */; };
@@ -129,7 +136,6 @@
 		CF5AF22FB42AA3C9C4089F03 /* taboor_gentle_chime.caf in Resources */ = {isa = PBXBuildFile; fileRef = BE3B140ABAED2787C3519B1B /* taboor_gentle_chime.caf */; };
 		D18F0DA9B6CE7252A6598859 /* ApiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D00F58B33AB9AF78D51DBCA /* ApiClient.swift */; };
 		D39A311CC970755F1B1E6854 /* taboor_dreamy_chime.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2E2A87FF80A1DC76610BBAEE /* taboor_dreamy_chime.caf */; };
-		D3C480635A0074DDDD81CC73 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 6F7C19AC2461D8DF2071F1FA /* GoogleService-Info.plist */; };
 		D6DB68D08798A27562A8AEBF /* AuthRepositoryProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = D778EB11EAB5B12F9F124DC3 /* AuthRepositoryProtocol.swift */; };
 		D7588DB28010CC39F65D944B /* ExampleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2B51A46C565C52073082867 /* ExampleDetailView.swift */; };
 		DD52BC2629AAC4642ACC00A4 /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 618206EF93F6ABACAAE03034 /* AppConstants.swift */; };
@@ -138,7 +144,9 @@
 		E292EAA0BD668763DA6481B0 /* QueueRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 942333F2E819BA0311A89FAE /* QueueRepository.swift */; };
 		E3C0920C6C62EB88DC24677D /* SpotlightService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1339EC52F31A32328053346E /* SpotlightService.swift */; };
 		ECF83E842AB5D02780CE35D2 /* ToolbarExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26E89AD2B324C1E317E20F91 /* ToolbarExample.swift */; };
+		EF7084ED91D8B997B13398D6 /* LocationPickerSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92C5876F141A751D33315F55 /* LocationPickerSheetView.swift */; };
 		F07BDC68A542C49D5AA71B03 /* alerts_seed.json in Resources */ = {isa = PBXBuildFile; fileRef = 1BE9BB528E81DB1D9278EC33 /* alerts_seed.json */; };
+		F1A852FAED088990A8DB5D74 /* QueueDataServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459F8BEE76E00D712C4D2B2E /* QueueDataServiceTests.swift */; };
 		F3B78F5A751D71AAAED7BF4D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B14FFCEE353F42626C2AD995 /* Assets.xcassets */; };
 		F71C27F1DE4AF3F9FE1B81AF /* QueueActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CE2AB5FBBDE339F1C865EF /* QueueActivityAttributes.swift */; };
 		F7ADA19142C93EBB4B70A61F /* GestureIntegrationExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9AB40C97A8D64A79C9F2986 /* GestureIntegrationExample.swift */; };
@@ -153,12 +161,26 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		031443F0D41942D30CFCC53F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5C547D871281505EF906A969 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 220F577BB012CB875E91D7CC;
+			remoteInfo = Taboor;
+		};
 		0B9D82F728DFA568081FFE5E /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 5C547D871281505EF906A969 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 680989664DFFF9936A3FAE3B;
 			remoteInfo = TaboorWidgets;
+		};
+		9BEB37BB1DCC1D96262A4555 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5C547D871281505EF906A969 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 220F577BB012CB875E91D7CC;
+			remoteInfo = Taboor;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -196,6 +218,7 @@
 		1776F4C0E404BC331E401B93 /* TransitionsExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransitionsExample.swift; sourceTree = "<group>"; };
 		18ADA82921526CAA769C6E6D /* CoreTextGlassExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreTextGlassExample.swift; sourceTree = "<group>"; };
 		1BE9BB528E81DB1D9278EC33 /* alerts_seed.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = alerts_seed.json; sourceTree = "<group>"; };
+		1F29CAD75B86DB9F4FB9E194 /* AppLaunchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLaunchUITests.swift; sourceTree = "<group>"; };
 		214AF1053B89F664F1CBC531 /* SplitViewExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitViewExample.swift; sourceTree = "<group>"; };
 		219718158BC76EA096901B8A /* taboor_turn_chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = taboor_turn_chime.wav; sourceTree = "<group>"; };
 		2608488D67CFCEA6E3708B01 /* MockDataLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockDataLoader.swift; sourceTree = "<group>"; };
@@ -211,6 +234,7 @@
 		32B8B2BF80C9A9A519F6FDEC /* TaboorWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaboorWidgetsBundle.swift; sourceTree = "<group>"; };
 		345DE8CA0B605334E8A6F4DB /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
 		34B49EB319D0B71ABDE85C25 /* taboor_marimba_chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = taboor_marimba_chime.wav; sourceTree = "<group>"; };
+		3ADFC775DF8E1C72416B48B1 /* HomeTabView+DiscoverySections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeTabView+DiscoverySections.swift"; sourceTree = "<group>"; };
 		3B51487DDD638FA4381335F2 /* GlassSettingsSheetExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassSettingsSheetExample.swift; sourceTree = "<group>"; };
 		3BCB33AB0684BD7BB8285F5D /* QueueTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueTabView.swift; sourceTree = "<group>"; };
 		3C979E89926B1C842119C773 /* HomeTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTabView.swift; sourceTree = "<group>"; };
@@ -220,6 +244,7 @@
 		4416C252F49561E5F0F0DF0A /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-SemiBold.ttf"; sourceTree = "<group>"; };
 		44ED6D56235F59F6FED35F14 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		452E2CD408E660D30D743BF5 /* TaboorColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaboorColors.swift; sourceTree = "<group>"; };
+		459F8BEE76E00D712C4D2B2E /* QueueDataServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueDataServiceTests.swift; sourceTree = "<group>"; };
 		4B111C4D18F61B796338E845 /* AccessibilityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityExample.swift; sourceTree = "<group>"; };
 		54660DC6D32FF998C78947C2 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		54747B8758B052A126E7AE13 /* TaboorWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TaboorWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -236,9 +261,10 @@
 		612C79FBFDEA2F29FC698088 /* CustomNavigationExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomNavigationExample.swift; sourceTree = "<group>"; };
 		618206EF93F6ABACAAE03034 /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConstants.swift; sourceTree = "<group>"; };
 		6573E7E0014EDC35754A094A /* PhotoStudioExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoStudioExample.swift; sourceTree = "<group>"; };
+		6C819035971389ABD07143CD /* ServiceDetailsBookingSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceDetailsBookingSections.swift; sourceTree = "<group>"; };
 		6C998050C2FA0C3B9EE3132E /* AlertsRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsRepository.swift; sourceTree = "<group>"; };
 		6DDDD183F762924EFFE3AB90 /* ShimmerModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShimmerModifier.swift; sourceTree = "<group>"; };
-		6F7C19AC2461D8DF2071F1FA /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		756CBDFD175823ED7F85E430 /* RouteDirectionsServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteDirectionsServiceTests.swift; sourceTree = "<group>"; };
 		786869690E5FD8EC126E2F38 /* SmartAlertPreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartAlertPreferencesView.swift; sourceTree = "<group>"; };
 		796DE1FCE8FE8A23E0415618 /* active_tickets_seed.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = active_tickets_seed.json; sourceTree = "<group>"; };
 		7D00F58B33AB9AF78D51DBCA /* ApiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiClient.swift; sourceTree = "<group>"; };
@@ -247,6 +273,7 @@
 		7FC1B5F3542BD75284A820BC /* UnionsExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnionsExample.swift; sourceTree = "<group>"; };
 		83214E6494FDAB0A00DB3606 /* ServiceDTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceDTOs.swift; sourceTree = "<group>"; };
 		8579D03DFCE4384F487B8D9E /* UserLocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserLocationService.swift; sourceTree = "<group>"; };
+		8591FA5BFC04C77900C9DC4C /* FavoritePlacesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritePlacesStore.swift; sourceTree = "<group>"; };
 		85EB693C1FEB6AF4C9CEC24C /* taboor_soft_chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = taboor_soft_chime.wav; sourceTree = "<group>"; };
 		88AC0BCC084F56290EE1F553 /* ApiResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiResponse.swift; sourceTree = "<group>"; };
 		89D51C88BCBDC7DDBE91E544 /* SystemDemoLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemDemoLauncher.swift; sourceTree = "<group>"; };
@@ -254,8 +281,10 @@
 		8B15BE339F3A841A66811251 /* AuthRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRepository.swift; sourceTree = "<group>"; };
 		8C704D8657929CBF14E396E4 /* AlertsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsTabView.swift; sourceTree = "<group>"; };
 		8FD736662E694A3ECBE00E0E /* UserDefaultsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsManager.swift; sourceTree = "<group>"; };
+		92C5876F141A751D33315F55 /* LocationPickerSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPickerSheetView.swift; sourceTree = "<group>"; };
 		942333F2E819BA0311A89FAE /* QueueRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueRepository.swift; sourceTree = "<group>"; };
 		95F69E7FB7BA0837EEE56F85 /* TaboorIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaboorIntents.swift; sourceTree = "<group>"; };
+		97975EED76BBD6EBC0532E67 /* TaboorTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TaboorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		993C0500CDA8E6ED3E7B6E26 /* PlaybackAccessory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackAccessory.swift; sourceTree = "<group>"; };
 		9AFB258781D2788241084A04 /* taboor_success_chime.caf */ = {isa = PBXFileReference; path = taboor_success_chime.caf; sourceTree = "<group>"; };
 		A0313A1EFCE3C91232BE652D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -282,6 +311,7 @@
 		BC1214027412D8AA590D554D /* BackgroundExtensionExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundExtensionExample.swift; sourceTree = "<group>"; };
 		BD7873E1073FE5024828C1CB /* SocialAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialAuthService.swift; sourceTree = "<group>"; };
 		BE3405BD7FCFAE701DDCBC7C /* ScrollEdgeDockExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollEdgeDockExample.swift; sourceTree = "<group>"; };
+		BE376A8826863A48FF95B5FF /* ProfileSubscreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSubscreens.swift; sourceTree = "<group>"; };
 		BE3B140ABAED2787C3519B1B /* taboor_gentle_chime.caf */ = {isa = PBXFileReference; path = taboor_gentle_chime.caf; sourceTree = "<group>"; };
 		BEE1D042715B6BA38C764085 /* taboor_pulse_chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = taboor_pulse_chime.wav; sourceTree = "<group>"; };
 		BFAE140AEB210AD4DB187B9A /* DynamicIslandHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DynamicIslandHUDView.swift; sourceTree = "<group>"; };
@@ -311,6 +341,7 @@
 		E800EE5244A7C7312D93ABC9 /* MorphingSheetExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MorphingSheetExample.swift; sourceTree = "<group>"; };
 		E938BC3C03E7A3BE2D472AF9 /* taboor_dreamy_chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = taboor_dreamy_chime.wav; sourceTree = "<group>"; };
 		ECA15E3CF4D6F9C97123EF3B /* taboor_gentle_chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = taboor_gentle_chime.wav; sourceTree = "<group>"; };
+		EE06684F7D564756C15B1D43 /* BranchMapAnnotationPin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BranchMapAnnotationPin.swift; sourceTree = "<group>"; };
 		EEB36453CD2BE51ED551F5B9 /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
 		EEDD5F645DCC974DF31855B6 /* QueueDataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueDataService.swift; sourceTree = "<group>"; };
 		F1FE8AF4B8692445DEA37067 /* taboor_glass_chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = taboor_glass_chime.wav; sourceTree = "<group>"; };
@@ -322,6 +353,7 @@
 		F6D91706731F3A451D85484B /* SearchExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchExample.swift; sourceTree = "<group>"; };
 		F773C20CC92095A50C8F1D12 /* ExampleScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleScreen.swift; sourceTree = "<group>"; };
 		F82041DF1B9ACA9EE0D3119D /* ServiceDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceDetailsView.swift; sourceTree = "<group>"; };
+		F8DC584C03BF21EF87345C09 /* TaboorUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TaboorUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FFC0C6455E01DD2FAAF803DB /* AllServicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllServicesView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -445,6 +477,8 @@
 			isa = PBXGroup;
 			children = (
 				AE64E00AEB6B7B47870B3394 /* Taboor */,
+				A57CF4A5E4AFF0E3D7079EB6 /* TaboorTests */,
+				D0FDFFBB171177CFE3D4D29A /* TaboorUITests */,
 				2ADEAD7BB25850A1AEC48D56 /* TaboorWidgets */,
 				B897C17CD15D473B6CB9FCB2 /* Products */,
 			);
@@ -791,6 +825,8 @@
 			isa = PBXGroup;
 			children = (
 				3C979E89926B1C842119C773 /* HomeTabView.swift */,
+				3ADFC775DF8E1C72416B48B1 /* HomeTabView+DiscoverySections.swift */,
+				92C5876F141A751D33315F55 /* LocationPickerSheetView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -858,6 +894,15 @@
 			path = Profile;
 			sourceTree = "<group>";
 		};
+		A57CF4A5E4AFF0E3D7079EB6 /* TaboorTests */ = {
+			isa = PBXGroup;
+			children = (
+				459F8BEE76E00D712C4D2B2E /* QueueDataServiceTests.swift */,
+				756CBDFD175823ED7F85E430 /* RouteDirectionsServiceTests.swift */,
+			);
+			path = TaboorTests;
+			sourceTree = "<group>";
+		};
 		AA9BA417C13C458A734C88CE /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
@@ -869,7 +914,6 @@
 		AE64E00AEB6B7B47870B3394 /* Taboor */ = {
 			isa = PBXGroup;
 			children = (
-				6F7C19AC2461D8DF2071F1FA /* GoogleService-Info.plist */,
 				0BCAF1D4257AA4622826E9EB /* Info.plist */,
 				CD1847A0EA82972DDF98C056 /* App */,
 				28B89F8ED2E9CAB258BB6F0F /* Core */,
@@ -891,6 +935,7 @@
 		B3C56EF5FD9EC6B0EDDB6DC6 /* Widgets */ = {
 			isa = PBXGroup;
 			children = (
+				EE06684F7D564756C15B1D43 /* BranchMapAnnotationPin.swift */,
 				D1F535FFD45A223C1E7BF09F /* ServiceWidgets.swift */,
 			);
 			path = Widgets;
@@ -901,6 +946,7 @@
 			children = (
 				A974020D828B566B4C447E24 /* BusinessPartnerSheetView.swift */,
 				0A42836881F5633B2AC727D4 /* FavoritePlacesView.swift */,
+				BE376A8826863A48FF95B5FF /* ProfileSubscreens.swift */,
 				7DC08CEB44BEB2C2359AA3C0 /* ProfileTabView.swift */,
 				786869690E5FD8EC126E2F38 /* SmartAlertPreferencesView.swift */,
 				BA41591CF3D5310DAACEEDA5 /* TicketHistoryView.swift */,
@@ -912,6 +958,8 @@
 			isa = PBXGroup;
 			children = (
 				2F79E396A0BADF478FB0963A /* Taboor.app */,
+				97975EED76BBD6EBC0532E67 /* TaboorTests.xctest */,
+				F8DC584C03BF21EF87345C09 /* TaboorUITests.xctest */,
 				54747B8758B052A126E7AE13 /* TaboorWidgets.appex */,
 			);
 			name = Products;
@@ -922,6 +970,7 @@
 			children = (
 				FFC0C6455E01DD2FAAF803DB /* AllServicesView.swift */,
 				CB9A506C13999EA0FAA6A4AE /* QRScannerView.swift */,
+				6C819035971389ABD07143CD /* ServiceDetailsBookingSections.swift */,
 				F82041DF1B9ACA9EE0D3119D /* ServiceDetailsView.swift */,
 			);
 			path = Views;
@@ -930,6 +979,7 @@
 		BFADF0B8F30922C441A2999C /* Data */ = {
 			isa = PBXGroup;
 			children = (
+				8591FA5BFC04C77900C9DC4C /* FavoritePlacesStore.swift */,
 				EEDD5F645DCC974DF31855B6 /* QueueDataService.swift */,
 				0B8352E9EDD315080D1546EA /* DTOs */,
 				5CE69D0789DBB038AD369801 /* Repositories */,
@@ -1000,6 +1050,14 @@
 			path = UseCases;
 			sourceTree = "<group>";
 		};
+		D0FDFFBB171177CFE3D4D29A /* TaboorUITests */ = {
+			isa = PBXGroup;
+			children = (
+				1F29CAD75B86DB9F4FB9E194 /* AppLaunchUITests.swift */,
+			);
+			path = TaboorUITests;
+			sourceTree = "<group>";
+		};
 		DB95C3851F3FA6DE2FA18894 /* LiveActivity */ = {
 			isa = PBXGroup;
 			children = (
@@ -1053,25 +1111,25 @@
 			path = Domain;
 			sourceTree = "<group>";
 		};
-		"TEMP_41073464-A4C5-47F3-8EFC-5337193B0B51" /* Views */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Views;
-			sourceTree = "<group>";
-		};
-		"TEMP_88B9E823-F0D5-477F-A8DB-01085A97941D" /* Showcase */ = {
+		"TEMP_ADA166D8-5489-4711-BA7C-E2BC1337AF8C" /* Showcase */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			path = Showcase;
 			sourceTree = "<group>";
 		};
-		"TEMP_FCD2199D-637D-45BE-A088-A8FF7BFFA226" /* Presentation */ = {
+		"TEMP_D9C2CDB4-845D-4BCD-8B71-88C1434AA0E8" /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			path = Presentation;
+			sourceTree = "<group>";
+		};
+		"TEMP_E597C371-7CE4-41A9-B390-EDD15AEB0F73" /* Views */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1097,6 +1155,24 @@
 			productReference = 2F79E396A0BADF478FB0963A /* Taboor.app */;
 			productType = "com.apple.product-type.application";
 		};
+		26D6173946736D011FC1EBD1 /* TaboorTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 378D89A0EC2D7E74FB16B238 /* Build configuration list for PBXNativeTarget "TaboorTests" */;
+			buildPhases = (
+				96E3E6127AA2276DCEB2D253 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				72C2AB20B0E840C6A426E022 /* PBXTargetDependency */,
+			);
+			name = TaboorTests;
+			packageProductDependencies = (
+			);
+			productName = TaboorTests;
+			productReference = 97975EED76BBD6EBC0532E67 /* TaboorTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		680989664DFFF9936A3FAE3B /* TaboorWidgets */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 83043BDAA436D02C1EAA4142 /* Build configuration list for PBXNativeTarget "TaboorWidgets" */;
@@ -1114,6 +1190,24 @@
 			productReference = 54747B8758B052A126E7AE13 /* TaboorWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		AB48EBC2ABF6E7D2A44C1733 /* TaboorUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EA0B3DB732A72E6CE521B5DD /* Build configuration list for PBXNativeTarget "TaboorUITests" */;
+			buildPhases = (
+				7FC68F8D97A822AAE731D06D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				40FB73368AFD6CB8B35A3EF8 /* PBXTargetDependency */,
+			);
+			name = TaboorUITests;
+			packageProductDependencies = (
+			);
+			productName = TaboorUITests;
+			productReference = F8DC584C03BF21EF87345C09 /* TaboorUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -1130,6 +1224,9 @@
 					680989664DFFF9936A3FAE3B = {
 						DevelopmentTeam = UFBWC7D67P;
 						ProvisioningStyle = Automatic;
+					};
+					AB48EBC2ABF6E7D2A44C1733 = {
+						TestTargetID = 220F577BB012CB875E91D7CC;
 					};
 				};
 			};
@@ -1150,6 +1247,8 @@
 			targets = (
 				220F577BB012CB875E91D7CC /* Taboor */,
 				680989664DFFF9936A3FAE3B /* TaboorWidgets */,
+				26D6173946736D011FC1EBD1 /* TaboorTests */,
+				AB48EBC2ABF6E7D2A44C1733 /* TaboorUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -1160,7 +1259,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				F3B78F5A751D71AAAED7BF4D /* Assets.xcassets in Resources */,
-				D3C480635A0074DDDD81CC73 /* GoogleService-Info.plist in Resources */,
 				8CC8F2F8B7F2A43E0F12C345 /* InfoPlist.strings in Resources */,
 				AA383D555661997E5C78B88B /* Inter-Bold.ttf in Resources */,
 				7FBB22C616A2A1B686F14424 /* Inter-Medium.ttf in Resources */,
@@ -1212,6 +1310,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7FC68F8D97A822AAE731D06D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				47C8D48B534512F1DB208B8D /* AppLaunchUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8D002B92D03EAF1494714788 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1231,6 +1337,7 @@
 				D6DB68D08798A27562A8AEBF /* AuthRepositoryProtocol.swift in Sources */,
 				F9D07AD78C6227B5FD5B3898 /* AuthWidgets.swift in Sources */,
 				1BCF333DBAA512B4A83E0C80 /* BackgroundExtensionExample.swift in Sources */,
+				3421A5A5C7382FB3093A3BB8 /* BranchMapAnnotationPin.swift in Sources */,
 				37CC2468760CFC04D4105A6F /* BusinessPartnerSheetView.swift in Sources */,
 				FBD876312DAFB4D6862015F3 /* ButtonStylesExample.swift in Sources */,
 				28B60536D834DC1009A104C3 /* ContainersExample.swift in Sources */,
@@ -1244,6 +1351,7 @@
 				D7588DB28010CC39F65D944B /* ExampleDetailView.swift in Sources */,
 				66EC34D354B833E8F3EC9A50 /* ExampleScreen.swift in Sources */,
 				457D9334F4903CEBCBFD28E1 /* ExpandablePlayerExample.swift in Sources */,
+				9FFF2BF269A0E7140F747F28 /* FavoritePlacesStore.swift in Sources */,
 				0BEF9A5C7E49E441D4D7527F /* FavoritePlacesView.swift in Sources */,
 				BF2F36207CB01BAEB32E2F96 /* FloatingActionsExample.swift in Sources */,
 				319FBB5ADE168EF03C77D620 /* ForgotPasswordView.swift in Sources */,
@@ -1251,11 +1359,13 @@
 				F7ADA19142C93EBB4B70A61F /* GestureIntegrationExample.swift in Sources */,
 				CC0902B80326042A2E9C1339 /* GlassBadgesExample.swift in Sources */,
 				1D22BEFB7F228522C0F074BB /* GlassSettingsSheetExample.swift in Sources */,
+				3372319AF6EC840E35424A56 /* HomeTabView+DiscoverySections.swift in Sources */,
 				5E484D48552B9E8F04539D32 /* HomeTabView.swift in Sources */,
 				4ECBB7DB55DFE970F98F2042 /* KeychainManager.swift in Sources */,
 				A276D84A8AB5C4FC31D5D296 /* LiquidGlassGalleryView.swift in Sources */,
 				6649C011D1A99B6637590E06 /* LiveQueueTrackingView.swift in Sources */,
 				B0381D558EDB0586FF8570AC /* LocalizationManager.swift in Sources */,
+				EF7084ED91D8B997B13398D6 /* LocationPickerSheetView.swift in Sources */,
 				8DEE73986FA305F9BF656D28 /* LoginUseCase.swift in Sources */,
 				B18CC95F22F3A78E58C79B7F /* LoginView.swift in Sources */,
 				CB41A1CB5F3C244C3E5068A5 /* LoginViewModel.swift in Sources */,
@@ -1272,6 +1382,7 @@
 				926A419243931997F8D9CACE /* PlacesRepository.swift in Sources */,
 				7CC5F70B1D7FB8CA2C385A5C /* PlaybackAccessory.swift in Sources */,
 				A4010AEA10E8D53B826C04ED /* PresentationsExample.swift in Sources */,
+				387EE3F05B0807F1E6EB2708 /* ProfileSubscreens.swift in Sources */,
 				8BB0C119B22AC7B33B047F69 /* ProfileTabView.swift in Sources */,
 				CDB5D9ADD9309F1F5D188563 /* QRScannerView.swift in Sources */,
 				83F92F61E5749B6516CF2F4A /* QueueActivityAttributes.swift in Sources */,
@@ -1286,6 +1397,7 @@
 				A45EC619A7A3598510AB0A5D /* ScrollEdgeDockExample.swift in Sources */,
 				471CB2588CAB79D3799D006E /* SearchExample.swift in Sources */,
 				3D27769B3BA545F087D2948C /* ServiceDTOs.swift in Sources */,
+				A0094E9BCF5E972413AC76CB /* ServiceDetailsBookingSections.swift in Sources */,
 				C2BDADBC2E62F4C0EDAC0420 /* ServiceDetailsView.swift in Sources */,
 				8566483393BD57C2EBD7F6D2 /* ServiceModels.swift in Sources */,
 				C809E72695939ECA181AC211 /* ServiceWidgets.swift in Sources */,
@@ -1321,9 +1433,28 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		96E3E6127AA2276DCEB2D253 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1A852FAED088990A8DB5D74 /* QueueDataServiceTests.swift in Sources */,
+				06C4185B111113482E3F2F7E /* RouteDirectionsServiceTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		40FB73368AFD6CB8B35A3EF8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 220F577BB012CB875E91D7CC /* Taboor */;
+			targetProxy = 9BEB37BB1DCC1D96262A4555 /* PBXContainerItemProxy */;
+		};
+		72C2AB20B0E840C6A426E022 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 220F577BB012CB875E91D7CC /* Taboor */;
+			targetProxy = 031443F0D41942D30CFCC53F /* PBXContainerItemProxy */;
+		};
 		80DEDE3A92B5C026C885DB6C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 680989664DFFF9936A3FAE3B /* TaboorWidgets */;
@@ -1429,7 +1560,11 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UFBWC7D67P;
+				FACEBOOK_APP_ID = 2241479906769476;
+				FACEBOOK_CALLBACK_SCHEME = taboor;
 				GENERATE_INFOPLIST_FILE = NO;
+				GOOGLE_CALLBACK_SCHEME = "com.googleusercontent.apps.619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor";
+				GOOGLE_CLIENT_ID = "619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor.apps.googleusercontent.com";
 				INFOPLIST_FILE = Taboor/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1441,6 +1576,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				USE_MOCK_DATA = YES;
 			};
 			name = Debug;
 		};
@@ -1465,6 +1601,25 @@
 			};
 			name = Release;
 		};
+		BA2BCAF757F3F2D474EDFFD8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.taboor.ios.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Taboor;
+			};
+			name = Debug;
+		};
 		BB2D801B33DB3F9610F481FE /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1473,7 +1628,11 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UFBWC7D67P;
+				FACEBOOK_APP_ID = 2241479906769476;
+				FACEBOOK_CALLBACK_SCHEME = taboor;
 				GENERATE_INFOPLIST_FILE = NO;
+				GOOGLE_CALLBACK_SCHEME = "com.googleusercontent.apps.619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor";
+				GOOGLE_CLIENT_ID = "619082841226-c65esvlhc7h2p9arqiq2jl00i6d1qsor.apps.googleusercontent.com";
 				INFOPLIST_FILE = Taboor/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1485,6 +1644,26 @@
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				USE_MOCK_DATA = NO;
+			};
+			name = Release;
+		};
+		CF2E3C23EBE3067271E5C475 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.taboor.ios.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Taboor.app/Taboor";
 			};
 			name = Release;
 		};
@@ -1551,9 +1730,56 @@
 			};
 			name = Debug;
 		};
+		F37E88B7B48CAA8021D16F9C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.taboor.ios.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Taboor;
+			};
+			name = Release;
+		};
+		F7D2D61DF5B3E3DE0A8A7C8C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.taboor.ios.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Taboor.app/Taboor";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		378D89A0EC2D7E74FB16B238 /* Build configuration list for PBXNativeTarget "TaboorTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F7D2D61DF5B3E3DE0A8A7C8C /* Debug */,
+				CF2E3C23EBE3067271E5C475 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		49A8E43DC99AD3046F78B177 /* Build configuration list for PBXProject "Taboor" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1577,6 +1803,15 @@
 			buildConfigurations = (
 				613070E876DC2492B84C872B /* Debug */,
 				BB2D801B33DB3F9610F481FE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EA0B3DB732A72E6CE521B5DD /* Build configuration list for PBXNativeTarget "TaboorUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BA2BCAF757F3F2D474EDFFD8 /* Debug */,
+				F37E88B7B48CAA8021D16F9C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

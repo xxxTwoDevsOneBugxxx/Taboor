@@ -37,9 +37,11 @@ public record MyTenantSubscriptionDto(
     DateTime? TrialEndsAt,
     bool AutoRenew,
     bool IsOperational,
-    int MaxBranches,
-    int MaxServices,
-    int MaxServicesPerBranch
+    int? MaxBranches,
+    int? MaxServices,
+    int? MaxServicesPerBranch,
+    string Currency = "EGP",
+    int? MaxStaff = null
 )
 {
     public static MyTenantSubscriptionDto FromEntity(TenantSubscription subscription)
@@ -47,17 +49,19 @@ public record MyTenantSubscriptionDto(
             subscription.Id,
             subscription.PlanId,
             subscription.Plan.Name,
-            subscription.Plan.Price,
-            subscription.Plan.BillingCycle,
+            subscription.AgreedPrice,
+            subscription.BillingCycle,
             subscription.Status,
             subscription.StartDate,
             subscription.EndDate,
             subscription.TrialEndsAt,
             subscription.AutoRenew,
             subscription.IsActiveOrInTrial(),
-            subscription.Plan.MaxBranches,
-            subscription.Plan.MaxServices,
-            subscription.Plan.MaxServicesPerBranch);
+            subscription.MaxBranches,
+            subscription.MaxServices,
+            subscription.MaxServicesPerBranch,
+            subscription.Currency,
+            subscription.MaxStaff);
 }
 
 /// <summary>

@@ -23,6 +23,17 @@ namespace Taboor_Infrastructure.Configurations
                 .WithMany()
                 .HasForeignKey(rt => rt.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Property(rt => rt.ClientType).HasMaxLength(32);
+            builder.Property(rt => rt.DeviceName).HasMaxLength(150);
+            builder.Property(rt => rt.OperatingSystem).HasMaxLength(100);
+            builder.Property(rt => rt.Browser).HasMaxLength(100);
+            builder.Property(rt => rt.IpAddress).HasMaxLength(64);
+            builder.Property(rt => rt.RevokedByUserId).HasMaxLength(450);
+            builder.Property(rt => rt.RevocationReason).HasMaxLength(200);
+
+            builder.HasIndex(rt => rt.SessionId);
+            builder.HasIndex(rt => new { rt.UserId, rt.IsRevoked });
         }
     }
 }

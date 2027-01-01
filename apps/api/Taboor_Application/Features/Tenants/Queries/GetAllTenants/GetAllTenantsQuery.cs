@@ -14,7 +14,12 @@ public record GetAllTenantsQuery(
     string? Search = null,
     TenantStatus? Status = null,
     SubscriptionStatus? SubStatus = null,
+    bool NoSubscription = false,
     int? PlanId = null,
+    BusinessCategory? Category = null,
+    TenantCreationSource? CreationSource = null,
+    bool DeletedOnly = false,
     string? SortBy = null,
-    bool SortDescending = true
+    bool SortDescending = true,
+    bool HasBranchesOnly = false
 ) : IRequest<PagedResult<TenantListItemDto>>;

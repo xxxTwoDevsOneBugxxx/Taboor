@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Diagnostics;
 using Taboor_Application.Common;
@@ -28,8 +29,16 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
                 ErrorType.Conflict => StatusCodes.Status409Conflict,
                 ErrorType.Forbidden => StatusCodes.Status403Forbidden,
                 ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
+                ErrorType.TooManyRequests => StatusCodes.Status429TooManyRequests,
+                ErrorType.ServiceUnavailable => StatusCodes.Status503ServiceUnavailable,
                 _ => StatusCodes.Status400BadRequest
             };
+
+            if (appException.RetryAfterSeconds is > 0)
+            {
+                httpContext.Response.Headers.RetryAfter =
+                    appException.RetryAfterSeconds.Value.ToString(CultureInfo.InvariantCulture);
+            }
 
             logger.LogWarning(
                 "Handled Application Exception ({ErrorType}): {Message} on Path: {Path}",
@@ -48,7 +57,8 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
                 message: appException.Message,
                 errors: flatErrors,
                 validationErrors: appException.ValidationErrors,
-                statusCode: (HttpStatusCode)statusCode);
+                statusCode: (HttpStatusCode)statusCode,
+                errorCode: appException.ErrorCode);
         }
         else
         {

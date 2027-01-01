@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Modules -->
+  <data name="Modules.roles" xml:space="preserve"><value>الأدوار والصلاحيات</value></data>
+  <data name="Modules.users" xml:space="preserve"><value>إدارة المستخدمين</value></data>
+  <data name="Modules.plans" xml:space="preserve"><value>إدارة الباقات</value></data>
+  <data name="Modules.tenants" xml:space="preserve"><value>إدارة المنشآت</value></data>
+  <data name="Modules.subscriptions" xml:space="preserve"><value>الاشتراكات</value></data>
+  <data name="Modules.history" xml:space="preserve"><value>سجل النشاط والتدقيق</value></data>
+  <data name="Modules.system" xml:space="preserve"><value>النظام</value></data>
+
+  <!-- Action Categories -->
+  <data name="Actions.create" xml:space="preserve"><value>إنشاء</value></data>
+  <data name="Actions.update" xml:space="preserve"><value>تحديث</value></data>
+  <data name="Actions.delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Actions.activate" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="Actions.deactivate" xml:space="preserve"><value>تعطيل</value></data>
+  <data name="Actions.block" xml:space="preserve"><value>حظر</value></data>
+  <data name="Actions.unblock" xml:space="preserve"><value>إلغاء الحظر</value></data>
+  <data name="Actions.restore" xml:space="preserve"><value>استعادة</value></data>
+  <data name="Actions.suspend" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Actions.renew" xml:space="preserve"><value>تجديد</value></data>
+  <data name="Actions.cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Actions.view" xml:space="preserve"><value>عرض</value></data>
+  <data name="Actions.security" xml:space="preserve"><value>أمان</value></data>
+  <data name="Actions.invite" xml:space="preserve"><value>دعوة</value></data>
+  <data name="Actions.membership" xml:space="preserve"><value>عضوية</value></data>
+
+  <!-- Events -->
+  <data name="Events.unknown" xml:space="preserve"><value>نشاط نظام</value></data>
+
+  <data name="Events.roles.created" xml:space="preserve"><value>تم إنشاء دور</value></data>
+  <data name="Events.roles.updated" xml:space="preserve"><value>تم تحديث دور</value></data>
+  <data name="Events.roles.permissions_updated" xml:space="preserve"><value>تم تحديث صلاحيات الدور</value></data>
+  <data name="Events.roles.activated" xml:space="preserve"><value>تم تفعيل الدور</value></data>
+  <data name="Events.roles.deactivated" xml:space="preserve"><value>تم تعطيل الدور</value></data>
+  <data name="Events.roles.deleted" xml:space="preserve"><value>تم حذف الدور</value></data>
+  <data name="Events.roles.viewed" xml:space="preserve"><value>تم عرض تفاصيل الدور</value></data>
+
+  <data name="Events.users.created" xml:space="preserve"><value>تم إنشاء مستخدم</value></data>
+  <data name="Events.users.updated" xml:space="preserve"><value>تم تحديث ملف المستخدم</value></data>
+  <data name="Events.users.roles_updated" xml:space="preserve"><value>تم تحديث أدوار المستخدم</value></data>
+  <data name="Events.users.blocked" xml:space="preserve"><value>تم حظر المستخدم</value></data>
+  <data name="Events.users.block_updated" xml:space="preserve"><value>تم تحديث مدة حظر المستخدم</value></data>
+  <data name="Events.users.unblocked" xml:space="preserve"><value>تم إلغاء حظر المستخدم</value></data>
+  <data name="Events.users.soft_deleted" xml:space="preserve"><value>تم نقل المستخدم إلى المحذوفين</value></data>
+  <data name="Events.users.restored" xml:space="preserve"><value>تمت استعادة المستخدم</value></data>
+  <data name="Events.users.permanently_deleted" xml:space="preserve"><value>تم حذف المستخدم نهائياً</value></data>
+  <data name="Events.users.password_reset_requested" xml:space="preserve"><value>تم طلب إعادة تعيين كلمة المرور</value></data>
+  <data name="Events.users.email_changed" xml:space="preserve"><value>تم تغيير البريد الإلكتروني للمستخدم</value></data>
+  <data name="Events.users.email_change_requested" xml:space="preserve"><value>تم طلب تغيير البريد الإلكتروني</value></data>
+  <data name="Events.users.email_change_completed" xml:space="preserve"><value>تم تأكيد تغيير البريد الإلكتروني</value></data>
+  <data name="Events.users.session_revoked" xml:space="preserve"><value>تم إنهاء جلسة المستخدم</value></data>
+  <data name="Events.users.all_sessions_revoked" xml:space="preserve"><value>تم إنهاء جميع جلسات المستخدم</value></data>
+  <data name="Events.users.membership_added" xml:space="preserve"><value>تمت إضافة عضوية منشأة</value></data>
+  <data name="Events.users.membership_updated" xml:space="preserve"><value>تم تحديث عضوية منشأة</value></data>
+  <data name="Events.users.membership_removed" xml:space="preserve"><value>تمت إزالة عضوية منشأة</value></data>
+  <data name="Events.users.invitation_accepted" xml:space="preserve"><value>تم قبول دعوة المستخدم</value></data>
+  <data name="Events.users.invitation_cancelled" xml:space="preserve"><value>تم إلغاء دعوة المستخدم</value></data>
+  <data name="Events.users.invitation_resent" xml:space="preserve"><value>تمت إعادة إرسال دعوة المستخدم</value></data>
+  <data name="Events.users.viewed" xml:space="preserve"><value>تم عرض تفاصيل المستخدم</value></data>
+
+  <data name="Events.plans.created" xml:space="preserve"><value>تم إنشاء باقة</value></data>
+  <data name="Events.plans.updated" xml:space="preserve"><value>تم تحديث تفاصيل الباقة</value></data>
+  <data name="Events.plans.pricing_updated" xml:space="preserve"><value>تم تحديث تسعير الباقة</value></data>
+  <data name="Events.plans.limits_updated" xml:space="preserve"><value>تم تحديث حدود الباقة</value></data>
+  <data name="Events.plans.activated" xml:space="preserve"><value>تم تفعيل الباقة</value></data>
+  <data name="Events.plans.deactivated" xml:space="preserve"><value>تم تعطيل الباقة</value></data>
+  <data name="Events.plans.deleted" xml:space="preserve"><value>تم حذف الباقة</value></data>
+  <data name="Events.plans.viewed" xml:space="preserve"><value>تم عرض تفاصيل الباقة</value></data>
+
+  <data name="Events.tenants.created" xml:space="preserve"><value>تم إنشاء منشأة</value></data>
+  <data name="Events.tenants.updated" xml:space="preserve"><value>تم تحديث المنشأة</value></data>
+  <data name="Events.tenants.activated" xml:space="preserve"><value>تم تفعيل المنشأة</value></data>
+  <data name="Events.tenants.suspended" xml:space="preserve"><value>تم إيقاف المنشأة</value></data>
+  <data name="Events.tenants.deleted" xml:space="preserve"><value>تم حذف المنشأة مؤقتاً</value></data>
+  <data name="Events.tenants.restored" xml:space="preserve"><value>تمت استعادة المنشأة</value></data>
+  <data name="Events.tenants.permanently_deleted" xml:space="preserve"><value>تم حذف المنشأة نهائياً</value></data>
+  <data name="Events.tenants.member_added" xml:space="preserve"><value>تمت إضافة عضو للشركة</value></data>
+  <data name="Events.tenants.member_invited" xml:space="preserve"><value>تمت دعوة عضو للشركة</value></data>
+  <data name="Events.tenants.member_updated" xml:space="preserve"><value>تم تحديث عضو الشركة</value></data>
+  <data name="Events.tenants.member_activated" xml:space="preserve"><value>تم تفعيل عضو الشركة</value></data>
+  <data name="Events.tenants.member_deactivated" xml:space="preserve"><value>تم تعطيل عضو الشركة</value></data>
+  <data name="Events.tenants.member_removed" xml:space="preserve"><value>تمت إزالة عضو من الشركة</value></data>
+  <data name="Events.tenants.ownership_transferred" xml:space="preserve"><value>تم نقل ملكية الشركة</value></data>
+  <data name="Events.tenants.viewed" xml:space="preserve"><value>تم عرض تفاصيل المنشأة</value></data>
+
+  <data name="Events.subscriptions.created" xml:space="preserve"><value>تم تعيين اشتراك</value></data>
+  <data name="Events.subscriptions.trial_created" xml:space="preserve"><value>تم بدء اشتراك فترة تجريبية</value></data>
+  <data name="Events.subscriptions.trial_extended" xml:space="preserve"><value>تم تمديد الفترة التجريبية للاشتراك</value></data>
+  <data name="Events.subscriptions.trial_converted" xml:space="preserve"><value>تم تحويل الفترة التجريبية إلى اشتراك نشط</value></data>
+  <data name="Events.subscriptions.plan_upgraded" xml:space="preserve"><value>تمت ترقية باقة الاشتراك</value></data>
+  <data name="Events.subscriptions.plan_downgraded" xml:space="preserve"><value>تم تخفيض باقة الاشتراك</value></data>
+  <data name="Events.subscriptions.plan_changed" xml:space="preserve"><value>تم تغيير باقة الاشتراك</value></data>
+  <data name="Events.subscriptions.renewed_keeping_terms" xml:space="preserve"><value>تم تجديد الاشتراك (بنفس الشروط)</value></data>
+  <data name="Events.subscriptions.renewed_current_terms" xml:space="preserve"><value>تم تجديد الاشتراك (بالشروط الحالية)</value></data>
+  <data name="Events.subscriptions.cancellation_scheduled" xml:space="preserve"><value>تمت جدولة إلغاء الاشتراك</value></data>
+  <data name="Events.subscriptions.cancellation_undone" xml:space="preserve"><value>تم التراجع عن الإلغاء المجدول للاشتراك</value></data>
+  <data name="Events.subscriptions.cancellation_executed" xml:space="preserve"><value>تم تنفيذ الإلغاء المجدول للاشتراك</value></data>
+  <data name="Events.subscriptions.cancelled" xml:space="preserve"><value>تم إلغاء الاشتراك</value></data>
+  <data name="Events.subscriptions.expired" xml:space="preserve"><value>انتهت صلاحية الاشتراك</value></data>
+  <data name="Events.subscriptions.trial_expired" xml:space="preserve"><value>انتهت صلاحية الفترة التجريبية للاشتراك</value></data>
+  <data name="Events.subscriptions.auto_renew_updated" xml:space="preserve"><value>تم تحديث تفضيل التجديد التلقائي</value></data>
+  <data name="Events.subscriptions.viewed" xml:space="preserve"><value>تم عرض سجلات الاشتراكات</value></data>
+
+  <data name="Events.history.viewed" xml:space="preserve"><value>تم عرض سجل النشاط</value></data>
+
+  <!-- Scopes & Outcomes -->
+  <data name="Scope.Platform" xml:space="preserve"><value>المنصة</value></data>
+  <data name="Scope.Tenant" xml:space="preserve"><value>المنشأة</value></data>
+  <data name="Scope.Unknown" xml:space="preserve"><value>غير مصنف</value></data>
+  <data name="Outcome.Success" xml:space="preserve"><value>نجاح</value></data>
+  <data name="Outcome.Failure" xml:space="preserve"><value>فشل</value></data>
+  <data name="Outcome.Denied" xml:space="preserve"><value>مرفوض</value></data>
+
+  <!-- Special Values -->
+  <data name="Values.Unlimited" xml:space="preserve"><value>غير محدود</value></data>
+  <data name="Values.Disabled" xml:space="preserve"><value>معطل</value></data>
+  <data name="Values.Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="Values.No" xml:space="preserve"><value>لا</value></data>
+  <data name="Values.Empty" xml:space="preserve"><value>—</value></data>
+  <data name="Actor.System" xml:space="preserve"><value>النظام</value></data>
+  <data name="SystemResources.history.platform" xml:space="preserve"><value>السجل والتدقيق</value></data>
+  <data name="SystemResources.subscriptions.platform" xml:space="preserve"><value>إدارة الاشتراكات</value></data>
+
+  <!-- Fields -->
+  <data name="Fields.name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Fields.description" xml:space="preserve"><value>الوصف</value></data>
+  <data name="Fields.permissions" xml:space="preserve"><value>الصلاحيات</value></data>
+  <data name="Fields.isActive" xml:space="preserve"><value>حالة التفعيل</value></data>
+  <data name="Fields.fullName" xml:space="preserve"><value>الاسم الكامل</value></data>
+  <data name="Fields.email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Fields.phoneNumber" xml:space="preserve"><value>رقم الهاتف</value></data>
+  <data name="Fields.nationalId" xml:space="preserve"><value>الرقم القومي</value></data>
+  <data name="Fields.preferredLanguage" xml:space="preserve"><value>اللغة المفضلة</value></data>
+  <data name="Fields.roles" xml:space="preserve"><value>الأدوار</value></data>
+  <data name="Fields.role" xml:space="preserve"><value>الدور</value></data>
+  <data name="Fields.blockedUntil" xml:space="preserve"><value>محظور حتى</value></data>
+  <data name="Fields.reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="Fields.isBlocked" xml:space="preserve"><value>محظور</value></data>
+  <data name="Fields.isActivated" xml:space="preserve"><value>مفعل</value></data>
+  <data name="Fields.status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Fields.price" xml:space="preserve"><value>السعر</value></data>
+  <data name="Fields.monthlyPrice" xml:space="preserve"><value>السعر الشهري</value></data>
+  <data name="Fields.yearlyPrice" xml:space="preserve"><value>السعر السنوي</value></data>
+  <data name="Fields.currency" xml:space="preserve"><value>العملة</value></data>
+  <data name="Fields.billingCycle" xml:space="preserve"><value>دورة الفوترة</value></data>
+  <data name="Fields.maxBranches" xml:space="preserve"><value>الحد الأقصى للفروع</value></data>
+  <data name="Fields.maxServices" xml:space="preserve"><value>الحد الأقصى للخدمات</value></data>
+  <data name="Fields.maxServicesPerBranch" xml:space="preserve"><value>الحد الأقصى للخدمات / فرع</value></data>
+  <data name="Fields.maxStaff" xml:space="preserve"><value>الحد الأقصى للموظفين</value></data>
+  <data name="Fields.maxDailyTickets" xml:space="preserve"><value>الحد الأقصى للتذاكر اليومية</value></data>
+  <data name="Fields.maxConcurrentActiveTickets" xml:space="preserve"><value>الحد الأقصى للتذاكر النشطة المتزامنة</value></data>
+  <data name="Fields.maxCountersPerBranch" xml:space="preserve"><value>الحد الأقصى للشبابيك / فرع</value></data>
+  <data name="Fields.analyticsHistoryDays" xml:space="preserve"><value>مدة الاحتفاظ بالتحليلات (أيام)</value></data>
+  <data name="Fields.webhookEndpointsLimit" xml:space="preserve"><value>حد نقاط Webhook</value></data>
+  <data name="Fields.planId" xml:space="preserve"><value>معرف الباقة</value></data>
+  <data name="Fields.planName" xml:space="preserve"><value>الباقة</value></data>
+  <data name="Fields.renewalMode" xml:space="preserve"><value>نمط التجديد</value></data>
+  <data name="Fields.startDate" xml:space="preserve"><value>تاريخ البدء</value></data>
+  <data name="Fields.endDate" xml:space="preserve"><value>تاريخ الانتهاء</value></data>
+  <data name="Fields.businessName" xml:space="preserve"><value>اسم المنشأة</value></data>
+  <data name="Fields.slug" xml:space="preserve"><value>المعرف النصي</value></data>
+  <data name="Fields.contactEmail" xml:space="preserve"><value>بريد التواصل</value></data>
+  <data name="Fields.contactPhone" xml:space="preserve"><value>هاتف التواصل</value></data>
+  <data name="Fields.address" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Fields.country" xml:space="preserve"><value>الدولة</value></data>
+  <data name="Fields.city" xml:space="preserve"><value>المدينة</value></data>
+  <data name="Fields.tenantId" xml:space="preserve"><value>المنشأة</value></data>
+  <data name="Fields.tenantName" xml:space="preserve"><value>اسم المنشأة</value></data>
+  <data name="Fields.expiresAt" xml:space="preserve"><value>ينتهي في</value></data>
+  <data name="Fields.expiryMinutes" xml:space="preserve"><value>مدة الصلاحية (دقائق)</value></data>
+  <data name="Fields.revokedTokensCount" xml:space="preserve"><value>الجلسات الملغاة</value></data>
+  <data name="Fields.removedMemberships" xml:space="preserve"><value>العضويات المزالة</value></data>
+  <data name="Fields.displayOrder" xml:space="preserve"><value>ترتيب العرض</value></data>
+  <data name="Fields.isRecommended" xml:space="preserve"><value>موصى بها</value></data>
+  <data name="Fields.addedPermissions" xml:space="preserve"><value>الصلاحيات المضافة</value></data>
+  <data name="Fields.removedPermissions" xml:space="preserve"><value>الصلاحيات المزالة</value></data>
+  <data name="Fields.permissionsCount" xml:space="preserve"><value>عدد الصلاحيات</value></data>
+  <data name="Fields.category" xml:space="preserve"><value>تصنيف النشاط</value></data>
+  <data name="Fields.headquartersAddress" xml:space="preserve"><value>عنوان المقر الرئيسي</value></data>
+  <data name="Fields.websiteUrl" xml:space="preserve"><value>الموقع الإلكتروني</value></data>
+  <data name="Fields.logoUrl" xml:space="preserve"><value>الشعار</value></data>
+  <data name="Fields.suspensionReason" xml:space="preserve"><value>سبب الإيقاف</value></data>
+  <data name="Fields.deletionReason" xml:space="preserve"><value>سبب الحذف</value></data>
+  <data name="Fields.previousOwner" xml:space="preserve"><value>المالك السابق</value></data>
+  <data name="Fields.newOwner" xml:space="preserve"><value>المالك الجديد</value></data>
+  <data name="Fields.memberRole" xml:space="preserve"><value>الدور في الشركة</value></data>
+  <data name="Fields.jobTitle" xml:space="preserve"><value>المسمى الوظيفي</value></data>
+  <data name="Fields.creationSource" xml:space="preserve"><value>مصدر الإنشاء</value></data>
+  <data name="Fields.previousStatus" xml:space="preserve"><value>الحالة السابقة</value></data>
+  <data name="Fields.agreedPrice" xml:space="preserve"><value>السعر المتفق عليه</value></data>
+  <data name="Fields.planPriceId" xml:space="preserve"><value>معرف تسعير الباقة</value></data>
+  <data name="Fields.trialEndsAt" xml:space="preserve"><value>تاريخ انتهاء الفترة التجريبية</value></data>
+  <data name="Fields.cancelAtPeriodEnd" xml:space="preserve"><value>إلغاء في نهاية الفترة</value></data>
+  <data name="Fields.autoRenew" xml:space="preserve"><value>التجديد التلقائي</value></data>
+  <data name="Fields.scheduledCancellationEffectiveAt" xml:space="preserve"><value>تاريخ سريان الإلغاء المجدول</value></data>
+  <data name="Fields.additionalDays" xml:space="preserve"><value>أيام التمديد</value></data>
+  <data name="Modules.features" xml:space="preserve"><value>الميزات والاستحقاقات</value></data>
+  <data name="SystemResources.PlatformFeatures" xml:space="preserve"><value>الميزات والاستحقاقات</value></data>
+  <data name="Events.features.global_updated" xml:space="preserve"><value>تحديث إتاحة الميزة على مستوى المنصة</value></data>
+  <data name="Events.features.global_restricted" xml:space="preserve"><value>تقييد الميزة على مستوى المنصة</value></data>
+  <data name="Events.features.global_restored" xml:space="preserve"><value>استعادة الإتاحة العامة للميزة</value></data>
+  <data name="Events.features.global_expired" xml:space="preserve"><value>انتهاء صلاحية القيد العام للميزة</value></data>
+  <data name="Events.features.plan_entitlements_updated" xml:space="preserve"><value>تحديث ميزات الباقة</value></data>
+  <data name="Events.features.tenant_override_created" xml:space="preserve"><value>إنشاء استثناء ميزة للشركة</value></data>
+  <data name="Events.features.tenant_override_updated" xml:space="preserve"><value>تحديث استثناء ميزة للشركة</value></data>
+  <data name="Events.features.tenant_override_revoked" xml:space="preserve"><value>إلغاء استثناء ميزة للشركة</value></data>
+  <data name="Events.features.branch_override_created" xml:space="preserve"><value>إنشاء استثناء ميزة للفرع</value></data>
+  <data name="Events.features.branch_override_updated" xml:space="preserve"><value>تحديث استثناء ميزة للفرع</value></data>
+  <data name="Events.features.branch_override_revoked" xml:space="preserve"><value>إلغاء استثناء ميزة للفرع</value></data>
+  <data name="Events.features.override_expired" xml:space="preserve"><value>انتهاء صلاحية استثناء الميزة تلقائياً</value></data>
+  <data name="Events.features.viewed" xml:space="preserve"><value>عرض تفاصيل الميزة</value></data>
+  <data name="Fields.featureKey" xml:space="preserve"><value>الميزة</value></data>
+  <data name="Fields.restrictionMode" xml:space="preserve"><value>وضع التقييد</value></data>
+  <data name="Fields.overrideState" xml:space="preserve"><value>حالة الاستثناء</value></data>
+  <data name="Fields.entitlements" xml:space="preserve"><value>ميزات الباقة</value></data>
+  <data name="Modules.reports" xml:space="preserve"><value>التقارير والتصدير</value></data>
+  <data name="SystemResources.PlatformReports" xml:space="preserve"><value>تقارير المنصة</value></data>
+  <data name="Events.reports.landing_viewed" xml:space="preserve"><value>فتح صفحة تقارير المنصة</value></data>
+  <data name="Events.reports.report_viewed" xml:space="preserve"><value>عرض تقرير منصة</value></data>
+  <data name="Events.reports.exported" xml:space="preserve"><value>تصدير تقرير منصة</value></data>
+  <data name="Events.exports.module_exported" xml:space="preserve"><value>تصدير بيانات وحدة إدارية</value></data>
+  <data name="Modules.support" xml:space="preserve"><value>تذاكر الدعم الفني</value></data>
+  <data name="Events.support.ticket_created" xml:space="preserve"><value>إنشاء تذكرة دعم فني</value></data>
+  <data name="Events.support.ticket_status_changed" xml:space="preserve"><value>تغيير حالة تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_priority_changed" xml:space="preserve"><value>تغيير أولوية تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_category_changed" xml:space="preserve"><value>تغيير تصنيف تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_assigned" xml:space="preserve"><value>إسناد تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_unassigned" xml:space="preserve"><value>إلغاء إسناد تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_transferred" xml:space="preserve"><value>نقل تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_escalated" xml:space="preserve"><value>تصعيد تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_sla_breached" xml:space="preserve"><value>تجاوز اتفاقية مستوى الخدمة للتذكرة</value></data>
+  <data name="Events.support.ticket_resolved" xml:space="preserve"><value>حل تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_closed" xml:space="preserve"><value>إغلاق تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_reopened" xml:space="preserve"><value>إعادة فتح تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_merged" xml:space="preserve"><value>دمج تذاكر الدعم</value></data>
+  <data name="Events.support.ticket_archived" xml:space="preserve"><value>أرشفة تذكرة الدعم</value></data>
+  <data name="Events.support.ticket_related_changed" xml:space="preserve"><value>تحديث التذاكر المرتبطة</value></data>
+  <data name="Events.support.ticket_content_redacted" xml:space="preserve"><value>حجب محتوى حساس في التذكرة</value></data>
+  <data name="Events.support.temp_access_requested" xml:space="preserve"><value>طلب وصول دعم مؤقت</value></data>
+  <data name="Events.support.temp_access_decided" xml:space="preserve"><value>البت في طلب وصول الدعم المؤقت</value></data>
+  <data name="Events.support.temp_access_revoked" xml:space="preserve"><value>إلغاء وصول الدعم المؤقت</value></data>
+  <data name="Events.support.temp_access_used" xml:space="preserve"><value>استخدام وصول الدعم المؤقت</value></data>
+  <data name="Events.support.config_updated" xml:space="preserve"><value>تحديث إعدادات الدعم الفني</value></data>
+  <data name="Modules.settings" xml:space="preserve"><value>إعدادات المنصة</value></data>
+  <data name="Events.settings.section_updated" xml:space="preserve"><value>تحديث قسم إعدادات المنصة</value></data>
+  <data name="Events.settings.section_reset" xml:space="preserve"><value>استعادة الإعدادات الافتراضية للمنصة</value></data>
+  <data name="Modules.billing" xml:space="preserve"><value>الفوترة والمدفوعات</value></data>
+  <data name="Events.billing.settings_updated" xml:space="preserve"><value>تحديث إعدادات الفوترة</value></data>
+  <data name="Events.billing.gateway_updated" xml:space="preserve"><value>تحديث إعدادات بوابة الدفع</value></data>
+  <data name="Events.billing.gateway_toggled" xml:space="preserve"><value>تغيير إتاحة بوابة الدفع</value></data>
+  <data name="Events.billing.gateway_default_changed" xml:space="preserve"><value>تغيير بوابة الدفع الافتراضية</value></data>
+  <data name="Events.billing.gateway_credentials_updated" xml:space="preserve"><value>تحديث بيانات اعتماد بوابة الدفع</value></data>
+  <data name="Events.billing.invoice_draft_created" xml:space="preserve"><value>إنشاء مسودة فاتورة</value></data>
+  <data name="Events.billing.invoice_draft_updated" xml:space="preserve"><value>تحديث مسودة فاتورة</value></data>
+  <data name="Events.billing.invoice_draft_deleted" xml:space="preserve"><value>حذف مسودة فاتورة</value></data>
+  <data name="Events.billing.invoice_issued" xml:space="preserve"><value>إصدار فاتورة</value></data>
+  <data name="Events.billing.invoice_voided" xml:space="preserve"><value>إلغاء فاتورة</value></data>
+  <data name="Events.billing.receipt_issued" xml:space="preserve"><value>إصدار إيصال سداد</value></data>
+  <data name="Events.billing.credit_note_issued" xml:space="preserve"><value>إصدار إشعار دائن</value></data>
+</root>

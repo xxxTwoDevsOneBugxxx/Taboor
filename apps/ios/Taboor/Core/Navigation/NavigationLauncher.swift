@@ -44,9 +44,8 @@ public final class NavigationLauncher {
     public func open(app: NavigationApp, latitude: Double, longitude: Double, destinationName: String = "الوجهة") {
         switch app {
         case .appleMaps:
-            let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
-            let placemark = MKPlacemark(coordinate: coordinate)
-            let mapItem = MKMapItem(placemark: placemark)
+            let location = CLLocation(latitude: latitude, longitude: longitude)
+            let mapItem = MKMapItem(location: location, address: nil)
             mapItem.name = destinationName
             let launchOptions = [
                 MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving

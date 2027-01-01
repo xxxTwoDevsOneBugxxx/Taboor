@@ -11,6 +11,7 @@ import type {
 import { useTranslation } from 'react-i18next'
 import type { BranchFormValues } from '../branch-schema'
 import { DAYS_OF_WEEK } from '../branches-types'
+import { getOrderedWeekDays } from '#/lib/platform-format'
 
 interface WorkingHoursEditorProps {
   control: Control<BranchFormValues>
@@ -84,7 +85,8 @@ export function WorkingHoursEditor({
             </span>
           </div>
         </div>
-        {DAYS_OF_WEEK.map((day, index) => {
+        {getOrderedWeekDays().map((day) => {
+          const index = DAYS_OF_WEEK.indexOf(day)
           const item = workingHours[index]
           const isOpen = Boolean(item?.isOpen)
           const dayErrors = errors.workingHours?.[index]

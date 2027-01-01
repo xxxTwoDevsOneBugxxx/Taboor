@@ -13,7 +13,7 @@ namespace Taboor_Application.ServiceInterfaces
         /// </summary>
         /// <param name="user">The application user.</param>
         /// <returns>A JWT access token string.</returns>
-        Task<string> GenerateAccessToken(ApplicationUser user);
+        Task<string> GenerateAccessToken(ApplicationUser user, Guid? sessionId = null);
 
         /// <summary>
         /// Generates a cryptographically secure refresh token.

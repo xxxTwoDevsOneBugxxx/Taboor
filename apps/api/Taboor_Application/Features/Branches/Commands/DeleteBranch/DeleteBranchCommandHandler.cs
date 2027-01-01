@@ -2,17 +2,21 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Domain.Entities;
 
 namespace Taboor_Application.Features.Branches.Commands.DeleteBranch;
 
 public class DeleteBranchCommandHandler(
     ITenantContext tenantContext,
-    IApplicationDbContext context) : IRequestHandler<DeleteBranchCommand>
+    IApplicationDbContext context,
+    IFeatureResolutionService featureResolution) : IRequestHandler<DeleteBranchCommand>
 {
     public async Task Handle(DeleteBranchCommand request, CancellationToken ct)
     {
         var ctx = await tenantContext.GetRequiredActiveTenantAsync(TenantRole.Owner, ct);
+        await featureResolution.EnsureFeatureAccessAsync(FeatureKeys.BranchManagement, ctx.TenantId, FeatureOperationType.ManageExisting, ct: ct);
 
         var branch = await context.Branches
             .FirstOrDefaultAsync(b => b.TenantId == ctx.TenantId && b.Id == request.Id, ct);

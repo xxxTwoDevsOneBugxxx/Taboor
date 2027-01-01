@@ -1,3 +1,4 @@
+using System.Data;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,8 @@ using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Auth.DTOs;
+using Taboor_Application.Features.Settings.Security;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using RefreshTokenEntity = Taboor_Domain.Entities.RefreshToken;
@@ -19,7 +22,10 @@ namespace Taboor_Application.Features.Auth.Commands.RefreshToken;
 public class RefreshTokenCommandHandler(
     UserManager<ApplicationUser> userManager,
     ITokenService tokenService,
-    IApplicationDbContext context) 
+    IApplicationDbContext context,
+    ICurrentUserService currentUserService,
+    ISessionValidationService sessionValidationService,
+    IPlatformSettingsService? platformSettingsService = null) 
     : IRequestHandler<RefreshTokenCommand, TokenResponseDto>
 {
     public async Task<TokenResponseDto> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
@@ -44,10 +50,13 @@ public class RefreshTokenCommandHandler(
 
             foreach (var token in activeUserTokens)
             {
-                token.Revoke();
+                token.Revoke(storedToken.UserId, "Refresh token reuse detected");
             }
 
+            var compromisedUser = await userManager.FindByIdAsync(storedToken.UserId);
+            compromisedUser?.MarkAllSessionsRevoked();
             await context.SaveChangesAsync(cancellationToken);
+            sessionValidationService.InvalidateUser(storedToken.UserId);
 
             throw AppException.Unauthorized("Refresh token reuse detected. All active sessions have been revoked for security.");
         }
@@ -66,23 +75,51 @@ public class RefreshTokenCommandHandler(
 
         // 5. User lookup & status checks
         var user = await userManager.FindByIdAsync(storedToken.UserId);
-        if (user == null || user.IsBlocked)
+        if (user == null || user.IsDeleted || user.IsCurrentlyBlocked || !user.IsActivated)
         {
-            throw AppException.Unauthorized("User not found or account has been blocked.");
+            throw AppException.Unauthorized("User not found or account is inactive/blocked.");
         }
 
-        // 6. Single-use rotation: Mark current token as used
-        storedToken.MarkAsUsed();
-
-        // 7. Generate new token pair
-        var newAccessToken = await tokenService.GenerateAccessToken(user);
+        // 6. Single-use rotation: Atomically claim current token in DB to prevent concurrent refresh/revocation races
+        var sessionId = storedToken.SessionId == Guid.Empty ? Guid.NewGuid() : storedToken.SessionId;
+        var newAccessToken = await tokenService.GenerateAccessToken(user, sessionId);
         var newRefreshToken = tokenService.GenerateRefreshToken();
-        var newExpiry = DateTime.UtcNow.AddDays(7);
+        var secSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetSecuritySettingsAsync(cancellationToken)
+            : null;
+        var expiryDays = secSettings is not null
+            ? (storedToken.IsRememberMe ? secSettings.RememberMeExpiryDays : secSettings.RefreshTokenExpiryDays)
+            : (storedToken.IsRememberMe ? 30 : 7);
+        var newExpiry = DateTime.UtcNow.AddDays(expiryDays);
 
-        var newRefreshTokenEntity = RefreshTokenEntity.Create(user.Id, TokenHasher.Hash(newRefreshToken), newExpiry);
-        context.RefreshTokens.Add(newRefreshTokenEntity);
+        await using (var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken))
+        {
+            var claimed = await context.RefreshTokens
+                .Where(rt => rt.Id == storedToken.Id && !rt.IsUsed && !rt.IsRevoked)
+                .ExecuteUpdateAsync(s => s.SetProperty(rt => rt.IsUsed, true), cancellationToken);
 
-        await context.SaveChangesAsync(cancellationToken);
+            if (claimed == 0)
+            {
+                throw AppException.Unauthorized("Refresh token has already been used or revoked.");
+            }
+
+            // 7. Generate new token pair preserving SessionId
+            var newRefreshTokenEntity = RefreshTokenEntity.CreateSession(
+                user.Id,
+                TokenHasher.Hash(newRefreshToken),
+                newExpiry,
+                sessionId,
+                storedToken.ClientType ?? currentUserService.ClientType,
+                storedToken.DeviceName ?? currentUserService.DeviceName,
+                storedToken.OperatingSystem ?? currentUserService.OperatingSystem,
+                storedToken.Browser ?? currentUserService.Browser,
+                currentUserService.IpAddress ?? storedToken.IpAddress,
+                isRememberMe: storedToken.IsRememberMe);
+            context.RefreshTokens.Add(newRefreshTokenEntity);
+
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         // 8. Map user details to UserDto
         var roles = await userManager.GetRolesAsync(user);
@@ -95,7 +132,7 @@ public class RefreshTokenCommandHandler(
             user.NationalId,
             user.PreferredLanguage,
             user.NoShowCount,
-            user.IsBlocked,
+            user.IsCurrentlyBlocked,
             primaryRole,
             user.IsLocked,
             user.CreatedAt);

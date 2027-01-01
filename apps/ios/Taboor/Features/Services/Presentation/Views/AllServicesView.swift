@@ -453,10 +453,11 @@ public struct AllServicesView: View {
                             Text(branch.localizedLabel(isArabic: localization.isArabic))
                                 .font(.app(12, .medium, isArabic: localization.isArabic))
                                 .foregroundColor(AppColors.textSecondary)
-                                .lineLimit(1)
+                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
 
                             Text("•")
-                                .font(.system(size: 10))
+                                .font(.scaledSystem(size: 10))
                                 .foregroundColor(AppColors.textTertiary)
 
                             Text(branch.realDistanceFormatted(isArabic: localization.isArabic))
@@ -464,7 +465,7 @@ public struct AllServicesView: View {
                                 .foregroundColor(AppColors.teal)
 
                             Text("•")
-                                .font(.system(size: 10))
+                                .font(.scaledSystem(size: 10))
                                 .foregroundColor(AppColors.textTertiary)
 
                             HStack(spacing: 2) {
@@ -472,7 +473,7 @@ public struct AllServicesView: View {
                                     .font(.system(size: 10))
                                     .foregroundColor(AppColors.amber)
                                 Text(String(format: "%.1f", place.starRating))
-                                    .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                                    .font(.scaledSystem(size: 11.5, weight: .bold, design: .rounded))
                                     .foregroundColor(AppColors.textPrimary)
                             }
                         }
@@ -515,7 +516,7 @@ public struct AllServicesView: View {
 
                     if let branch = branch {
                         Text("•")
-                            .font(.system(size: 10))
+                            .font(.scaledSystem(size: 10))
                             .foregroundColor(Color(UIColor.tertiaryLabel))
 
                         Text(localization.isArabic

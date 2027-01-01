@@ -18,7 +18,7 @@ public class ResetPasswordValidator : AbstractValidator<ResetPasswordCommand>
 
         RuleFor(x => x.NewPassword)
             .NotEmpty().WithMessage("New password is required.")
-            .MinimumLength(8).WithMessage("New password must be at least 8 characters.");
+            .MaximumLength(256).WithMessage("New password cannot exceed 256 characters.");
 
         RuleFor(x => x.ConfirmPassword)
             .NotEmpty().WithMessage("Confirm password is required.")

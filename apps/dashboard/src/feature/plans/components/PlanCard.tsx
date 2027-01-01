@@ -1,245 +1,303 @@
-import { Button } from '#/components/ui/button'
-import { Spinner } from '#/components/ui/spinner'
 import {
-  Building2,
-  Clock,
-  Edit2,
-  GitFork,
-  Layers,
-  Power,
-  PowerOff,
-  Trash2,
+  Building2Icon,
+  LayersIcon,
+  UsersIcon,
+  UserCheckIcon,
 } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BillingCycle } from '../plans-types'
+import { Badge } from '#/components/ui/badge'
+import { Button } from '#/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from '#/components/ui/card'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '#/components/ui/tooltip'
+import {
+  buildPlanActions
+  
+  
+} from './plan-actions'
+import type {PlanActionHandlers, PlanActionPermissions} from './plan-actions';
 import type { Plan } from '../plans-types'
-import { useDeletePlanWithUndo, useTogglePlanStatus } from '../hooks/use-plans'
 
 interface PlanCardProps {
   plan: Plan
-  onEdit: (plan: Plan) => void
+  permissions: PlanActionPermissions
+  canViewSubscribers: boolean
+  handlers: PlanActionHandlers
 }
 
-export function PlanCard({ plan, onEdit }: PlanCardProps) {
-  const { t } = useTranslation('plans')
-  const { toggleStatus, isToggling } = useTogglePlanStatus()
-  const { deleteWithUndo, isDeleting } = useDeletePlanWithUndo()
-
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
-
-  const handleDelete = () => {
-    setIsConfirmingDelete(false)
-    deleteWithUndo(plan)
+function formatLimit(
+  value: number | null,
+  unlimitedLabel: string,
+): { text: string; isUnlimited: boolean } {
+  if (value === null) {
+    return { text: unlimitedLabel, isUnlimited: true }
   }
+  return { text: value.toLocaleString(), isUnlimited: false }
+}
 
-  const derivedQueues = plan.maxBranches * plan.maxServicesPerBranch
-  const isYearly =
-    plan.billingCycle === BillingCycle.Yearly ||
-    String(plan.billingCycle).toLowerCase() === 'yearly'
+export function PlanCard({
+  plan,
+  permissions,
+  canViewSubscribers,
+  handlers,
+}: PlanCardProps) {
+  const { t } = useTranslation('plans')
+  const actions = buildPlanActions(plan, permissions, handlers, t)
+
+  const branches = formatLimit(plan.limits.maxBranches, t('unlimited'))
+  const staff = formatLimit(plan.limits.maxStaff, t('unlimited'))
+  const services = formatLimit(plan.limits.maxServices, t('unlimited'))
 
   return (
-    <div
-      className={`group relative flex flex-col justify-between rounded-2xl border bg-card p-6 shadow-xs transition-all duration-200 hover:shadow-md ${
+    <Card
+      className={`flex h-full flex-col justify-between transition-colors duration-150 ${
         plan.isActive
           ? 'border-border hover:border-primary/40'
-          : 'border-border/60 bg-card/60 opacity-90'
+          : 'border-border/70 bg-card/75'
       }`}
     >
-      <div>
-        {/* Header: Name + Status Badge */}
+      <CardHeader className="space-y-1.5 pb-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <h3
               dir="auto"
-              className="font-heading text-xl font-bold tracking-tight text-foreground truncate"
+              title={plan.name}
+              className="truncate text-lg font-semibold tracking-tight text-foreground"
             >
               {plan.name}
             </h3>
             <p
               dir="auto"
-              className="mt-1 min-h-8 line-clamp-2 text-xs text-muted-foreground"
+              title={plan.description ?? undefined}
+              className="mt-0.5 min-h-8 line-clamp-2 text-xs text-muted-foreground"
             >
               {plan.description || '\u00A0'}
             </p>
           </div>
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-              plan.isActive
-                ? 'bg-soft-teal text-deep-teal dark:bg-teal/20 dark:text-teal'
-                : 'bg-muted text-muted-foreground'
-            }`}
-          >
+          <Badge variant={plan.isActive ? 'success' : 'muted'} className="shrink-0">
             <span
+              aria-hidden="true"
               className={`size-1.5 rounded-full ${
-                plan.isActive ? 'bg-teal' : 'bg-muted-foreground'
+                plan.isActive ? 'bg-success' : 'bg-muted-foreground/60'
               }`}
             />
             {plan.isActive ? t('active') : t('inactive')}
-          </span>
+          </Badge>
         </div>
+      </CardHeader>
 
-        {/* Pricing */}
-        <div className="mt-5 space-y-1">
-          <div className="flex items-baseline gap-1.5">
-            {plan.price === 0 ? (
-              <span className="font-heading text-3xl font-extrabold text-foreground">
-                {t('free')}
-              </span>
+      <CardContent className="flex-1 space-y-4 pt-0">
+        {/* Monthly & Yearly Pricing */}
+        <div className="grid grid-cols-2 gap-2.5 rounded-lg border border-border/80 bg-muted/30 p-3">
+          <div className="min-w-0 space-y-0.5">
+            <span className="block text-[11px] font-medium text-muted-foreground">
+              {t('monthly')}
+            </span>
+            {plan.monthlyPrice !== null ? (
+              <div className="flex items-baseline gap-1">
+                <span className="text-lg font-bold tabular-nums text-foreground">
+                  {plan.monthlyPrice === 0
+                    ? t('free')
+                    : plan.monthlyPrice.toLocaleString()}
+                </span>
+                {plan.monthlyPrice > 0 && (
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    {t('egp')}
+                  </span>
+                )}
+              </div>
             ) : (
-              <>
-                <span className="font-heading text-3xl font-extrabold text-foreground">
-                  {plan.price.toLocaleString()}
-                </span>
-                <span className="text-sm font-semibold text-muted-foreground">
-                  {t('egp')}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {isYearly ? t('perYear') : t('perMonth')}
-                </span>
-              </>
+              <span className="text-xs font-medium text-muted-foreground">
+                {t('pricing.unavailable')}
+              </span>
             )}
           </div>
-          {plan.price > 0 && (
-            <p className="min-h-4 text-xs font-semibold text-teal">
-              {isYearly
-                ? t('monthlyEquivalent', {
-                    amount: (plan.price / 12).toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    }),
-                    currency: t('egp'),
-                  })
-                : t('monthly')}
-            </p>
-          )}
+
+          <div className="min-w-0 space-y-0.5 border-s border-border/70 ps-2.5">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-medium text-muted-foreground">
+                {t('yearly')}
+              </span>
+              {plan.annualSavingsPercent !== null &&
+                plan.annualSavingsPercent > 0 && (
+                  <Badge
+                    variant="success"
+                    className="px-1.5 py-0 text-[10px] tabular-nums"
+                  >
+                    {t('pricing.savePercent', {
+                      percent: Math.round(plan.annualSavingsPercent),
+                    })}
+                  </Badge>
+                )}
+            </div>
+            {plan.yearlyPrice !== null ? (
+              <div className="flex items-baseline gap-1">
+                <span className="text-lg font-bold tabular-nums text-foreground">
+                  {plan.yearlyPrice === 0
+                    ? t('free')
+                    : plan.yearlyPrice.toLocaleString()}
+                </span>
+                {plan.yearlyPrice > 0 && (
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    {t('egp')}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <span className="text-xs font-medium text-muted-foreground">
+                {t('pricing.unavailable')}
+              </span>
+            )}
+          </div>
         </div>
 
-        {/* Resource Limits List */}
-        <div className="mt-6 space-y-3 border-t border-border pt-5">
-          <div className="flex items-center justify-between text-xs">
+        {/* Key Resource Limits (3 primary limits; full 9 in Plan Details) */}
+        <div className="space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-muted-foreground">
-              <Building2 className="size-4 text-teal" />
+              <Building2Icon className="size-3.5 text-primary" />
               {t('branchesLimit')}
             </span>
-            <span className="font-semibold text-foreground">
-              {plan.maxBranches}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <Layers className="size-4 text-teal" />
-              {t('servicesLimit')}
-            </span>
-            <span className="font-semibold text-foreground">
-              {plan.maxServices}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <GitFork className="size-4 text-teal" />
-              {t('servicesPerBranchLimit')}
-            </span>
-            <span className="font-semibold text-foreground">
-              {plan.maxServicesPerBranch}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between rounded-lg bg-muted/60 px-2.5 py-1.5 text-xs">
-            <span
-              className="flex items-center gap-2 text-muted-foreground"
-              title={t('derivedQueuesHint')}
-            >
-              <Clock className="size-3.5 text-amber" />
-              {t('derivedQueues')}
-            </span>
-            <span className="font-bold text-foreground">{derivedQueues}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Action Buttons & Delete Confirmation */}
-      <div className="mt-6 space-y-2 border-t border-border/80 pt-4">
-        {isConfirmingDelete ? (
-          <div className="flex flex-col gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs">
-            <p className="font-medium text-destructive">
-              {t('deleteConfirm', { name: plan.name })}
-            </p>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="destructive"
-                size="sm"
-                className="h-8 flex-1 text-xs"
-                onClick={handleDelete}
-                disabled={isDeleting}
-              >
-                {isDeleting ? <Spinner className="size-3.5" /> : t('delete')}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 flex-1 text-xs"
-                onClick={() => setIsConfirmingDelete(false)}
-                disabled={isDeleting}
-              >
-                {t('form.cancel')}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="flex-1 gap-1.5"
-              onClick={() => onEdit(plan)}
-            >
-              <Edit2 className="size-3.5" />
-              {t('edit')}
-            </Button>
-
-            <Button
-              variant={plan.isActive ? 'ghost' : 'secondary'}
-              size="sm"
-              className={`gap-1.5 ${
-                plan.isActive
-                  ? 'text-destructive hover:bg-destructive/10 hover:text-destructive'
-                  : 'text-teal hover:bg-soft-teal'
-              }`}
-              onClick={() => toggleStatus(plan)}
-              disabled={isToggling}
-            >
-              {isToggling ? (
-                <Spinner className="size-3.5" />
-              ) : plan.isActive ? (
-                <>
-                  <PowerOff className="size-3.5" />
-                  {t('deactivate')}
-                </>
-              ) : (
-                <>
-                  <Power className="size-3.5" />
-                  {t('activate')}
-                </>
-              )}
-            </Button>
-
-            {!plan.isActive && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive px-2"
-                onClick={() => setIsConfirmingDelete(true)}
-                title={t('delete')}
-              >
-                <Trash2 className="size-3.5" />
-              </Button>
+            {branches.isUnlimited ? (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <span
+                      tabIndex={0}
+                      className="cursor-help font-semibold text-foreground"
+                    />
+                  }
+                >
+                  {branches.text}
+                </TooltipTrigger>
+                <TooltipContent>{t('tooltips.unlimited')}</TooltipContent>
+              </Tooltip>
+            ) : (
+              <span className="font-semibold tabular-nums text-foreground">
+                {branches.text}
+              </span>
             )}
           </div>
-        )}
-      </div>
-    </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 text-muted-foreground">
+              <UserCheckIcon className="size-3.5 text-primary" />
+              {t('staffLimit')}
+            </span>
+            {staff.isUnlimited ? (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <span
+                      tabIndex={0}
+                      className="cursor-help font-semibold text-foreground"
+                    />
+                  }
+                >
+                  {staff.text}
+                </TooltipTrigger>
+                <TooltipContent>{t('tooltips.unlimited')}</TooltipContent>
+              </Tooltip>
+            ) : (
+              <span className="font-semibold tabular-nums text-foreground">
+                {staff.text}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 text-muted-foreground">
+              <LayersIcon className="size-3.5 text-primary" />
+              {t('servicesLimit')}
+            </span>
+            {services.isUnlimited ? (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <span
+                      tabIndex={0}
+                      className="cursor-help font-semibold text-foreground"
+                    />
+                  }
+                >
+                  {services.text}
+                </TooltipTrigger>
+                <TooltipContent>{t('tooltips.unlimited')}</TooltipContent>
+              </Tooltip>
+            ) : (
+              <span className="font-semibold tabular-nums text-foreground">
+                {services.text}
+              </span>
+            )}
+          </div>
+
+          {canViewSubscribers && (
+            <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2">
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <UsersIcon className="size-3.5 text-primary" />
+                {t('subscribers')}
+              </span>
+              <span className="font-semibold tabular-nums text-foreground">
+                {(plan.activeSubscribersCount ?? 0).toLocaleString()}
+              </span>
+            </div>
+          )}
+        </div>
+      </CardContent>
+
+      <CardFooter className="flex items-center justify-end gap-1.5 border-t border-border/70 pt-3">
+        {actions.map((action) => {
+          const Icon = action.icon
+          const buttonEl = (
+            <Button
+              type="button"
+              variant={
+                action.id === 'view-details' || action.id === 'edit'
+                  ? 'outline'
+                  : 'ghost'
+              }
+              size="icon-sm"
+              aria-label={action.label}
+              disabled={action.disabled}
+              onClick={action.onSelect}
+              className={
+                action.variant === 'destructive'
+                  ? 'text-destructive hover:bg-destructive/10 hover:text-destructive'
+                  : undefined
+              }
+            >
+              <Icon className="size-3.5" />
+            </Button>
+          )
+
+          return (
+            <Tooltip key={action.id}>
+              <TooltipTrigger
+                render={
+                  action.disabled ? (
+                    <span tabIndex={0} className="inline-flex cursor-not-allowed" />
+                  ) : (
+                    <span className="inline-flex" />
+                  )
+                }
+              >
+                {buttonEl}
+              </TooltipTrigger>
+              <TooltipContent>
+                {action.disabledReason ?? action.tooltip ?? action.label}
+              </TooltipContent>
+            </Tooltip>
+          )
+        })}
+      </CardFooter>
+    </Card>
   )
 }

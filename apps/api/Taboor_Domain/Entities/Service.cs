@@ -94,7 +94,7 @@ public class Service
 
         if (isActive)
         {
-            _branchServices.Add(BranchService.Create(branchId, Id, true));
+            _branchServices.Add(BranchService.Create(TenantId, branchId, Id, true));
             UpdatedAt = DateTime.UtcNow;
         }
     }

@@ -38,6 +38,8 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
         builder.Property(s => s.CreatedAt)
             .IsRequired();
 
+        builder.HasAlternateKey(s => new { s.Id, s.TenantId });
+
         builder.HasOne(s => s.Tenant)
             .WithMany()
             .HasForeignKey(s => s.TenantId)

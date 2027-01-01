@@ -59,7 +59,7 @@ public enum AppColors {
     public static let textSecondary = Color(hex: 0x4B6E74)
 
     // Muted Slate Teal: tertiary labels, timestamps, bullets
-    public static let textTertiary = Color(hex: 0x829FA5)
+    public static let textTertiary = Color(hex: 0x526D72)
 
     // Warm subtle fill for inactive chips and badges
     public static let subtleFill = Color(hex: 0xEDE7DC)

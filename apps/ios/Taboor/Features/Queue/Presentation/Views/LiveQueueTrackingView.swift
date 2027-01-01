@@ -8,6 +8,7 @@ public struct LiveQueueTrackingView: View {
     @StateObject private var dataService = QueueDataService.shared
     @ObservedObject private var localization = LocalizationManager.shared
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var showCancelAlert = false
     @State private var postponeTrigger = false
@@ -86,7 +87,9 @@ public struct LiveQueueTrackingView: View {
                                         .font(.system(size: 14, weight: .bold))
                                         .foregroundColor(AppColors.textPrimary)
                                 }
+                                .frame(minWidth: 44, minHeight: 44)
                             }
+                            .accessibilityLabel(localization.isArabic ? "إغلاق تتبع الدور" : "Close queue tracking")
 
                             // Top Live Status Capsule
                             topFloatingStatusCapsule(ticket: ticket)
@@ -309,12 +312,13 @@ public struct LiveQueueTrackingView: View {
             Circle()
                 .fill(AppColors.accentGreen)
                 .frame(width: 8, height: 8)
-                .symbolEffect(.pulse)
+                .symbolEffect(.pulse, isActive: !reduceMotion)
 
             Text(localization.isArabic ? "أنت في الطريق للعيادة • دورك يقترب" : "On the way • Your turn is near")
                 .font(.app(12, .bold, isArabic: localization.isArabic))
                 .foregroundColor(AppColors.textPrimary)
-                .lineLimit(1)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
 
             Spacer()
 
@@ -379,7 +383,7 @@ public struct LiveQueueTrackingView: View {
                             .foregroundColor(AppColors.teal)
 
                         Text("•")
-                            .font(.system(size: 10))
+                            .font(.scaledSystem(size: 10))
                             .foregroundColor(AppColors.textTertiary)
                     }
 
@@ -488,7 +492,7 @@ public struct LiveQueueTrackingView: View {
                             .foregroundColor(AppColors.textSecondary)
 
                         Text("#\(ticket.ticketNumber)")
-                            .font(.system(size: 22, weight: .black, design: .rounded))
+                            .font(.scaledSystem(size: 22, weight: .black, design: .rounded))
                             .foregroundColor(AppColors.teal)
                             .contentTransition(.numericText())
                     }

@@ -1,5 +1,5 @@
-import { useTranslation } from 'react-i18next'
-
+import { useEffect, useState } from 'react'
+import { usePublicBranding } from '#/feature/settings/hooks/use-public-branding'
 import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
@@ -95,16 +95,35 @@ export function Logo({
   scale = 1,
   hideWordmark = false,
 }: LogoProps) {
-  const { t } = useTranslation('common')
+  const { platformName, lightLogoUrl, darkLogoUrl } = usePublicBranding()
+  const [imgFailed, setImgFailed] = useState(false)
+  const customLogoUrl = tone === 'light' ? (darkLogoUrl ?? lightLogoUrl) : lightLogoUrl
+
+  useEffect(() => {
+    setImgFailed(false)
+  }, [customLogoUrl])
+
   const box = BASE_BOX[size]
   const svg = Math.min(Math.round(BASE_SVG[size] * scale), box - 4)
   const offset = BASE_OFFSET[size]
   const word = Math.round(box * WORD_RATIO)
+  const isDefaultName =
+    platformName.toLowerCase() === 'taboor' || platformName === 'طابور'
 
   return (
     <Link to="/dashboard">
       <div className={cn('flex items-center gap-2', className)}>
-        <TaboorMark box={box} svg={svg} offset={offset} tone={tone} />
+        {customLogoUrl && !imgFailed ? (
+          <img
+            src={customLogoUrl}
+            alt={platformName}
+            onError={() => setImgFailed(true)}
+            className="shrink-0 rounded-[20%] object-contain"
+            style={{ width: box + offset, height: box + offset }}
+          />
+        ) : (
+          <TaboorMark box={box} svg={svg} offset={offset} tone={tone} />
+        )}
         {!hideWordmark && (
           <span
             className={cn(
@@ -115,8 +134,8 @@ export function Logo({
             )}
             style={{ fontSize: word }}
           >
-            {t('brand')}
-            <span style={{ color: '#F6A253' }}>.</span>
+            {platformName}
+            {isDefaultName && <span style={{ color: '#F6A253' }}>.</span>}
           </span>
         )}
       </div>

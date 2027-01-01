@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="Sections.General.Title" xml:space="preserve"><value>General Settings</value></data>
+  <data name="Sections.General.Description" xml:space="preserve"><value>Platform identity, brand metadata, contact information, and core defaults.</value></data>
+  <data name="Sections.Localization.Title" xml:space="preserve"><value>Localization</value></data>
+  <data name="Sections.Localization.Description" xml:space="preserve"><value>Default language, supported locales, regional formatting, and timezone defaults.</value></data>
+  <data name="Sections.Authentication.Title" xml:space="preserve"><value>Authentication</value></data>
+  <data name="Sections.Authentication.Description" xml:space="preserve"><value>Sign-in methods, OTP verification policies, OAuth providers, and session lifetimes.</value></data>
+  <data name="Sections.Security.Title" xml:space="preserve"><value>Security</value></data>
+  <data name="Sections.Security.Description" xml:space="preserve"><value>Password policies, account lockout thresholds, and rate-limiting safeguards.</value></data>
+  <data name="Sections.Email.Title" xml:space="preserve"><value>Email &amp; Templates</value></data>
+  <data name="Sections.Email.Description" xml:space="preserve"><value>Sender identity, delivery behavior, and customizable notification templates.</value></data>
+  <data name="Sections.Notifications.Title" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Sections.Notifications.Description" xml:space="preserve"><value>Platform-wide notification channels, retry intervals, and delivery preferences.</value></data>
+  <data name="Sections.Announcements.Title" xml:space="preserve"><value>Platform Announcements</value></data>
+  <data name="Sections.Announcements.Description" xml:space="preserve"><value>Scheduled system banners and targeted administrator or tenant notices.</value></data>
+  <data name="Sections.Maintenance.Title" xml:space="preserve"><value>Maintenance Mode</value></data>
+  <data name="Sections.Maintenance.Description" xml:space="preserve"><value>Planned downtime windows, maintenance notices, and access restrictions.</value></data>
+  <data name="Sections.Legal.Title" xml:space="preserve"><value>Legal Documents</value></data>
+  <data name="Sections.Legal.Description" xml:space="preserve"><value>Terms of service, privacy policy versions, and consent tracking.</value></data>
+  <data name="Sections.SystemHealth.Title" xml:space="preserve"><value>System Health</value></data>
+  <data name="Sections.SystemHealth.Description" xml:space="preserve"><value>Diagnostic thresholds, retention schedules, and runtime health checks.</value></data>
+  <data name="Sections.MobileApp.Title" xml:space="preserve"><value>Mobile App Settings</value></data>
+  <data name="Sections.MobileApp.Description" xml:space="preserve"><value>Minimum supported iOS/Android versions, update prompts, and store links.</value></data>
+
+  <data name="Errors.SectionNotFound" xml:space="preserve"><value>Settings section '{0}' was not found.</value></data>
+  <data name="Errors.Unauthorized" xml:space="preserve"><value>Authentication is required to access platform settings.</value></data>
+  <data name="Errors.ForbiddenView" xml:space="preserve"><value>You do not have permission to view this platform settings section.</value></data>
+  <data name="Errors.ForbiddenManage" xml:space="preserve"><value>You do not have permission to modify this platform settings section.</value></data>
+  <data name="Errors.ForbiddenRestore" xml:space="preserve"><value>You do not have permission to restore default platform settings.</value></data>
+  <data name="Errors.ConcurrencyConflict" xml:space="preserve"><value>These settings were modified by another administrator. Reload the latest values and try again.</value></data>
+  <data name="Errors.ValidationFailed" xml:space="preserve"><value>One or more platform settings failed validation.</value></data>
+
+  <data name="Validation.SectionNotImplemented" xml:space="preserve"><value>Settings section '{0}' is registered for a future step and cannot be modified yet.</value></data>
+  <data name="Validation.UnknownSettingKey" xml:space="preserve"><value>Setting key '{0}' is not registered in the centralized settings registry.</value></data>
+  <data name="Validation.SettingReadOnly" xml:space="preserve"><value>Setting '{0}' is read-only and cannot be modified.</value></data>
+  <data name="Validation.Required" xml:space="preserve"><value>Setting '{0}' is required.</value></data>
+  <data name="Validation.InvalidType" xml:space="preserve"><value>Setting '{0}' has an invalid value for type '{1}'.</value></data>
+  <data name="Validation.MinLength" xml:space="preserve"><value>Setting '{0}' must be at least {1} characters long.</value></data>
+  <data name="Validation.MaxLength" xml:space="preserve"><value>Setting '{0}' must not exceed {1} characters.</value></data>
+  <data name="Validation.MinValue" xml:space="preserve"><value>Setting '{0}' must be at least {1}.</value></data>
+  <data name="Validation.MaxValue" xml:space="preserve"><value>Setting '{0}' must not exceed {1}.</value></data>
+  <data name="Validation.InvalidEnumValue" xml:space="preserve"><value>Setting '{0}' contains an unsupported option value.</value></data>
+  <data name="Validation.InvalidUrl" xml:space="preserve"><value>Setting '{0}' must be a valid HTTP or HTTPS URL.</value></data>
+  <data name="Validation.RequireHttpsUrl" xml:space="preserve"><value>Setting '{0}' must use HTTPS.</value></data>
+  <data name="Validation.InvalidEmail" xml:space="preserve"><value>Setting '{0}' must be a valid email address.</value></data>
+  <data name="Validation.ConcurrencyStampRequired" xml:space="preserve"><value>A concurrency stamp is required to update or reset settings.</value></data>
+  <data name="Validation.HtmlNotAllowed" xml:space="preserve"><value>HTML tags and script schemes are not allowed in plain text settings.</value></data>
+  <data name="Validation.InvalidPhoneNumber" xml:space="preserve"><value>Please enter a valid Egyptian or international phone number.</value></data>
+
+  <data name="Assets.EmptyFile" xml:space="preserve"><value>Please select a non-empty image file.</value></data>
+  <data name="Assets.FileTooLarge" xml:space="preserve"><value>File size must not exceed {0} KB.</value></data>
+  <data name="Assets.SvgNotAllowed" xml:space="preserve"><value>SVG uploads are not permitted for security reasons. Please upload PNG, WebP, or ICO.</value></data>
+  <data name="Assets.UnsupportedFileType" xml:space="preserve"><value>Unsupported file type. Allowed formats: PNG and WebP (plus ICO for favicons).</value></data>
+  <data name="Assets.InvalidImageContent" xml:space="preserve"><value>The uploaded file is not a valid or readable image.</value></data>
+  <data name="Assets.InvalidDimensions" xml:space="preserve"><value>Image dimensions must be between {0}px and {1}px.</value></data>
+  <data name="Assets.InvalidAssetReference" xml:space="preserve"><value>Invalid branding asset identifier.</value></data>
+  <data name="Assets.StagedAssetExpired" xml:space="preserve"><value>The uploaded asset preview has expired. Please upload the file again.</value></data>
+
+  <data name="General.PlatformNameEn.Title" xml:space="preserve"><value>Platform Name (English)</value></data>
+  <data name="General.PlatformNameEn.Description" xml:space="preserve"><value>Primary platform name shown across English dashboards, emails, and reports.</value></data>
+  <data name="General.PlatformNameAr.Title" xml:space="preserve"><value>Platform Name (Arabic)</value></data>
+  <data name="General.PlatformNameAr.Description" xml:space="preserve"><value>Primary platform name shown across Arabic dashboards, emails, and reports.</value></data>
+  <data name="General.PlatformDescriptionEn.Title" xml:space="preserve"><value>Platform Description (English)</value></data>
+  <data name="General.PlatformDescriptionEn.Description" xml:space="preserve"><value>Short English tagline or summary describing the platform.</value></data>
+  <data name="General.PlatformDescriptionAr.Title" xml:space="preserve"><value>Platform Description (Arabic)</value></data>
+  <data name="General.PlatformDescriptionAr.Description" xml:space="preserve"><value>Short Arabic tagline or summary describing the platform.</value></data>
+  <data name="General.LightLogoAsset.Title" xml:space="preserve"><value>Light Mode Logo</value></data>
+  <data name="General.LightLogoAsset.Description" xml:space="preserve"><value>Logo displayed on light backgrounds (PNG or WebP, max 2 MB).</value></data>
+  <data name="General.DarkLogoAsset.Title" xml:space="preserve"><value>Dark Mode Logo</value></data>
+  <data name="General.DarkLogoAsset.Description" xml:space="preserve"><value>Logo displayed on dark panels and auth surfaces (PNG or WebP, max 2 MB).</value></data>
+  <data name="General.FaviconAsset.Title" xml:space="preserve"><value>Favicon</value></data>
+  <data name="General.FaviconAsset.Description" xml:space="preserve"><value>Browser tab icon (PNG, WebP, or ICO, max 512 KB).</value></data>
+  <data name="General.SupportEmail.Title" xml:space="preserve"><value>Support Email</value></data>
+  <data name="General.SupportEmail.Description" xml:space="preserve"><value>Public support email address included in customer communications.</value></data>
+  <data name="General.BusinessEmail.Title" xml:space="preserve"><value>Business Email</value></data>
+  <data name="General.BusinessEmail.Description" xml:space="preserve"><value>Official business and partnership inquiry email address.</value></data>
+  <data name="General.ContactPhone.Title" xml:space="preserve"><value>Contact Phone Number</value></data>
+  <data name="General.ContactPhone.Description" xml:space="preserve"><value>Primary Egyptian or international contact phone number.</value></data>
+  <data name="General.WhatsappNumber.Title" xml:space="preserve"><value>WhatsApp Number</value></data>
+  <data name="General.WhatsappNumber.Description" xml:space="preserve"><value>Official WhatsApp support or contact number.</value></data>
+  <data name="General.OfficialWebsite.Title" xml:space="preserve"><value>Official Website</value></data>
+  <data name="General.OfficialWebsite.Description" xml:space="preserve"><value>Public website URL for the platform.</value></data>
+  <data name="General.FacebookUrl.Title" xml:space="preserve"><value>Facebook</value></data>
+  <data name="General.FacebookUrl.Description" xml:space="preserve"><value>Official Facebook page URL.</value></data>
+  <data name="General.InstagramUrl.Title" xml:space="preserve"><value>Instagram</value></data>
+  <data name="General.InstagramUrl.Description" xml:space="preserve"><value>Official Instagram profile URL.</value></data>
+  <data name="General.LinkedinUrl.Title" xml:space="preserve"><value>LinkedIn</value></data>
+  <data name="General.LinkedinUrl.Description" xml:space="preserve"><value>Official LinkedIn company page URL.</value></data>
+  <data name="General.XUrl.Title" xml:space="preserve"><value>X (Twitter)</value></data>
+  <data name="General.XUrl.Description" xml:space="preserve"><value>Official X profile URL.</value></data>
+  <data name="General.YoutubeUrl.Title" xml:space="preserve"><value>YouTube</value></data>
+  <data name="General.YoutubeUrl.Description" xml:space="preserve"><value>Official YouTube channel URL.</value></data>
+  <data name="General.TiktokUrl.Title" xml:space="preserve"><value>TikTok</value></data>
+  <data name="General.TiktokUrl.Description" xml:space="preserve"><value>Official TikTok profile URL.</value></data>
+  <data name="General.CompanyAddressEn.Title" xml:space="preserve"><value>Company Address (English)</value></data>
+  <data name="General.CompanyAddressEn.Description" xml:space="preserve"><value>Public company address in English.</value></data>
+  <data name="General.CompanyAddressAr.Title" xml:space="preserve"><value>Company Address (Arabic)</value></data>
+  <data name="General.CompanyAddressAr.Description" xml:space="preserve"><value>Public company address in Arabic.</value></data>
+  <data name="General.CopyrightTextEn.Title" xml:space="preserve"><value>Copyright Text (English)</value></data>
+  <data name="General.CopyrightTextEn.Description" xml:space="preserve"><value>Copyright notice displayed in English footers and emails.</value></data>
+  <data name="General.CopyrightTextAr.Title" xml:space="preserve"><value>Copyright Text (Arabic)</value></data>
+  <data name="General.CopyrightTextAr.Description" xml:space="preserve"><value>Copyright notice displayed in Arabic footers and emails.</value></data>
+
+  <data name="Localization.DefaultLanguage.Title" xml:space="preserve"><value>Default Platform Language</value></data>
+  <data name="Localization.DefaultLanguage.Description" xml:space="preserve"><value>Fallback language for anonymous requests and users without a saved preference.</value></data>
+  <data name="Localization.EnabledLanguages.Title" xml:space="preserve"><value>Enabled Platform Languages</value></data>
+  <data name="Localization.EnabledLanguages.Description" xml:space="preserve"><value>Languages with verified translation resources available to users.</value></data>
+  <data name="Localization.DefaultCountry.Title" xml:space="preserve"><value>Default Country</value></data>
+  <data name="Localization.DefaultCountry.Description" xml:space="preserve"><value>Standard ISO 3166-1 alpha-2 country default for new records.</value></data>
+  <data name="Localization.DefaultTimeZone.Title" xml:space="preserve"><value>Default Time Zone</value></data>
+  <data name="Localization.DefaultTimeZone.Description" xml:space="preserve"><value>IANA timezone used for platform reports, history, and display timestamps.</value></data>
+  <data name="Localization.DefaultCurrency.Title" xml:space="preserve"><value>Default Currency</value></data>
+  <data name="Localization.DefaultCurrency.Description" xml:space="preserve"><value>Operational billing and reporting currency (currently EGP).</value></data>
+  <data name="Localization.DateFormat.Title" xml:space="preserve"><value>Date Format</value></data>
+  <data name="Localization.DateFormat.Description" xml:space="preserve"><value>Gregorian date presentation pattern across dashboards and exports.</value></data>
+  <data name="Localization.TimeFormat.Title" xml:space="preserve"><value>Time Format</value></data>
+  <data name="Localization.TimeFormat.Description" xml:space="preserve"><value>12-hour or 24-hour clock format for platform time-of-day display.</value></data>
+  <data name="Localization.FirstDayOfWeek.Title" xml:space="preserve"><value>First Day of the Week</value></data>
+  <data name="Localization.FirstDayOfWeek.Description" xml:space="preserve"><value>Starting weekday for calendar and weekly presentation.</value></data>
+  <data name="Localization.NumeralSystem.Title" xml:space="preserve"><value>Numeral System</value></data>
+  <data name="Localization.NumeralSystem.Description" xml:space="preserve"><value>Western (0–9) or Arabic-Indic (٠–٩) digits for presentation values.</value></data>
+  <data name="Localization.Validation.AtLeastOneLanguage" xml:space="preserve"><value>At least one supported language must remain enabled.</value></data>
+  <data name="Localization.Validation.UnsupportedLanguage" xml:space="preserve"><value>Only languages with verified translation resources (ar, en) can be enabled.</value></data>
+  <data name="Localization.Validation.DefaultMustBeEnabled" xml:space="preserve"><value>The default platform language must be included in the enabled languages.</value></data>
+  <data name="Localization.Validation.InvalidCountryCode" xml:space="preserve"><value>Please select a valid ISO 3166-1 alpha-2 country code.</value></data>
+  <data name="Localization.Validation.InvalidTimeZone" xml:space="preserve"><value>Please select a valid IANA or Windows timezone identifier.</value></data>
+  <data name="Authentication.CustomerRegistrationEnabled.Title" xml:space="preserve"><value>Public Customer Registration</value></data>
+  <data name="Authentication.CustomerRegistrationEnabled.Description" xml:space="preserve"><value>Allow new customer accounts to be created via public registration and social sign-up flows.</value></data>
+  <data name="Authentication.BusinessRegistrationEnabled.Title" xml:space="preserve"><value>Public Business Registration</value></data>
+  <data name="Authentication.BusinessRegistrationEnabled.Description" xml:space="preserve"><value>Allow self-service business registration when a public business onboarding flow is available (admin tenant creation remains available).</value></data>
+  <data name="Authentication.InvitationRegistrationEnabled.Title" xml:space="preserve"><value>Invitation-Based Registration</value></data>
+  <data name="Authentication.InvitationRegistrationEnabled.Description" xml:space="preserve"><value>Allow issuing new account invitations for platform users and company members (existing pending invitations remain redeemable until expiry).</value></data>
+  <data name="Authentication.EmailPasswordEnabled.Title" xml:space="preserve"><value>Email &amp; Password Sign-In</value></data>
+  <data name="Authentication.EmailPasswordEnabled.Description" xml:space="preserve"><value>Allow standard email and password sign-in (administrative recovery remains protected when alternative providers are unavailable).</value></data>
+  <data name="Authentication.GoogleEnabled.Title" xml:space="preserve"><value>Google Sign-In</value></data>
+  <data name="Authentication.GoogleEnabled.Description" xml:space="preserve"><value>Allow sign-in using Google when OAuth client credentials are configured.</value></data>
+  <data name="Authentication.FacebookEnabled.Title" xml:space="preserve"><value>Facebook Sign-In</value></data>
+  <data name="Authentication.FacebookEnabled.Description" xml:space="preserve"><value>Allow sign-in using Facebook when app credentials are configured.</value></data>
+  <data name="Authentication.EmailVerificationRequired.Title" xml:space="preserve"><value>Require Email Verification</value></data>
+  <data name="Authentication.EmailVerificationRequired.Description" xml:space="preserve"><value>Require email OTP verification before public registration and sign-in.</value></data>
+  <data name="Authentication.OtpExpiryMinutes.Title" xml:space="preserve"><value>OTP Expiration (Minutes)</value></data>
+  <data name="Authentication.OtpExpiryMinutes.Description" xml:space="preserve"><value>Lifetime of newly issued 6-digit verification and reset OTP codes (recommended: 5 minutes).</value></data>
+  <data name="Authentication.OtpResendCooldownSeconds.Title" xml:space="preserve"><value>OTP Resend Cooldown (Seconds)</value></data>
+  <data name="Authentication.OtpResendCooldownSeconds.Description" xml:space="preserve"><value>Minimum wait between consecutive OTP resend requests; 0 disables cooldown (recommended: 60 seconds).</value></data>
+  <data name="Authentication.OtpMaxVerificationAttempts.Title" xml:space="preserve"><value>Maximum OTP Verification Attempts</value></data>
+  <data name="Authentication.OtpMaxVerificationAttempts.Description" xml:space="preserve"><value>Maximum failed OTP verification attempts before invalidation; 0 allows unlimited attempts (recommended: 5).</value></data>
+  <data name="Authentication.OtpVerifiedWindowMinutes.Title" xml:space="preserve"><value>Verified OTP Validity Window (Minutes)</value></data>
+  <data name="Authentication.OtpVerifiedWindowMinutes.Description" xml:space="preserve"><value>Grace window to complete registration or password reset after verifying an OTP code.</value></data>
+  <data name="Authentication.InvitationExpiryHours.Title" xml:space="preserve"><value>Invitation Expiration (Hours)</value></data>
+  <data name="Authentication.InvitationExpiryHours.Description" xml:space="preserve"><value>Lifetime of newly issued and resent user or tenant member invitations.</value></data>
+  <data name="Authentication.PasswordResetExpiryMinutes.Title" xml:space="preserve"><value>Admin Password Reset Expiration (Minutes)</value></data>
+  <data name="Authentication.PasswordResetExpiryMinutes.Description" xml:space="preserve"><value>Lifetime of administrator-initiated password reset codes.</value></data>
+  <data name="Authentication.EmailChangeExpiryHours.Title" xml:space="preserve"><value>Email Change Verification Expiration (Hours)</value></data>
+  <data name="Authentication.EmailChangeExpiryHours.Description" xml:space="preserve"><value>Lifetime of pending email-change verification links.</value></data>
+  <data name="Authentication.Validation.AdminLockoutProtection" xml:space="preserve"><value>Cannot save authentication settings that would leave active administrators without a usable configured authentication method.</value></data>
+  <data name="Authentication.Runtime.CustomerRegistrationDisabled" xml:space="preserve"><value>Public customer registration is currently disabled.</value></data>
+  <data name="Authentication.Runtime.InvitationRegistrationDisabled" xml:space="preserve"><value>Issuing new account invitations is currently disabled.</value></data>
+  <data name="Authentication.Runtime.EmailPasswordDisabled" xml:space="preserve"><value>Email and password sign-in is currently disabled.</value></data>
+  <data name="Authentication.Runtime.EmailVerificationRequired" xml:space="preserve"><value>Please verify your email address before signing in.</value></data>
+  <data name="Authentication.Runtime.GoogleDisabled" xml:space="preserve"><value>Google sign-in is currently unavailable.</value></data>
+  <data name="Authentication.Runtime.FacebookDisabled" xml:space="preserve"><value>Facebook sign-in is currently unavailable.</value></data>
+  <data name="Authentication.Runtime.OtpResendCooldown" xml:space="preserve"><value>Please wait {0} seconds before requesting another verification code.</value></data>
+  <data name="Authentication.Runtime.OtpInvalidOrExpired" xml:space="preserve"><value>The verification code is invalid or has expired.</value></data>
+  <data name="Security.PasswordMinLength.Title" xml:space="preserve"><value>Minimum Password Length</value></data>
+  <data name="Security.PasswordMinLength.Description" xml:space="preserve"><value>Minimum character count required for newly created or reset passwords (6–64; compatibility default: 8).</value></data>
+  <data name="Security.PasswordMaxLength.Title" xml:space="preserve"><value>Maximum Password Length</value></data>
+  <data name="Security.PasswordMaxLength.Description" xml:space="preserve"><value>Maximum character count allowed for newly created or reset passwords (16–256; compatibility default: 128).</value></data>
+  <data name="Security.PasswordRequireUppercase.Title" xml:space="preserve"><value>Require Uppercase Letter</value></data>
+  <data name="Security.PasswordRequireUppercase.Description" xml:space="preserve"><value>Require at least one uppercase letter (A–Z) in newly created passwords.</value></data>
+  <data name="Security.PasswordRequireLowercase.Title" xml:space="preserve"><value>Require Lowercase Letter</value></data>
+  <data name="Security.PasswordRequireLowercase.Description" xml:space="preserve"><value>Require at least one lowercase letter (a–z) in newly created passwords.</value></data>
+  <data name="Security.PasswordRequireDigit.Title" xml:space="preserve"><value>Require Digit</value></data>
+  <data name="Security.PasswordRequireDigit.Description" xml:space="preserve"><value>Require at least one numeric digit (0–9) in newly created passwords.</value></data>
+  <data name="Security.PasswordRequireNonAlphanumeric.Title" xml:space="preserve"><value>Require Special Character</value></data>
+  <data name="Security.PasswordRequireNonAlphanumeric.Description" xml:space="preserve"><value>Require at least one symbol or non-alphanumeric character in newly created passwords.</value></data>
+  <data name="Security.PasswordRejectCommonPasswords.Title" xml:space="preserve"><value>Reject Common Passwords</value></data>
+  <data name="Security.PasswordRejectCommonPasswords.Description" xml:space="preserve"><value>Reject weak, commonly used passwords using the local built-in dictionary without sending passwords externally.</value></data>
+  <data name="Security.PasswordHistoryCount.Title" xml:space="preserve"><value>Password Reuse History Count</value></data>
+  <data name="Security.PasswordHistoryCount.Description" xml:space="preserve"><value>Number of recent password hashes checked to prevent reuse; 0 disables history checks (0–24).</value></data>
+  <data name="Security.AccountLockoutEnabled.Title" xml:space="preserve"><value>Enable Account Lockout</value></data>
+  <data name="Security.AccountLockoutEnabled.Description" xml:space="preserve"><value>Automatically lock accounts temporarily after repeated failed password sign-in attempts.</value></data>
+  <data name="Security.MaxFailedLoginAttempts.Title" xml:space="preserve"><value>Max Failed Login Attempts</value></data>
+  <data name="Security.MaxFailedLoginAttempts.Description" xml:space="preserve"><value>Failed password sign-in attempts before temporary lockout (3–20; compatibility default: 10).</value></data>
+  <data name="Security.AccountLockoutMinutes.Title" xml:space="preserve"><value>Account Lockout Duration (Minutes)</value></data>
+  <data name="Security.AccountLockoutMinutes.Description" xml:space="preserve"><value>Duration of automatic lockout after exceeding failed sign-in attempts (1–1440; compatibility default: 120).</value></data>
+  <data name="Security.AccessTokenExpiryMinutes.Title" xml:space="preserve"><value>Access Token Lifetime (Minutes)</value></data>
+  <data name="Security.AccessTokenExpiryMinutes.Description" xml:space="preserve"><value>Expiration lifetime of newly issued JWT access tokens (5–120; compatibility default: 15).</value></data>
+  <data name="Security.RefreshTokenExpiryDays.Title" xml:space="preserve"><value>Refresh Token Lifetime (Days)</value></data>
+  <data name="Security.RefreshTokenExpiryDays.Description" xml:space="preserve"><value>Session lifetime for standard sign-ins without Remember Me (1–90; compatibility default: 7).</value></data>
+  <data name="Security.RememberMeExpiryDays.Title" xml:space="preserve"><value>Remember Me Lifetime (Days)</value></data>
+  <data name="Security.RememberMeExpiryDays.Description" xml:space="preserve"><value>Extended session lifetime when Remember Me is selected (1–180; compatibility default: 30).</value></data>
+  <data name="Security.MaxConcurrentSessions.Title" xml:space="preserve"><value>Max Concurrent Active Sessions</value></data>
+  <data name="Security.MaxConcurrentSessions.Description" xml:space="preserve"><value>Maximum active sessions per user before oldest sessions are revoked; leave blank for unlimited (1–50).</value></data>
+  <data name="Security.NotifyNewSession.Title" xml:space="preserve"><value>Notify on New Session</value></data>
+  <data name="Security.NotifyNewSession.Description" xml:space="preserve"><value>Send a security alert when a new sign-in session is created for a user account.</value></data>
+  <data name="Security.NotifyPasswordChanged.Title" xml:space="preserve"><value>Notify on Password Change</value></data>
+  <data name="Security.NotifyPasswordChanged.Description" xml:space="preserve"><value>Send a security alert when an account password is set or reset.</value></data>
+  <data name="Security.NotifyAccountLockout.Title" xml:space="preserve"><value>Notify on Account Lockout</value></data>
+  <data name="Security.NotifyAccountLockout.Description" xml:space="preserve"><value>Send a security alert when an account is locked out due to failed sign-in attempts.</value></data>
+  <data name="Security.NotifySessionRevoked.Title" xml:space="preserve"><value>Notify on Session Revocation</value></data>
+  <data name="Security.NotifySessionRevoked.Description" xml:space="preserve"><value>Send a security alert when an administrator revokes a user's active session(s).</value></data>
+  <data name="Security.Validation.MinGreaterThanMax" xml:space="preserve"><value>Minimum password length cannot exceed maximum password length.</value></data>
+  <data name="Security.Validation.RememberMeShorterThanRefresh" xml:space="preserve"><value>Remember Me lifetime cannot be shorter than standard Refresh Token lifetime.</value></data>
+  <data name="Security.Validation.ReasonRequiredForHighImpact" xml:space="preserve"><value>An audit reason is required when weakening password, lockout, or token lifetime protections.</value></data>
+  <data name="Security.Password.Required" xml:space="preserve"><value>Password is required.</value></data>
+  <data name="Security.Password.TooShort" xml:space="preserve"><value>Password must be at least {0} characters long.</value></data>
+  <data name="Security.Password.TooLong" xml:space="preserve"><value>Password cannot exceed {0} characters.</value></data>
+  <data name="Security.Password.RequiresUpper" xml:space="preserve"><value>Password must contain at least one uppercase letter ('A'-'Z').</value></data>
+  <data name="Security.Password.RequiresLower" xml:space="preserve"><value>Password must contain at least one lowercase letter ('a'-'z').</value></data>
+  <data name="Security.Password.RequiresDigit" xml:space="preserve"><value>Password must contain at least one digit ('0'-'9').</value></data>
+  <data name="Security.Password.RequiresNonAlphanumeric" xml:space="preserve"><value>Password must contain at least one special character.</value></data>
+  <data name="Security.Password.TooCommon" xml:space="preserve"><value>This password is too common and easily guessed. Please choose a stronger password.</value></data>
+  <data name="Security.Password.Reused" xml:space="preserve"><value>You cannot reuse any of your last {0} passwords.</value></data>
+  <data name="Security.Runtime.MaxSessionsReached" xml:space="preserve"><value>Maximum concurrent active sessions limit ({0}) reached. Please sign out from another session first.</value></data>
+  <data name="Validation.CrlfNotAllowed" xml:space="preserve"><value>Line breaks and header-injection characters are not allowed.</value></data>
+  <data name="Email.SenderNameEn.Title" xml:space="preserve"><value>Sender Name (English)</value></data>
+  <data name="Email.SenderNameEn.Description" xml:space="preserve"><value>Display name used on outgoing English emails; defaults to Platform Name when blank.</value></data>
+  <data name="Email.SenderNameAr.Title" xml:space="preserve"><value>Sender Name (Arabic)</value></data>
+  <data name="Email.SenderNameAr.Description" xml:space="preserve"><value>Display name used on outgoing Arabic emails; defaults to Arabic Platform Name when blank.</value></data>
+  <data name="Email.SenderEmail.Title" xml:space="preserve"><value>Sender Email Address</value></data>
+  <data name="Email.SenderEmail.Description" xml:space="preserve"><value>From address for outgoing emails; must be authorized by the configured SMTP provider.</value></data>
+  <data name="Email.ReplyToEmail.Title" xml:space="preserve"><value>Reply-To Email Address</value></data>
+  <data name="Email.ReplyToEmail.Description" xml:space="preserve"><value>Optional Reply-To address for recipient replies without changing the authenticated SMTP sender.</value></data>
+  <data name="Email.Connection.NotConfigured" xml:space="preserve"><value>SMTP credentials are not configured in server environment.</value></data>
+  <data name="Email.Connection.Success" xml:space="preserve"><value>SMTP connection and authentication succeeded.</value></data>
+  <data name="Email.Connection.AuthFailed" xml:space="preserve"><value>SMTP authentication failed. Verify server credentials.</value></data>
+  <data name="Email.Connection.Failed" xml:space="preserve"><value>Could not connect to the configured SMTP server.</value></data>
+  <data name="Email.Template.NotFound" xml:space="preserve"><value>Email template was not found in the registry.</value></data>
+  <data name="Email.Template.VersionNotFound" xml:space="preserve"><value>Email template version was not found.</value></data>
+  <data name="Email.Test.RateLimited" xml:space="preserve"><value>Test email rate limit reached. Please wait a few minutes before sending more test emails.</value></data>
+  <data name="Email.Delivery.GenericFailure" xml:space="preserve"><value>SMTP submission failed. Check service status and server configuration.</value></data>
+  <data name="Email.Validation.NoDraftToPublish" xml:space="preserve"><value>Save a draft before publishing this template.</value></data>
+  <data name="Email.Validation.SubjectRequired" xml:space="preserve"><value>Email subject is required.</value></data>
+  <data name="Email.Validation.SubjectCrlf" xml:space="preserve"><value>Email subject cannot contain line breaks.</value></data>
+  <data name="Email.Validation.SubjectTooLong" xml:space="preserve"><value>Email subject cannot exceed 200 characters.</value></data>
+  <data name="Email.Warning.LongSubject" xml:space="preserve"><value>Subject exceeds 78 characters and may be truncated in some mobile email clients.</value></data>
+  <data name="Email.Validation.HtmlRequired" xml:space="preserve"><value>Email HTML body is required.</value></data>
+  <data name="Email.Validation.TemplateTooLarge" xml:space="preserve"><value>Email HTML content exceeds the 256 KB maximum size limit.</value></data>
+  <data name="Email.Validation.MalformedPlaceholder" xml:space="preserve"><value>Malformed template placeholder syntax near '{0}'.</value></data>
+  <data name="Email.Validation.UnknownVariable" xml:space="preserve"><value>Unknown template variable '{{{{{0}}}}}' is not part of this template contract.</value></data>
+  <data name="Email.Validation.MissingRequiredVariable" xml:space="preserve"><value>Required template variable '{{{{{0}}}}}' is missing from visible content.</value></data>
+  <data name="Email.Validation.RequiredActionLinkMissing" xml:space="preserve"><value>Required action URL '{{{{{0}}}}}' must be used inside a visible &lt;a href="..."&gt; link.</value></data>
+  <data name="Email.Validation.HiddenRequiredVariable" xml:space="preserve"><value>Required variable '{{{{{0}}}}}' cannot be placed exclusively inside hidden elements.</value></data>
+  <data name="Email.Validation.UnsafeHtmlTag" xml:space="preserve"><value>Unsafe HTML tag '&lt;{0}&gt;' is not permitted in email templates.</value></data>
+  <data name="Email.Validation.UnsafeHtmlAttribute" xml:space="preserve"><value>Unsafe event-handler attribute '{0}' is not permitted.</value></data>
+  <data name="Email.Validation.UnsafeUrl" xml:space="preserve"><value>Unsafe URL scheme in '{0}' is not permitted.</value></data>
+  <data name="Email.Validation.UnsafeCss" xml:space="preserve"><value>Unsafe CSS expression, import, or URL scheme is not permitted.</value></data>
+  <data name="Email.Warning.MissingImageAlt" xml:space="preserve"><value>An &lt;img&gt; element is missing an alt attribute for accessibility and blocked-image clients.</value></data>
+  <data name="Email.Warning.WideLayout" xml:space="preserve"><value>Element width exceeds 640px and may overflow in desktop email panes.</value></data>
+  <data name="Email.Warning.LimitedCssSupport" xml:space="preserve"><value>CSS feature '{0}' has inconsistent support across Outlook/legacy email clients.</value></data>
+  <data name="Email.Template.EmailVerificationOtp.Title" xml:space="preserve"><value>Email Verification OTP</value></data>
+  <data name="Email.Template.EmailVerificationOtp.Description" xml:space="preserve"><value>6-digit OTP sent to verify new customer registration email addresses.</value></data>
+  <data name="Email.Template.PasswordResetOtp.Title" xml:space="preserve"><value>Password Reset OTP</value></data>
+  <data name="Email.Template.PasswordResetOtp.Description" xml:space="preserve"><value>6-digit OTP sent for self-service and admin-initiated password resets.</value></data>
+  <data name="Email.Template.PasswordResetConfirmation.Title" xml:space="preserve"><value>Password Changed Confirmation</value></data>
+  <data name="Email.Template.PasswordResetConfirmation.Description" xml:space="preserve"><value>Security confirmation sent after an account password is reset.</value></data>
+  <data name="Email.Template.UserInvitation.Title" xml:space="preserve"><value>User &amp; Staff Invitation</value></data>
+  <data name="Email.Template.UserInvitation.Description" xml:space="preserve"><value>Single-use onboarding invitation link sent to new platform users, tenant owners, and staff.</value></data>
+  <data name="Email.Template.TenantOwnerWelcome.Title" xml:space="preserve"><value>Tenant Owner Welcome</value></data>
+  <data name="Email.Template.TenantOwnerWelcome.Description" xml:space="preserve"><value>Welcome email sent when a new business tenant is onboarded for an existing owner.</value></data>
+  <data name="Email.Template.EmailChangeVerification.Title" xml:space="preserve"><value>Email Change Verification</value></data>
+  <data name="Email.Template.EmailChangeVerification.Description" xml:space="preserve"><value>Verification link sent to confirm a pending user email address change.</value></data>
+  <data name="Email.Template.EmailChangeNotification.Title" xml:space="preserve"><value>Email Change Security Notice</value></data>
+  <data name="Email.Template.EmailChangeNotification.Description" xml:space="preserve"><value>Security notification sent to the previous email address when an email change is requested.</value></data>
+  <data name="Email.Template.SupportTicketNotification.Title" xml:space="preserve"><value>Support Ticket Notification</value></data>
+  <data name="Email.Template.SupportTicketNotification.Description" xml:space="preserve"><value>Branded email wrapper for support ticket creation, replies, and status updates.</value></data>
+  <data name="Email.Template.SecurityNotificationAlert.Title" xml:space="preserve"><value>Security Alert Notification</value></data>
+  <data name="Email.Template.SecurityNotificationAlert.Description" xml:space="preserve"><value>Branded email wrapper for new sessions, password changes, lockouts, and session revocations.</value></data>
+  <data name="Email.Var.PlatformName" xml:space="preserve"><value>Configured Platform Name in the active language.</value></data>
+  <data name="Email.Var.PlatformLogoUrl" xml:space="preserve"><value>Trusted public URL for the configured platform logo.</value></data>
+  <data name="Email.Var.SupportEmail" xml:space="preserve"><value>Configured public support email address.</value></data>
+  <data name="Email.Var.OfficialWebsite" xml:space="preserve"><value>Configured official platform website URL.</value></data>
+  <data name="Email.Var.CopyrightText" xml:space="preserve"><value>Configured localized copyright footer text.</value></data>
+  <data name="Email.Var.OtpCode" xml:space="preserve"><value>Sensitive 6-digit one-time verification code.</value></data>
+  <data name="Email.Var.ExpiryMinutes" xml:space="preserve"><value>Code expiration lifetime in minutes.</value></data>
+  <data name="Email.Var.UserName" xml:space="preserve"><value>Recipient user's full display name.</value></data>
+  <data name="Email.Var.InvitationUrl" xml:space="preserve"><value>Sensitive single-use account activation URL.</value></data>
+  <data name="Email.Var.ExpiryHours" xml:space="preserve"><value>Link expiration lifetime in hours.</value></data>
+  <data name="Email.Var.TenantName" xml:space="preserve"><value>Business tenant display name.</value></data>
+  <data name="Email.Var.OwnerName" xml:space="preserve"><value>Business owner display name.</value></data>
+  <data name="Email.Var.SetupCode" xml:space="preserve"><value>Sensitive setup OTP or activation status.</value></data>
+  <data name="Email.Var.SetupUrl" xml:space="preserve"><value>Trusted portal URL for completing setup.</value></data>
+  <data name="Email.Var.NewEmail" xml:space="preserve"><value>Requested new email address.</value></data>
+  <data name="Email.Var.VerifyUrl" xml:space="preserve"><value>Sensitive single-use email verification URL.</value></data>
+  <data name="Email.Var.NotificationTitle" xml:space="preserve"><value>Localized notification headline.</value></data>
+  <data name="Email.Var.NotificationMessage" xml:space="preserve"><value>Localized notification message body.</value></data>
+  <data name="Email.Var.ActionUrl" xml:space="preserve"><value>Optional trusted link to the relevant portal page.</value></data>
+  <data name="Notifications.InAppEnabled.Title" xml:space="preserve"><value>Optional In-App Notifications</value></data>
+  <data name="Notifications.InAppEnabled.Description" xml:space="preserve"><value>Controls global availability of optional in-app notifications. Mandatory security alerts remain active.</value></data>
+  <data name="Notifications.EmailEnabled.Title" xml:space="preserve"><value>Optional Email Notifications</value></data>
+  <data name="Notifications.EmailEnabled.Description" xml:space="preserve"><value>Controls global availability of optional email notifications. Essential authentication and security emails remain active.</value></data>
+  <data name="Notifications.EventPoliciesJson.Title" xml:space="preserve"><value>Per-Event Channel Policies</value></data>
+  <data name="Notifications.EventPoliciesJson.Description" xml:space="preserve"><value>Per-event channel overrides for supported optional notification events.</value></data>
+  <data name="Notifications.Validation.InvalidEventPolicies" xml:space="preserve"><value>Notification event policies must be a valid JSON object.</value></data>
+  <data name="Notifications.Validation.UnknownEventType" xml:space="preserve"><value>Notification policy references an unsupported event type.</value></data>
+  <data name="Notifications.Validation.CannotDisableMandatoryEvent" xml:space="preserve"><value>Mandatory security notification events cannot be disabled.</value></data>
+  <data name="Notifications.Reason.Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Notifications.Reason.Mandatory" xml:space="preserve"><value>Mandatory security policy</value></data>
+  <data name="Notifications.Reason.GlobalChannelDisabled" xml:space="preserve"><value>Disabled by global channel switch</value></data>
+  <data name="Notifications.Reason.EventChannelDisabled" xml:space="preserve"><value>Disabled by event policy</value></data>
+  <data name="Notifications.Reason.SmtpNotConfigured" xml:space="preserve"><value>SMTP credentials are not configured</value></data>
+  <data name="Notifications.Reason.PushDeferred" xml:space="preserve"><value>Push notifications are deferred until native mobile integration</value></data>
+  <data name="Notifications.MandatoryFlow.Otp" xml:space="preserve"><value>Verification OTP codes</value></data>
+  <data name="Notifications.MandatoryFlow.PasswordRecovery" xml:space="preserve"><value>Password reset codes and confirmations</value></data>
+  <data name="Notifications.MandatoryFlow.InvitationsAndEmailChange" xml:space="preserve"><value>Account invitations and email-change verification</value></data>
+  <data name="Notifications.MandatoryFlow.SecurityAlerts" xml:space="preserve"><value>Account security alerts (new session, password change, lockout, session revocation)</value></data>
+  <data name="Notifications.Producer.SecurityRuntime" xml:space="preserve"><value>Security Runtime Service</value></data>
+  <data name="Notifications.Producer.SupportCommands" xml:space="preserve"><value>Support Ticket Workflow</value></data>
+  <data name="Notifications.Audience.AffectedUser" xml:space="preserve"><value>Affected account user</value></data>
+  <data name="Notifications.Audience.TicketParticipants" xml:space="preserve"><value>Ticket participants &amp; assigned agent</value></data>
+  <data name="Notifications.Audience.TenantOwner" xml:space="preserve"><value>Business owner</value></data>
+  <data name="Notifications.Audience.SupportAgent" xml:space="preserve"><value>Support agent</value></data>
+  <data name="Notifications.Audience.TicketOwner" xml:space="preserve"><value>Ticket owner</value></data>
+  <data name="Notifications.Audience.SupportTeam" xml:space="preserve"><value>Support team members</value></data>
+  <data name="Notifications.Event.SecurityNewSession.Title" xml:space="preserve"><value>New Sign-In Session Detected</value></data>
+  <data name="Notifications.Event.SecurityNewSession.Description" xml:space="preserve"><value>Alerts the user when a new authenticated session is created.</value></data>
+  <data name="Notifications.Event.SecurityPasswordChanged.Title" xml:space="preserve"><value>Account Password Updated</value></data>
+  <data name="Notifications.Event.SecurityPasswordChanged.Description" xml:space="preserve"><value>Alerts the user whenever their account password is changed or reset.</value></data>
+  <data name="Notifications.Event.SecurityAccountLockout.Title" xml:space="preserve"><value>Temporary Account Lockout</value></data>
+  <data name="Notifications.Event.SecurityAccountLockout.Description" xml:space="preserve"><value>Alerts the user when repeated failed login attempts trigger a temporary lockout.</value></data>
+  <data name="Notifications.Event.SecuritySessionRevoked.Title" xml:space="preserve"><value>Account Session Revoked</value></data>
+  <data name="Notifications.Event.SecuritySessionRevoked.Description" xml:space="preserve"><value>Alerts the user when an administrator revokes active sessions.</value></data>
+  <data name="Notifications.Event.SupportTicketCreated.Title" xml:space="preserve"><value>Support Ticket Opened</value></data>
+  <data name="Notifications.Event.SupportTicketCreated.Description" xml:space="preserve"><value>Notifies relevant participants when a new support ticket is created.</value></data>
+  <data name="Notifications.Event.SupportTicketReplied.Title" xml:space="preserve"><value>Support Ticket Reply</value></data>
+  <data name="Notifications.Event.SupportTicketReplied.Description" xml:space="preserve"><value>Notifies participants when a public reply is posted on a support ticket.</value></data>
+  <data name="Notifications.Event.SupportTempAccessRequested.Title" xml:space="preserve"><value>Temporary Support Access Requested</value></data>
+  <data name="Notifications.Event.SupportTempAccessRequested.Description" xml:space="preserve"><value>Notifies the business owner when support requests temporary read-only access.</value></data>
+  <data name="Notifications.Event.SupportTempAccessDecided.Title" xml:space="preserve"><value>Temporary Support Access Decision</value></data>
+  <data name="Notifications.Event.SupportTempAccessDecided.Description" xml:space="preserve"><value>Notifies the requesting support agent when temporary access is approved or rejected.</value></data>
+  <data name="Notifications.Event.SupportTicketResolved.Title" xml:space="preserve"><value>Support Ticket Resolved</value></data>
+  <data name="Notifications.Event.SupportTicketResolved.Description" xml:space="preserve"><value>Notifies the ticket owner when a support ticket is marked resolved.</value></data>
+  <data name="Notifications.Event.SupportTicketClosed.Title" xml:space="preserve"><value>Support Ticket Closed</value></data>
+  <data name="Notifications.Event.SupportTicketClosed.Description" xml:space="preserve"><value>Notifies the ticket owner when a support ticket is closed.</value></data>
+  <data name="Notifications.Event.SupportTicketAssigned.Title" xml:space="preserve"><value>Support Ticket Assigned</value></data>
+  <data name="Notifications.Event.SupportTicketAssigned.Description" xml:space="preserve"><value>Notifies a support agent when a ticket is assigned to them.</value></data>
+  <data name="Notifications.Event.SupportTicketEscalated.Title" xml:space="preserve"><value>Support Ticket Escalated</value></data>
+  <data name="Notifications.Event.SupportTicketEscalated.Description" xml:space="preserve"><value>Notifies target support team members when a ticket is escalated.</value></data>
+  <data name="Notifications.Producer.AnnouncementService" xml:space="preserve"><value>Platform Announcements</value></data>
+  <data name="Notifications.Audience.TargetedRecipients" xml:space="preserve"><value>Targeted announcement recipients</value></data>
+  <data name="Notifications.Event.PlatformAnnouncement.Title" xml:space="preserve"><value>Platform Announcement</value></data>
+  <data name="Notifications.Event.PlatformAnnouncement.Description" xml:space="preserve"><value>Delivers platform-wide or targeted administrative announcements.</value></data>
+  <data name="Announcements.NotFound" xml:space="preserve"><value>Announcement not found.</value></data>
+  <data name="Announcements.EstimateNote" xml:space="preserve"><value>Estimated active recipients based on current account and membership state; final membership is resolved at publication time.</value></data>
+  <data name="Announcements.SchedulingGuarantee" xml:space="preserve"><value>Scheduled delivery runs in bounded background batches; on IIS shared hosting, idle shutdown may delay execution until the next request or recycle.</value></data>
+  <data name="Announcements.Validation.TitleRequired" xml:space="preserve"><value>Announcement title is required (max 200 characters).</value></data>
+  <data name="Announcements.Validation.ContentRequired" xml:space="preserve"><value>Announcement content is required (max 4000 characters).</value></data>
+  <data name="Announcements.Validation.ChannelRequired" xml:space="preserve"><value>At least one delivery channel (In-App or Email) must be selected.</value></data>
+  <data name="Announcements.Validation.CompaniesRequired" xml:space="preserve"><value>Select at least one company when targeting specific companies.</value></data>
+  <data name="Announcements.Validation.PlansRequired" xml:space="preserve"><value>Select at least one plan when targeting plan subscribers.</value></data>
+  <data name="Announcements.Validation.OnlyDraftOrScheduledEditable" xml:space="preserve"><value>Only draft or scheduled announcements can be modified.</value></data>
+  <data name="Announcements.Validation.CannotPublishCanceledOrExpired" xml:space="preserve"><value>Canceled or expired announcements cannot be published.</value></data>
+  <data name="Announcements.Validation.AlreadyExpired" xml:space="preserve"><value>The announcement expiration time has already passed.</value></data>
+  <data name="Announcements.Validation.ScheduleMustBeFuture" xml:space="preserve"><value>Scheduled publication time must be in the future.</value></data>
+  <data name="Announcements.Validation.ExpiryMustBeAfterSchedule" xml:space="preserve"><value>Expiration time must be later than the scheduled publication time.</value></data>
+  <data name="Maintenance.Mode.Title" xml:space="preserve"><value>Maintenance Mode</value></data>
+  <data name="Maintenance.Mode.Description" xml:space="preserve"><value>Select normal operation, full public maintenance, mobile-only (blocks mobile-dedicated routes; shared routes may remain available), business dashboard-only (blocks business-dedicated routes; shared routes may remain available), or read-only mode.</value></data>
+  <data name="Maintenance.ScheduledStartUtc.Title" xml:space="preserve"><value>Scheduled Start (UTC)</value></data>
+  <data name="Maintenance.ScheduledStartUtc.Description" xml:space="preserve"><value>Optional UTC timestamp when maintenance automatically becomes active.</value></data>
+  <data name="Maintenance.ScheduledEndUtc.Title" xml:space="preserve"><value>Scheduled End (UTC)</value></data>
+  <data name="Maintenance.ScheduledEndUtc.Description" xml:space="preserve"><value>Optional UTC timestamp when maintenance automatically expires.</value></data>
+  <data name="Maintenance.MessageEn.Title" xml:space="preserve"><value>User Message (English)</value></data>
+  <data name="Maintenance.MessageEn.Description" xml:space="preserve"><value>Public maintenance notice displayed to English users.</value></data>
+  <data name="Maintenance.MessageAr.Title" xml:space="preserve"><value>User Message (Arabic)</value></data>
+  <data name="Maintenance.MessageAr.Description" xml:space="preserve"><value>Public maintenance notice displayed to Arabic users.</value></data>
+  <data name="Maintenance.Reason.Title" xml:space="preserve"><value>Internal Administrative Reason</value></data>
+  <data name="Maintenance.Reason.Description" xml:space="preserve"><value>Private internal reason recorded for administrators and audit logs (never exposed publicly).</value></data>
+  <data name="Maintenance.NotifyBeforeMinutes.Title" xml:space="preserve"><value>Pre-Maintenance Notice (Minutes)</value></data>
+  <data name="Maintenance.NotifyBeforeMinutes.Description" xml:space="preserve"><value>Optional lead time before scheduled maintenance to notify users.</value></data>
+  <data name="Maintenance.Validation.InvalidUtcTimestamp" xml:space="preserve"><value>Must be a valid UTC ISO-8601 date/time.</value></data>
+  <data name="Maintenance.Validation.EndBeforeStart" xml:space="preserve"><value>Scheduled end time must be later than the start time.</value></data>
+  <data name="Legal.ReviewNotice" xml:space="preserve"><value>Legal documents must be authored and reviewed by the platform owner/legal counsel before publication. Drafts are never marked as approved automatically.</value></data>
+  <data name="Legal.NotFound" xml:space="preserve"><value>Legal document not found.</value></data>
+  <data name="Legal.VersionNotFound" xml:space="preserve"><value>Legal document version not found.</value></data>
+  <data name="Legal.NotPublished" xml:space="preserve"><value>This legal document has not been published yet.</value></data>
+  <data name="Legal.Validation.DraftRequired" xml:space="preserve"><value>Both English and Arabic titles and content are required before publishing.</value></data>
+  <data name="Legal.Validation.TitleRequired" xml:space="preserve"><value>Document title is required (max 200 characters).</value></data>
+  <data name="Legal.Validation.ContentRequired" xml:space="preserve"><value>Document content is required.</value></data>
+  <data name="Health.Component.Database" xml:space="preserve"><value>Database</value></data>
+  <data name="Health.Component.Email" xml:space="preserve"><value>Email (SMTP)</value></data>
+  <data name="Health.Component.Notifications" xml:space="preserve"><value>Notification Deliveries</value></data>
+  <data name="Health.Component.BackgroundJobs" xml:space="preserve"><value>Background Operations</value></data>
+  <data name="Health.Component.Storage" xml:space="preserve"><value>Local File Storage</value></data>
+  <data name="Health.Component.ExternalServices" xml:space="preserve"><value>External OAuth Providers</value></data>
+  <data name="Health.Component.SignalR" xml:space="preserve"><value>SignalR Realtime Hub</value></data>
+  <data name="Health.SignalR.UnknownSummary" xml:space="preserve"><value>Connection count is not metered across recycles in single-instance IIS hosting.</value></data>
+  <data name="Health.Background.NotRunYet" xml:space="preserve"><value>No background sweep recorded in this process lifetime yet.</value></data>
+  <data name="Health.HostingNotice" xml:space="preserve"><value>Measurements reflect the current IIS worker process. Shared hosting may restrict drive/process counters (shown as Unknown rather than fabricated).</value></data>
+  <data name="Health.Database.Connected" xml:space="preserve"><value>Connected ({0} ms)</value></data>
+  <data name="Health.Database.Unreachable" xml:space="preserve"><value>Database unreachable</value></data>
+  <data name="Health.Background.LastSweep" xml:space="preserve"><value>Last sweep {0}m ago</value></data>
+  <data name="Health.Storage.ProbeOk" xml:space="preserve"><value>Read/write probe OK ({0} ms)</value></data>
+  <data name="Health.Storage.ProbeMismatch" xml:space="preserve"><value>Probe mismatch</value></data>
+  <data name="Health.OAuth.Summary" xml:space="preserve"><value>Google OAuth: {0}, Facebook OAuth: {1}</value></data>
+  <data name="Health.OAuth.Configured" xml:space="preserve"><value>Configured</value></data>
+  <data name="Health.OAuth.NotConfigured" xml:space="preserve"><value>Not configured</value></data>
+  <data name="Health.Email.Summary" xml:space="preserve"><value>{0} (24h failures: {1})</value></data>
+  <data name="Health.Email.Status.Configured" xml:space="preserve"><value>Configured</value></data>
+  <data name="Health.Email.Status.NotConfigured" xml:space="preserve"><value>Not configured</value></data>
+  <data name="Health.Email.Status.ConnectionVerified" xml:space="preserve"><value>Connection verified</value></data>
+  <data name="Health.Email.Status.AuthenticationFailed" xml:space="preserve"><value>Authentication failed</value></data>
+  <data name="Health.Email.Status.TemporarilyUnavailable" xml:space="preserve"><value>Temporarily unavailable</value></data>
+  <data name="Health.Email.Status.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Health.Notifications.Summary" xml:space="preserve"><value>24h failed: {0}, pending: {1}</value></data>
+  <data name="Health.Storage.PresentNoProbe" xml:space="preserve"><value>App_Data directory present (probe not run)</value></data>
+  <data name="Health.Storage.NotCreated" xml:space="preserve"><value>App_Data directory not created yet</value></data>
+  <data name="Validation.ConcurrencyConflict" xml:space="preserve"><value>This record was modified by another administrator. Please reload and try again.</value></data>
+  <data name="MobileApp.NotFound" xml:space="preserve"><value>Mobile release policy not found.</value></data>
+  <data name="MobileApp.SchedulingNotice" xml:space="preserve"><value>Scheduled release policies are evaluated at request time for public clients; background activation may be delayed by IIS idle shutdown.</value></data>
+  <data name="MobileApp.StoreWorkflowNotice" xml:space="preserve"><value>Manually upload and verify availability in Google Play Console / App Store Connect first, then confirm store availability before activating.</value></data>
+  <data name="MobileApp.Validation.InvalidVersion" xml:space="preserve"><value>Version must be a valid semantic version (e.g., 1.2.0).</value></data>
+  <data name="MobileApp.Validation.MinGreaterThanLatest" xml:space="preserve"><value>Minimum supported version cannot exceed the latest version.</value></data>
+  <data name="MobileApp.Validation.InvalidBuildNumber" xml:space="preserve"><value>Build number must be a positive integer.</value></data>
+  <data name="MobileApp.Validation.InvalidStoreUrl" xml:space="preserve"><value>Store URL must be a valid HTTPS URL.</value></data>
+  <data name="MobileApp.Validation.CannotDowngrade" xml:space="preserve"><value>Cannot activate or create a policy with a version lower than the currently active version.</value></data>
+  <data name="MobileApp.Validation.InvalidStatusTransition" xml:space="preserve"><value>Policy status does not permit this transition.</value></data>
+  <data name="MobileApp.Validation.StoreConfirmationRequired" xml:space="preserve"><value>Explicit administrator confirmation of store availability is required before activating or scheduling.</value></data>
+  <data name="MobileApp.Validation.ScheduleMustBeFuture" xml:space="preserve"><value>Scheduled activation time must be in the future.</value></data>
+</root>

@@ -7,6 +7,9 @@ using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Auth.DTOs;
+using Taboor_Application.Features.Settings.Authentication;
+using Taboor_Application.Features.Settings.Security;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using RefreshTokenEntity = Taboor_Domain.Entities.RefreshToken;
@@ -21,7 +24,10 @@ public class ExternalLoginCallbackCommandHandler(
     UserManager<ApplicationUser> userManager,
     RoleManager<ApplicationRole> roleManager,
     ITokenService tokenService,
-    IApplicationDbContext context) 
+    IApplicationDbContext context,
+    IPlatformSettingsService? platformSettingsService = null,
+    IAuthenticationPolicyService? authenticationPolicyService = null,
+    ISecurityRuntimeService? securityRuntimeService = null) 
     : IRequestHandler<ExternalLoginCallbackCommand, ExternalAuthResponseDto>
 {
     public async Task<ExternalAuthResponseDto> Handle(ExternalLoginCallbackCommand request, CancellationToken cancellationToken)
@@ -49,6 +55,30 @@ public class ExternalLoginCallbackCommandHandler(
                 RefreshToken: null,
                 Message: "Unable to retrieve external login info.",
                 ReturnUrl: request.ReturnUrl);
+        }
+
+        var authSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetAuthenticationSettingsAsync(cancellationToken)
+            : null;
+        var providerStatus = authenticationPolicyService?.GetProviderStatus();
+
+        if (authSettings is not null)
+        {
+            var isGoogle = string.Equals(info.LoginProvider, "Google", StringComparison.OrdinalIgnoreCase);
+            var isFacebook = string.Equals(info.LoginProvider, "Facebook", StringComparison.OrdinalIgnoreCase);
+
+            if ((isGoogle && (!authSettings.GoogleEnabled || (providerStatus is not null && !providerStatus.GoogleWebConfigured))) ||
+                (isFacebook && (!authSettings.FacebookEnabled || (providerStatus is not null && !providerStatus.FacebookWebConfigured))))
+            {
+                return new ExternalAuthResponseDto(
+                    Email: null,
+                    IsNewUser: false,
+                    HasPassword: false,
+                    Token: null,
+                    RefreshToken: null,
+                    Message: $"{info.LoginProvider} sign-in is currently disabled.",
+                    ReturnUrl: request.ReturnUrl);
+            }
         }
 
         // 1. Check if user has already linked this external login
@@ -98,6 +128,18 @@ public class ExternalLoginCallbackCommandHandler(
             return await GenerateAuthResponseAsync(existingUser, isNewUser: false, request.ReturnUrl, cancellationToken);
         }
 
+        if (authSettings is { CustomerRegistrationEnabled: false })
+        {
+            return new ExternalAuthResponseDto(
+                Email: null,
+                IsNewUser: false,
+                HasPassword: false,
+                Token: null,
+                RefreshToken: null,
+                Message: "Public customer registration is currently disabled.",
+                ReturnUrl: request.ReturnUrl);
+        }
+
         // 4. Create new user automatically
         var newUser = new ApplicationUser
         {
@@ -134,13 +176,56 @@ public class ExternalLoginCallbackCommandHandler(
         string? returnUrl,
         CancellationToken cancellationToken)
     {
-        var accessToken = await tokenService.GenerateAccessToken(user);
-        var refreshToken = tokenService.GenerateRefreshToken();
-        var refreshTokenExpiry = DateTime.UtcNow.AddDays(7);
+        if (user.IsDeleted || user.IsCurrentlyBlocked || !user.IsActivated)
+        {
+            return new ExternalAuthResponseDto(
+                Email: null,
+                IsNewUser: false,
+                HasPassword: false,
+                Token: null,
+                RefreshToken: null,
+                Message: "Account is not eligible to sign in.",
+                ReturnUrl: returnUrl);
+        }
 
-        var refreshTokenEntity = RefreshTokenEntity.Create(user.Id, TokenHasher.Hash(refreshToken), refreshTokenExpiry);
+        var secSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetSecuritySettingsAsync(cancellationToken)
+            : null;
+        var sessionId = Guid.NewGuid();
+        var accessToken = await tokenService.GenerateAccessToken(user, sessionId);
+        var refreshToken = tokenService.GenerateRefreshToken();
+        var expiryDays = secSettings?.RefreshTokenExpiryDays ?? 7;
+        var refreshTokenExpiry = DateTime.UtcNow.AddDays(expiryDays);
+
+        if (securityRuntimeService is not null && secSettings is not null)
+        {
+            await securityRuntimeService.EnsureSessionCapacityAsync(user.Id, secSettings.MaxConcurrentSessions, cancellationToken);
+        }
+
+        var refreshTokenEntity = RefreshTokenEntity.CreateSession(
+            user.Id,
+            TokenHasher.Hash(refreshToken),
+            refreshTokenExpiry,
+            sessionId,
+            "web",
+            "External OAuth",
+            null,
+            null,
+            null);
         context.RefreshTokens.Add(refreshTokenEntity);
         await context.SaveChangesAsync(cancellationToken);
+
+        if (securityRuntimeService is not null && secSettings is not null)
+        {
+            await securityRuntimeService.NotifyNewSessionAsync(
+                user,
+                sessionId,
+                "web",
+                "External OAuth",
+                null,
+                secSettings,
+                cancellationToken);
+        }
 
         var hasPassword = await userManager.HasPasswordAsync(user);
 

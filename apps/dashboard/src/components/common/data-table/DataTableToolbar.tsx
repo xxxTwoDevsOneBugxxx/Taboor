@@ -1,4 +1,4 @@
-import * as React from 'react'
+import type * as React from 'react'
 import type { Table } from '@tanstack/react-table'
 import { SearchIcon, XIcon } from 'lucide-react'
 import { Input } from '@/components/ui/input'
@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { useDirection } from '#/hooks/use-direction'
 
 interface DataTableToolbarProps<TData> {
-  table: Table<TData>
+  table?: Table<TData>
   searchConfig?: {
     value: string
     onChange: (value: string) => void
@@ -21,7 +21,7 @@ interface DataTableToolbarProps<TData> {
 }
 
 export function DataTableToolbar<TData>({
-  table,
+  table: _table,
   searchConfig,
   filterSlot,
   actionSlot,
@@ -35,27 +35,28 @@ export function DataTableToolbar<TData>({
   return (
     <div
       className={cn(
-        'flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3',
+        '@container/toolbar flex flex-wrap items-center justify-between gap-2.5 @4xl/toolbar:gap-3 border-b border-border bg-card p-3 @3xl/toolbar:p-4',
         className,
       )}
     >
       {/* Search & Filters */}
-      <div className="flex flex-1 flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-1 flex-wrap @xl/toolbar:flex-nowrap items-center gap-2 @4xl/toolbar:gap-2.5">
         {searchConfig && (
-          <div className="relative w-full sm:w-64 md:w-72">
-            <SearchIcon className="absolute start-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+          <div className="relative min-w-0 w-full @xl/toolbar:w-auto @xl/toolbar:min-w-[160px] @xl/toolbar:flex-1 max-w-md">
+            <SearchIcon className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input
               type="text"
               value={searchConfig.value}
               onChange={(e) => searchConfig.onChange(e.target.value)}
               placeholder={searchConfig.placeholder ?? (isRtl ? 'بحث...' : 'Search...')}
-              className="ps-8 pe-8 h-8 text-xs"
+              className="ps-9.5 pe-9"
             />
             {searchConfig.value && (
               <button
                 type="button"
                 onClick={() => searchConfig.onChange('')}
-                className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                aria-label={isRtl ? 'مسح البحث' : 'Clear search'}
                 title={isRtl ? 'مسح البحث' : 'Clear search'}
               >
                 <XIcon className="size-3.5" />
@@ -70,12 +71,12 @@ export function DataTableToolbar<TData>({
         {/* Reset Button */}
         {hasActiveFilters && onResetFilters && (
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={onResetFilters}
-            className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
+            className="gap-1.5"
           >
-            <XIcon className="size-3.5 me-1" />
+            <XIcon className="size-3.5" />
             {isRtl ? 'إعادة ضبط' : 'Reset'}
           </Button>
         )}

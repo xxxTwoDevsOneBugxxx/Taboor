@@ -105,7 +105,7 @@ public struct FavoritePlacesView: View {
 
                         if !dataService.favoritePlaces.isEmpty {
                             Text("\(dataService.favoritePlaces.count)")
-                                .font(.system(size: 9, weight: .heavy, design: .rounded))
+                                .font(.scaledSystem(size: 9, weight: .heavy, design: .rounded))
                                 .foregroundColor(.white)
                                 .frame(minWidth: 14, minHeight: 14)
                                 .background(Color.pink)
@@ -226,7 +226,8 @@ public struct FavoritePlacesView: View {
                         Text(place.localizedName(isArabic: localization.isArabic))
                             .font(.app(15.5, .bold, isArabic: localization.isArabic))
                             .foregroundColor(AppColors.textPrimary)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     if let branch = place.primaryBranch {
@@ -237,7 +238,8 @@ public struct FavoritePlacesView: View {
                             Text(localization.isArabic ? branch.labelAr : branch.label)
                                 .font(.app(12, .regular, isArabic: localization.isArabic))
                                 .foregroundColor(AppColors.textSecondary)
-                                .lineLimit(1)
+                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
@@ -248,12 +250,12 @@ public struct FavoritePlacesView: View {
                                 .font(.system(size: 10, weight: .bold))
                                 .foregroundColor(AppColors.amber)
                             Text(String(format: "%.1f", place.starRating))
-                                .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                                .font(.scaledSystem(size: 11.5, weight: .bold, design: .rounded))
                                 .foregroundColor(AppColors.textPrimary)
                         }
 
                         Text("•")
-                            .font(.system(size: 9))
+                            .font(.scaledSystem(size: 9))
                             .foregroundColor(AppColors.textTertiary)
 
                         Text(place.category.title(isArabic: localization.isArabic))

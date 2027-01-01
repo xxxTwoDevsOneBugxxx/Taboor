@@ -225,7 +225,7 @@ export function DataTable<TData, TValue>({
               Array.from({ length: serverPagination?.pageSize ?? 5 }).map(
                 (_, idx) => (
                   <TableRow key={`skeleton-${idx}`}>
-                    {columns.map((col, colIdx) => (
+                    {columns.map((__, colIdx) => (
                       <TableCell key={`skeleton-col-${colIdx}`} className="py-3">
                         <Skeleton className="h-5 w-full rounded-md" />
                       </TableCell>

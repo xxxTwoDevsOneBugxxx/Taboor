@@ -6,6 +6,9 @@ using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Auth.DTOs;
+using Taboor_Application.Features.Settings.Authentication;
+using Taboor_Application.Features.Settings.Security;
+using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using RefreshTokenEntity = Taboor_Domain.Entities.RefreshToken;
@@ -20,7 +23,9 @@ public class ExternalLoginConfirmationCommandHandler(
     UserManager<ApplicationUser> userManager,
     RoleManager<ApplicationRole> roleManager,
     ITokenService tokenService,
-    IApplicationDbContext context) 
+    IApplicationDbContext context,
+    IPlatformSettingsService? platformSettingsService = null,
+    ISecurityRuntimeService? securityRuntimeService = null) 
     : IRequestHandler<ExternalLoginConfirmationCommand, ExternalAuthResponseDto>
 {
     public async Task<ExternalAuthResponseDto> Handle(ExternalLoginConfirmationCommand request, CancellationToken cancellationToken)
@@ -31,6 +36,21 @@ public class ExternalLoginConfirmationCommandHandler(
         if (info == null)
         {
             throw AppException.Forbidden("Invalid or expired external login session.");
+        }
+
+        if (platformSettingsService is not null)
+        {
+            var authSettings = await platformSettingsService.GetAuthenticationSettingsAsync(cancellationToken);
+            if ((string.Equals(info.LoginProvider, "Google", StringComparison.OrdinalIgnoreCase) && !authSettings.GoogleEnabled) ||
+                (string.Equals(info.LoginProvider, "Facebook", StringComparison.OrdinalIgnoreCase) && !authSettings.FacebookEnabled))
+            {
+                throw AppException.Forbidden($"{info.LoginProvider} sign-in is currently disabled.");
+            }
+
+            if (!authSettings.CustomerRegistrationEnabled)
+            {
+                throw AppException.Forbidden("Public customer registration is currently disabled.", "CUSTOMER_REGISTRATION_DISABLED");
+            }
         }
 
         var existingUser = await userManager.FindByEmailAsync(normalizedEmail);
@@ -73,13 +93,44 @@ public class ExternalLoginConfirmationCommandHandler(
             throw AppException.Validation(errors);
         }
 
-        var accessToken = await tokenService.GenerateAccessToken(user);
+        var secSettings = platformSettingsService is not null
+            ? await platformSettingsService.GetSecuritySettingsAsync(cancellationToken)
+            : null;
+        var sessionId = Guid.NewGuid();
+        var accessToken = await tokenService.GenerateAccessToken(user, sessionId);
         var refreshToken = tokenService.GenerateRefreshToken();
-        var refreshTokenExpiry = DateTime.UtcNow.AddDays(7);
+        var expiryDays = secSettings?.RefreshTokenExpiryDays ?? 7;
+        var refreshTokenExpiry = DateTime.UtcNow.AddDays(expiryDays);
 
-        var refreshTokenEntity = RefreshTokenEntity.Create(user.Id, TokenHasher.Hash(refreshToken), refreshTokenExpiry);
+        if (securityRuntimeService is not null && secSettings is not null)
+        {
+            await securityRuntimeService.EnsureSessionCapacityAsync(user.Id, secSettings.MaxConcurrentSessions, cancellationToken);
+        }
+
+        var refreshTokenEntity = RefreshTokenEntity.CreateSession(
+            user.Id,
+            TokenHasher.Hash(refreshToken),
+            refreshTokenExpiry,
+            sessionId,
+            "web",
+            "External OAuth",
+            null,
+            null,
+            null);
         context.RefreshTokens.Add(refreshTokenEntity);
         await context.SaveChangesAsync(cancellationToken);
+
+        if (securityRuntimeService is not null && secSettings is not null)
+        {
+            await securityRuntimeService.NotifyNewSessionAsync(
+                user,
+                sessionId,
+                "web",
+                "External OAuth",
+                null,
+                secSettings,
+                cancellationToken);
+        }
 
         return new ExternalAuthResponseDto(
             Email: user.Email,

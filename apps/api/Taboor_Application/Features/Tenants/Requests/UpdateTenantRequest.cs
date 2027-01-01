@@ -1,3 +1,5 @@
+using Taboor_Domain.Entities;
+
 namespace Taboor_Application.Features.Tenants.Requests;
 
 /// <summary>
@@ -8,5 +10,10 @@ public record UpdateTenantRequest(
     string Name,
     string ContactEmail,
     string ContactPhone,
-    string? LogoUrl = null
+    string? LogoUrl = null,
+    BusinessCategory? Category = null,
+    string? Description = null,
+    string? HeadquartersAddress = null,
+    string? WebsiteUrl = null,
+    string? ConcurrencyStamp = null
 );

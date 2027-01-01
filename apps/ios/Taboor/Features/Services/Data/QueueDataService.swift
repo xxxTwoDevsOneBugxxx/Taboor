@@ -64,6 +64,9 @@ public final class QueueDataService: ObservableObject {
     private let placesRepository: PlacesRepositoryProtocol
     private let queueRepository: QueueRepositoryProtocol
     private let alertsRepository: AlertsRepositoryProtocol
+    private let favoritesStore: FavoritePlacesStore
+    private var favoriteOwnerID: String?
+    private let userDefaults: UserDefaults
 
     public func isFavorite(placeId: String) -> Bool {
         favoritePlaceIds.contains(placeId)
@@ -75,7 +78,7 @@ public final class QueueDataService: ObservableObject {
         } else {
             favoritePlaceIds.insert(placeId)
         }
-        UserDefaults.standard.set(Array(favoritePlaceIds), forKey: "taboor_favorite_places")
+        favoritesStore.save(favoritePlaceIds, for: favoriteOwnerID)
 
         Task { [weak self] in
             try? await self?.placesRepository.toggleFavorite(placeId: placeId)
@@ -84,21 +87,40 @@ public final class QueueDataService: ObservableObject {
 
     /// Asynchronously refreshes all data from API (or seed JSON when useMockData == true)
     public func refreshAll() async {
-        do {
-            async let fetchedPlaces = placesRepository.getPlaces()
-            async let fetchedTickets = queueRepository.getActiveTickets()
-            async let fetchedAlerts = alertsRepository.getAlerts()
-            async let fetchedHistory = queueRepository.getHistory()
+        async let fetchedPlaces = result { try await placesRepository.getPlaces() }
+        async let fetchedTickets = result { try await queueRepository.getActiveTickets() }
+        async let fetchedAlerts = result { try await alertsRepository.getAlerts() }
+        async let fetchedHistory = result { try await queueRepository.getHistory() }
 
-            let (p, t, a, h) = try await (fetchedPlaces, fetchedTickets, fetchedAlerts, fetchedHistory)
+        let (placesResult, ticketsResult, alertsResult, historyResult) = await (
+            fetchedPlaces,
+            fetchedTickets,
+            fetchedAlerts,
+            fetchedHistory
+        )
 
-            if !p.isEmpty { self.places = p }
-            if !t.isEmpty { self.activeTickets = t }
-            if !a.isEmpty { self.alerts = a }
-            if !h.isEmpty { self.history = h }
-        } catch {
-            print("[QueueDataService] Failed to load data from repository: \(error)")
+        if case .success(let value) = placesResult { places = value }
+        if case .success(let value) = ticketsResult {
+            activeTickets = value
+            selectedTicketIndex = min(selectedTicketIndex, max(0, value.count - 1))
         }
+        if case .success(let value) = alertsResult { alerts = value }
+        if case .success(let value) = historyResult { history = value }
+    }
+
+    private func result<Value>(_ operation: () async throws -> Value) async -> Result<Value, Error> {
+        do {
+            return .success(try await operation())
+        } catch {
+            print("[QueueDataService] Failed to refresh one collection: \(error)")
+            return .failure(error)
+        }
+    }
+
+    public func activateFavoriteAccount(userID: String?) {
+        guard favoriteOwnerID != userID else { return }
+        favoriteOwnerID = userID
+        favoritePlaceIds = favoritesStore.load(for: userID)
     }
 
     /// Resets all user-specific active tickets and queue state on logout
@@ -107,6 +129,8 @@ public final class QueueDataService: ObservableObject {
         self.selectedTicketIndex = 0
         self.alerts = []
         self.history = []
+        self.favoriteOwnerID = nil
+        self.favoritePlaceIds = []
         self.showLiveTracking = false
         self.requestedTab = nil
     }
@@ -124,7 +148,7 @@ public final class QueueDataService: ObservableObject {
         self.timeSensitiveHaptics = timeSensitive
         self.liveActivityLockScreen = liveActivity
 
-        let def = UserDefaults.standard
+        let def = userDefaults
         def.set(customersAhead, forKey: "taboor_pref_customers_ahead")
         def.set(minutesBefore, forKey: "taboor_pref_minutes_before")
         def.set(smartDeparture, forKey: "taboor_pref_smart_departure")
@@ -152,28 +176,31 @@ public final class QueueDataService: ObservableObject {
         alerts.filter { !$0.isRead }.count
     }
 
-    private init(
+    init(
         placesRepository: PlacesRepositoryProtocol = PlacesRepository.shared,
         queueRepository: QueueRepositoryProtocol = QueueRepository.shared,
-        alertsRepository: AlertsRepositoryProtocol = AlertsRepository.shared
+        alertsRepository: AlertsRepositoryProtocol = AlertsRepository.shared,
+        userDefaults: UserDefaults = .standard,
+        initialFavoriteUserID: String? = nil,
+        seedInitialState: Bool = true,
+        startInitialRefresh: Bool = true
     ) {
         self.placesRepository = placesRepository
         self.queueRepository = queueRepository
         self.alertsRepository = alertsRepository
+        self.userDefaults = userDefaults
+        self.favoritesStore = FavoritePlacesStore(userDefaults: userDefaults)
+        self.favoriteOwnerID = initialFavoriteUserID
+        self.favoritePlaceIds = favoritesStore.load(for: initialFavoriteUserID)
+
+        guard seedInitialState else { return }
 
         self.places = Self.seedPlaces()
         self.alerts = Self.seedAlerts()
         self.history = Self.seedHistory()
 
-        // Load favorites
-        if let saved = UserDefaults.standard.stringArray(forKey: "taboor_favorite_places") {
-            self.favoritePlaceIds = Set(saved)
-        } else {
-            self.favoritePlaceIds = ["place_1", "place_2"]
-        }
-
         // Load alert preferences
-        let def = UserDefaults.standard
+        let def = userDefaults
         if def.object(forKey: "taboor_pref_customers_ahead") != nil {
             self.customersAheadNotice = def.integer(forKey: "taboor_pref_customers_ahead")
         }
@@ -251,9 +278,11 @@ public final class QueueDataService: ObservableObject {
         }
 
         // Asynchronously load data from Repositories (JSON seeds or API)
-        Task { [weak self] in
-            await self?.refreshAll()
-            self?.syncActiveTicketsWithUserLocation()
+        if startInitialRefresh {
+            Task { [weak self] in
+                await self?.refreshAll()
+                self?.syncActiveTicketsWithUserLocation()
+            }
         }
     }
 

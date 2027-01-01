@@ -263,6 +263,7 @@ struct AuthTextField: View {
                             .frame(width: 24, height: 24)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(localization.isArabic ? "مسح النص" : "Clear text")
                     .transition(.scale.combined(with: .opacity))
                 }
 
@@ -274,6 +275,11 @@ struct AuthTextField: View {
                             .foregroundColor(isFocused ? AppColors.teal : AppColors.gray500)
                             .frame(width: 28, height: 28)
                     }
+                    .accessibilityLabel(
+                        trailingIcon == "eye.slash"
+                            ? (localization.isArabic ? "إظهار كلمة المرور" : "Show password")
+                            : (localization.isArabic ? "إخفاء كلمة المرور" : "Hide password")
+                    )
                 }
             }
             .padding(.horizontal, 16)

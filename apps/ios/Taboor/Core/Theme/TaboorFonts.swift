@@ -72,12 +72,35 @@ extension Font {
 
     public static func tajawal(_ size: CGFloat, _ weight: TajawalWeight = .regular) -> Font {
         FontRegistration.registerCustomFonts()
-        return Font.custom(weight.fontName, size: size)
+        return Font.custom(weight.fontName, size: size, relativeTo: scalingStyle(for: size))
     }
 
     public static func inter(_ size: CGFloat, _ weight: InterWeight = .regular) -> Font {
         FontRegistration.registerCustomFonts()
-        return Font.custom(weight.fontName, size: size)
+        return Font.custom(weight.fontName, size: size, relativeTo: scalingStyle(for: size))
+    }
+
+    /// A native system font sized at the requested baseline and scaled with Dynamic Type.
+    public static func scaledSystem(
+        size: CGFloat,
+        weight: Font.Weight = .regular,
+        design: Font.Design = .default
+    ) -> Font {
+        .system(scalingStyle(for: size), design: design, weight: weight)
+    }
+
+    private static func scalingStyle(for size: CGFloat) -> Font.TextStyle {
+        switch size {
+        case 34...: .largeTitle
+        case 28..<34: .title
+        case 22..<28: .title2
+        case 18..<22: .title3
+        case 16..<18: .headline
+        case 14..<16: .body
+        case 12..<14: .footnote
+        case 10..<12: .caption
+        default: .caption2
+        }
     }
 
     /// Adaptive font: Tajawal for Arabic, Inter for English

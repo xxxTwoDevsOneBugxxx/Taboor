@@ -1,10 +1,7 @@
 import { CreditCardIcon, LayersIcon, UsersIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  formatBillingCycle,
-  formatDate,
-  renderSubscriptionBadge,
-} from '#/feature/tenants/components/detail/tenant-detail-helpers'
+import { SubscriptionStatusBadge } from '#/feature/tenants/components/TenantStatusBadges'
+import { formatLocalDate } from '#/lib/date-format'
 import type { MyTenant } from '../types'
 
 interface PlanQuotaCardProps {
@@ -19,12 +16,14 @@ function QuotaMeter({
 }: {
   label: string
   used: number
-  limit: number
+  limit: number | null
   quotaText: string
 }) {
   const percentage =
-    limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0
-  const isNearLimit = limit > 0 && used >= limit
+    limit !== null && limit > 0
+      ? Math.min(100, Math.round((used / limit) * 100))
+      : 0
+  const isNearLimit = limit !== null && limit > 0 && used >= limit
 
   return (
     <div className="space-y-1.5">
@@ -70,7 +69,9 @@ export function PlanQuotaCard({ tenant }: PlanQuotaCardProps) {
             </p>
           </div>
         </div>
-        {subscription && renderSubscriptionBadge(subscription.status, t)}
+        {subscription && (
+          <SubscriptionStatusBadge status={subscription.status} />
+        )}
       </div>
 
       {subscription ? (
@@ -90,7 +91,13 @@ export function PlanQuotaCard({ tenant }: PlanQuotaCardProps) {
               </span>
               <span className="text-[11px] text-muted-foreground ms-1">
                 {isArabic ? 'ج.م' : 'EGP'} ·{' '}
-                {formatBillingCycle(subscription.billingCycle, isArabic)}
+                {subscription.billingCycle === 'Yearly'
+                  ? isArabic
+                    ? 'سنوي'
+                    : 'Yearly'
+                  : isArabic
+                    ? 'شهري'
+                    : 'Monthly'}
               </span>
             </div>
           </div>
@@ -102,7 +109,7 @@ export function PlanQuotaCard({ tenant }: PlanQuotaCardProps) {
                 : t('workspace.settings.validUntil')}
             </span>
             <span className="font-mono font-medium text-foreground">
-              {formatDate(
+              {formatLocalDate(
                 subscription.status === 'Trialing' && subscription.trialEndsAt
                   ? subscription.trialEndsAt
                   : subscription.endDate,
@@ -116,20 +123,28 @@ export function PlanQuotaCard({ tenant }: PlanQuotaCardProps) {
               label={t('workspace.settings.branchesQuota')}
               used={tenant.usage.branchesCount}
               limit={subscription.maxBranches}
-              quotaText={t('workspace.settings.quotaOf', {
-                used: tenant.usage.branchesCount,
-                limit: subscription.maxBranches,
-              })}
+              quotaText={
+                subscription.maxBranches === null
+                  ? `${tenant.usage.branchesCount} / ${isArabic ? 'غير محدود' : 'Unlimited'}`
+                  : t('workspace.settings.quotaOf', {
+                      used: tenant.usage.branchesCount,
+                      limit: subscription.maxBranches,
+                    })
+              }
             />
 
             <QuotaMeter
               label={t('workspace.settings.servicesQuota')}
               used={tenant.usage.servicesCount}
               limit={subscription.maxServices}
-              quotaText={t('workspace.settings.quotaOf', {
-                used: tenant.usage.servicesCount,
-                limit: subscription.maxServices,
-              })}
+              quotaText={
+                subscription.maxServices === null
+                  ? `${tenant.usage.servicesCount} / ${isArabic ? 'غير محدود' : 'Unlimited'}`
+                  : t('workspace.settings.quotaOf', {
+                      used: tenant.usage.servicesCount,
+                      limit: subscription.maxServices,
+                    })
+              }
             />
           </div>
 
@@ -140,9 +155,13 @@ export function PlanQuotaCard({ tenant }: PlanQuotaCardProps) {
                 <span>{t('workspace.settings.maxServicesPerBranch')}</span>
               </div>
               <p className="mt-1 font-semibold tabular-nums text-foreground">
-                {t('workspace.settings.perBranchLimit', {
-                  limit: subscription.maxServicesPerBranch,
-                })}
+                {subscription.maxServicesPerBranch === null
+                  ? isArabic
+                    ? 'غير محدود'
+                    : 'Unlimited'
+                  : t('workspace.settings.perBranchLimit', {
+                      limit: subscription.maxServicesPerBranch,
+                    })}
               </p>
             </div>
 

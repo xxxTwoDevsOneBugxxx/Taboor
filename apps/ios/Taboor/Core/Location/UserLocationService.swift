@@ -2,6 +2,7 @@ import Foundation
 import CoreLocation
 import Combine
 import SwiftUI
+import MapKit
 
 // MARK: - Native CoreLocation Service for Real-Time GPS & Geocoding
 
@@ -18,7 +19,6 @@ public final class UserLocationService: NSObject, ObservableObject, CLLocationMa
     @Published public var isLocating: Bool = false
 
     private let locationManager = CLLocationManager()
-    private let geocoder = CLGeocoder()
     private var cancellables = Set<AnyCancellable>()
 
     // Default Fallback Coordinate (Dokki / Central Cairo)
@@ -77,8 +77,6 @@ public final class UserLocationService: NSObject, ObservableObject, CLLocationMa
             }
         }
 
-        self.authorizationStatus = locationManager.authorizationStatus
-        checkInitialStatus()
     }
 
     // MARK: - Permission & Tracking Controls
@@ -100,15 +98,6 @@ public final class UserLocationService: NSObject, ObservableObject, CLLocationMa
     public func stopTracking() {
         locationManager.stopUpdatingLocation()
         isLocating = false
-    }
-
-    private func checkInitialStatus() {
-        let status = locationManager.authorizationStatus
-        self.authorizationStatus = status
-        self.isAuthorized = (status == .authorizedWhenInUse || status == .authorizedAlways)
-        if isAuthorized {
-            startTracking()
-        }
     }
 
     // MARK: - CLLocationManagerDelegate
@@ -182,37 +171,34 @@ public final class UserLocationService: NSObject, ObservableObject, CLLocationMa
     // MARK: - Reverse Geocoding (Coordinates to Real Arabic / English Area Name)
 
     private func reverseGeocode(location: CLLocation) {
-        // Geocode in Arabic locale for native display
-        let locale = Locale(identifier: "ar_EG")
-        geocoder.reverseGeocodeLocation(location, preferredLocale: locale) { [weak self] placemarks, error in
-            guard let self = self, let placemark = placemarks?.first, error == nil else {
+        guard let request = MKReverseGeocodingRequest(location: location) else { return }
+        request.preferredLocale = Locale(identifier: "ar_EG")
+        request.getMapItems(completionHandler: { [weak self] mapItems, error in
+            guard error == nil,
+                  let self,
+                  let mapItem = mapItems?.first else {
                 return
             }
 
+            let address = mapItem.address
+            let addressRepresentations = mapItem.addressRepresentations
+            let area = addressRepresentations?.cityName
+                ?? addressRepresentations?.cityWithContext
+                ?? ""
+            let streetAddress = address?.shortAddress
+                ?? addressRepresentations?.fullAddress(includingRegion: false, singleLine: true)
+                ?? area
+
             Task { @MainActor in
-                let subLocality = placemark.subLocality ?? placemark.name ?? ""
-                let locality = placemark.locality ?? ""
-                let thoroughfare = placemark.thoroughfare ?? ""
-
-                if !subLocality.isEmpty && !locality.isEmpty {
-                    self.currentArea = "\(subLocality)، \(locality)"
-                } else if !locality.isEmpty {
-                    self.currentArea = locality
-                } else if !subLocality.isEmpty {
-                    self.currentArea = subLocality
-                }
-
-                if !thoroughfare.isEmpty && !subLocality.isEmpty {
-                    self.currentAddress = "\(thoroughfare)، \(subLocality)"
-                } else {
-                    self.currentAddress = self.currentArea
-                }
+                guard !area.isEmpty || !streetAddress.isEmpty else { return }
+                self.currentArea = area.isEmpty ? streetAddress : area
+                self.currentAddress = streetAddress.isEmpty ? self.currentArea : streetAddress
 
                 let def = UserDefaults.standard
                 def.set(self.currentArea, forKey: Self.keyArea)
                 def.set(self.currentAddress, forKey: Self.keyAddress)
             }
-        }
+        })
     }
 
     // MARK: - Distance & Driving Calculations

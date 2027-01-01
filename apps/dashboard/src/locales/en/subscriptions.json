@@ -1,0 +1,305 @@
+{
+  "title": "Subscriptions Management",
+  "description": "Manage company subscriptions, free trials, plan changes, renewals, and scheduled cancellations.",
+  "summary": {
+    "total": "Total Subscriptions",
+    "active": "Active",
+    "trialing": "Trialing",
+    "expiringSoon": "Expiring Soon (7d)",
+    "expired": "Expired",
+    "canceled": "Canceled"
+  },
+  "statuses": {
+    "Trialing": "Trialing",
+    "Active": "Active",
+    "PastDue": "Past Due",
+    "Canceled": "Canceled",
+    "Expired": "Expired"
+  },
+  "accessModes": {
+    "Normal": "Normal Access",
+    "Restricted": "Restricted Mode",
+    "Denied": "Access Denied"
+  },
+  "cycles": {
+    "Monthly": "Monthly",
+    "Yearly": "Yearly"
+  },
+  "badges": {
+    "scheduledCancellation": "Cancels {{date}}",
+    "autoRenewOn": "Auto-renew On",
+    "autoRenewOff": "Auto-renew Off",
+    "autoRenewCollectionNote": "Preference only — automatic payment collection is not yet active.",
+    "trial": "Trial",
+    "inactivePlan": "Inactive Plan"
+  },
+  "toolbar": {
+    "searchPlaceholder": "Search by company name or subscription ID...",
+    "clearSearch": "Clear search",
+    "filters": "Filters",
+    "resetFilters": "Reset",
+    "statusLabel": "Status",
+    "allStatuses": "All statuses",
+    "planLabel": "Plan",
+    "allPlans": "All plans",
+    "cycleLabel": "Billing Cycle",
+    "allCycles": "All cycles",
+    "autoRenewLabel": "Auto-Renew",
+    "allAutoRenew": "All",
+    "autoRenewEnabled": "Enabled",
+    "autoRenewDisabled": "Disabled",
+    "scheduledCancelLabel": "Scheduled Cancellation",
+    "allScheduledCancel": "All",
+    "scheduledCancelOnly": "Scheduled only",
+    "notScheduledOnly": "Not scheduled",
+    "expirationLabel": "Expiration",
+    "allExpirations": "Any time",
+    "presets": {
+      "today": "Expires today",
+      "within7days": "Within 7 days",
+      "within14days": "Within 14 days",
+      "within30days": "Within 30 days",
+      "custom": "Custom range"
+    },
+    "fromDate": "From",
+    "toDate": "To",
+    "sortBy": "Sort by",
+    "sortOptions": {
+      "createdAt_desc": "Newest first",
+      "endDate_asc": "Expiring earliest",
+      "endDate_desc": "Expiring latest",
+      "startDate_desc": "Period start (newest)",
+      "agreedPrice_desc": "Highest price",
+      "agreedPrice_asc": "Lowest price",
+      "companyName_asc": "Company (A–Z)",
+      "companyName_desc": "Company (Z–A)"
+    }
+  },
+  "table": {
+    "company": "Company",
+    "plan": "Plan",
+    "agreedPrice": "Agreed Price",
+    "billingCycle": "Billing Cycle",
+    "status": "Status",
+    "startDate": "Period Start",
+    "endDate": "Period End",
+    "autoRenew": "Auto-Renew",
+    "actions": "Actions",
+    "noResults": "No subscriptions match your current filters.",
+    "emptyTitle": "No subscriptions found",
+    "emptyDescription": "Create a subscription for an eligible company to get started."
+  },
+  "actions": {
+    "createSubscription": "New Subscription",
+    "viewDetails": "View Details",
+    "renew": "Renew",
+    "changePlan": "Change Plan",
+    "extendTrial": "Extend Trial",
+    "convertTrial": "Convert Trial",
+    "scheduleCancellation": "Schedule Cancellation",
+    "undoCancellation": "Undo Cancellation"
+  },
+  "details": {
+    "tabs": {
+      "overview": "Overview",
+      "limits": "Limits & Usage",
+      "history": "Terms History",
+      "activity": "Activity"
+    },
+    "overview": {
+      "subscriptionId": "Subscription ID",
+      "company": "Company",
+      "plan": "Plan",
+      "agreedPrice": "Agreed Price",
+      "priceNote": "Represents agreed contractual terms. Automatic payment collection is not active in this phase.",
+      "billingCycle": "Billing Cycle",
+      "periodStart": "Current Period Start",
+      "periodEnd": "Current Period End",
+      "periodProgress": "Current Period Progress",
+      "daysRemaining": "{{count}} days remaining",
+      "expiredLabel": "Period ended",
+      "trialEndsAt": "Trial Ends At",
+      "wasTrial": "Started as Free Trial",
+      "autoRenew": "Auto-Renew Preference",
+      "nextRenewalEligibleAt": "Next Renewal Date",
+      "accessMode": "Effective Access Policy",
+      "scheduledCancellationTitle": "Scheduled End-of-Period Cancellation",
+      "scheduledCancellationDesc": "Access remains active until {{date}}. Future auto-renewal is disabled.",
+      "cancellationReason": "Reason",
+      "createdAt": "Created At",
+      "updatedAt": "Last Updated",
+      "yes": "Yes",
+      "no": "No",
+      "notApplicable": "N/A"
+    },
+    "limits": {
+      "title": "Agreed Quota Snapshot & Current Usage",
+      "unlimited": "Unlimited",
+      "unavailable": "Unavailable (module not yet active)",
+      "usedOfLimit": "{{used}} of {{limit}} used",
+      "overLimitWarning": "Usage exceeds contracted limit. New creations are blocked until usage is reduced.",
+      "keys": {
+        "MaxBranches": "Max Branches",
+        "MaxStaff": "Max Staff (incl. Owners & Admins)",
+        "MaxStaffPerBranch": "Max Staff / Branch",
+        "MaxServices": "Max Services",
+        "MaxServicesPerBranch": "Max Services / Branch",
+        "MaxCounters": "Max Counters",
+        "MaxCountersPerBranch": "Max Counters / Branch",
+        "MaxMonthlyTickets": "Max Monthly Tickets",
+        "MaxMonthlyAppointments": "Max Monthly Appointments"
+      }
+    },
+    "history": {
+      "empty": "No historical period transitions recorded yet.",
+      "current": "Current",
+      "period": "Period",
+      "captured": "Captured",
+      "superseded": "Transitioned",
+      "reason": "Reason",
+      "limitsSummary": "Snapshot Limits",
+      "changeTypes": {
+        "SubscriptionCreated": "Subscription Created",
+        "TrialCreated": "Trial Started",
+        "TrialExtended": "Trial Extended",
+        "TrialConverted": "Trial Converted to Active",
+        "RenewedKeepingTerms": "Renewed (Kept Terms)",
+        "RenewedWithCurrentTerms": "Renewed (Current Plan Terms)",
+        "PlanUpgraded": "Plan Upgraded",
+        "PlanDowngraded": "Plan Downgraded",
+        "PlanChanged": "Plan Changed",
+        "CancellationScheduled": "Cancellation Scheduled",
+        "CancellationUndone": "Cancellation Reversed",
+        "CancellationExecuted": "Cancellation Executed",
+        "Expired": "Subscription Expired",
+        "TrialExpired": "Trial Expired"
+      }
+    },
+    "activity": {
+      "empty": "No administrative activity recorded for this subscription.",
+      "systemActor": "System",
+      "reason": "Reason"
+    }
+  },
+  "dialogs": {
+    "cancelButton": "Cancel",
+    "create": {
+      "title": "Assign Subscription",
+      "description": "Assign an active subscription or initial free trial to an eligible company.",
+      "companyLabel": "Company",
+      "companyPlaceholder": "Select a company...",
+      "planLabel": "Plan",
+      "planPlaceholder": "Select an active plan...",
+      "typeLabel": "Subscription Type",
+      "typeActive": "Standard Active",
+      "typeTrial": "Free Trial",
+      "cycleLabel": "Billing Cycle",
+      "trialPresetLabel": "Trial Duration",
+      "trialDays7": "7 days",
+      "trialDays14": "14 days (Default)",
+      "trialDays30": "30 days",
+      "trialDaysCustom": "Custom",
+      "customDaysLabel": "Custom Trial Days (1–365)",
+      "agreedPricePreview": "Agreed Price",
+      "noPaymentNotice": "No payment is charged automatically during this phase.",
+      "submit": "Create Subscription"
+    },
+    "renew": {
+      "title": "Renew Subscription",
+      "description": "Manually renew {{company}}'s subscription for an additional billing period.",
+      "modeLabel": "Renewal Terms",
+      "keepTerms": "Keep Existing Terms",
+      "keepTermsDesc": "Preserve the current agreed price, currency, billing cycle, and limits even if the plan changed.",
+      "applyCurrentTerms": "Apply Current Plan Terms",
+      "applyCurrentTermsDesc": "Adopt the latest active plan pricing and quota limits (archives current terms).",
+      "cycleLabel": "Billing Cycle",
+      "cycleLockedNote": "Billing cycle cannot be changed while keeping existing terms.",
+      "comparisonTitle": "Terms Comparison",
+      "currentTerms": "Current Terms",
+      "proposedTerms": "Proposed Terms",
+      "externalRefLabel": "External Payment / Reference ID (Optional)",
+      "externalRefPlaceholder": "e.g., INV-2026-001 or Bank Transfer Ref",
+      "noAutoChargeNotice": "Manual administrative renewal — automatic payment collection is not active.",
+      "submit": "Confirm Renewal"
+    },
+    "changePlan": {
+      "title": "Change Subscription Plan",
+      "description": "Upgrade or downgrade {{company}} immediately. Current active period end date is preserved.",
+      "targetPlanLabel": "Target Plan",
+      "cycleLabel": "Billing Cycle",
+      "checkingEligibility": "Evaluating usage and quota eligibility...",
+      "direction": {
+        "Upgrade": "Upgrade",
+        "Downgrade": "Downgrade",
+        "Lateral": "Lateral Change"
+      },
+      "comparisonTitle": "Terms Comparison",
+      "current": "Current",
+      "target": "Target",
+      "effectivePeriodNote": "Effective immediately. Current period ends {{date}} (no proration).",
+      "blockedTitle": "Downgrade Blocked — Usage Exceeds Target Limits",
+      "violationLine": "{{resource}}: using {{used}} / limit {{limit}} (reduce by {{excess}})",
+      "violationBranchLine": "{{resource}} ({{branch}}): using {{used}} / limit {{limit}} (reduce by {{excess}})",
+      "unavailableNote": "Limits for unimplemented operational modules cannot yet be verified at runtime.",
+      "submit": "Confirm Plan Change"
+    },
+    "extendTrial": {
+      "title": "Extend Free Trial",
+      "description": "Extend the active trial period for {{company}}.",
+      "currentEnd": "Current Trial Ends",
+      "projectedEnd": "New Trial End Date",
+      "presetLabel": "Extension Duration",
+      "days7": "+7 days",
+      "days14": "+14 days",
+      "days30": "+30 days",
+      "custom": "Custom",
+      "customDaysLabel": "Additional Days (1–90)",
+      "reasonLabel": "Reason (Required)",
+      "reasonPlaceholder": "Explain why this trial is being extended...",
+      "submit": "Extend Trial"
+    },
+    "convertTrial": {
+      "title": "Convert Trial to Active Subscription",
+      "description": "Convert {{company}}'s free trial into a standard active subscription.",
+      "planLabel": "Plan",
+      "cycleLabel": "Billing Cycle",
+      "autoRenewLabel": "Enable Auto-Renew Preference",
+      "autoRenewHint": "Default for active subscriptions. Automatic billing is not yet integrated.",
+      "periodNote": "Starts immediately upon confirmation and preserves prior trial history.",
+      "submit": "Convert to Active"
+    },
+    "cancel": {
+      "title": "Schedule Subscription Cancellation",
+      "description": "Schedule cancellation for {{company}} at the end of the current period.",
+      "consequencesTitle": "What happens when you schedule cancellation:",
+      "consequence1": "The subscription remains Active until {{date}}.",
+      "consequence2": "Future automatic renewal will be disabled.",
+      "consequence3": "All company data, branches, and history are preserved.",
+      "consequence4": "Restricted Mode applies after {{date}} (no new bookings or resource creation).",
+      "consequence5": "No automatic refund is processed.",
+      "reasonLabel": "Cancellation Reason (Required)",
+      "reasonPlaceholder": "Provide a clear reason for scheduling this cancellation...",
+      "submit": "Schedule Cancellation"
+    },
+    "undoCancel": {
+      "title": "Undo Scheduled Cancellation",
+      "description": "Reverse the pending end-of-period cancellation for {{company}}.",
+      "notice": "This removes the scheduled cancellation effective {{date}} without creating a new period or charging any payment.",
+      "restoreAutoRenewLabel": "Restore Auto-Renew Preference",
+      "submit": "Undo Cancellation"
+    }
+  },
+  "toasts": {
+    "created": "Subscription created successfully.",
+    "renewed": "Subscription renewed successfully.",
+    "planChanged": "Subscription plan updated successfully.",
+    "trialExtended": "Trial extended successfully.",
+    "trialConverted": "Trial converted to active subscription successfully.",
+    "cancellationScheduled": "Subscription cancellation scheduled for period end.",
+    "cancellationUndone": "Scheduled cancellation reversed successfully."
+  },
+  "states": {
+    "loadError": "Failed to load subscriptions.",
+    "unauthorized": "You do not have permission to view subscriptions."
+  }
+}

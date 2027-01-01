@@ -1,0 +1,198 @@
+{
+  "title": "الميزات والاستحقاقات",
+  "subtitle": "إدارة الأعلام العامة للميزات، واستحقاقات الباقات التجارية، واستثناءات الشركات والفروع.",
+  "tabs": {
+    "globalFlags": "الأعلام العامة",
+    "plans": "الباقات",
+    "tenants": "الشركات",
+    "branches": "الفروع"
+  },
+  "summary": {
+    "total": "إجمالي الميزات",
+    "available": "المتاحة",
+    "planned": "لم تُطوّر بعد",
+    "globallyRestricted": "قيود عامة",
+    "tenantOverrides": "استثناءات الشركات",
+    "branchOverrides": "استثناءات الفروع"
+  },
+  "lifecycle": {
+    "Planned": "لم تُطوّر بعد",
+    "Available": "متاحة",
+    "Deprecated": "متقادمة",
+    "Retired": "متقاعدة"
+  },
+  "lifecycleTooltip": "يتم التحكم في حالة تطوير الميزة بواسطة المطور من خلال FeatureRegistry.cs.",
+  "globalStatus": {
+    "enabled": "متاحة",
+    "restricted": "مقيدة",
+    "fullDisable": "معطلة بالكامل",
+    "planned": "لم تُطوّر بعد"
+  },
+  "restrictionMode": {
+    "None": "لا يوجد",
+    "Restricted": "وصول مقيد",
+    "FullDisable": "تعطيل كامل"
+  },
+  "overrideState": {
+    "Inherit": "وراثة",
+    "Enabled": "مفعّلة",
+    "Disabled": "معطّلة"
+  },
+  "accessMode": {
+    "Normal": "وصول طبيعي",
+    "Restricted": "وضع مقيد",
+    "FullDisable": "معطل بالكامل",
+    "Unavailable": "غير متاح"
+  },
+  "filters": {
+    "searchFeatures": "ابحث عن ميزة بالاسم أو المفتاح...",
+    "searchOverrides": "ابحث بالشركة أو الفرع أو الميزة أو السبب...",
+    "allCategories": "كل الفئات",
+    "allLifecycles": "كل الحالات التطويرية",
+    "allGlobalStatuses": "كل الحالات",
+    "allStates": "كل حالات الاستثناء",
+    "activeOnly": "النشطة فقط",
+    "includeExpiredRevoked": "تضمين المنتهية والملغاة",
+    "clearSearch": "مسح البحث"
+  },
+  "table": {
+    "feature": "الميزة",
+    "category": "الفئة",
+    "lifecycle": "دورة الحياة",
+    "globalStatus": "الحالة العامة",
+    "restrictionMode": "وضع التقييد",
+    "expiration": "الانتهاء",
+    "affectedTenants": "الشركات المتأثرة",
+    "actions": "الإجراءات",
+    "tenant": "الشركة",
+    "branch": "الفرع",
+    "overrideState": "الاستثناء",
+    "effectiveAccess": "الوصول الفعلي",
+    "reason": "السبب",
+    "noExpiration": "بدون انتهاء",
+    "none": "—"
+  },
+  "actions": {
+    "configureGlobal": "ضبط العلم العام",
+    "restoreGlobal": "استعادة الإتاحة",
+    "viewActivity": "عرض النشاط",
+    "addTenantOverride": "إضافة استثناء شركة",
+    "addBranchOverride": "إضافة استثناء فرع",
+    "editOverride": "تعديل الاستثناء",
+    "revokeOverride": "إلغاء الاستثناء"
+  },
+  "globalDialog": {
+    "title": "ضبط العلم العام للميزة",
+    "subtitle": "القيود العامة على مستوى المنصة لها أولوية مطلقة على جميع الباقات والشركات والفروع.",
+    "actionLabel": "إجراء الإتاحة",
+    "restore": "استعادة الإتاحة الافتراضية",
+    "restrict": "تقييد الوصول مؤقتاً",
+    "fullDisable": "تعطيل كامل على مستوى المنصة",
+    "duration": "المدة",
+    "duration7": "7 أيام",
+    "duration14": "14 يوماً",
+    "duration30": "30 يوماً",
+    "durationCustom": "مخصص",
+    "durationNone": "بدون انتهاء",
+    "expiresAt": "تاريخ ووقت الانتهاء",
+    "reason": "السبب الإلزامي",
+    "reasonPlaceholder": "اشرح سبب تطبيق هذا القيد على مستوى المنصة...",
+    "impactTitle": "معاينة التأثير المتوقع",
+    "contractualSubs": "الاشتراكات المتعاقدة",
+    "affectedTenants": "الشركات النشطة المتأثرة",
+    "affectedBranches": "استثناءات الفروع النشطة",
+    "dependentFeatures": "الميزات التابعة المتأثرة",
+    "confirm": "تأكيد التغيير العام",
+    "cancel": "إلغاء"
+  },
+  "planEntitlements": {
+    "selectPlan": "اختر الباقة",
+    "snapshotNotice": "التغييرات تؤثر على الاشتراكات المستقبلية فقط. تبقى لقطات الاشتراكات الحالية دون تغيير.",
+    "globalRestrictionNotice": "القيود العامة لا تغيّر استحقاقات الباقات التعاقدية.",
+    "included": "مشمولة",
+    "dependencies": "تتطلب",
+    "plannedBadge": "لم تُطوّر بعد — لا يمكن بيعها بعد",
+    "lockedPlannedTooltip": "هذه الميزة لم تُطوّر بعد ولا يمكن إضافتها للباقات (يتم التحكم فيها بواسطة المطور عبر FeatureRegistry.cs).",
+    "lockedRetiredTooltip": "هذه الميزة متقاعدة ولا يمكن تعديلها بعد الآن (يتم التحكم فيها بواسطة المطور عبر FeatureRegistry.cs).",
+    "deprecatedLockedTooltip": "ميزة مهملة: يتم الحفاظ على الاستحقاقات الحالية، لكن المنح الجديد للباقات معطل.",
+    "permissionReadOnlyTooltip": "للقراءة فقط: تحتاج إلى صلاحية Platform.Features.ManagePlanEntitlements لتعديل استحقاقات الباقات.",
+    "deprecatedCannotAdd": "مهملة — يتم الحفاظ على الاستحقاقات الحالية ولا يمكن منحها حديثاً",
+    "retiredBadge": "متقاعدة — مرجع تاريخي فقط",
+    "addedCount": "تمت إضافة {{count}}",
+    "removedCount": "تمت إزالة {{count}}",
+    "modifiedPlansCount": "تم تعديل {{count}} باقة",
+    "save": "حفظ الاستحقاقات",
+    "saveChanges": "حفظ التغييرات",
+    "discard": "تجاهل التغييرات",
+    "noChanges": "لا توجد تغييرات للحفظ",
+    "noPlans": "لا توجد باقات.",
+    "inactivePlan": "غير نشطة",
+    "missingDepWarning": "يتطلب تفعيل: {{deps}}",
+    "partialSaveError": "تم حفظ {{saved}} باقة، وفشل حفظ {{failed}} ({{details}}). تم الاحتفاظ بالتعديلات غير المحفوظة للباقات التي فشلت.",
+    "saveFailed": "تعذر حفظ التغييرات ({{details}}). تم الاحتفاظ بتعديلاتك غير المحفوظة.",
+    "unsavedDialog": {
+      "title": "تغييرات غير محفوظة في الاستحقاقات",
+      "description": "لديك تغييرات غير محفوظة في استحقاقات الباقات. ستفقد التعديلات إذا غادرت الآن.",
+      "stay": "البقاء ومتابعة التعديل",
+      "leave": "تجاهل والمغادرة"
+    }
+  },
+  "overrideDialog": {
+    "createTenantTitle": "إنشاء استثناء ميزة للشركة",
+    "createBranchTitle": "إنشاء استثناء ميزة للفرع",
+    "editTitle": "تعديل استثناء الميزة",
+    "subtitle": "تُطبق الاستثناءات بشكل استثنائي دون تعديل عقد الاشتراك الأساسي.",
+    "tenant": "الشركة",
+    "selectTenant": "اختر شركة",
+    "loadingTenants": "جاري تحميل الشركات...",
+    "errorTenants": "تعذر تحميل الشركات.",
+    "emptyTenantsWithBranches": "لا توجد شركات لديها فروع.",
+    "branch": "الفرع",
+    "selectBranch": "اختر فرعاً",
+    "loadingBranches": "جاري تحميل الفروع...",
+    "errorBranches": "تعذر تحميل الفروع.",
+    "emptyBranches": "لا توجد فروع لهذه الشركة.",
+    "feature": "الميزة",
+    "selectFeature": "اختر ميزة",
+    "loadingFeatures": "جاري تحميل الميزات...",
+    "errorFeatures": "تعذر تحميل الميزات.",
+    "emptyFeatures": "لا توجد ميزات مؤهلة لهذا الاختيار.",
+    "state": "حالة الاستثناء",
+    "restrictionMode": "وضع التقييد",
+    "duration": "المدة",
+    "customDateAfterToday": "يجب أن يكون تاريخ الانتهاء بعد اليوم.",
+    "reason": "السبب الإلزامي",
+    "reasonPlaceholder": "اشرح سبب الحاجة لهذا الاستثناء...",
+    "save": "حفظ الاستثناء",
+    "cancel": "إلغاء"
+  },
+  "revokeDialog": {
+    "title": "إلغاء استثناء الميزة",
+    "description": "سيؤدي إلغاء هذا الاستثناء إلى استعادة السلوك الموروث من الاشتراك والمنصة فوراً.",
+    "reason": "سبب الإلغاء",
+    "reasonPlaceholder": "اشرح سبب إلغاء هذا الاستثناء...",
+    "confirm": "تأكيد الإلغاء",
+    "cancel": "إلغاء"
+  },
+  "activityDialog": {
+    "title": "سجل نشاط إعدادات الميزات",
+    "empty": "لا توجد أحداث مسجلة لإعدادات الميزات بعد."
+  },
+  "empty": {
+    "features": "لا توجد ميزات تطابق عوامل التصفية الحالية.",
+    "overrides": "لا توجد استثناءات مسجلة."
+  },
+  "pagination": {
+    "showing": "عرض {{from}}–{{to}} من {{total}}",
+    "page": "صفحة {{page}} من {{totalPages}}",
+    "previous": "السابق",
+    "next": "التالي"
+  },
+  "toasts": {
+    "globalUpdated": "تم تحديث الإعداد العام للميزة.",
+    "planEntitlementsUpdated": "تم تحديث ميزات الباقة.",
+    "overrideSaved": "تم حفظ استثناء الميزة.",
+    "overrideRevoked": "تم إلغاء استثناء الميزة.",
+    "error": "فشلت العملية. يرجى مراجعة البيانات والمحاولة مرة أخرى."
+  }
+}

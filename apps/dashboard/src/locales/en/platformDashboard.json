@@ -1,0 +1,150 @@
+{
+  "title": "Platform Dashboard",
+  "subtitle": "Operational snapshot of tenants, subscriptions, and platform billing.",
+  "testModeBadge": "TEST MODE",
+  "testModeBanner": "You are viewing isolated Sandbox (Test) billing data. Test and Live figures are never combined.",
+  "accessDeniedTitle": "Access denied",
+  "accessDeniedDescription": "You do not have permission to view the Platform Admin Dashboard.",
+  "noWidgetsTitle": "No summary widgets available",
+  "noWidgetsDescription": "Your role can open the dashboard, but does not include view permissions for any summary metrics.",
+  "refresh": "Refresh",
+  "refreshing": "Refreshing...",
+  "loadErrorTitle": "Unable to load dashboard summary",
+  "loadErrorDescription": "Please try again. Existing authorized modules remain accessible.",
+  "retry": "Retry",
+  "lastUpdated": "Updated {{time}}",
+  "controls": {
+    "period": "Period",
+    "periodLast7Days": "Last 7 days",
+    "periodLast30Days": "Last 30 days",
+    "periodLast90Days": "Last 90 days",
+    "environment": "Environment",
+    "envLive": "Live",
+    "envTest": "Test Preview",
+    "currency": "Currency",
+    "currencyLoading": "Loading...",
+    "currencyError": "Settings error",
+    "currencyUnavailable": "Unavailable"
+  },
+  "scope": {
+    "now": "Current",
+    "period": "Selected period"
+  },
+  "states": {
+    "unavailable": "Unavailable",
+    "error": "Error",
+    "stale": "Stale",
+    "empty": "No data"
+  },
+  "reasons": {
+    "LIVE_MODE_DISABLED": "Live payment gateway is disabled.",
+    "AUDIT_PERSISTENCE_FAILED": "Test Preview audit failed. Financial data withheld.",
+    "UNSUPPORTED_CURRENCY": "Selected currency is not supported.",
+    "SOURCE_ERROR": "Unable to load metric from source module.",
+    "FORBIDDEN": "Permission required to view this metric."
+  },
+  "cards": {
+    "activeTenants": {
+      "label": "Active Tenants",
+      "description": "Currently active non-deleted tenants"
+    },
+    "activePaidSubscriptions": {
+      "label": "Active Paid Subscriptions",
+      "description": "Active paid terms excluding free & trials"
+    },
+    "activeTrials": {
+      "label": "Active Trials",
+      "description": "Active trial terms currently running"
+    },
+    "mrcv": {
+      "label": "Monthly Recurring Contracted Value",
+      "description": "Contracted value per currency (not cash)"
+    },
+    "netCollections": {
+      "label": "Net Collections",
+      "description": "Gross collections minus confirmed refunds"
+    },
+    "outstandingBalance": {
+      "label": "Outstanding Balance",
+      "description": "Unpaid, partially paid & overdue invoices"
+    }
+  },
+  "actions": {
+    "title": "Action Needed",
+    "subtitle": "Operational items requiring attention across your authorized modules.",
+    "assignedToMe": "Assigned to me",
+    "platformWide": "Platform-wide",
+    "empty": "All caught up — no pending actions.",
+    "partialWarning": "Some action sources could not be loaded. Showing partial results.",
+    "priorityHigh": "High",
+    "priorityMedium": "Medium",
+    "priorityLow": "Low",
+    "labels": {
+      "urgentAssignedTickets": "Urgent tickets assigned to you",
+      "openAssignedTickets": "Open tickets assigned to you",
+      "unassignedTickets": "Unassigned support tickets",
+      "failedPayments": "Failed payments",
+      "overdueInvoices": "Overdue invoices",
+      "pendingRefunds": "Pending or unknown refunds",
+      "openDisputes": "Open payment disputes",
+      "openDiscrepancies": "Open reconciliation discrepancies",
+      "failedJobs": "Failed billing jobs"
+    }
+  },
+  "trends": {
+    "title": "Trends",
+    "subtitle": "Growth, isolated net collections, and current subscription distribution.",
+    "tenantGrowth": "Tenant Growth",
+    "collectionsTrend": "Collections Trend",
+    "subscriptionDistribution": "Subscription Distribution",
+    "empty": "No trend data for the selected range.",
+    "emptyRange": "Range: {{start}} – {{end}}",
+    "emptySnapshot": "No subscriptions found in the current snapshot.",
+    "subscriptionStatus": {
+      "Active": "Active",
+      "Trialing": "Trialing",
+      "PastDue": "Past Due",
+      "Canceled": "Canceled",
+      "Cancelled": "Canceled",
+      "Expired": "Expired",
+      "Pending": "Pending",
+      "Suspended": "Suspended",
+      "Draft": "Draft"
+    }
+  },
+  "activity": {
+    "title": "Recent Important Activity",
+    "subtitle": "Up to 5 authorized non-view platform events.",
+    "empty": "No recent authorized activity.",
+    "scopeGlobal": "Global",
+    "scopeLive": "Live",
+    "scopeTest": "Test",
+    "systemActor": "System"
+  },
+  "health": {
+    "title": "Operational Health",
+    "subtitle": "Read-only system health snapshot (no write probes).",
+    "empty": "No health components reported.",
+    "overall": "Overall",
+    "warningsDetected": "Warnings detected",
+    "allHealthy": "All checked components healthy",
+    "status": {
+      "Healthy": "Healthy",
+      "Degraded": "Degraded",
+      "Unhealthy": "Unhealthy",
+      "Unknown": "Unknown",
+      "Unavailable": "Unavailable",
+      "Error": "Error",
+      "Warnings": "Warnings"
+    }
+  },
+  "quickActions": {
+    "title": "Quick Actions",
+    "subtitle": "Shortcuts to your authorized administrative workspaces.",
+    "tenants": "Manage Tenants",
+    "subscriptions": "Manage Subscriptions",
+    "support": "Open Support Workspace",
+    "billing": "View Billing",
+    "failedPayments": "Review Failed Payments"
+  }
+}

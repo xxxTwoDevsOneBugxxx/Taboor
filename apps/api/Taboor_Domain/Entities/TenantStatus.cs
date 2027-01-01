@@ -1,18 +1,22 @@
 namespace Taboor_Domain.Entities;
 
 /// <summary>
-/// Represents the administrative lifecycle status of a business tenant on the platform.
+/// Administrative lifecycle status of a tenant organization.
 /// </summary>
 public enum TenantStatus
 {
     /// <summary>
-    /// Tenant is in good standing and can access services according to its subscription.
+    /// Company is awaiting onboarding completion (e.g., owner invitation acceptance) and has no operational access.
+    /// </summary>
+    Pending = 0,
+
+    /// <summary>
+    /// Company is administratively enabled (operational access also requires valid membership and subscription).
     /// </summary>
     Active = 1,
 
     /// <summary>
-    /// Tenant has been administratively suspended (e.g. policy violations or prolonged non-payment).
-    /// Access to management operations is blocked.
+    /// Company is administratively suspended; operational mutations are blocked while data is preserved.
     /// </summary>
     Suspended = 2
 }

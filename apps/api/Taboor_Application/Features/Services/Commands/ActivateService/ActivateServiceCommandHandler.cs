@@ -1,20 +1,25 @@
+using System.Data;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Features.Features.Common;
+using Taboor_Application.Features.Features.Registry;
 using Taboor_Application.Features.Services.DTOs;
 
 namespace Taboor_Application.Features.Services.Commands.ActivateService;
 
 public class ActivateServiceCommandHandler(
     ITenantContext tenantContext,
-    IApplicationDbContext context) : IRequestHandler<ActivateServiceCommand, ServiceDto>
+    IApplicationDbContext context,
+    IFeatureResolutionService featureResolution) : IRequestHandler<ActivateServiceCommand, ServiceDto>
 {
     public async Task<ServiceDto> Handle(ActivateServiceCommand request, CancellationToken ct)
     {
         var ctx = await tenantContext.GetRequiredActiveTenantAsync(
             ServiceSliceHelper.ServiceManagerRoles,
             ct);
+        await featureResolution.EnsureFeatureAccessAsync(FeatureKeys.ServiceManagement, ctx.TenantId, FeatureOperationType.NewUsage, ct: ct);
 
         var service = await context.Services
             .Include(s => s.BranchServices)
@@ -28,23 +33,33 @@ public class ActivateServiceCommandHandler(
 
         if (!service.IsActive)
         {
-            var maxServices = ctx.ActiveSubscription.Plan.MaxServices;
-            var activeServicesCount = await context.Services
-                .CountAsync(s => s.TenantId == ctx.TenantId && s.IsActive, ct);
+            await using var transaction = await context.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+            await context.Tenants
+                .Where(t => t.Id == ctx.TenantId)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.UpdatedAt, t => t.UpdatedAt), ct);
 
-            if (activeServicesCount >= maxServices)
+            var maxServices = ctx.ActiveSubscription.MaxServices;
+            if (maxServices.HasValue)
             {
-                throw AppException.Conflict(
-                    $"Your current plan allows up to {maxServices} active services. Upgrade your plan or deactivate an existing service first.");
+                var activeServicesCount = await context.Services
+                    .CountAsync(s => s.TenantId == ctx.TenantId && s.IsActive, ct);
+
+                if (activeServicesCount >= maxServices.Value)
+                {
+                    throw AppException.Conflict(
+                        maxServices.Value == 0
+                            ? "Your current subscription does not permit active services."
+                            : $"Your current subscription allows up to {maxServices.Value} active services. Upgrade your plan or deactivate an existing service first.");
+                }
             }
 
             var assignedActiveBranches = service.BranchServices
                 .Where(bs => bs.IsActive)
                 .ToList();
 
-            if (assignedActiveBranches.Count > 0)
+            var maxPerBranch = ctx.ActiveSubscription.MaxServicesPerBranch;
+            if (assignedActiveBranches.Count > 0 && maxPerBranch.HasValue)
             {
-                var maxPerBranch = ctx.ActiveSubscription.Plan.MaxServicesPerBranch;
                 var branchIds = assignedActiveBranches
                     .Select(bs => bs.BranchId)
                     .Distinct()
@@ -62,7 +77,7 @@ public class ActivateServiceCommandHandler(
                     .ToDictionaryAsync(x => x.BranchId, x => x.Count, ct);
 
                 var fullBranchNames = assignedActiveBranches
-                    .Where(bs => activeCountsByBranch.GetValueOrDefault(bs.BranchId) >= maxPerBranch)
+                    .Where(bs => activeCountsByBranch.GetValueOrDefault(bs.BranchId) >= maxPerBranch.Value)
                     .Select(bs => bs.Branch?.Name ?? bs.BranchId.ToString())
                     .Distinct()
                     .OrderBy(name => name)
@@ -71,12 +86,13 @@ public class ActivateServiceCommandHandler(
                 if (fullBranchNames.Count > 0)
                 {
                     throw AppException.Conflict(
-                        $"Cannot reactivate this service because the following branch(es) already reached the plan limit of {maxPerBranch} active services: {string.Join(", ", fullBranchNames)}. Unassign a service from those branch(es) first.");
+                        $"Cannot reactivate this service because the following branch(es) already reached the subscription limit of {maxPerBranch.Value} active services: {string.Join(", ", fullBranchNames)}. Unassign a service from those branch(es) first.");
                 }
             }
 
             service.Activate();
             await context.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
         }
 
         return ServiceSliceHelper.ToDto(service);

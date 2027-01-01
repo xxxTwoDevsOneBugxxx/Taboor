@@ -1,37 +1,32 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
-import PageHeader from '#/components/layout/PageHeader'
+import { PlatformSettingsWorkspace } from '#/feature/settings/components/PlatformSettingsWorkspace'
+import type { PlatformSettingsSectionId } from '#/feature/settings/types/platform-settings.types'
+import { parsePlatformSettingsSectionSearch } from '#/feature/settings/utils/platform-settings-config'
 
 export const Route = createFileRoute(
   '/_authenticated/_platformAdmin/platform-settings',
 )({
-  component: RouteComponent,
+  validateSearch: (search: Record<string, unknown>) => ({
+    section: parsePlatformSettingsSectionSearch(search.section),
+  }),
+  component: PlatformSettingsPage,
 })
 
-function RouteComponent() {
-  const { t } = useTranslation('common')
+export function PlatformSettingsPage() {
+  const { section } = Route.useSearch()
+  const navigate = Route.useNavigate()
+
+  const handleSectionChange = (nextSection: PlatformSettingsSectionId) => {
+    void navigate({
+      search: { section: nextSection },
+      replace: true,
+    })
+  }
+
   return (
-    <>
-      <PageHeader
-        title={t('pages.platformSettings.title')}
-        description={t('pages.platformSettings.description')}
-      />
-      <div className="rounded-lg border bg-card p-6">
-        <h3 className="font-semibold">Platform Settings (Dummy)</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Global knobs: maintenance mode, feature flags, allowed origins.
-          Clearly platform-only — contrast with
-          <code> /dashboard/settings</code> (tenant system group).
-        </p>
-        <div className="mt-4 flex gap-2">
-          <div className="rounded-md border px-3 py-2 text-sm">
-            Maintenance: OFF (dummy toggle)
-          </div>
-          <div className="rounded-md border px-3 py-2 text-sm">
-            Signup: OPEN
-          </div>
-        </div>
-      </div>
-    </>
+    <PlatformSettingsWorkspace
+      activeSection={section}
+      onSectionChange={handleSectionChange}
+    />
   )
 }
