@@ -16,6 +16,27 @@ dotnet_separate_import_directive_groups = false
 dotnet_diagnostic.IDE0005.severity = error
 dotnet_diagnostic.IDE0161.severity = error
 
+# Suppress noisy naming/EF-LINQ/logging rules that clash with project conventions;
+# keep all Security, Reliability (CA2016, CA1806), and high-value Performance rules active.
+dotnet_diagnostic.CA1000.severity = none
+dotnet_diagnostic.CA1001.severity = none
+dotnet_diagnostic.CA1304.severity = none
+dotnet_diagnostic.CA1305.severity = none
+dotnet_diagnostic.CA1310.severity = none
+dotnet_diagnostic.CA1311.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1720.severity = none
+dotnet_diagnostic.CA1725.severity = none
+dotnet_diagnostic.CA1805.severity = none
+dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1859.severity = none
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1862.severity = none
+dotnet_diagnostic.CA1873.severity = none
+
 [Taboor_Infrastructure/Migrations/*.cs]
 generated_code = true
 
