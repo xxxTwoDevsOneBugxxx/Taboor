@@ -340,12 +340,12 @@ public class BillingBatch03SelfAuditIntegrationTests : IAsyncLifetime
         }
 
         // Simulate webhook confirming the payment DURING provider.CreateCheckoutAsync before timeout returns
-        mockProvider.OnCreateCheckout = async (req, _) =>
+        mockProvider.OnCreateCheckout = async (req, ct) =>
         {
             using var hookScope = customFactory.Services.CreateScope();
             var processor = hookScope.ServiceProvider.GetRequiredService<IPaymentConfirmationProcessor>();
             await processor.ConfirmPaymentAsync(new PaymentConfirmationRequest(
-                req.PaymentId, "TX-FAST-WEBHOOK", "ORD-FAST-1", req.Amount, req.Currency, DateTime.UtcNow, Source: "FastWebhook"));
+                req.PaymentId, "TX-FAST-WEBHOOK", "ORD-FAST-1", req.Amount, req.Currency, DateTime.UtcNow, Source: "FastWebhook"), ct);
 
             return new GatewayCheckoutResult(false, "ORD-FAST-1", null, null, "TIMEOUT", "Timed out after webhook.", IsOutcomeUnknown: true);
         };

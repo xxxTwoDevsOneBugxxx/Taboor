@@ -312,7 +312,7 @@ public class SqlServerTenantsIntegrationTests(ITestOutputHelper output) : IAsync
         Assert.All(xferResults, r => Assert.True(r.StatusCode is HttpStatusCode.OK or HttpStatusCode.Conflict));
         var finalMembers = (await (await admin.GetAsync($"/api/Tenants/{capTenantId}/members"))
             .Content.ReadFromJsonAsync<ApiResponse<IReadOnlyList<TenantMemberDto>>>(JsonOptions))!.Data!;
-        Assert.True(finalMembers.Count(m => m.Role == TenantRole.Owner && m.IsActive) >= 1);
+        Assert.Contains(finalMembers, m => m.Role == TenantRole.Owner && m.IsActive);
 
         // 5. Concurrent Permanent Deletion on eligible soft-deleted tenant -> 1 OK, 1 NotFound/Conflict
         var delCoOwner = await CreateActivatedOwnerAsync($"pdel-{Guid.NewGuid():N}@taboor.com");
