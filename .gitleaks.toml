@@ -12,7 +12,7 @@ keywords = ["egy_sk_live_", "egy_pk_live_"]
 [[rules]]
 id = "taboor-sql-connection-password"
 description = "SQL Server connection string with hardcoded password"
-regex = '''(?i)(?:Server|Data Source)\s*=[^;"'\r\n]+;[^"'\r\n]*(?:Password|Pwd)\s*=\s*(?!YOUR_)[^;"'\r\n]{6,}'''
+regex = '''(?i)(?:Server|Data Source)\s*=[^;"'\r\n]+;[^"'\r\n]*(?:Password|Pwd)\s*=\s*[^;"'\r\n]{6,}'''
 keywords = ["password=", "pwd="]
 
 [allowlist]
