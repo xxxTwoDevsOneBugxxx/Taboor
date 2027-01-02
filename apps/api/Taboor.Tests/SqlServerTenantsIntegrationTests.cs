@@ -12,10 +12,8 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Taboor.Tests.TestInfrastructure;
 using Taboor_Application.Common;
 using Taboor_Application.Common.Constants;
-using Taboor_Application.Common.Models;
 using Taboor_Application.Features.Branches.Commands.CreateBranch;
 using Taboor_Application.Features.Branches.DTOs;
 using Taboor_Application.Features.Plans.Commands.CreatePlan;
@@ -34,7 +32,8 @@ using Xunit.Abstractions;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class SqlServerTenantsIntegrationTests(ITestOutputHelper output) : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -42,7 +41,7 @@ public class SqlServerTenantsIntegrationTests(ITestOutputHelper output) : IAsync
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _baseFactory = new();
+    private readonly SqlServerLocalDbFactory _baseFactory = new(4);
     private readonly CapturingEmailSender _emailSender = new();
     private WebApplicationFactory<Program> _factory = null!;
 
@@ -68,8 +67,7 @@ public class SqlServerTenantsIntegrationTests(ITestOutputHelper output) : IAsync
     public async Task Legacy_Migration_Backfills_TenantDefaults_ConcurrencyStamp_And_BranchServices_TenantId()
     {
         var dbName = $"taboor_p5_mig_{Guid.NewGuid():N}";
-        var masterConn = "Server=(localdb)\\MSSQLLocalDB;Database=master;Trusted_Connection=True;TrustServerCertificate=True;";
-        var targetConn = $"Server=(localdb)\\MSSQLLocalDB;Database={dbName};Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True;";
+        var targetConn = SqlServerTestcontainerFixture.BuildConnectionString(dbName, multipleActiveResultSets: true);
         var options = new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlServer(targetConn).Options;
 
         var legacyTenantId = Guid.NewGuid();
@@ -126,17 +124,7 @@ public class SqlServerTenantsIntegrationTests(ITestOutputHelper output) : IAsync
         }
         finally
         {
-            await using var master = new SqlConnection(masterConn);
-            await master.OpenAsync();
-            await using var dropCmd = master.CreateCommand();
-            dropCmd.CommandText = $"""
-                IF DB_ID('{dbName}') IS NOT NULL
-                BEGIN
-                    ALTER DATABASE [{dbName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-                    DROP DATABASE [{dbName}];
-                END
-                """;
-            await dropCmd.ExecuteNonQueryAsync();
+            await SqlServerTestcontainerFixture.DropDatabaseAsync(dbName);
         }
     }
 
@@ -324,7 +312,7 @@ public class SqlServerTenantsIntegrationTests(ITestOutputHelper output) : IAsync
         Assert.All(xferResults, r => Assert.True(r.StatusCode is HttpStatusCode.OK or HttpStatusCode.Conflict));
         var finalMembers = (await (await admin.GetAsync($"/api/Tenants/{capTenantId}/members"))
             .Content.ReadFromJsonAsync<ApiResponse<IReadOnlyList<TenantMemberDto>>>(JsonOptions))!.Data!;
-        Assert.True(finalMembers.Count(m => m.Role == TenantRole.Owner && m.IsActive) >= 1);
+        Assert.Contains(finalMembers, m => m.Role == TenantRole.Owner && m.IsActive);
 
         // 5. Concurrent Permanent Deletion on eligible soft-deleted tenant -> 1 OK, 1 NotFound/Conflict
         var delCoOwner = await CreateActivatedOwnerAsync($"pdel-{Guid.NewGuid():N}@taboor.com");

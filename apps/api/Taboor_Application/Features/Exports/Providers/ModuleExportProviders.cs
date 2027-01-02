@@ -5,8 +5,6 @@ using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Exports.Common;
 using Taboor_Application.Features.Features.Queries.GetFeatureOverrides;
 using Taboor_Application.Features.Features.Queries.GetFeaturesRegistry;
-using Taboor_Application.Features.History.DTOs;
-using Taboor_Application.Features.History.Queries.GetHistory;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Plans.Queries.GetAllPlans;
 using Taboor_Application.Features.Reports.Common;

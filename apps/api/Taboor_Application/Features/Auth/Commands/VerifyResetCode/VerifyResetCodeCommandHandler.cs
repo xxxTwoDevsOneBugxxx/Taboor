@@ -16,7 +16,7 @@ namespace Taboor_Application.Features.Auth.Commands.VerifyResetCode;
 public class VerifyResetCodeCommandHandler(
     IApplicationDbContext context,
     IPlatformSettingsService? platformSettingsService = null,
-    IStringLocalizer<SettingsResources>? settingsLocalizer = null) 
+    IStringLocalizer<SettingsResources>? settingsLocalizer = null)
     : IRequestHandler<VerifyResetCodeCommand>
 {
     public async Task Handle(VerifyResetCodeCommand request, CancellationToken cancellationToken)

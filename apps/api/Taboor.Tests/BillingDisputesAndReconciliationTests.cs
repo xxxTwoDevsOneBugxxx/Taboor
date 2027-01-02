@@ -12,7 +12,6 @@ using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Billing.Disputes.DTOs;
 using Taboor_Application.Features.Billing.Invoices.Commands.CreateDraftInvoice;
 using Taboor_Application.Features.Billing.Invoices.Commands.IssueInvoice;
-using Taboor_Application.Features.Billing.Invoices.DTOs;
 using Taboor_Application.Features.Billing.Reconciliation.Commands.RunReconciliation;
 using Taboor_Application.Features.Billing.Reconciliation.DTOs;
 using Taboor_Domain.Entities;
@@ -22,7 +21,8 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class BillingDisputesAndReconciliationIntegrationTests : IAsyncLifetime
 {
     private const string TestPaymobIntegrationId = "6052506";
@@ -41,7 +41,7 @@ public class BillingDisputesAndReconciliationIntegrationTests : IAsyncLifetime
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(4);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();

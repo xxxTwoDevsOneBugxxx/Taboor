@@ -4,10 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Billing.Common;
-using Taboor_Application.ServiceInterfaces;
 using Taboor_Application.Features.Billing.Gateways.DTOs;
 using Taboor_Application.Features.Billing.Gateways.Queries.GetPaymentGateways;
 using Taboor_Application.Features.History.Registry;
+using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Billing;
 

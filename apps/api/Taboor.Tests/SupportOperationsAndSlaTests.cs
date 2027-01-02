@@ -5,8 +5,6 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Taboor_Application.Common.Exceptions;
-using Taboor_Application.Common.Interfaces;
-using Taboor_Application.Features.History.Common;
 using Taboor_Application.Features.Support.Common;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities.Support;

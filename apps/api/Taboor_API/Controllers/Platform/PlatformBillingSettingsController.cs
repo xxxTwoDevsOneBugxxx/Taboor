@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Taboor_Application.Common;
-using Taboor_Application.Common.Models;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Billing.Settings.Commands.ActivateLiveBillingEnvironment;
 using Taboor_Application.Features.Billing.Settings.Commands.UpdateBillingSettings;

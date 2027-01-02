@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Taboor.Tests.TestInfrastructure;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Billing.Common;
 using Taboor_Domain.Entities;
@@ -252,10 +251,11 @@ public class BillingFoundationDomainTests
     }
 }
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard3")]
+[Trait("RequiresSqlServer", "true")]
 public class SqlServerBillingFoundationIntegrationTests : IAsyncLifetime
 {
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(3);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();

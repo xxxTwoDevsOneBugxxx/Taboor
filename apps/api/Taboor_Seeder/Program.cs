@@ -6,8 +6,8 @@ using Taboor_Infrastructure.Config;
 using Taboor_Infrastructure.DB;
 using Taboor_Seeder;
 
-var environmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") 
-                      ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") 
+var environmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+                      ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
                       ?? "Development";
 
 var configuration = new ConfigurationBuilder()
@@ -39,7 +39,7 @@ var host = Host.CreateDefaultBuilder(args)
 using (var scope = host.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    
+
     // Check & apply pending migrations defensively before seeding
     if (context.Database.GetPendingMigrations().Any())
     {

@@ -26,7 +26,7 @@ public class ResetPasswordCommandHandler(
     IPlatformSettingsService? platformSettingsService = null,
     IDynamicPasswordPolicyService? dynamicPasswordPolicyService = null,
     ISecurityRuntimeService? securityRuntimeService = null,
-    IEmailManagementService? emailManagementService = null) 
+    IEmailManagementService? emailManagementService = null)
     : IRequestHandler<ResetPasswordCommand>
 {
     public async Task Handle(ResetPasswordCommand request, CancellationToken cancellationToken)

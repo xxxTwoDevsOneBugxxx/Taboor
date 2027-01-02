@@ -27,7 +27,7 @@ public class ExternalLoginCallbackCommandHandler(
     IApplicationDbContext context,
     IPlatformSettingsService? platformSettingsService = null,
     IAuthenticationPolicyService? authenticationPolicyService = null,
-    ISecurityRuntimeService? securityRuntimeService = null) 
+    ISecurityRuntimeService? securityRuntimeService = null)
     : IRequestHandler<ExternalLoginCallbackCommand, ExternalAuthResponseDto>
 {
     public async Task<ExternalAuthResponseDto> Handle(ExternalLoginCallbackCommand request, CancellationToken cancellationToken)
@@ -104,8 +104,8 @@ public class ExternalLoginCallbackCommandHandler(
 
         // 2. Extract user claims from external provider
         var email = info.Principal.FindFirstValue(ClaimTypes.Email);
-        var name = info.Principal.FindFirstValue(ClaimTypes.Name) 
-                   ?? info.Principal.FindFirstValue(ClaimTypes.GivenName) 
+        var name = info.Principal.FindFirstValue(ClaimTypes.Name)
+                   ?? info.Principal.FindFirstValue(ClaimTypes.GivenName)
                    ?? email;
 
         if (string.IsNullOrEmpty(email))

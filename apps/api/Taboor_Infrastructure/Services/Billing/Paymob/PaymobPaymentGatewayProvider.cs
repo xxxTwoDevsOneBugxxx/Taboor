@@ -1,8 +1,7 @@
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Globalization;
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Interfaces.Billing;
 using Taboor_Domain.Entities.Billing;

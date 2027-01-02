@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -8,13 +7,11 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Taboor_Application.Common;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces.Billing;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Billing.Invoices.Commands.CreateDraftInvoice;
 using Taboor_Application.Features.Billing.Invoices.Commands.IssueInvoice;
-using Taboor_Application.Features.Billing.Invoices.DTOs;
 using Taboor_Application.Features.Billing.ManualBilling.Commands.CreateOnlinePaymentLink;
 using Taboor_Application.Features.Billing.ManualBilling.DTOs;
 using Taboor_Application.Features.Billing.Payments.Commands.InitiateBillingPayment;
@@ -71,7 +68,8 @@ public class BillingPaymobUnitTests
     }
 }
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard3")]
+[Trait("RequiresSqlServer", "true")]
 public class BillingPaymobIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -79,7 +77,7 @@ public class BillingPaymobIntegrationTests : IAsyncLifetime
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(3);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();

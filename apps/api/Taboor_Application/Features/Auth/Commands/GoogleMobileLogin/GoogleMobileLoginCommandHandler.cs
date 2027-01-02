@@ -32,7 +32,7 @@ public class GoogleMobileLoginCommandHandler(
     IPlatformSettingsService? platformSettingsService = null,
     IAuthenticationPolicyService? authenticationPolicyService = null,
     IStringLocalizer<SettingsResources>? settingsLocalizer = null,
-    ISecurityRuntimeService? securityRuntimeService = null) 
+    ISecurityRuntimeService? securityRuntimeService = null)
     : IRequestHandler<GoogleMobileLoginCommand, ExternalAuthResponseDto>
 {
     public async Task<ExternalAuthResponseDto> Handle(GoogleMobileLoginCommand request, CancellationToken cancellationToken)

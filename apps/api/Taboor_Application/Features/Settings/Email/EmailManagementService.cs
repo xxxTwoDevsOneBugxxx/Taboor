@@ -14,7 +14,6 @@ using Taboor_Application.Features.Settings.General;
 using Taboor_Application.Features.Settings.Services;
 using Taboor_Application.Resources;
 using Taboor_Application.ServiceInterfaces;
-using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Settings;
 
 namespace Taboor_Application.Features.Settings.Email;
@@ -1450,23 +1449,23 @@ public sealed class EmailManagementService(
     {
         var result = new Dictionary<string, string?>(runtimeVariables, StringComparer.OrdinalIgnoreCase);
 
-        if (!result.ContainsKey("PlatformName") || string.IsNullOrWhiteSpace(result["PlatformName"]))
+        if (!result.TryGetValue("PlatformName", out var platformName) || string.IsNullOrWhiteSpace(platformName))
         {
             result["PlatformName"] = general.GetPlatformName(language);
         }
-        if (!result.ContainsKey("CopyrightText") || string.IsNullOrWhiteSpace(result["CopyrightText"]))
+        if (!result.TryGetValue("CopyrightText", out var copyrightText) || string.IsNullOrWhiteSpace(copyrightText))
         {
             result["CopyrightText"] = general.GetCopyrightText(language);
         }
-        if (!result.ContainsKey("SupportEmail") || string.IsNullOrWhiteSpace(result["SupportEmail"]))
+        if (!result.TryGetValue("SupportEmail", out var supportEmail) || string.IsNullOrWhiteSpace(supportEmail))
         {
             result["SupportEmail"] = general.SupportEmail ?? string.Empty;
         }
-        if (!result.ContainsKey("OfficialWebsite") || string.IsNullOrWhiteSpace(result["OfficialWebsite"]))
+        if (!result.TryGetValue("OfficialWebsite", out var officialWebsite) || string.IsNullOrWhiteSpace(officialWebsite))
         {
             result["OfficialWebsite"] = general.OfficialWebsite ?? string.Empty;
         }
-        if (!result.ContainsKey("PlatformLogoUrl") || string.IsNullOrWhiteSpace(result["PlatformLogoUrl"]))
+        if (!result.TryGetValue("PlatformLogoUrl", out var platformLogoUrl) || string.IsNullOrWhiteSpace(platformLogoUrl))
         {
             var origin = configuration["Dashboard:Origin"]?.TrimEnd('/');
             var logo = general.LightLogoUrl;

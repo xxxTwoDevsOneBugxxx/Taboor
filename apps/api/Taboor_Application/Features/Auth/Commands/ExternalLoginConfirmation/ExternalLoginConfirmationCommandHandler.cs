@@ -25,7 +25,7 @@ public class ExternalLoginConfirmationCommandHandler(
     ITokenService tokenService,
     IApplicationDbContext context,
     IPlatformSettingsService? platformSettingsService = null,
-    ISecurityRuntimeService? securityRuntimeService = null) 
+    ISecurityRuntimeService? securityRuntimeService = null)
     : IRequestHandler<ExternalLoginConfirmationCommand, ExternalAuthResponseDto>
 {
     public async Task<ExternalAuthResponseDto> Handle(ExternalLoginConfirmationCommand request, CancellationToken cancellationToken)

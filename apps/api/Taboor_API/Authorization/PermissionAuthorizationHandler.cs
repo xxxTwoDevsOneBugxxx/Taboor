@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Taboor_Application.Common.Interfaces;
 
 namespace Taboor_API.Authorization;

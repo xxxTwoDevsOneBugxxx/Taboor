@@ -5,7 +5,6 @@ using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Models;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Settings.Announcements;
-using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities.Settings;
 
 namespace Taboor_API.Controllers;

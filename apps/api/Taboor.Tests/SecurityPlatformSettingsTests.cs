@@ -18,7 +18,6 @@ using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.Auth.Commands.Login;
 using Taboor_Application.Features.Auth.Commands.RefreshToken;
-using Taboor_Application.Features.Auth.Commands.Register;
 using Taboor_Application.Features.Auth.Commands.ResetPassword;
 using Taboor_Application.Features.Settings.DTOs;
 using Taboor_Application.Features.Settings.Registry;

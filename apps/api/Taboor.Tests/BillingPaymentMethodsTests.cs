@@ -6,9 +6,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Taboor_Application.Common;
 using Taboor_Application.Common.Security;
-using Taboor_Application.Features.Billing.PaymentMethods.DTOs;
 using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Billing;
 using Taboor_Infrastructure.DB;
@@ -42,7 +40,8 @@ public class BillingPaymentMethodsUnitTests
     }
 }
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class BillingPaymentMethodsIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -50,7 +49,7 @@ public class BillingPaymentMethodsIntegrationTests : IAsyncLifetime
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(4);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();

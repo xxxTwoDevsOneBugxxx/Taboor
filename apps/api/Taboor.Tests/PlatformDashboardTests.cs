@@ -23,10 +23,11 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard1")]
+[Trait("RequiresSqlServer", "true")]
 public class PlatformDashboardTests : IAsyncLifetime
 {
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(1);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();
@@ -1995,8 +1996,8 @@ public class PlatformDashboardTests : IAsyncLifetime
             if (command.CommandText.Contains("[BillingPayments]", StringComparison.OrdinalIgnoreCase)
                 && Interlocked.CompareExchange(ref _fired, 1, 0) == 0)
             {
-                Assert.True(barrier.SignalAndWait(TimeSpan.FromSeconds(30)), "R-01 barrier timed out waiting to switch settings.");
-                Assert.True(barrier.SignalAndWait(TimeSpan.FromSeconds(30)), "R-01 barrier timed out waiting for settings switch commit.");
+                Assert.True(barrier.SignalAndWait(TimeSpan.FromSeconds(30), cancellationToken), "R-01 barrier timed out waiting to switch settings.");
+                Assert.True(barrier.SignalAndWait(TimeSpan.FromSeconds(30), cancellationToken), "R-01 barrier timed out waiting for settings switch commit.");
             }
             return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
         }

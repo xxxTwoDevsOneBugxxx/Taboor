@@ -107,6 +107,8 @@ public interface IPlatformSettingsRegistry
 /// </summary>
 public sealed class PlatformSettingsRegistry : IPlatformSettingsRegistry
 {
+    private static readonly JsonSerializerOptions WebJsonOptions = new(JsonSerializerDefaults.Web);
+
     private readonly IReadOnlyList<PlatformSettingSectionDefinition> _sections;
     private readonly IReadOnlyList<PlatformSettingDefinition> _settings;
     private readonly IReadOnlyDictionary<string, PlatformSettingSectionDefinition> _sectionsByKey;
@@ -894,7 +896,7 @@ public sealed class PlatformSettingsRegistry : IPlatformSettingsRegistry
         {
             var dict = JsonSerializer.Deserialize<Dictionary<string, NotificationEventPolicyOverride>>(
                 value,
-                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                WebJsonOptions);
             if (dict is null)
             {
                 return "Notifications.Validation.InvalidEventPolicies";

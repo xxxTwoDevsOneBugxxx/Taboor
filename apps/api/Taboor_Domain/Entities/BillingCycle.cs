@@ -1,11 +1,10 @@
-namespace Taboor_Domain.Entities
+namespace Taboor_Domain.Entities;
+
+/// <summary>
+/// Represents the billing cycle for a subscription plan.
+/// </summary>
+public enum BillingCycle
 {
-    /// <summary>
-    /// Represents the billing cycle for a subscription plan.
-    /// </summary>
-    public enum BillingCycle
-    {
-        Monthly = 1,
-        Yearly = 2
-    }
+    Monthly = 1,
+    Yearly = 2
 }

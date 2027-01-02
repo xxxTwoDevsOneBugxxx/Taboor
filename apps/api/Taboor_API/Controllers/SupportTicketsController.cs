@@ -1,15 +1,13 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common;
 using Taboor_Application.Common.Exceptions;
-using Taboor_Application.Common.Interfaces;
-using Taboor_Application.Common.Models;
 using Taboor_Application.Features.Support.Commands;
-using Taboor_Application.Features.Support.Common;
+using Taboor_Application.Features.Support.Commands.UploadSupportAttachment;
 using Taboor_Application.Features.Support.DTOs;
 using Taboor_Application.Features.Support.Queries;
+using Taboor_Application.Features.Support.Queries.DownloadSupportAttachment;
 using Taboor_Application.Features.Support.Reports;
 using Taboor_Domain.Entities.Support;
 
@@ -337,12 +335,7 @@ public sealed class PlatformSupportController(ISender sender) : ControllerBase
 [Route("api/support")]
 [ApiController]
 [Authorize]
-public sealed class SupportClientController(
-    ISender sender,
-    IApplicationDbContext context,
-    ICurrentUserService currentUserService,
-    IPlatformPermissionService permissionService,
-    ISupportAttachmentStorage attachmentStorage) : ControllerBase
+public sealed class SupportClientController(ISender sender) : ControllerBase
 {
     // ── Attachments (Authenticated & Access-Validated) ──────────────────────
 
@@ -350,91 +343,24 @@ public sealed class SupportClientController(
     [RequestSizeLimit(55 * 1024 * 1024)]
     public async Task<IActionResult> UploadAttachment([FromRoute] Guid ticketId, IFormFile file, CancellationToken ct = default)
     {
-        var (isAdmin, perms, _) = await SupportAuthorizationHelper.ResolveUserAsync(context, currentUserService, permissionService, ct);
-        var userId = currentUserService.UserId!;
-
-        var ticket = await context.SupportTickets.AsNoTracking().FirstOrDefaultAsync(t => t.Id == ticketId, ct)
-            ?? throw AppException.NotFound("Support ticket not found.");
-
-        var isTenantMember = ticket.TenantId.HasValue && await context.TenantMembers
-            .AsNoTracking()
-            .AnyAsync(m => m.TenantId == ticket.TenantId.Value && m.UserId == userId && m.IsActive, ct);
-
-        if (!SupportAuthorizationHelper.CanViewTicket(ticket, userId, isAdmin, perms, isTenantMember))
-        {
-            throw AppException.Forbidden("You do not have access to upload attachments to this ticket.");
-        }
-
         if (file == null || file.Length == 0)
         {
             throw AppException.Validation("Attachment file is required.");
         }
 
-        var settings = await context.SupportSettings.AsNoTracking().FirstOrDefaultAsync(ct) ?? SupportSettings.CreateDefault();
         await using var stream = file.OpenReadStream();
-        var saved = await attachmentStorage.SaveAsync(stream, file.FileName, file.ContentType, settings, ct);
+        var attachment = await sender.Send(
+            new UploadSupportAttachmentCommand(ticketId, stream, file.FileName, file.ContentType),
+            ct);
 
-        var attachment = SupportTicketAttachment.Create(
-            ticket.Id,
-            userId,
-            saved.SafeFileName,
-            saved.StorageKey,
-            saved.ContentType,
-            saved.AttachmentType,
-            saved.SizeBytes,
-            DateTime.UtcNow.AddDays(settings.AttachmentRetentionDays));
-
-        context.SupportTicketAttachments.Add(attachment);
-        await context.SaveChangesAsync(ct);
-
-        return Ok(ApiResponse<SupportAttachmentDto>.SuccessResponse(new SupportAttachmentDto(
-            attachment.Id, attachment.OriginalFileName, attachment.ContentType, attachment.AttachmentType,
-            attachment.SizeBytes, attachment.IsRedacted, attachment.IsExpired, attachment.CreatedAtUtc)));
+        return Ok(ApiResponse<SupportAttachmentDto>.SuccessResponse(attachment));
     }
 
     [HttpGet("attachments/{attachmentId:guid}")]
     public async Task<IActionResult> DownloadAttachment([FromRoute] Guid attachmentId, CancellationToken ct = default)
     {
-        var (isAdmin, perms, _) = await SupportAuthorizationHelper.ResolveUserAsync(context, currentUserService, permissionService, ct);
-        var userId = currentUserService.UserId!;
-
-        var att = await context.SupportTicketAttachments.AsNoTracking().FirstOrDefaultAsync(a => a.Id == attachmentId, ct)
-            ?? throw AppException.NotFound("Attachment not found.");
-
-        var ticket = await context.SupportTickets.AsNoTracking().FirstOrDefaultAsync(t => t.Id == att.TicketId, ct)
-            ?? throw AppException.NotFound("Support ticket not found.");
-
-        var isStaff = SupportAuthorizationHelper.HasAnySupportStaffAccess(isAdmin, perms);
-        var isTenantMember = ticket.TenantId.HasValue && await context.TenantMembers
-            .AsNoTracking()
-            .AnyAsync(m => m.TenantId == ticket.TenantId.Value && m.UserId == userId && m.IsActive, ct);
-
-        if (!SupportAuthorizationHelper.CanViewTicket(ticket, userId, isAdmin, perms, isTenantMember))
-        {
-            throw AppException.Forbidden("You do not have access to this attachment.");
-        }
-
-        if (att.IsInternalOnly && !isStaff)
-        {
-            throw AppException.Forbidden("Internal attachments are restricted to support staff.");
-        }
-        if (att.IsRedacted)
-        {
-            throw AppException.NotFound("This attachment has been redacted.");
-        }
-        if (att.IsExpired || att.ExpiresAtUtc <= DateTime.UtcNow)
-        {
-            throw AppException.NotFound("This attachment has expired.");
-        }
-        if (att.ScanStatus != AttachmentScanStatus.Verified)
-        {
-            throw AppException.Forbidden("Unverified attachment is quarantined.");
-        }
-
-        var stream = await attachmentStorage.OpenReadAsync(att.StorageKey, ct)
-            ?? throw AppException.NotFound("Attachment file is no longer available.");
-
-        return File(stream, att.ContentType, att.OriginalFileName);
+        var result = await sender.Send(new DownloadSupportAttachmentQuery(attachmentId), ct);
+        return File(result.Stream, result.ContentType, result.FileName);
     }
 
     // ── Authenticated Customer APIs ─────────────────────────────────────────

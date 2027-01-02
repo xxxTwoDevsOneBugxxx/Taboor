@@ -2,22 +2,18 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Claims;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.Extensions.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Hosting;
 using Taboor.Tests.TestInfrastructure;
 using Taboor_Application.Common;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
-using Taboor_Application.Common.Models;
-using Taboor_Application.Features.History.Common;
 using Taboor_Application.Features.Notifications;
 using Taboor_Application.Features.Support.Common;
 using Taboor_Application.Features.Support.DTOs;
@@ -27,7 +23,6 @@ using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Notifications;
 using Taboor_Domain.Entities.Support;
 using Taboor_Infrastructure.DB;
-using Taboor_Infrastructure.Services.Notifications;
 using Taboor_Infrastructure.Services.Support;
 using Xunit;
 
@@ -986,14 +981,32 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         var curSet = (await adminClient.GetFromJsonAsync<ApiResponse<SupportSettingsDto>>("/api/platform/support/settings", JsonOptions))!.Data!;
         Assert.Equal(HttpStatusCode.OK, (await adminClient.PutAsJsonAsync("/api/platform/support/settings", new
         {
-            curSet.AutoCloseResolvedHours, curSet.ArchiveAfterClosedDays, curSet.AttachmentRetentionDays,
-            curSet.AutoAssignmentEnabled, curSet.TimezoneId, curSet.WorkingHoursJson, curSet.HolidaysJson,
-            curSet.SlaTargetsJson, curSet.SlaWarningThresholdPercent, curSet.AutoEscalationEnabled,
-            curSet.MaxImageMb, curSet.MaxDocumentMb, curSet.MaxVideoMb, curSet.MaxAudioMb, curSet.MaxAttachmentsPerMessage,
-            MaxNewTicketsPerDay = 1, MaxSimultaneousActiveTickets = 1, MaxMessagesPerMinute = 2,
-            MaxMessageLength = 100, MaxSubjectLength = 20,
-            curSet.CsatEnabled, curSet.CsatWindowDays, curSet.MaxTempAccessHours,
-            curSet.InAppNotificationsEnabled, curSet.EmailNotificationsEnabled, curSet.SuppressEmailWhenViewing
+            curSet.AutoCloseResolvedHours,
+            curSet.ArchiveAfterClosedDays,
+            curSet.AttachmentRetentionDays,
+            curSet.AutoAssignmentEnabled,
+            curSet.TimezoneId,
+            curSet.WorkingHoursJson,
+            curSet.HolidaysJson,
+            curSet.SlaTargetsJson,
+            curSet.SlaWarningThresholdPercent,
+            curSet.AutoEscalationEnabled,
+            curSet.MaxImageMb,
+            curSet.MaxDocumentMb,
+            curSet.MaxVideoMb,
+            curSet.MaxAudioMb,
+            curSet.MaxAttachmentsPerMessage,
+            MaxNewTicketsPerDay = 1,
+            MaxSimultaneousActiveTickets = 1,
+            MaxMessagesPerMinute = 2,
+            MaxMessageLength = 100,
+            MaxSubjectLength = 20,
+            curSet.CsatEnabled,
+            curSet.CsatWindowDays,
+            curSet.MaxTempAccessHours,
+            curSet.InAppNotificationsEnabled,
+            curSet.EmailNotificationsEnabled,
+            curSet.SuppressEmailWhenViewing
         })).StatusCode);
         // Subject > 20 chars -> BadRequest
         Assert.Equal(HttpStatusCode.BadRequest, (await customer.Client.PostAsJsonAsync("/api/support/customer/tickets", new { subject = new string('A', 25), description = "ok", categoryId = catId })).StatusCode);
@@ -1009,14 +1022,32 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         // Restore generous limits
         Assert.Equal(HttpStatusCode.OK, (await adminClient.PutAsJsonAsync("/api/platform/support/settings", new
         {
-            curSet.AutoCloseResolvedHours, curSet.ArchiveAfterClosedDays, curSet.AttachmentRetentionDays,
-            curSet.AutoAssignmentEnabled, curSet.TimezoneId, curSet.WorkingHoursJson, curSet.HolidaysJson,
-            curSet.SlaTargetsJson, curSet.SlaWarningThresholdPercent, curSet.AutoEscalationEnabled,
-            curSet.MaxImageMb, curSet.MaxDocumentMb, curSet.MaxVideoMb, curSet.MaxAudioMb, curSet.MaxAttachmentsPerMessage,
-            MaxNewTicketsPerDay = 50, MaxSimultaneousActiveTickets = 50, MaxMessagesPerMinute = 60,
-            MaxMessageLength = 4000, MaxSubjectLength = 200,
-            curSet.CsatEnabled, curSet.CsatWindowDays, curSet.MaxTempAccessHours,
-            curSet.InAppNotificationsEnabled, curSet.EmailNotificationsEnabled, curSet.SuppressEmailWhenViewing
+            curSet.AutoCloseResolvedHours,
+            curSet.ArchiveAfterClosedDays,
+            curSet.AttachmentRetentionDays,
+            curSet.AutoAssignmentEnabled,
+            curSet.TimezoneId,
+            curSet.WorkingHoursJson,
+            curSet.HolidaysJson,
+            curSet.SlaTargetsJson,
+            curSet.SlaWarningThresholdPercent,
+            curSet.AutoEscalationEnabled,
+            curSet.MaxImageMb,
+            curSet.MaxDocumentMb,
+            curSet.MaxVideoMb,
+            curSet.MaxAudioMb,
+            curSet.MaxAttachmentsPerMessage,
+            MaxNewTicketsPerDay = 50,
+            MaxSimultaneousActiveTickets = 50,
+            MaxMessagesPerMinute = 60,
+            MaxMessageLength = 4000,
+            MaxSubjectLength = 200,
+            curSet.CsatEnabled,
+            curSet.CsatWindowDays,
+            curSet.MaxTempAccessHours,
+            curSet.InAppNotificationsEnabled,
+            curSet.EmailNotificationsEnabled,
+            curSet.SuppressEmailWhenViewing
         })).StatusCode);
 
         // Restricted agent (ViewAssigned only, NOT ViewAll) sees assigned ticket but gets 403 on unassigned/other-agent ticket
@@ -1229,26 +1260,49 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         var dupTeamCode = $"DUP_{Guid.NewGuid():N}"[..10];
         Assert.Equal(HttpStatusCode.OK, (await adminClient.PostAsJsonAsync("/api/platform/support/teams", new
         {
-            id = (Guid?)null, code = dupTeamCode, nameEn = "T1", nameAr = "ف1",
-            descriptionEn = (string?)null, descriptionAr = (string?)null, isActive = true,
-            workingHoursJson = (string?)null, escalationTargetTeamId = (Guid?)null,
-            memberUserIds = Array.Empty<string>(), categoryIds = Array.Empty<Guid>()
+            id = (Guid?)null,
+            code = dupTeamCode,
+            nameEn = "T1",
+            nameAr = "ف1",
+            descriptionEn = (string?)null,
+            descriptionAr = (string?)null,
+            isActive = true,
+            workingHoursJson = (string?)null,
+            escalationTargetTeamId = (Guid?)null,
+            memberUserIds = Array.Empty<string>(),
+            categoryIds = Array.Empty<Guid>()
         })).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await adminClient.PostAsJsonAsync("/api/platform/support/teams", new
         {
-            id = (Guid?)null, code = dupTeamCode, nameEn = "T2", nameAr = "ف2",
-            descriptionEn = (string?)null, descriptionAr = (string?)null, isActive = true,
-            workingHoursJson = (string?)null, escalationTargetTeamId = (Guid?)null,
-            memberUserIds = Array.Empty<string>(), categoryIds = Array.Empty<Guid>()
+            id = (Guid?)null,
+            code = dupTeamCode,
+            nameEn = "T2",
+            nameAr = "ف2",
+            descriptionEn = (string?)null,
+            descriptionAr = (string?)null,
+            isActive = true,
+            workingHoursJson = (string?)null,
+            escalationTargetTeamId = (Guid?)null,
+            memberUserIds = Array.Empty<string>(),
+            categoryIds = Array.Empty<Guid>()
         })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await adminClient.PostAsJsonAsync("/api/platform/support/canned-responses", new
         {
-            id = (Guid?)Guid.NewGuid(), isShared = false, categoryId = (Guid?)null,
-            titleEn = "X", titleAr = "س", bodyEn = "B", bodyAr = "ب", isActive = true
+            id = (Guid?)Guid.NewGuid(),
+            isShared = false,
+            categoryId = (Guid?)null,
+            titleEn = "X",
+            titleAr = "س",
+            bodyEn = "B",
+            bodyAr = "ب",
+            isActive = true
         })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await adminClient.PostAsJsonAsync($"/api/platform/support/tickets/{taTicket.Id}/temp-access", new
         {
-            tenantId, requestedScopes = "Branches.Read", reason = "Too long", durationMinutes = 999999
+            tenantId,
+            requestedScopes = "Branches.Read",
+            reason = "Too long",
+            durationMinutes = 999999
         })).StatusCode);
 
         // 6. SignalR Hub negative branches (unauthorized ticket subscribe & SendTyping false)
@@ -1292,10 +1346,17 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
 
         var teamRes = await adminClient.PostAsJsonAsync("/api/platform/support/teams", new
         {
-            id = (Guid?)null, code = $"QF_{Guid.NewGuid():N}"[..10], nameEn = "QF Team", nameAr = "فريق",
-            descriptionEn = (string?)null, descriptionAr = (string?)null, isActive = true,
-            workingHoursJson = (string?)null, escalationTargetTeamId = (Guid?)null,
-            memberUserIds = new[] { adminUserId }, categoryIds = new[] { catId }
+            id = (Guid?)null,
+            code = $"QF_{Guid.NewGuid():N}"[..10],
+            nameEn = "QF Team",
+            nameAr = "فريق",
+            descriptionEn = (string?)null,
+            descriptionAr = (string?)null,
+            isActive = true,
+            workingHoursJson = (string?)null,
+            escalationTargetTeamId = (Guid?)null,
+            memberUserIds = new[] { adminUserId },
+            categoryIds = new[] { catId }
         });
         var teamId = (await teamRes.Content.ReadFromJsonAsync<ApiResponse<Guid>>(JsonOptions))!.Data;
 
@@ -1403,7 +1464,10 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         });
         await adminClient.PostAsJsonAsync($"/api/platform/support/tickets/{tk.Id}/temp-access", new
         {
-            tenantId, requestedScopes = "Branches.Read", reason = "Detail check", durationMinutes = 30
+            tenantId,
+            requestedScopes = "Branches.Read",
+            reason = "Detail check",
+            durationMinutes = 30
         });
         await adminClient.PatchAsJsonAsync($"/api/platform/support/tickets/{tk.Id}/status", new { status = TicketStatus.Resolved, reason = "Done" });
         await customer.Client.PostAsJsonAsync($"/api/support/customer/tickets/{tk.Id}/csat", new { rating = 5, comment = "Great" });
@@ -1537,37 +1601,77 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         // 1. AdminCommands error & edge branches
         Assert.Equal(HttpStatusCode.BadRequest, (await adminClient.PostAsJsonAsync("/api/platform/support/categories", new
         {
-            id = (Guid?)null, code = "", nameEn = "", nameAr = "", descriptionEn = (string?)null, descriptionAr = (string?)null,
-            displayOrder = 1, allowMobileApp = true, allowBusinessDashboard = true, allowPlatformAdmin = true, isActive = true
+            id = (Guid?)null,
+            code = "",
+            nameEn = "",
+            nameAr = "",
+            descriptionEn = (string?)null,
+            descriptionAr = (string?)null,
+            displayOrder = 1,
+            allowMobileApp = true,
+            allowBusinessDashboard = true,
+            allowPlatformAdmin = true,
+            isActive = true
         })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await adminClient.PostAsJsonAsync("/api/platform/support/categories", new
         {
-            id = (Guid?)Guid.NewGuid(), code = "NF1", nameEn = "NF", nameAr = "غ", descriptionEn = (string?)null, descriptionAr = (string?)null,
-            displayOrder = 1, allowMobileApp = true, allowBusinessDashboard = true, allowPlatformAdmin = true, isActive = true
+            id = (Guid?)Guid.NewGuid(),
+            code = "NF1",
+            nameEn = "NF",
+            nameAr = "غ",
+            descriptionEn = (string?)null,
+            descriptionAr = (string?)null,
+            displayOrder = 1,
+            allowMobileApp = true,
+            allowBusinessDashboard = true,
+            allowPlatformAdmin = true,
+            isActive = true
         })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await adminClient.PostAsJsonAsync("/api/platform/support/teams", new
         {
-            id = (Guid?)Guid.NewGuid(), code = "NFTM", nameEn = "NF", nameAr = "غ", descriptionEn = (string?)null, descriptionAr = (string?)null,
-            isActive = true, workingHoursJson = (string?)null, escalationTargetTeamId = (Guid?)null,
-            memberUserIds = Array.Empty<string>(), categoryIds = Array.Empty<Guid>()
+            id = (Guid?)Guid.NewGuid(),
+            code = "NFTM",
+            nameEn = "NF",
+            nameAr = "غ",
+            descriptionEn = (string?)null,
+            descriptionAr = (string?)null,
+            isActive = true,
+            workingHoursJson = (string?)null,
+            escalationTargetTeamId = (Guid?)null,
+            memberUserIds = Array.Empty<string>(),
+            categoryIds = Array.Empty<Guid>()
         })).StatusCode);
 
         // Save private canned response + update existing saved view
         var privCanned = await adminClient.PostAsJsonAsync("/api/platform/support/canned-responses", new
         {
-            id = (Guid?)null, isShared = false, categoryId = (Guid?)null,
-            titleEn = "Private", titleAr = "خاص", bodyEn = "PB", bodyAr = "نص", isActive = true
+            id = (Guid?)null,
+            isShared = false,
+            categoryId = (Guid?)null,
+            titleEn = "Private",
+            titleAr = "خاص",
+            bodyEn = "PB",
+            bodyAr = "نص",
+            isActive = true
         });
         Assert.Equal(HttpStatusCode.OK, privCanned.StatusCode);
 
         var sv1Res = await adminClient.PostAsJsonAsync("/api/platform/support/saved-views", new
         {
-            id = (Guid?)null, name = "SV1", filtersJson = "{}", preferredView = SupportPreferredView.Inbox, isDefault = true
+            id = (Guid?)null,
+            name = "SV1",
+            filtersJson = "{}",
+            preferredView = SupportPreferredView.Inbox,
+            isDefault = true
         });
         var sv1 = (await sv1Res.Content.ReadFromJsonAsync<ApiResponse<SupportSavedViewDto>>(JsonOptions))!.Data!;
         Assert.Equal(HttpStatusCode.OK, (await adminClient.PostAsJsonAsync("/api/platform/support/saved-views", new
         {
-            id = (Guid?)sv1.Id, name = "SV1 Updated", filtersJson = "{}", preferredView = SupportPreferredView.Table, isDefault = false
+            id = (Guid?)sv1.Id,
+            name = "SV1 Updated",
+            filtersJson = "{}",
+            preferredView = SupportPreferredView.Table,
+            isDefault = false
         })).StatusCode);
 
         // 2. ViewUnassigned-only staff + Redacted message projection
@@ -1590,7 +1694,8 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         var t = (await tRes.Content.ReadFromJsonAsync<ApiResponse<SupportTicketDetailDto>>(JsonOptions))!.Data!;
         var msg = (await (await adminClient.PostAsJsonAsync($"/api/platform/support/tickets/{t.Id}/messages", new
         {
-            messageType = TicketMessageType.PublicReply, body = "To be redacted"
+            messageType = TicketMessageType.PublicReply,
+            body = "To be redacted"
         })).Content.ReadFromJsonAsync<ApiResponse<SupportMessageDto>>(JsonOptions))!.Data!;
         await adminClient.PostAsJsonAsync($"/api/platform/support/tickets/{t.Id}/messages/{msg.Id}/redact", new { reason = "PII" });
         Assert.Equal(HttpStatusCode.OK, (await adminClient.GetAsync($"/api/platform/support/tickets/{t.Id}/messages")).StatusCode);
@@ -1649,9 +1754,14 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         // Create on behalf with nonexistent owner -> NotFound/BadRequest
         var badOwnerRes = await adminClient.PostAsJsonAsync("/api/platform/support/tickets", new
         {
-            subject = "Missing owner", description = "B", categoryId = catId,
-            priority = TicketPriority.Low, source = TicketSource.PlatformAdmin,
-            ownerUserId = "missing-owner-id", tenantId = (Guid?)null, branchId = (Guid?)null
+            subject = "Missing owner",
+            description = "B",
+            categoryId = catId,
+            priority = TicketPriority.Low,
+            source = TicketSource.PlatformAdmin,
+            ownerUserId = "missing-owner-id",
+            tenantId = (Guid?)null,
+            branchId = (Guid?)null
         });
         Assert.True(badOwnerRes.StatusCode == HttpStatusCode.NotFound || badOwnerRes.StatusCode == HttpStatusCode.BadRequest);
 
@@ -1684,41 +1794,69 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         // 1. CreateOnBehalf validation branches: missing owner, overrideAbuseLimits without reason, overrideAbuseLimits with reason
         Assert.Equal(HttpStatusCode.BadRequest, (await adminClient.PostAsJsonAsync("/api/platform/support/tickets", new
         {
-            subject = "No owner", description = "B", categoryId = catId,
-            priority = TicketPriority.Medium, source = TicketSource.PlatformAdmin, ownerUserId = ""
+            subject = "No owner",
+            description = "B",
+            categoryId = catId,
+            priority = TicketPriority.Medium,
+            source = TicketSource.PlatformAdmin,
+            ownerUserId = ""
         })).StatusCode);
 
         Assert.Equal(HttpStatusCode.BadRequest, (await adminClient.PostAsJsonAsync("/api/platform/support/tickets", new
         {
-            subject = "Override no reason", description = "B", categoryId = catId,
-            priority = TicketPriority.Medium, source = TicketSource.PlatformAdmin, ownerUserId = customer.UserId,
-            overrideAbuseLimits = true, overrideReason = ""
+            subject = "Override no reason",
+            description = "B",
+            categoryId = catId,
+            priority = TicketPriority.Medium,
+            source = TicketSource.PlatformAdmin,
+            ownerUserId = customer.UserId,
+            overrideAbuseLimits = true,
+            overrideReason = ""
         })).StatusCode);
 
         Assert.Equal(HttpStatusCode.OK, (await adminClient.PostAsJsonAsync("/api/platform/support/tickets", new
         {
-            subject = "Override with reason", description = "B", categoryId = catId,
-            priority = TicketPriority.Medium, source = TicketSource.PlatformAdmin, ownerUserId = customer.UserId,
-            overrideAbuseLimits = true, overrideReason = "VIP escalation"
+            subject = "Override with reason",
+            description = "B",
+            categoryId = catId,
+            priority = TicketPriority.Medium,
+            source = TicketSource.PlatformAdmin,
+            ownerUserId = customer.UserId,
+            overrideAbuseLimits = true,
+            overrideReason = "VIP escalation"
         })).StatusCode);
 
         // 2. Category disallowed for MobileApp -> BadRequest
         var platOnlyCatRes = await adminClient.PostAsJsonAsync("/api/platform/support/categories", new
         {
-            id = (Guid?)null, code = $"PO_{Guid.NewGuid():N}"[..10], nameEn = "Platform Only", nameAr = "منصة فقط",
-            descriptionEn = (string?)null, descriptionAr = (string?)null, displayOrder = 99,
-            allowMobileApp = false, allowBusinessDashboard = false, allowPlatformAdmin = true, isActive = true
+            id = (Guid?)null,
+            code = $"PO_{Guid.NewGuid():N}"[..10],
+            nameEn = "Platform Only",
+            nameAr = "منصة فقط",
+            descriptionEn = (string?)null,
+            descriptionAr = (string?)null,
+            displayOrder = 99,
+            allowMobileApp = false,
+            allowBusinessDashboard = false,
+            allowPlatformAdmin = true,
+            isActive = true
         });
         var platOnlyCat = (await platOnlyCatRes.Content.ReadFromJsonAsync<ApiResponse<SupportCategoryDto>>(JsonOptions))!.Data!;
         Assert.Equal(HttpStatusCode.BadRequest, (await customer.Client.PostAsJsonAsync("/api/support/customer/tickets", new
         {
-            subject = "Wrong source cat", description = "B", categoryId = platOnlyCat.Id
+            subject = "Wrong source cat",
+            description = "B",
+            categoryId = platOnlyCat.Id
         })).StatusCode);
 
         // 3. CreateBusinessTicket with empty TenantId -> Forbidden/BadRequest
         Assert.Equal(HttpStatusCode.Forbidden, (await customer.Client.PostAsJsonAsync("/api/support/business/tickets", new
         {
-            tenantId = Guid.Empty, branchId = (Guid?)null, subject = "No tenant", description = "B", categoryId = catId
+            tenantId = Guid.Empty,
+            branchId = (Guid?)null,
+            subject = "No tenant",
+            description = "B",
+            categoryId = catId
         })).StatusCode);
 
         // 4. Customer reply when WaitingForCustomer -> returns to Open/InProgress
@@ -1731,13 +1869,32 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         var curSet = (await adminClient.GetFromJsonAsync<ApiResponse<SupportSettingsDto>>("/api/platform/support/settings", JsonOptions))!.Data!;
         await adminClient.PutAsJsonAsync("/api/platform/support/settings", new
         {
-            curSet.AutoCloseResolvedHours, curSet.ArchiveAfterClosedDays, curSet.AttachmentRetentionDays,
-            AutoAssignmentEnabled = true, curSet.TimezoneId, curSet.WorkingHoursJson, curSet.HolidaysJson,
-            curSet.SlaTargetsJson, curSet.SlaWarningThresholdPercent, curSet.AutoEscalationEnabled,
-            curSet.MaxImageMb, curSet.MaxDocumentMb, curSet.MaxVideoMb, curSet.MaxAudioMb, curSet.MaxAttachmentsPerMessage,
-            curSet.MaxNewTicketsPerDay, curSet.MaxSimultaneousActiveTickets, curSet.MaxMessagesPerMinute, curSet.MaxMessageLength, curSet.MaxSubjectLength,
-            curSet.CsatEnabled, curSet.CsatWindowDays, curSet.MaxTempAccessHours,
-            curSet.InAppNotificationsEnabled, curSet.EmailNotificationsEnabled, curSet.SuppressEmailWhenViewing
+            curSet.AutoCloseResolvedHours,
+            curSet.ArchiveAfterClosedDays,
+            curSet.AttachmentRetentionDays,
+            AutoAssignmentEnabled = true,
+            curSet.TimezoneId,
+            curSet.WorkingHoursJson,
+            curSet.HolidaysJson,
+            curSet.SlaTargetsJson,
+            curSet.SlaWarningThresholdPercent,
+            curSet.AutoEscalationEnabled,
+            curSet.MaxImageMb,
+            curSet.MaxDocumentMb,
+            curSet.MaxVideoMb,
+            curSet.MaxAudioMb,
+            curSet.MaxAttachmentsPerMessage,
+            curSet.MaxNewTicketsPerDay,
+            curSet.MaxSimultaneousActiveTickets,
+            curSet.MaxMessagesPerMinute,
+            curSet.MaxMessageLength,
+            curSet.MaxSubjectLength,
+            curSet.CsatEnabled,
+            curSet.CsatWindowDays,
+            curSet.MaxTempAccessHours,
+            curSet.InAppNotificationsEnabled,
+            curSet.EmailNotificationsEnabled,
+            curSet.SuppressEmailWhenViewing
         });
         var autoRes = await customer.Client.PostAsJsonAsync("/api/support/customer/tickets", new { subject = "AutoAssign Create", description = "B", categoryId = catId });
         Assert.Equal(HttpStatusCode.OK, autoRes.StatusCode);
@@ -1764,7 +1921,14 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         // 1. AdminCommands: 403 on non-admin, 404 on missing temp-access, SavedView replacing default
         Assert.Equal(HttpStatusCode.Forbidden, (await customer.Client.PostAsJsonAsync("/api/platform/support/canned-responses", new
         {
-            id = (Guid?)null, isShared = false, categoryId = (Guid?)null, titleEn = "X", titleAr = "س", bodyEn = "B", bodyAr = "ب", isActive = true
+            id = (Guid?)null,
+            isShared = false,
+            categoryId = (Guid?)null,
+            titleEn = "X",
+            titleAr = "س",
+            bodyEn = "B",
+            bodyAr = "ب",
+            isActive = true
         })).StatusCode);
         var delCannedCust = await customer.Client.DeleteAsync($"/api/platform/support/canned-responses/{Guid.NewGuid()}");
         Assert.True(delCannedCust.StatusCode == HttpStatusCode.Forbidden || delCannedCust.StatusCode == HttpStatusCode.NotFound);
@@ -1818,32 +1982,70 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         var curSet = (await adminClient.GetFromJsonAsync<ApiResponse<SupportSettingsDto>>("/api/platform/support/settings", JsonOptions))!.Data!;
         await adminClient.PutAsJsonAsync("/api/platform/support/settings", new
         {
-            curSet.AutoCloseResolvedHours, curSet.ArchiveAfterClosedDays, curSet.AttachmentRetentionDays,
-            curSet.AutoAssignmentEnabled, curSet.TimezoneId, curSet.WorkingHoursJson, curSet.HolidaysJson,
-            curSet.SlaTargetsJson, curSet.SlaWarningThresholdPercent, curSet.AutoEscalationEnabled,
-            curSet.MaxImageMb, curSet.MaxDocumentMb, curSet.MaxVideoMb, curSet.MaxAudioMb, curSet.MaxAttachmentsPerMessage,
-            curSet.MaxNewTicketsPerDay, curSet.MaxSimultaneousActiveTickets, curSet.MaxMessagesPerMinute,
-            MaxMessageLength = 100, MaxSubjectLength = 200,
-            CsatEnabled = false, curSet.CsatWindowDays, curSet.MaxTempAccessHours,
-            curSet.InAppNotificationsEnabled, curSet.EmailNotificationsEnabled, curSet.SuppressEmailWhenViewing
+            curSet.AutoCloseResolvedHours,
+            curSet.ArchiveAfterClosedDays,
+            curSet.AttachmentRetentionDays,
+            curSet.AutoAssignmentEnabled,
+            curSet.TimezoneId,
+            curSet.WorkingHoursJson,
+            curSet.HolidaysJson,
+            curSet.SlaTargetsJson,
+            curSet.SlaWarningThresholdPercent,
+            curSet.AutoEscalationEnabled,
+            curSet.MaxImageMb,
+            curSet.MaxDocumentMb,
+            curSet.MaxVideoMb,
+            curSet.MaxAudioMb,
+            curSet.MaxAttachmentsPerMessage,
+            curSet.MaxNewTicketsPerDay,
+            curSet.MaxSimultaneousActiveTickets,
+            curSet.MaxMessagesPerMinute,
+            MaxMessageLength = 100,
+            MaxSubjectLength = 200,
+            CsatEnabled = false,
+            curSet.CsatWindowDays,
+            curSet.MaxTempAccessHours,
+            curSet.InAppNotificationsEnabled,
+            curSet.EmailNotificationsEnabled,
+            curSet.SuppressEmailWhenViewing
         });
         Assert.Equal(HttpStatusCode.BadRequest, (await customer.Client.PostAsJsonAsync("/api/support/customer/tickets", new
         {
-            subject = "Desc too long", description = new string('Z', 150), categoryId = catId
+            subject = "Desc too long",
+            description = new string('Z', 150),
+            categoryId = catId
         })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await customer.Client.PostAsJsonAsync($"/api/support/customer/tickets/{tk.Id}/csat", new { rating = 5 })).StatusCode);
 
         // Restore settings
         await adminClient.PutAsJsonAsync("/api/platform/support/settings", new
         {
-            curSet.AutoCloseResolvedHours, curSet.ArchiveAfterClosedDays, curSet.AttachmentRetentionDays,
-            curSet.AutoAssignmentEnabled, curSet.TimezoneId, curSet.WorkingHoursJson, curSet.HolidaysJson,
-            curSet.SlaTargetsJson, curSet.SlaWarningThresholdPercent, curSet.AutoEscalationEnabled,
-            curSet.MaxImageMb, curSet.MaxDocumentMb, curSet.MaxVideoMb, curSet.MaxAudioMb, curSet.MaxAttachmentsPerMessage,
-            curSet.MaxNewTicketsPerDay, curSet.MaxSimultaneousActiveTickets, curSet.MaxMessagesPerMinute,
-            MaxMessageLength = 4000, MaxSubjectLength = 200,
-            CsatEnabled = true, curSet.CsatWindowDays, curSet.MaxTempAccessHours,
-            curSet.InAppNotificationsEnabled, curSet.EmailNotificationsEnabled, curSet.SuppressEmailWhenViewing
+            curSet.AutoCloseResolvedHours,
+            curSet.ArchiveAfterClosedDays,
+            curSet.AttachmentRetentionDays,
+            curSet.AutoAssignmentEnabled,
+            curSet.TimezoneId,
+            curSet.WorkingHoursJson,
+            curSet.HolidaysJson,
+            curSet.SlaTargetsJson,
+            curSet.SlaWarningThresholdPercent,
+            curSet.AutoEscalationEnabled,
+            curSet.MaxImageMb,
+            curSet.MaxDocumentMb,
+            curSet.MaxVideoMb,
+            curSet.MaxAudioMb,
+            curSet.MaxAttachmentsPerMessage,
+            curSet.MaxNewTicketsPerDay,
+            curSet.MaxSimultaneousActiveTickets,
+            curSet.MaxMessagesPerMinute,
+            MaxMessageLength = 4000,
+            MaxSubjectLength = 200,
+            CsatEnabled = true,
+            curSet.CsatWindowDays,
+            curSet.MaxTempAccessHours,
+            curSet.InAppNotificationsEnabled,
+            curSet.EmailNotificationsEnabled,
+            curSet.SuppressEmailWhenViewing
         });
 
         // 6. Controller & NotificationService & SupportTicket domain remaining branches
@@ -1876,9 +2078,14 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         var anyTeamId = tList!.Data!.FirstOrDefault()?.Id;
         Assert.Equal(HttpStatusCode.OK, (await adminClient.PostAsJsonAsync("/api/platform/support/tickets", new
         {
-            subject = "Explicit Assign", description = "B", categoryId = catId,
-            priority = TicketPriority.Urgent, source = TicketSource.PlatformAdmin,
-            ownerUserId = customer.UserId, assignedAgentId = adminUserId, assignedTeamId = anyTeamId
+            subject = "Explicit Assign",
+            description = "B",
+            categoryId = catId,
+            priority = TicketPriority.Urgent,
+            source = TicketSource.PlatformAdmin,
+            ownerUserId = customer.UserId,
+            assignedAgentId = adminUserId,
+            assignedTeamId = anyTeamId
         })).StatusCode);
 
         dt.MarkSlaWarningSent(DateTime.UtcNow);
@@ -1941,7 +2148,11 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         }
         var btRes = await customer.Client.PostAsJsonAsync("/api/support/business/tickets", new
         {
-            tenantId, branchId, subject = "With Real Branch", description = "Body", categoryId = catId
+            tenantId,
+            branchId,
+            subject = "With Real Branch",
+            description = "Body",
+            categoryId = catId
         });
         Assert.Equal(HttpStatusCode.OK, btRes.StatusCode);
         var bt = (await btRes.Content.ReadFromJsonAsync<ApiResponse<SupportTicketDetailDto>>(JsonOptions))!.Data!;
@@ -1958,15 +2169,24 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
 
         var tRes = await adminClient.PostAsJsonAsync("/api/platform/support/teams", new
         {
-            id = (Guid?)null, code = $"P46_{Guid.NewGuid():N}"[..10], nameEn = "P46", nameAr = "ف46",
-            descriptionEn = (string?)null, descriptionAr = (string?)null, isActive = true,
-            workingHoursJson = (string?)null, escalationTargetTeamId = (Guid?)null,
-            memberUserIds = new[] { adminUserId }, categoryIds = new[] { catId }
+            id = (Guid?)null,
+            code = $"P46_{Guid.NewGuid():N}"[..10],
+            nameEn = "P46",
+            nameAr = "ف46",
+            descriptionEn = (string?)null,
+            descriptionAr = (string?)null,
+            isActive = true,
+            workingHoursJson = (string?)null,
+            escalationTargetTeamId = (Guid?)null,
+            memberUserIds = new[] { adminUserId },
+            categoryIds = new[] { catId }
         });
         var tId = (await tRes.Content.ReadFromJsonAsync<ApiResponse<Guid>>(JsonOptions))!.Data;
         Assert.Equal(HttpStatusCode.OK, (await adminClient.PostAsJsonAsync($"/api/platform/support/tickets/{bt.Id}/escalate", new
         {
-            targetTeamId = tId, targetAgentId = adminUserId, reason = "Direct escalate to agent"
+            targetTeamId = tId,
+            targetAgentId = adminUserId,
+            reason = "Direct escalate to agent"
         })).StatusCode);
 
         // 3. Notifications unreadOnly=true
@@ -2126,19 +2346,40 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         // Non-admin 403 on SaveCategory, SaveTeam, UpdateAgent, UpdateSettings, SaveView, DeleteView
         Assert.Equal(HttpStatusCode.Forbidden, (await customer.Client.PostAsJsonAsync("/api/platform/support/categories", new
         {
-            id = (Guid?)null, code = "X", nameEn = "X", nameAr = "س", descriptionEn = (string?)null, descriptionAr = (string?)null,
-            displayOrder = 1, allowMobileApp = true, allowBusinessDashboard = true, allowPlatformAdmin = true, isActive = true
+            id = (Guid?)null,
+            code = "X",
+            nameEn = "X",
+            nameAr = "س",
+            descriptionEn = (string?)null,
+            descriptionAr = (string?)null,
+            displayOrder = 1,
+            allowMobileApp = true,
+            allowBusinessDashboard = true,
+            allowPlatformAdmin = true,
+            isActive = true
         })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await customer.Client.DeleteAsync($"/api/platform/support/categories/{catId}")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await customer.Client.PostAsJsonAsync("/api/platform/support/teams", new
         {
-            id = (Guid?)null, code = "XT", nameEn = "X", nameAr = "س", descriptionEn = (string?)null, descriptionAr = (string?)null,
-            isActive = true, workingHoursJson = (string?)null, escalationTargetTeamId = (Guid?)null,
-            memberUserIds = Array.Empty<string>(), categoryIds = Array.Empty<Guid>()
+            id = (Guid?)null,
+            code = "XT",
+            nameEn = "X",
+            nameAr = "س",
+            descriptionEn = (string?)null,
+            descriptionAr = (string?)null,
+            isActive = true,
+            workingHoursJson = (string?)null,
+            escalationTargetTeamId = (Guid?)null,
+            memberUserIds = Array.Empty<string>(),
+            categoryIds = Array.Empty<Guid>()
         })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await customer.Client.PutAsJsonAsync($"/api/platform/support/agents/{adminUserId}", new
         {
-            isEligible = true, maxActiveTickets = 5, workingHoursJson = (string?)null, teamIds = Array.Empty<Guid>(), categoryIds = Array.Empty<Guid>()
+            isEligible = true,
+            maxActiveTickets = 5,
+            workingHoursJson = (string?)null,
+            teamIds = Array.Empty<Guid>(),
+            categoryIds = Array.Empty<Guid>()
         })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await customer.Client.PutAsJsonAsync("/api/platform/support/presence", new { status = SupportPresenceStatus.Available })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await customer.Client.PutAsJsonAsync("/api/platform/support/preferences", new { preferredView = SupportPreferredView.Inbox, detailsPanelCollapsed = false })).StatusCode);
@@ -2180,13 +2421,32 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         var curSet = (await adminClient.GetFromJsonAsync<ApiResponse<SupportSettingsDto>>("/api/platform/support/settings", JsonOptions))!.Data!;
         Assert.Equal(HttpStatusCode.Forbidden, (await customer.Client.PutAsJsonAsync("/api/platform/support/settings", new
         {
-            curSet.AutoCloseResolvedHours, curSet.ArchiveAfterClosedDays, curSet.AttachmentRetentionDays,
-            curSet.AutoAssignmentEnabled, curSet.TimezoneId, curSet.WorkingHoursJson, curSet.HolidaysJson,
-            curSet.SlaTargetsJson, curSet.SlaWarningThresholdPercent, curSet.AutoEscalationEnabled,
-            curSet.MaxImageMb, curSet.MaxDocumentMb, curSet.MaxVideoMb, curSet.MaxAudioMb, curSet.MaxAttachmentsPerMessage,
-            curSet.MaxNewTicketsPerDay, curSet.MaxSimultaneousActiveTickets, curSet.MaxMessagesPerMinute, curSet.MaxMessageLength, curSet.MaxSubjectLength,
-            curSet.CsatEnabled, curSet.CsatWindowDays, curSet.MaxTempAccessHours,
-            curSet.InAppNotificationsEnabled, curSet.EmailNotificationsEnabled, curSet.SuppressEmailWhenViewing
+            curSet.AutoCloseResolvedHours,
+            curSet.ArchiveAfterClosedDays,
+            curSet.AttachmentRetentionDays,
+            curSet.AutoAssignmentEnabled,
+            curSet.TimezoneId,
+            curSet.WorkingHoursJson,
+            curSet.HolidaysJson,
+            curSet.SlaTargetsJson,
+            curSet.SlaWarningThresholdPercent,
+            curSet.AutoEscalationEnabled,
+            curSet.MaxImageMb,
+            curSet.MaxDocumentMb,
+            curSet.MaxVideoMb,
+            curSet.MaxAudioMb,
+            curSet.MaxAttachmentsPerMessage,
+            curSet.MaxNewTicketsPerDay,
+            curSet.MaxSimultaneousActiveTickets,
+            curSet.MaxMessagesPerMinute,
+            curSet.MaxMessageLength,
+            curSet.MaxSubjectLength,
+            curSet.CsatEnabled,
+            curSet.CsatWindowDays,
+            curSet.MaxTempAccessHours,
+            curSet.InAppNotificationsEnabled,
+            curSet.EmailNotificationsEnabled,
+            curSet.SuppressEmailWhenViewing
         })).StatusCode);
 
         using (var scope = _factory.Services.CreateScope())
@@ -2232,10 +2492,17 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
 
         var team1Res = await adminClient.PostAsJsonAsync("/api/platform/support/teams", new
         {
-            id = (Guid?)null, code = $"F27A_{Guid.NewGuid():N}"[..10], nameEn = "F27A", nameAr = "ف27",
-            descriptionEn = "desc", descriptionAr = "وصف", isActive = true,
+            id = (Guid?)null,
+            code = $"F27A_{Guid.NewGuid():N}"[..10],
+            nameEn = "F27A",
+            nameAr = "ف27",
+            descriptionEn = "desc",
+            descriptionAr = "وصف",
+            isActive = true,
             workingHoursJson = """{"sunday":{"enabled":true,"start":"00:00","end":"23:59"}}""",
-            escalationTargetTeamId = (Guid?)null, memberUserIds = new[] { adminUserId }, categoryIds = new[] { catId }
+            escalationTargetTeamId = (Guid?)null,
+            memberUserIds = new[] { adminUserId },
+            categoryIds = new[] { catId }
         });
         var team1Id = (await team1Res.Content.ReadFromJsonAsync<ApiResponse<Guid>>(JsonOptions))!.Data;
 
@@ -2281,11 +2548,17 @@ public class SupportComprehensiveCoverageTests : IClassFixture<TaboorApiFactory>
         // TempAccess: Request with 0 duration -> 400; Admin cannot approve their own request -> 403
         Assert.Equal(HttpStatusCode.BadRequest, (await adminClient.PostAsJsonAsync($"/api/platform/support/tickets/{tk.Id}/temp-access", new
         {
-            tenantId, requestedScopes = "Branches.Read", reason = "0 min", durationMinutes = 0
+            tenantId,
+            requestedScopes = "Branches.Read",
+            reason = "0 min",
+            durationMinutes = 0
         })).StatusCode);
         var taRes = await adminClient.PostAsJsonAsync($"/api/platform/support/tickets/{tk.Id}/temp-access", new
         {
-            tenantId, requestedScopes = "Branches.Read", reason = "Self test", durationMinutes = 30
+            tenantId,
+            requestedScopes = "Branches.Read",
+            reason = "Self test",
+            durationMinutes = 30
         });
         var ta = (await taRes.Content.ReadFromJsonAsync<ApiResponse<SupportTempAccessDto>>(JsonOptions))!.Data!;
         Assert.Equal(HttpStatusCode.Forbidden, (await adminClient.PostAsJsonAsync($"/api/support/temp-access/{ta.Id}/decide", new { approve = true })).StatusCode);

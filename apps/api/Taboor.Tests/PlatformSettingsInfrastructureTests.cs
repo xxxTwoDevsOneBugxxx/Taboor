@@ -11,7 +11,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Taboor.Tests.TestInfrastructure;
 using Taboor_Application.Common;
-using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Security;
 using Taboor_Application.Features.History.Registry;
 using Taboor_Application.Features.Settings.DTOs;

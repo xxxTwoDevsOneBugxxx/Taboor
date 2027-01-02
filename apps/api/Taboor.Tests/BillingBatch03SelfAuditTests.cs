@@ -1,14 +1,11 @@
 using System.Net;
-using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces.Billing;
 using Taboor_Application.Features.Billing.Invoices.Commands.CreateDraftInvoice;
 using Taboor_Application.Features.Billing.Invoices.Commands.IssueInvoice;
-using Taboor_Application.Features.Billing.Invoices.DTOs;
 using Taboor_Application.Features.Billing.ManualBilling.Commands.CreateOnlinePaymentLink;
 using Taboor_Application.Features.Billing.Payments.Commands.InitiateBillingPayment;
 using Taboor_Application.Features.Billing.Payments.Commands.VerifyBillingPayment;
@@ -20,10 +17,11 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class BillingBatch03SelfAuditIntegrationTests : IAsyncLifetime
 {
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(4);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();
@@ -342,12 +340,12 @@ public class BillingBatch03SelfAuditIntegrationTests : IAsyncLifetime
         }
 
         // Simulate webhook confirming the payment DURING provider.CreateCheckoutAsync before timeout returns
-        mockProvider.OnCreateCheckout = async (req, _) =>
+        mockProvider.OnCreateCheckout = async (req, ct) =>
         {
             using var hookScope = customFactory.Services.CreateScope();
             var processor = hookScope.ServiceProvider.GetRequiredService<IPaymentConfirmationProcessor>();
             await processor.ConfirmPaymentAsync(new PaymentConfirmationRequest(
-                req.PaymentId, "TX-FAST-WEBHOOK", "ORD-FAST-1", req.Amount, req.Currency, DateTime.UtcNow, Source: "FastWebhook"));
+                req.PaymentId, "TX-FAST-WEBHOOK", "ORD-FAST-1", req.Amount, req.Currency, DateTime.UtcNow, Source: "FastWebhook"), ct);
 
             return new GatewayCheckoutResult(false, "ORD-FAST-1", null, null, "TIMEOUT", "Timed out after webhook.", IsOutcomeUnknown: true);
         };

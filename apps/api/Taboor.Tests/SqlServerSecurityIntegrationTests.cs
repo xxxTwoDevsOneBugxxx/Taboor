@@ -9,9 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Taboor_Application.Common;
 using Taboor_Application.Features.Settings.Authentication;
-using Taboor_Application.Features.Settings.DTOs;
 using Taboor_Application.Features.Settings.General;
 using Taboor_Application.Features.Settings.Localization;
 using Taboor_Application.Features.Settings.Registry;
@@ -22,7 +20,8 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class SqlServerSecurityIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -41,7 +40,7 @@ public class SqlServerSecurityIntegrationTests : IAsyncLifetime
         }
     }
 
-    private readonly SqlServerLocalDbFactory _baseFactory = new();
+    private readonly SqlServerLocalDbFactory _baseFactory = new(4);
     private readonly CapturingEmailSender _emailCapture = new();
     private WebApplicationFactory<Program> _factory = null!;
 

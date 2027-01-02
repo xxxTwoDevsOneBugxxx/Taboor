@@ -41,7 +41,7 @@ public class ScheduledPlanChange
     {
         if (tenantId == Guid.Empty) throw new ArgumentException("TenantId is required.", nameof(tenantId));
         if (tenantSubscriptionId == Guid.Empty) throw new ArgumentException("TenantSubscriptionId is required.", nameof(tenantSubscriptionId));
-        if (targetPlanId <= 0) throw new ArgumentOutOfRangeException(nameof(targetPlanId));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(targetPlanId);
 
         return new ScheduledPlanChange
         {

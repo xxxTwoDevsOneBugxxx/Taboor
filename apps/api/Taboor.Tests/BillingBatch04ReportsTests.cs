@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Taboor_Application.Features.Billing.Invoices.Commands.CreateDraftInvoice;
 using Taboor_Application.Features.Billing.Invoices.Commands.IssueInvoice;
-using Taboor_Application.Features.Billing.Invoices.DTOs;
 using Taboor_Application.Features.Billing.Reports.Queries.GetBillingCollectionsReport;
 using Taboor_Application.Features.Billing.Reports.Queries.GetBillingOverview;
 using Taboor_Domain.Entities;
@@ -12,10 +11,11 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard1")]
+[Trait("RequiresSqlServer", "true")]
 public class BillingBatch04ReportsTests : IAsyncLifetime
 {
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(1);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();

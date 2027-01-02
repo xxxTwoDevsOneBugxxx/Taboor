@@ -11,10 +11,10 @@ using Taboor_Application.Features.Settings.Authentication;
 using Taboor_Application.Features.Settings.Email;
 using Taboor_Application.Features.Settings.Localization;
 using Taboor_Application.Features.Settings.Services;
-using Taboor_Application.Resources;
 using Taboor_Application.Features.Users.Common;
 using Taboor_Application.Features.Users.DTOs;
 using Taboor_Application.Features.Users.Queries.GetPlatformUserById;
+using Taboor_Application.Resources;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 

@@ -28,7 +28,7 @@ public class ForgotPasswordCommandHandler(
     IEmailTemplateService emailTemplateService,
     IPlatformSettingsService? platformSettingsService = null,
     IStringLocalizer<SettingsResources>? settingsLocalizer = null,
-    IEmailManagementService? emailManagementService = null) 
+    IEmailManagementService? emailManagementService = null)
     : IRequestHandler<ForgotPasswordCommand>
 {
     public async Task Handle(ForgotPasswordCommand request, CancellationToken cancellationToken)

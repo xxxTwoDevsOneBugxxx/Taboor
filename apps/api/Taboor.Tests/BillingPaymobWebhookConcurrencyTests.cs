@@ -1,5 +1,5 @@
-using System.Net;
 using System.Data.Common;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -12,7 +12,6 @@ using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces.Billing;
 using Taboor_Application.Features.Billing.Invoices.Commands.CreateDraftInvoice;
 using Taboor_Application.Features.Billing.Invoices.Commands.IssueInvoice;
-using Taboor_Application.Features.Billing.Invoices.DTOs;
 using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Billing;
 using Taboor_Infrastructure.DB;
@@ -22,12 +21,13 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard3")]
+[Trait("RequiresSqlServer", "true")]
 public sealed class BillingPaymobWebhookConcurrencyTests : IAsyncLifetime
 {
     private const string HmacSecret = "webhook_retry_test_hmac";
     private const string EventId = "tx:700002:TRANSACTION:1:0";
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(3);
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();
 

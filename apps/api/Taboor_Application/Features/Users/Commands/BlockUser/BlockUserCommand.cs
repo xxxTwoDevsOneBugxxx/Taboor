@@ -1,5 +1,5 @@
-using FluentValidation;
 using System.Data;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Taboor_Application.Common.Exceptions;

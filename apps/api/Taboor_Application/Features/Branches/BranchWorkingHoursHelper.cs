@@ -57,9 +57,9 @@ internal static partial class BranchWorkingHoursHelper
                     return (h.DayOfWeek, false, (TimeOnly?)null, (TimeOnly?)null);
                 }
 
-                TryParseTime(h.OpenTime, out var open);
-                TryParseTime(h.CloseTime, out var close);
-                return (h.DayOfWeek, true, (TimeOnly?)open, (TimeOnly?)close);
+                var hasOpen = TryParseTime(h.OpenTime, out var open);
+                var hasClose = TryParseTime(h.CloseTime, out var close);
+                return (h.DayOfWeek, true, hasOpen ? open : default(TimeOnly), hasClose ? close : default(TimeOnly));
             })
             .ToList();
     }

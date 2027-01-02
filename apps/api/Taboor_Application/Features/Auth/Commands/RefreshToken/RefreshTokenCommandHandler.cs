@@ -25,7 +25,7 @@ public class RefreshTokenCommandHandler(
     IApplicationDbContext context,
     ICurrentUserService currentUserService,
     ISessionValidationService sessionValidationService,
-    IPlatformSettingsService? platformSettingsService = null) 
+    IPlatformSettingsService? platformSettingsService = null)
     : IRequestHandler<RefreshTokenCommand, TokenResponseDto>
 {
     public async Task<TokenResponseDto> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)

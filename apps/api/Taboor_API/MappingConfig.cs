@@ -2,24 +2,23 @@ using AutoMapper;
 using Taboor_Application.Features.Auth.DTOs;
 using Taboor_Domain.Entities;
 
-namespace Taboor_API.MappingConfig
+namespace Taboor_API.MappingConfig;
+
+/// <summary>
+/// AutoMapper configuration profile
+/// </summary>
+public class MappingConfig : Profile
 {
     /// <summary>
-    /// AutoMapper configuration profile
+    /// Initializes a new instance of the MappingConfig class
     /// </summary>
-    public class MappingConfig : Profile
+    public MappingConfig()
     {
-        /// <summary>
-        /// Initializes a new instance of the MappingConfig class
-        /// </summary>
-        public MappingConfig()
-        {
-            #region User Mappings
+        #region User Mappings
 
-            CreateMap<ApplicationUser, UserDto>()
-                .ForMember(dest => dest.Role, opt => opt.Ignore());
+        CreateMap<ApplicationUser, UserDto>()
+            .ForMember(dest => dest.Role, opt => opt.Ignore());
 
-            #endregion
-        }
+        #endregion
     }
 }

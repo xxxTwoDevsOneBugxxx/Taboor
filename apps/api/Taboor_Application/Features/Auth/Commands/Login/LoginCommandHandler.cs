@@ -17,7 +17,7 @@ using RefreshTokenEntity = Taboor_Domain.Entities.RefreshToken;
 namespace Taboor_Application.Features.Auth.Commands.Login;
 
 /// <summary>
-/// Handler for authenticating a user and issuing JWT access & refresh tokens.
+/// Handler for authenticating a user and issuing JWT access &amp; refresh tokens.
 /// </summary>
 public class LoginCommandHandler(
     UserManager<ApplicationUser> userManager,
@@ -28,7 +28,7 @@ public class LoginCommandHandler(
     IAuthenticationPolicyService? authenticationPolicyService = null,
     IStringLocalizer<SettingsResources>? settingsLocalizer = null,
     ISecurityRuntimeService? securityRuntimeService = null,
-    IAuditLogService? auditLogService = null) 
+    IAuditLogService? auditLogService = null)
     : IRequestHandler<LoginCommand, LoginResponseDto>
 {
     public async Task<LoginResponseDto> Handle(LoginCommand request, CancellationToken cancellationToken)

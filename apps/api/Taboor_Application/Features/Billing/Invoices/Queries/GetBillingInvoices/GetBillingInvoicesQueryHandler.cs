@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Taboor_Application.Common.Models;
 using Taboor_Application.Common.Interfaces;
+using Taboor_Application.Common.Models;
 using Taboor_Application.Features.Billing.Invoices.DTOs;
 
 namespace Taboor_Application.Features.Billing.Invoices.Queries.GetBillingInvoices;

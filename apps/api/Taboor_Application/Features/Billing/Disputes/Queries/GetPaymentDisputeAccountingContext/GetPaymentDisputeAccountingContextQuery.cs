@@ -4,7 +4,6 @@ using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Features.Billing.Common;
 using Taboor_Application.Features.Billing.Disputes.DTOs;
-using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Billing;
 
 namespace Taboor_Application.Features.Billing.Disputes.Queries.GetPaymentDisputeAccountingContext;

@@ -4,19 +4,20 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Taboor_Application.Common;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces.Billing;
 using Taboor_Application.Common.Security;
+using Taboor_Application.Features.Billing.Common;
 using Taboor_Application.Features.Billing.Credits.Commands.AdjustAccountCredit;
 using Taboor_Application.Features.Billing.Credits.Commands.ApplyAccountCreditsToInvoice;
 using Taboor_Application.Features.Billing.Credits.Commands.AutoApplyAccountCreditsToInvoice;
-using Taboor_Application.Features.Billing.Credits.DTOs;
 using Taboor_Application.Features.Billing.Invoices.Commands.CreateDraftInvoice;
 using Taboor_Application.Features.Billing.Invoices.Commands.IssueInvoice;
-using Taboor_Application.Features.Billing.Invoices.DTOs;
 using Taboor_Application.Features.Billing.Refunds.Commands.ConfirmRefund;
 using Taboor_Application.Features.Billing.Refunds.Commands.ExecuteRefund;
 using Taboor_Application.Features.Billing.Refunds.DTOs;
@@ -24,18 +25,12 @@ using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Billing;
 using Taboor_Infrastructure.DB;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore.Diagnostics;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Taboor_Application.Features.Billing.Common;
 using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard1")]
+[Trait("RequiresSqlServer", "true")]
 public class BillingRefundsAndCreditsIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -43,7 +38,7 @@ public class BillingRefundsAndCreditsIntegrationTests : IAsyncLifetime
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(1);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();

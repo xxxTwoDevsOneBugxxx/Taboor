@@ -9,8 +9,6 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using Taboor.Tests.TestInfrastructure;
-using Taboor_Application.Common.Constants;
 using Taboor_Application.Common.Exceptions;
 using Taboor_Application.Common.Interfaces;
 using Taboor_Application.Common.Interfaces.Billing;
@@ -29,11 +27,9 @@ using Taboor_Application.Features.Roles.Commands.DeleteRole;
 using Taboor_Application.Features.Roles.Commands.UpdateRolePermissions;
 using Taboor_Application.Features.Users.Commands.BlockUser;
 using Taboor_Application.Features.Users.Commands.UnblockUser;
-using Taboor_Application.Features.Users.Commands.UpdateUserRoles;
 using Taboor_Application.ServiceInterfaces;
 using Taboor_Domain.Entities;
 using Taboor_Domain.Entities.Billing;
-using Taboor_Domain.Enums;
 using Taboor_Infrastructure.DB;
 using Taboor_Infrastructure.Services;
 using Taboor_Infrastructure.Services.Billing;
@@ -41,10 +37,11 @@ using Xunit;
 
 namespace Taboor.Tests;
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard3")]
+[Trait("RequiresSqlServer", "true")]
 public sealed class BillingAuditRound2Tests : IAsyncLifetime
 {
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(3);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();
@@ -921,8 +918,10 @@ public sealed class BillingAuditRound2Tests : IAsyncLifetime
         const string PreHardeningMigrationId = "20261217153644_AddBillingBatch03RemediationPhase11";
         const string HardeningMigrationId = "20261217163122_AddBillingBatch01RefundIntegrityHardeningPhase11";
 
-        var builderClean = new SqlConnectionStringBuilder($"Server=(localdb)\\MSSQLLocalDB;Database=Taboor_CNPreClean_{Guid.NewGuid():N};Trusted_Connection=True;TrustServerCertificate=True");
-        var builderDup = new SqlConnectionStringBuilder($"Server=(localdb)\\MSSQLLocalDB;Database=Taboor_CNPreDup_{Guid.NewGuid():N};Trusted_Connection=True;TrustServerCertificate=True");
+        var builderClean = new SqlConnectionStringBuilder(
+            SqlServerTestcontainerFixture.BuildConnectionString($"Taboor_CNPreClean_{Guid.NewGuid():N}", multipleActiveResultSets: false));
+        var builderDup = new SqlConnectionStringBuilder(
+            SqlServerTestcontainerFixture.BuildConnectionString($"Taboor_CNPreDup_{Guid.NewGuid():N}", multipleActiveResultSets: false));
 
         try
         {

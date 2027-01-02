@@ -8,7 +8,7 @@ namespace Taboor_Application.Features.Auth.Commands.RevokeToken;
 /// <summary>
 /// Handler for revoking a user refresh token.
 /// </summary>
-public class RevokeTokenCommandHandler(IApplicationDbContext context) 
+public class RevokeTokenCommandHandler(IApplicationDbContext context)
     : IRequestHandler<RevokeTokenCommand>
 {
     public async Task Handle(RevokeTokenCommand request, CancellationToken cancellationToken)

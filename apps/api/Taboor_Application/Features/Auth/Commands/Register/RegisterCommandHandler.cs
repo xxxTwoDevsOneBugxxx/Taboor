@@ -23,7 +23,7 @@ public class RegisterCommandHandler(
     IApplicationDbContext context,
     IPlatformSettingsService? platformSettingsService = null,
     IStringLocalizer<SettingsResources>? settingsLocalizer = null,
-    IDynamicPasswordPolicyService? dynamicPasswordPolicyService = null) 
+    IDynamicPasswordPolicyService? dynamicPasswordPolicyService = null)
     : IRequestHandler<RegisterCommand, UserDto>
 {
     public async Task<UserDto> Handle(RegisterCommand request, CancellationToken cancellationToken)
@@ -84,8 +84,8 @@ public class RegisterCommandHandler(
             FullName = request.FullName.Trim(),
             PhoneNumber = request.PhoneNumber.Trim(),
             EmailConfirmed = emailVerificationRequired,
-            PreferredLanguage = !string.IsNullOrWhiteSpace(request.PreferredLanguage) 
-                ? request.PreferredLanguage 
+            PreferredLanguage = !string.IsNullOrWhiteSpace(request.PreferredLanguage)
+                ? request.PreferredLanguage
                 : System.Globalization.CultureInfo.CurrentUICulture.Name,
             CreatedAt = DateTime.UtcNow
         };

@@ -79,7 +79,8 @@ public class BillingPaymentEngineUnitTests
     }
 }
 
-[Collection("SqlServerLocalDb")]
+[Collection("SqlServerShard4")]
+[Trait("RequiresSqlServer", "true")]
 public class BillingPaymentEngineIntegrationTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -87,7 +88,7 @@ public class BillingPaymentEngineIntegrationTests : IAsyncLifetime
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly SqlServerLocalDbFactory _factory = new();
+    private readonly SqlServerLocalDbFactory _factory = new(4);
 
     public Task InitializeAsync() => _factory.InitializeAsync();
     public Task DisposeAsync() => _factory.DisposeAsync();
@@ -195,7 +196,7 @@ public class BillingPaymentEngineIntegrationTests : IAsyncLifetime
             var processor = scope.ServiceProvider.GetRequiredService<IPaymentConfirmationProcessor>();
             return await processor.ConfirmPaymentAsync(CompletePaymobEvidence(
                 paymentId, 750m, "887701", "887702") with
-                { ExternalAttemptId = $"ATT-{idx}", Source = "ConcurrencyTest" });
+            { ExternalAttemptId = $"ATT-{idx}", Source = "ConcurrencyTest" });
         });
 
         var results = await Task.WhenAll(tasks);
