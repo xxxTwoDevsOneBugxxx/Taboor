@@ -572,11 +572,13 @@
         "dependencies": {
           "ClosedXML": "[0.105.0, )",
           "DocumentFormat.OpenXml": "[3.3.0, )",
+          "HarfBuzzSharp.NativeAssets.Linux": "[8.3.1.1, )",
           "Microsoft.AspNetCore.DataProtection.EntityFrameworkCore": "[10.0.15, )",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.15, )",
           "SkiaSharp": "[3.119.0, )",
           "SkiaSharp.HarfBuzz": "[3.119.0, )",
+          "SkiaSharp.NativeAssets.Linux.NoDependencies": "[3.119.0, )",
           "Taboor_Application": "[1.0.0, )",
           "Taboor_Domain": "[1.0.0, )"
         }
@@ -622,6 +624,12 @@
           "Google.Apis.Core": "1.74.0",
           "System.Management": "7.0.2"
         }
+      },
+      "HarfBuzzSharp.NativeAssets.Linux": {
+        "type": "CentralTransitive",
+        "requested": "[8.3.1.1, )",
+        "resolved": "8.3.1.1",
+        "contentHash": "3EZ1mpIiKWRLL5hUYA82ZHteeDIVaEA/Z0rA/wU6tjx6crcAkJnBPwDXZugBSfo8+J3EznvRJf49uMsqYfKrHg=="
       },
       "HtmlSanitizer": {
         "type": "CentralTransitive",
@@ -716,6 +724,12 @@
           "HarfBuzzSharp": "8.3.1.1",
           "SkiaSharp": "3.119.0"
         }
+      },
+      "SkiaSharp.NativeAssets.Linux.NoDependencies": {
+        "type": "CentralTransitive",
+        "requested": "[3.119.0, )",
+        "resolved": "3.119.0",
+        "contentHash": "e92vdqf1VOETPjy1T67Fs1zPxfGMM1nbrpt69GM5foXSI/iIbq6L9avPz/bl/DbWtb81D0yF/NKjRmXuOZoLcg=="
       }
     }
   }
